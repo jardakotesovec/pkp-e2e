@@ -1815,7 +1815,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A50](#a50) | An editor who picks "No Matches" in "Enroll Existing User" gets a server error and a window stuck on a spinner | 🐞 | medium · crash: server | issues (claude), 2026-10-23 — re-verified |
 | [A51](#a51) | A Funding coordinator's search, filters and "Next" in the Add Reviewer window are refused | 🐞 | medium | issues (claude), 2026-11-16 — re-verified |
 | [A54](#a54) | From the second date window opened on a page, screen readers cannot reach the date calendar | 🐞 | medium | issues (claude), 2026-11-19 — re-verified |
-| [A55](#a55) | On a review with answers saved on a review form, both PDF entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-23 — re-verified |
+| [A55](#a55) | On a review with answers saved on a review form, both PDF entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A57](#a57) | A drop-down question the reviewer left blank reads as its first option in Review Details and the XML exports | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A58](#a58) | On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -2459,12 +2459,15 @@ so nearly every review made on a form is affected. Only when every
 question of the form has "Included in message to author" unticked does
 the author-only PDF download. A free-form review's PDFs download.
 
-"OK" returns to Review Details, where the two XML entries still
-download, except on a form with a choice question saved without
-options ([A58](#a58)), and the answers can be read on screen. No
-released version has the fault yet.
-Since: 2025-07-07 (`main`; 3.5 walked: not affected) · Basis: probe + walk, 2026-11-23. <sup>[f-a55](#fn-a55)</sup>
-Report: refresh owed — probed 2026-11-27: the way round fails on a form with a "Drop-down box" or "Radio buttons" question saved with no "Response Options", whose two XML entries fail too (A58); the report's "Way round" bullet, its "OK returns to Review Details, where the two XML entries still download" and its cause note that the XML entries are not affected need that exception, which sits in `PKPReviewController::generateXML()` (2026-11-27)
+"OK" returns to Review Details, where the answers can be read on
+screen and the two XML entries download. The XML entries fail too,
+through a separate fault, when whoever built the form saved a
+drop-down or radio question with no options, which the form editor
+allows without a warning
+⚠ [A58](#a58).
+No released version has the fault yet.
+
+Since: 2025-07-07 (`main`; 3.5 walked: not affected) · Basis: probe + walk, 2026-11-30. <sup>[f-a55](#fn-a55)</sup>
 
 <a id="a56"></a>
 **A56 — A review on a form with no answer saved exports its PDFs as a free-form review's** · ❓ · minor.

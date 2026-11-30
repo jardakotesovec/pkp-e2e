@@ -224,7 +224,8 @@ Reach, on `main` (read in the code unless marked):
 - The PDF template `reviewDownload.tpl` loops over the null options in
   its checkbox and radio branches. Its drop-down branch indexes them
   directly (`$possibleResponsesDropdown[$reviewFormResponses[$elementId]]`),
-  which PHP reads as null with a warning, not an error: on 3.5 both PDFs
+  which PHP reads as null, not an error (the template manager mutes the
+  warning while a template runs, `PKPTemplateManager.php:180`): on 3.5 both PDFs
   of the drop-down review downloaded, listing the question with no
   answer (seen). On `main` the template fails earlier, at its first
   comparison with a class constant named by the class's removed global

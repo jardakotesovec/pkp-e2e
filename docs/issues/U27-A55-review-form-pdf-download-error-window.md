@@ -10,10 +10,15 @@
   - 3.4: none (code; no review download)
   - 3.3: none (code; no review download)
 - **Introduced** `pkp/pkp-lib#11601` · [1810f38f34](https://github.com/pkp/pkp-lib/commit/1810f38f34c3fc0fb22640ac9fbc4e303fc6b942) · 2025-07-07 · Alec Smecher (asmecher)
-- **Upstream** none found (2026-11-23); `pkp/pkp-lib#13606` (open) is another fault of the same PDF export (wrong checkbox and radio answers)
+- **Upstream** none found (2026-11-30); `pkp/pkp-lib#13606` (open) is another fault of the same PDF export (wrong checkbox and radio answers)
 - **Tracked in** U27 [A55](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#a55)
-- **Checked** 2026-11-23, each branch's tip (the commits in Evidence)
+- **Checked** 2026-11-30, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-11-30: the XML way round fails on one kind of form, a
+separate fault with its own report
+([U27 A58](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md)); the Summary and Impact
+name it, and the Cause says why this fix needs no change for it.
 
 ## Summary
 
@@ -30,9 +35,13 @@ so nearly every review made on a form is affected. Only when every
 question of the form has "Included in message to author" unticked does
 the author-only PDF download. A free-form review's PDFs download.
 
-"OK" returns to Review Details, where the two XML entries still
-download and the answers can be read on screen. No released version
-has the fault yet.
+"OK" returns to Review Details, where the answers can be read on
+screen and the two XML entries download. The XML entries fail too,
+through a separate fault, when whoever built the form saved a
+drop-down or radio question with no options, which the form editor
+allows without a warning
+([U27 A58](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md)).
+No released version has the fault yet.
 
 ## Impact
 
@@ -45,12 +54,13 @@ has the fault yet.
 - **Way round**: "Author-Only Sections Displayed (XML)" gives a file
   that leaves out the editor-only questions and names no reviewer, so
   it can go to the author, but as XML, not a document an author reads
-  as it is. Otherwise the answers can be copied from the Review Details
-  window into a document.
+  as it is. It fails too on a form with a drop-down or radio question
+  saved with no options. The answers can always be copied from the
+  Review Details window into a document.
 
 Medium: the PDF export fails every time on these reviews, but the same
-review can be had as XML or read on screen. It would be high without
-those ways round.
+review can always be read on screen, and nearly always had as XML.
+It would be high without those ways round.
 
 ## Steps to reproduce
 
@@ -183,8 +193,20 @@ Reach:
   and OMP as the Editor. The failure is in the rendering, so it is the
   same for every role the route admits (`PKPReviewController`: site
   administrator, manager, sub-editor, assistant).
-- The XML entries are not affected: `generateXML()` names the class
-  through its `use` import.
+- This fault does not reach the XML entries: `generateXML()` names the
+  class through its `use` import. Their failure on a drop-down or radio
+  question saved with no options is a separate fault, in
+  `generateXML()`'s lookup of the answer among the options
+  ([U27 A58](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md)).
+- This fix needs no change for those forms. There the question's
+  options are null. The template's drop-down branch indexes them,
+  which gives null and no error; the warning PHP raises for that is
+  not reported, because the template manager runs templates without
+  `E_WARNING` (`PKPTemplateManager.php` line 180, applied by Smarty
+  while the template runs). The radio and checkbox branches loop over
+  the null options and print nothing. On 3.5, where the class name
+  still resolves, such a review's two PDFs download listing the
+  question with no answer (seen in A58's walk).
 - The reviewer's own form (`templates/reviewer/review/reviewFormResponse.tpl`)
   writes `$reviewFormElement::REVIEW_FORM_ELEMENT_TYPE_…`, and the
   Review Details window is built in the browser from the API; both
@@ -273,26 +295,41 @@ test.
   `node bin/try-fix.js apply shared/playwright/checks/issues/review-form-pdf-download-error-window/fix.diff ojs omp`,
   then ran a reset and the walk, a reset and `MODE=nb`, then `revert`
   with the same arguments, a reset and `MODE=nb` again.
-- Walked on 2026-11-23 on OJS and OMP, `main` and `stable-3_5_0`, each
-  install freshly reset to the default dataset (pkp/datasets abdb5d17,
+- Walked on 2026-11-30 on OJS and OMP, `main` and `stable-3_5_0`, each
+  install freshly reset to the default dataset (pkp/datasets 3e8b70c4,
   PostgreSQL). `main` gave the Observed above on both apps; the run's
   only server errors were the four export requests. 3.5 gave the
-  Expected on both apps, the PDFs reading the question and the answer.
-  MySQL was not checked; the fault is a missing class name, not a
-  query.
+  Expected on both apps, the PDFs reading the question and the answer,
+  with no server error. The fix trial was run on 2026-11-23 on the
+  earlier tips below; `reviewDownload.tpl`, `PKPReviewController` and
+  `ReviewFormElement` have not changed on `main` since (`git log`), and the diff applies to today's
+  `main` and `stable-3_5_0` as written (`patch --dry-run`). MySQL was
+  not checked; the fault is a missing class name, not a query.
+- Not walked by this script: the forms with a drop-down or radio
+  question saved with no options. Their XML entries and their 3.5 PDFs
+  are walked in [A58's report](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md), their `main` PDFs in an earlier
+  check (spec U27 footnote
+  [f-a58](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#fn-a58)).
+  That this fix makes such a drop-down form's PDFs download on `main`
+  is read in the code, not tried: the template's drop-down branch,
+  `PKPTemplateManager`'s `error_reporting` (line 180 on `main`, 146 on
+  3.5) and Smarty's `smarty_internal_templatebase.php` (line 201),
+  which sets it for the template's run.
 - Not walked by the kept script: a blank submit, a form whose every
   question has "Included in message to author" unticked, and the
-  Section or Series editor downloading the full PDF. An earlier check on the same `main`
-  tips walked them on a scratch journal and press: a blank submit on a
+  Section or Series editor downloading the full PDF. An earlier check
+  on the 2026-11-23 `main` tips walked them on a scratch journal and press: a blank submit on a
   form with text and drop-down questions failed both PDFs, the
   unticked form failed only the full PDF, and the Section editor's
   full PDF failed (spec U27 footnote
   [f-a55](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#fn-a55)).
-- Tips walked or read: OJS `main` 1e1d3fc49b and OMP `main` bdfae3fe7,
-  both with lib/pkp 3ea73a1a7e and ui-library 836c01b5; OJS
-  `stable-3_5_0` 7f23f05a93 and OMP `stable-3_5_0` 272333e34, both
-  with lib/pkp 9295edd4f0 and ui-library fd00e45f; lib/pkp
-  `stable-3_4_0` 1310f00fed and `stable-3_3_0` cb68f48e99.
+- Tips walked or read on 2026-11-30: OJS `main` 25efce403b and OMP
+  `main` 2b48ef97b, both with lib/pkp fb33ebb1b7 and ui-library
+  e005c8fa; OJS `stable-3_5_0` 398e14dd45 and OMP `stable-3_5_0`
+  43679571f, both with lib/pkp aa38b5c7bc and ui-library 2174c7e2;
+  lib/pkp `stable-3_4_0` 762235e120 and `stable-3_3_0` 486ca25dac. The
+  fix trial (2026-11-23) ran on OJS `main` 1e1d3fc49b and OMP `main`
+  bdfae3fe7, with lib/pkp 3ea73a1a7e.
 - 3.5 code (lib/pkp `stable-3_5_0`): `reviewDownload.tpl` has the same
   six bare names; `classes/reviewForm/ReviewFormElement.php` defines
   the `\ReviewFormElement` alias under `if (!PKP_STRICT_MODE)`;
@@ -318,13 +355,14 @@ test.
   2025-07-07, which links no issue. The later
   `pkp/pkp-lib#12265` fix (cbd4e2ff29, 2026-01-28) changed the
   checkbox line of the same template and left the names alone.
-- Upstream search (2026-11-23), pkp/pkp-lib, pkp/ojs, pkp/omp and
-  pkp/ui-library, by symptom words and by `reviewDownload`,
+- Upstream search (2026-11-23, repeated in pkp/pkp-lib on
+  2026-11-30), pkp/pkp-lib, pkp/ojs, pkp/omp and pkp/ui-library, by symptom words and by `reviewDownload`,
   `export-pdf`, `generatePDF` and the missing class:
   `pkp/pkp-lib#12265` (closed) is a fatal error on the checkbox line on
   3.5, `pkp/pkp-lib#13606` (open) wrong checkbox and radio answers in
   the same exports, and `pkp/pkp-lib#13731` (open) PHP 8 warnings
-  turned 500s elsewhere; none is this fault.
+  turned 500s elsewhere, and `pkp/pkp-lib#13305` (closed) the PDF export
+  failing on a read-only `vendor` folder; none is this fault.
 - Released 3.5 read in the code: lib/pkp tag `3_5_0-6` has the six
   bare names in `reviewDownload.tpl` and the alias under
   `if (!PKP_STRICT_MODE)`; `PKPApplication` sets `PKP_STRICT_MODE` from
