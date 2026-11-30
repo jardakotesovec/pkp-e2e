@@ -292,27 +292,26 @@ None of these is shown for a plugin with no compatible version.
     names. <sup>v</sup>
 
 18a. **A theme upgraded.** After a theme's "Upgrade", every public page
-    of a journal that uses the theme keeps the replaced version's
-    styles, for every reader, signed in or not ⚠ [A16](#a16). The new
-    version's styles show from the next page load after the Site
-    Administrator presses Administration › "Delete Template Cache"
+    of a journal using it keeps the replaced version's ".less" styles
+    (not plain ".css" ones, read from the code), for every reader
+    ⚠ [A16](#a16). The new ones show from the next page load after the
+    Site Administrator's Administration › "Delete Template Cache"
     ([System administration & jobs](U61-system-administration.md),
-    Rule 11), or after a Journal Manager presses "Save" on Settings ›
-    Website › "Appearance" › "Theme", even with nothing changed.
-    <sup>f-a16</sup>
+    Rule 11) or a Journal Manager's "Save" on Settings › Website ›
+    "Appearance" › "Theme", even with nothing changed. <sup>f-a16</sup>
 
 18b. **From the server's command line.** A newer version of an
-    installed plugin, its files put in the plugin's folder on the server
-    by hand, is installed with
+    installed plugin, its files put in the plugin's folder by hand, is
+    installed with
     `php lib/pkp/tools/installPluginVersion.php plugins/{category}/{plugin}/version.xml`.
-    The tool records the new version, runs the plugin's own installation
-    step (Rule 16) as the new version wrote it, and runs none of the
-    upgrade file's steps (Rule 18); a reload of the list shows the new
-    version's description. On some plugins that ship with the
-    applications, "Dublin Core 1.1 metadata" in every app and "Crossref
-    Manager Plugin" {OJS OPS} among them, it records the version and
-    then stops with a PHP fatal error, before the installation step
-    ⚠ [A17](#a17). <sup>y</sup>
+    The tool records the new version in the database (read as Rule 16
+    says), runs the plugin's installation step as the new version wrote
+    it, and none of the upgrade file's steps (Rule 18); a reload of the
+    list shows the new version's description. On some plugins that
+    ship with the applications, "Dublin Core 1.1 metadata" in every app
+    and "Crossref Manager Plugin" {OJS OPS} among them, it records the
+    version, then stops with a PHP fatal error, before the installation
+    step ⚠ [A17](#a17). <sup>y</sup>
 
 19. **Upgrade refused.** Each of these shows its notice and leaves the
     plugin as it was: another category's plugin "The uploaded plugin
@@ -397,10 +396,11 @@ None of these is shown for a plugin with no compatible version.
   the whole installation: every journal's list and the site's show the
   result at their next load, except that a load in the first two
   seconds or so after an upgrade can still show the replaced version's
-  description (Rules 5, 16, 18, 21). A theme's styles do not follow:
-  after an upgrade the public pages of a journal that uses the theme
-  keep the replaced version's styles until "Delete Template Cache" is
-  pressed or the theme is saved again (Rule 18a, [A16](#a16)).
+  description (Rules 5, 16, 18, 21). A theme's ".less" styles do not
+  follow: after an upgrade the public pages of a journal that uses the
+  theme keep the replaced version's styles until
+  "Delete Template Cache" or a new "Save" of the theme (Rule 18a,
+  [A16](#a16)).
   <sup>k</sup> <sup>n</sup>
 - When the installation's audit logging is on ("log_audit" under "logs"
   in the configuration file; off by default, and off on the test
@@ -718,9 +718,9 @@ Left out of the scenarios above, by reason:
   - the guard for A1 (issue report
     `docs/issues/U62-A1-plugin-gallery-offline-stays-loading.md`): "Plugin Gallery" on an installation that cannot reach PKP's site shows an empty list, with no server error [report 2026-10-02]
   - the guard for A5 (issue report
-    `docs/issues/U62-A5-failed-upgrade-removes-plugin.md`): an upgrade through a row's "Upgrade" whose own upgrade step fails leaves the old version listed, ticked and working [report 2026-10-02]
+    `docs/issues/U62-A5-failed-upgrade-removes-plugin.md`): a row's "Upgrade" whose upgrade step fails leaves that row ticked, with the old version's description after a reload [report 2026-10-02]
   - the guard for A14: an upgrade through a row's "Upgrade" whose new release makes its own installation step create one more table (Rule 18) leaves that table in the database [incidental 2026-11-23]
-  - the guard for A16: after a row's "Upgrade" of the theme a journal uses, the journal's public pages show the new version's styles at their next load, with no "Delete Template Cache" and no "Save" (Rule 18a); waits for the fix [incidental 2026-11-30]
+  - the guard for A16: after a row's "Upgrade" of a journal's theme with a ".less" style (Rule 18a), the journal's public pages show the new styles at their next load, with no "Delete Template Cache" or "Save"; waits for the fix [incidental 2026-11-30]
   - the command-line tool on a newer version of a plugin of the scenario's own put in its folder by hand: the version recorded, its installation step run, and a reload of the list showing the new version's description (Rule 18b) [incidental 2026-11-30]
   - the guard for A17: the command-line tool on "Dublin Core 1.1 metadata" ends without an error (Rule 18b); waits for the fix [incidental 2026-11-30]
 - **Nothing new to test**:
@@ -1121,7 +1121,7 @@ version's styles for every reader, signed in or not, and nothing on
 screen says so, until Administration › "Delete Template Cache" or a
 "Save" on Settings › Website › "Appearance" › "Theme" (Rule 18a). A
 theme release that fixes the pages' look does not reach the readers.
-It concerns the styles the application builds from the theme's style
+It concerns the styles the application builds from the theme's ".less"
 files, as for "Default Theme" and the themes built on it; the Plugin
 Gallery's "Upgrade" takes the same path (read from the code).
 Basis: probe, 2026-11-30. <sup>f-a16</sup>
