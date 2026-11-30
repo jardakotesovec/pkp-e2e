@@ -1,0 +1,74 @@
+--- a/lib/pkp/classes/submission/reviewer/form/PKPReviewerReviewStep3Form.php
++++ b/lib/pkp/classes/submission/reviewer/form/PKPReviewerReviewStep3Form.php
+@@ -43,6 +43,7 @@
+ use PKP\security\Validation;
+ use PKP\stageAssignment\StageAssignment;
+ use PKP\submission\reviewAssignment\ReviewAssignment;
++use PKP\submission\reviewer\recommendation\ReviewerRecommendation;
+ use PKP\submission\SubmissionCommentDAO;
+ 
+ class PKPReviewerReviewStep3Form extends ReviewerReviewForm
+@@ -105,6 +106,32 @@
+             'reviewerRecommendationId',
+             'commentsPrivate'
+         ]);
++
++        // Keep the recommendation only when it is one of the context's
++        $this->setData('reviewerRecommendationId', $this->getValidRecommendationId($this->getData('reviewerRecommendationId')));
++    }
++
++    /**
++     * The posted recommendation as one of the context's reviewer recommendations,
++     * or null when it is none (or the application asks for no recommendation)
++     */
++    protected function getValidRecommendationId(mixed $reviewerRecommendationId): ?int
++    {
++        if (!Application::get()->hasCustomizableReviewerRecommendation()) {
++            return null;
++        }
++
++        $reviewerRecommendationId = filter_var($reviewerRecommendationId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
++        if ($reviewerRecommendationId === false) {
++            return null;
++        }
++
++        return ReviewerRecommendation::query()
++            ->withContextId($this->getReviewSubmission()->getData('contextId'))
++            ->withRecommendations([$reviewerRecommendationId])
++            ->exists()
++                ? $reviewerRecommendationId
++                : null;
+     }
+ 
+     /**
+@@ -289,10 +316,8 @@
+ 
+         // Persist the updated review assignment.
+         Repo::reviewAssignment()->edit($reviewAssignment, [
+-            // save the recommendation to the review assignment
+-            'reviewerRecommendationId' => (int)$this->getData('reviewerRecommendationId') === 0
+-                ? null
+-                : (int)$this->getData('reviewerRecommendationId'),
++            // save the recommendation to the review assignment (null when none or not the context's, see readInputData())
++            'reviewerRecommendationId' => $this->getData('reviewerRecommendationId'),
+         ]);
+ 
+         Hook::call(strtolower(get_class($this)) . '::saveForLater', [$this]);
+--- a/classes/submission/reviewer/form/ReviewerReviewStep3Form.php
++++ b/classes/submission/reviewer/form/ReviewerReviewStep3Form.php
+@@ -36,10 +36,11 @@
+             'reviewerRecommendationId',
+             'required',
+             'reviewer.submission.reviewFormResponse.form.recommendationRequired',
+-            fn ($reviewerRecommendationId) => ReviewerRecommendation::query()
+-                ->withContextId($reviewSubmission->getData('contextId'))
+-                ->withRecommendations([$reviewerRecommendationId])
+-                ->exists()
++            fn ($reviewerRecommendationId) => ctype_digit((string) $reviewerRecommendationId)
++                && ReviewerRecommendation::query()
++                    ->withContextId($reviewSubmission->getData('contextId'))
++                    ->withRecommendations([(int) $reviewerRecommendationId])
++                    ->exists()
+         ));
+     }
+ }

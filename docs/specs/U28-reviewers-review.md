@@ -1161,9 +1161,9 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | Unsaved free-form review text is lost without a warning when the reviewer leaves step 3, while a changed "Recommendation" or review-form answer is guarded | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | With strict mode on, step 3's "Reviewer Files" list stays on "Loading" with no "Upload File" | 🐞 | low | — |
 | [A18](#a18) | On its due date a review already reads as overdue, to the reviewer and to the editor | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
-| [A19](#a19) | A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message | 🐞 | latent · crash: server | — |
+| [A19](#a19) | A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | latent · crash: server | — |
+| [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
 | [A3](#a3) | Declining a request sends the reviewer to the journal's public home page instead of their assignments | ❓ | minor | — |
 | [A11](#a11) | An assignment left behind under "Archived" still opens a wizard that takes and submits a full review | ❓ | minor | — |
@@ -1499,7 +1499,7 @@ The editor's row of the assignment reads "Overdue" by the same rule ([→ status
 Basis: probe, 2026-10-15. <sup>[f-a18](#fn-a18)</sup>
 
 <a id="a19"></a>
-**A19 — A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message** · 🐞 · latent · crash: server.
+**A19 — A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message** · 🐞 · low · crash: server.
 On a journal, step 3 sends whatever "Recommendation" value the page
 holds. With a value the list never offers put into the page, the app
 fails on the server in two cases:
@@ -1521,7 +1521,7 @@ with the saved notice.
 
 Only an edited page sends such a value, so no reviewer meets it in
 ordinary use.
-Basis: probe, 2026-11-27. <sup>[f-a19](#fn-a19)</sup>
+Basis: probe, 2026-11-30. <sup>[f-a19](#fn-a19)</sup>
 
 <a id="a20"></a>
 **A20 — A review sent with a recommendation the journal has switched off is submitted with it** · ❓ · latent.
@@ -1581,7 +1581,7 @@ appears at the first answer typed, before any button is pressed
 Basis: probe, 2026-10-02. <sup>[f-omp3](#fn-omp3)</sup>
 
 <a id="omp5"></a>
-**OMP5 — A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted** · 🐞 · latent · crash: server.
+**OMP5 — A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted** · 🐞 · low · crash: server.
 A press asks its reviewers for no recommendation ([OMP1](#omp1)), but
 step 3 still takes one sent in a field named like a journal's
 "Recommendation" list, added to its form. Whatever its value, "Submit
@@ -1595,7 +1595,7 @@ fails the same way and shows nothing.
 
 Only an edited page sends such a value, so no reviewer meets it in
 ordinary use.
-Basis: probe, 2026-11-27. <sup>[f-omp5](#fn-omp5)</sup>
+Basis: probe, 2026-11-30. <sup>[f-omp5](#fn-omp5)</sup>
 
 ### OPS
 
@@ -2917,6 +2917,7 @@ choice then submitted; 99999 at "Save for Later", no notice or toast,
 the recommendation stored empty, "Choose One" after a reload, and the
 typed text found saved (read after one run); "abc" at "Save for Later",
 "Your changes have been saved." and the recommendation stored empty.
+Issue report: [docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md).
 
 <a id="fn-a20"></a>
 **f-a20** — The step-3 validator of footnote i does not check the
@@ -2996,6 +2997,7 @@ enabled, that tab reading "Review Submitted" / "Thank you for completing
 the review of this submission. …", the assignment stored at step 4 with
 no completion date; a plain "Submit Review" then completed it. 99999 at
 "Save for Later": no notice, nothing stored. Three 500s per run.
+Issue report: [docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md).
 
 <a id="fn-ops1"></a>
 **f-ops1** — The `reviewAssignments` op and the sidebar's
