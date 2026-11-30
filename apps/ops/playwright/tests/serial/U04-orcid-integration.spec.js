@@ -13,7 +13,7 @@
  * and S12's absence is the Contributors list's, not the mailbox's.
  * Spec: docs/specs/U04-orcid-integration.md
  *
- * Not covered, by register ID: A5 🐞, OPS2 🐞, A14 🐞, A21 🐞, A7 ❓.
+ * Not covered, by register ID: A5 🐞, A8 🐞, OPS2 🐞, A14 🐞, A21 🐞, A7 ❓.
  *
  * Mailpit is shared across fleets and workers: every assertion is scoped by
  * a unique throwaway recipient (the seeded contributor's address carries
@@ -78,7 +78,7 @@ function principalContact(tag) {
 // credentials stand — no real ORCID traffic is possible from these tests;
 // every emailed link is read, never followed.
 test.describe('ORCID integration (queued email)', () => {
-    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({asUser, opsApi, pkpMail}, testInfo) => {
+    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({page, asUser, opsApi, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         const tagMember = makeTag('s4m', testInfo);
@@ -226,6 +226,34 @@ test.describe('ORCID integration (queued email)', () => {
         expect(memberText).toContain(`This is an automated message from Scratch context ${tagMember}.`);
         expect(await pkpMail.count({to: recipient, subject: SUBJECT_MEMBER})).toBe(0);
         expect(await pkpMail.count({to: memberRecipient, subject: SUBJECT_PUBLIC})).toBe(0);
+
+        // The member-API contributor, "Deny" at ORCID: signed out in a
+        // browser of their own (the fixture page, which carries no session),
+        // the contributor opens the address ORCID returns to on "Deny": the
+        // authorization link's redirect_uri (Rule 2a) with ORCID's answer
+        // added (fn-s). Its host is the install's base URL (worker 0's
+        // server, same database): only the path is followed. The page reads
+        // the denial (Rule 9), the "no longer valid" answer absent; opened
+        // again, the denial has voided the link (Rules 6b, 9), the denial
+        // absent. The closing contact sentence is A8 🐞, not asserted.
+        const redirectUri = new URL(new URL(memberLinks.authorization).searchParams.get('redirect_uri') || '');
+        expect(redirectUri.pathname).toContain(`/${tagMember}/orcid/verify`);
+        expect(redirectUri.searchParams.get('token')).toBeTruthy();
+        const deniedAddress =
+            `${redirectUri.pathname}${redirectUri.search}` +
+            '&error=access_denied&error_description=User%20denied%20access';
+        const DENIED_TEXT = 'You denied access to your ORCID record.';
+        const STALE_TEXT = 'Your ORCID iD could not be verified. The link is no longer valid.';
+        const deniedResponse = await page.goto(deniedAddress);
+        expect(deniedResponse?.status()).toBe(200);
+        await expect(page.getByRole('heading', {name: 'ORCID Authorization'})).toBeVisible();
+        await expect(page.getByText(DENIED_TEXT)).toBeVisible();
+        await expect(page.getByText(STALE_TEXT)).toHaveCount(0);
+        const againResponse = await page.goto(deniedAddress);
+        expect(againResponse?.status()).toBe(200);
+        await expect(page.getByRole('heading', {name: 'ORCID Authorization'})).toBeVisible();
+        await expect(page.getByText(STALE_TEXT)).toBeVisible();
+        await expect(page.getByText(DENIED_TEXT)).toHaveCount(0);
 
         // Nova's mailbox holds nothing yet: the request waits for the save
         // (the silence is bounded by the two requests the same drain

@@ -17,6 +17,9 @@
  * - AboutOrcidPage — the public "What is ORCID?" page (`/orcid/about`),
  *   its "How and why" section (public- or member-API text) and the
  *   journal's own footer around it.
+ * - OrcidVerifyPage — the public "ORCID Authorization" page
+ *   (`/orcid/verify`), opened at the return address an emailed
+ *   authorization link names, with ORCID's answer added.
  * - orcidIconKind — tells the solid ORCID icon (verified) from the hollow
  *   one (unauthenticated) by the colour its first shape is filled with.
  *
@@ -28,7 +31,9 @@
  * Delete window, the resend helper and the footer on the 2026-10-26
  * revision (tojs probe, `.reports/U04/screen-notes.md`); the field-silent
  * request and the Delete helper on the 2026-11-06 revision (scenario 12);
- * the tab's "Saved" status on the 2026-11-24 revision (scenario 7).
+ * the tab's "Saved" status on the 2026-11-24 revision (scenario 7);
+ * the "ORCID Authorization" page after "Deny" on the 2026-11-30 revision
+ * (scenario 4).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
@@ -429,5 +434,39 @@ exports.AboutOrcidPage = class AboutOrcidPage extends BasePage {
         expect(start).toBeGreaterThanOrEqual(0);
         expect(end).toBeGreaterThan(start);
         return text.slice(start, end).trim();
+    }
+};
+
+/** What ORCID appends to the return address when "Deny" is pressed (note s). */
+exports.ORCID_DENY_ANSWER = 'error=access_denied&error_description=User%20denied%20access';
+
+exports.OrcidVerifyPage = class OrcidVerifyPage extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     */
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'ORCID Authorization'});
+        this.body = page.locator('.page_message');
+    }
+
+    /**
+     * Open the address ORCID returns the browser to for an emailed
+     * authorization link: the link's `redirect_uri` with ORCID's answer
+     * appended (note s). Its host is the install's configured base URL,
+     * which need not be this worker's server, so only the path and query
+     * are followed, on the worker's own server.
+     *
+     * @param {string} authLink the email's authorization link (ORCID's sign-in address)
+     * @param {string} answer what ORCID appends, e.g. ORCID_DENY_ANSWER
+     */
+    async gotoReturn(authLink, answer) {
+        const redirectUri = new URL(authLink).searchParams.get('redirect_uri');
+        expect(redirectUri, 'the authorization link names a redirect_uri').toBeTruthy();
+        const target = new URL(/** @type {string} */ (redirectUri));
+        expect(target.pathname).toMatch(/\/orcid\/verify$/);
+        const joiner = target.search ? '&' : '?';
+        await this.page.goto(`${target.pathname}${target.search}${joiner}${answer}`);
+        await expect(this.heading).toBeVisible();
     }
 };

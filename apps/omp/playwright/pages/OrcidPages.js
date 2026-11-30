@@ -18,6 +18,9 @@
  * - AboutOrcidPage — the public "What is ORCID?" page (orcidAbout.tpl),
  *   reached by URL or from the request email's link; its "How and why"
  *   section is the member-vs-public difference of Rule 10.
+ * - OrcidVerifyPage and DENIAL — the public "ORCID Authorization" page the
+ *   emailed link returns to, opened with ORCID's "Deny" answer (Rule 9) —
+ *   the 2026-11-30 revision (S4).
  * - Request-verification helpers — the "Request ORCID verification"
  *   confirm dialog of the contributor form (FieldOrcid), on a saved
  *   contributor (the request leaves at once) and on the add form (the
@@ -257,6 +260,45 @@ exports.AboutOrcidPage = class AboutOrcidPage extends BasePage {
             throw new Error('AboutOrcidPage: the "How and why" section was not found');
         }
         return text.slice(start + 'How and why we collect ORCID iDs?'.length, end).trim();
+    }
+};
+
+/**
+ * What ORCID appends to the email link's redirect_uri when "Deny" is pressed
+ * on its consent screen (Rule 9; footnote s), ready to add to an address
+ * that already carries a query.
+ */
+exports.DENIAL = '&error=access_denied&error_description=User%20denied%20access';
+
+/**
+ * The public "ORCID Authorization" page (orcidVerify.tpl; `{context}/orcid/verify`),
+ * where ORCID returns the browser after the emailed authorization link (Rule 9).
+ */
+exports.OrcidVerifyPage = class OrcidVerifyPage extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     */
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'ORCID Authorization'});
+        /** The page's answer: the success or failure block under the heading. */
+        this.message = page.locator('.page_message .description');
+    }
+
+    /**
+     * Open an address on this server (a path and query, or an absolute
+     * link whose path and query are kept) and wait for the page's heading.
+     *
+     * @param {string} address
+     * @returns {Promise<number|null>} the HTTP status the page answered with
+     */
+    async goto(address) {
+        const target = /^https?:/.test(address)
+            ? (({pathname, search}) => `${pathname}${search}`)(new URL(address))
+            : address;
+        const response = await this.page.goto(target);
+        await expect(this.heading).toBeVisible();
+        return response ? response.status() : null;
     }
 };
 

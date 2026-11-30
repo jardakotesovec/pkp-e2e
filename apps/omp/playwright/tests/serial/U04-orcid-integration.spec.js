@@ -3,7 +3,9 @@
  * @file playwright/tests/serial/U04-orcid-integration.spec.js
  *
  * ORCID integration — the OMP canonical scenarios that assert on ORCID
- * request EMAIL (spec scenarios 4 and 8, the {OJS OMP} accept-decision leg),
+ * request EMAIL (spec scenarios 4, with the member-API contributor's "Deny"
+ * landing opened from the email's link, and 8, the {OJS OMP}
+ * accept-decision leg),
  * scenario 11's absence on a press (it is {OJS OPS}: a press deposits
  * nothing, OMP1, so no re-authorization request leaves it), and scenario 12
  * (an Assistant's "Request verification", read in the mailbox).
@@ -26,6 +28,7 @@ const {test, expect} = require('../../support/fixtures.js');
 const {
     AboutOrcidPage,
     OrcidSettingsTab,
+    OrcidVerifyPage,
     deleteOrcid,
     hollowOrcidIcon,
     openContributors,
@@ -41,6 +44,7 @@ const {
     REQUESTED_TEXT,
     RESEND_LINK_TEXT,
     UNVERIFIED_NOTE,
+    DENIAL,
 } = require('../../pages/OrcidPages.js');
 const {ContributorsScreen} = require('../../pages/ContributorPages.js');
 const {
@@ -65,6 +69,10 @@ const SUBJECT_REAUTHORIZE = 'Requesting updated ORCID record access';
 /** The Member API's deposit sentence on the What-is-ORCID page (Rule 10). */
 const DEPOSIT_SENTENCE = 'publication metadata will automatically be pushed to your ORCID record';
 
+/** The "ORCID Authorization" page's answers to a "Deny" and to a stale link (Rule 9). */
+const DENIED_TEXT = 'You denied access to your ORCID record.';
+const STALE_TEXT = 'Your ORCID iD could not be verified. The link is no longer valid.';
+
 /** Unique per-run tag: single alphanumeric token, carries app + scenario. */
 function makeTag(scenario, testInfo) {
     return `u4${scenario}ompw${testInfo.parallelIndex}${Math.random().toString(36).slice(2, 8)}`;
@@ -79,7 +87,7 @@ function principalContact(tag) {
 // credentials stand — no real ORCID traffic is possible from these tests
 // (see header); S2's popup asserts the sandbox URL only, without driving it.
 test.describe('ORCID integration (queued email)', () => {
-    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({asUser, ompApi, pkpMail}, testInfo) => {
+    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({asUser, browser, baseURL, ompApi, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         const tagMember = makeTag('s4m', testInfo);
@@ -249,6 +257,36 @@ test.describe('ORCID integration (queued email)', () => {
         expect(memberText).toMatch(new RegExp(`This is an automated message from ${memberPressName}\\.$`));
         expect(await pkpMail.count({to: recipient, subject: SUBJECT_MEMBER})).toBe(0);
         expect(await pkpMail.count({to: memberRecipient, subject: SUBJECT_PUBLIC})).toBe(0);
+
+        // The member-API contributor, "Deny" at ORCID (Rules 2a, 6b, 9):
+        // ORCID's own consent screen is never driven (footnote s); the
+        // address it returns the browser to on "Deny" is the email link's
+        // redirect_uri with ORCID's denial answer added, opened signed out
+        // in a browser of the contributor's own, on this worker's server.
+        const memberRedirect = new URL(
+            /** @type {string} */ (new URL(memberLinks.authorization).searchParams.get('redirect_uri'))
+        );
+        expect(memberRedirect.pathname).toContain(`/${tagMember}/orcid/verify`);
+        expect(memberRedirect.searchParams.get('token')).toBeTruthy();
+        const deniedAddress = `${memberRedirect.pathname}${memberRedirect.search}${DENIAL}`;
+        const contributorContext = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
+        try {
+            const contributorPage = await contributorContext.newPage();
+            const orcidPage = new OrcidVerifyPage(contributorPage);
+            const firstStatus = await orcidPage.goto(deniedAddress);
+            expect(firstStatus).toBe(200);
+            await expect(orcidPage.message).toContainText(DENIED_TEXT);
+            await expect(orcidPage.message).not.toContainText(STALE_TEXT);
+            // Opened a second time, the same address answers the stale
+            // link: the denial voided it (Rule 6b). The denied wording,
+            // present on the first read above, is gone from this one.
+            const secondStatus = await orcidPage.goto(deniedAddress);
+            expect(secondStatus).toBe(200);
+            await expect(orcidPage.message).toContainText(STALE_TEXT);
+            await expect(orcidPage.message).not.toContainText(DENIED_TEXT);
+        } finally {
+            await contributorContext.close();
+        }
 
         // Nova's mailbox holds nothing yet: the request waits for the save
         // (the silence is bounded by the two requests the same drain

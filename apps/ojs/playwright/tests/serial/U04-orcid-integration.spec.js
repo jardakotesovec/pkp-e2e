@@ -26,6 +26,8 @@ const {test, expect} = require('../../support/fixtures.js');
 const {
     AboutOrcidPage,
     OrcidSettingsTab,
+    OrcidVerifyPage,
+    ORCID_DENY_ANSWER,
     openContributors,
     openContributorEditor,
     orcidField,
@@ -96,7 +98,7 @@ function contactFor(tag) {
 // credentials stand — no real ORCID traffic is possible from these tests
 // (see header); S2's popup asserts the sandbox URL only, without driving it.
 test.describe('ORCID integration (queued email)', () => {
-    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({asUser, ojsApi, pkpMail}, testInfo) => {
+    test('S4: "Request verification" emails the contributor an authorization link @solo', async ({asUser, browser, baseURL, ojsApi, pkpMail}, testInfo) => {
         test.slow();
         // Two journals: the public-API one (the "Submission ORCID" template)
         // and a Member Sandbox one (the "Requesting ORCID record access"
@@ -255,9 +257,8 @@ test.describe('ORCID integration (queued email)', () => {
         expect(memberSummary.From.Address).toBe(`contact-${tagMember}@mail.test`);
         expect(memberSummary.From.Name).toBe(`ORCID Contact ${tagMember}`);
         const memberFull = await pkpMail.fullMessage(memberSummary.ID);
-        expect(pkpMail.extractLink(memberFull.HTML, AUTH_LINK)).toContain(
-            'sandbox.orcid.org'
-        );
+        const memberAuthLink = pkpMail.extractLink(memberFull.HTML, AUTH_LINK);
+        expect(memberAuthLink).toContain('sandbox.orcid.org');
         const memberAboutLink = pkpMail.extractLink(memberFull.HTML, ABOUT_LINK);
         expect(memberAboutLink).toContain(`/${tagMember}/orcid/about`);
         const memberWording = wordingFor(tagMember, 'You have been listed as an author on the');
@@ -267,6 +268,28 @@ test.describe('ORCID integration (queued email)', () => {
         expect(memberText).toContain(memberWording.signature);
         expect(await pkpMail.count({to: memberRecipient, subject: PUBLIC_SUBJECT})).toBe(0);
         expect(await pkpMail.count({to: recipient, subject: MEMBER_SUBJECT})).toBe(0);
+
+        // The member-API contributor, "Deny" at ORCID: signed out, in a
+        // browser of their own, the contributor opens the address ORCID
+        // returns to on "Deny" for this email's link (its redirect_uri with
+        // ORCID's answer added, note s). The journal's "ORCID Authorization"
+        // page reads the denial; opened a second time, the same address
+        // answers "no longer valid": the denial voided the link (Rules 6b, 9).
+        const DENIED = 'You denied access to your ORCID record.';
+        const NO_LONGER_VALID = 'Your ORCID iD could not be verified. The link is no longer valid.';
+        const CONTACT_LINE =
+            'Please contact the journal manager with your name, ORCID iD, and details of your submission.';
+        const visitorContext = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
+        const verify = new OrcidVerifyPage(await visitorContext.newPage());
+        await verify.gotoReturn(memberAuthLink, ORCID_DENY_ANSWER);
+        await expect(verify.body.getByText(DENIED, {exact: true})).toBeVisible();
+        await expect(verify.body.getByText(CONTACT_LINE)).toBeVisible();
+        await expect(verify.body.getByText(NO_LONGER_VALID)).toHaveCount(0);
+        await verify.gotoReturn(memberAuthLink, ORCID_DENY_ANSWER);
+        await expect(verify.body.getByText(NO_LONGER_VALID)).toBeVisible();
+        await expect(verify.body.getByText(CONTACT_LINE)).toBeVisible();
+        await expect(verify.body.getByText(DENIED, {exact: true})).toHaveCount(0);
+        await visitorContext.close();
 
         // The new address's mailbox holds nothing: the silence is bounded by
         // the request email the same drain delivered.

@@ -520,6 +520,16 @@ the footnote. <sup>s</sup>
      manuscript submission "{title}" to {journal name}." with the
      submission's title in quotes, and closes with the same signature
      (Rule 14a).
+   - **The member-API contributor, "Deny" at ORCID**: that contributor,
+     signed out in a browser of their own, opens the address ORCID returns
+     the browser to when "Deny" is pressed on its consent screen for this
+     email's authorization link: the address in the "redirect_uri" part of
+     the ORCID sign-in address the link opens (Rule 2a), with ORCID's
+     answer for "Deny" added (the footnote gives both). The journal's
+     "ORCID Authorization" page reads "You denied access to your ORCID
+     record." (Rule 9). Opened a second time, the same address answers
+     "Your ORCID iD could not be verified. The link is no longer valid.":
+     the denial voided the link (Rules 6b, 9).
    - **The What-is-ORCID link in each email**: open it: each journal's "What
      is ORCID?" page renders; only the member-API one's "How and why" says
      "publication metadata will automatically be pushed…" (Rule 10).
@@ -757,7 +767,6 @@ Left out of the scenarios above, by reason:
 
 - **Planned**:
   - the guard for A4 (issue report `docs/issues/U04-A4-what-is-orcid-link-opens-sign-in.md`): once fixed, Scenario 2 presses "What is ORCID?" on the profile Identity tab and the registration page and expects the "What is ORCID?" page (scenario 2's "What is ORCID?" bullet, which no suite asserts while A4 stands). [report 2026-10-03]
-  - the guard for A2, retired by pkp/pkp-lib#13862: a contributor who denies access at ORCID lands on the "ORCID Authorization" page and reads "You denied access to your ORCID record." (Rule 9). [report 2026-11-25]
   - the guard for A11 (issue report `docs/issues/U04-A11-orcid-tabs-named-after-old-plugin.md`): once fixed, in French (Canada), both ORCID tabs (the site's and the journal's) read "ORCID". [report 2026-10-03]
   - the guard for A14 (issue report `docs/issues/U04-A14-orcid-reauthorization-link-blank-page.md`): once fixed, a contributor verified under the public API follows "Requesting updated ORCID record access" after the journal moved to the member API and lands on the "ORCID Authorization" page, not a blank page. [report 2026-10-07]
   - the guard for A15 (issue report `docs/issues/U04-A15-orcid-pages-tab-no-page-name.md`): once fixed, the "What is ORCID?" and "ORCID Authorization" pages' browser tab reads "What is ORCID? | {journal name}" and "ORCID Authorization | {journal name}". [report 2026-10-07]
@@ -2085,7 +2094,16 @@ drain has delivered the first request (a resend while it is still
 queued sends nothing, A24) and read as a second "Submission ORCID" to
 the same contributor after the next drain, and the email's wording read against
 the contributor's seeded name, the submission's seeded title and the
-scratch journal's default email signature. Scenario 4's
+scratch journal's default email signature. Scenario 4's "Deny" stands in
+for ORCID by address, as note f-a2's walks did: the member-API journal's
+request email, the only one its contributor is sent (each request email
+carries a token of its own), holds the authorization link
+(`https://sandbox.orcid.org/oauth/authorize?…&redirect_uri=…`), whose
+`redirect_uri` (`{journal}/orcid/verify?token=…&state=…&author_id=…`) is
+opened in a signed-out page with
+`&error=access_denied&error_description=User%20denied%20access` appended,
+what ORCID returns on "Deny"; the same address is then opened again.
+Scenario 4's
 journals set `context.contactName` ("ORCID Contact <tag>") and
 `context.contactEmail` (`contact-<tag>@mail.test`) and the request email's
 From is read against them; its added contributor's address is
