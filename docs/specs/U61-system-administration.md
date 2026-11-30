@@ -189,7 +189,11 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     confirmation box "Are you sure you want to clear the cache of
     compiled templates?". "OK" empties the prepared page templates and
     the style sheets built from each theme; every page builds them again
-    on its next load, and nothing on the pages changes. The
+    on its next load. Nothing on the pages changes, except after a
+    theme's "Upgrade" on Settings › Website › "Plugins": the public pages
+    of a journal using that theme then show the new version's styles,
+    where until then they still showed the replaced version's
+    ([Plugins management](U62-plugins-management.md#a16), A16). The
     Administration page shows again with no message
     [A2](#a2). "Cancel" changes nothing. <sup>l</sup>
 12. **"Delete Task Logs".** Pressing it opens the browser's confirmation
@@ -685,6 +689,9 @@ Left out of the scenarios above, by reason:
   - the page behind "Hosted Journals" (Rule 1; *Hosted journals*)
   - the page behind "Site Settings" (Rule 1;
     *[Site settings](U60-site-settings.md)*, scenario 1)
+  - the public pages' styles after a theme's "Upgrade" and "Delete
+    Template Cache" (Rule 11; *[Plugins management](U62-plugins-management.md)*,
+    A16)
 
 ## Findings register
 
@@ -1024,7 +1031,24 @@ times; "OK" posted `clearTemplateCache`, removed every compiled template
 and every theme style sheet in `cache/` (site-level and per context),
 and Administration showed again, text unchanged, no notice; the
 journal's home page built its style sheets again with the same content
-and looked the same.
+and looked the same. Re-driven 2026-11-30 (Rule 11; all three apps, two
+runs each), on a scratch journal with a published item whose theme, a
+"Default Theme" child with a ".less" style of its own, was uploaded at
+1.0.0.0 and then raised to 1.0.1.0 with its row's "Upgrade": "Cancel"
+sent nothing and left `cache/` identical. "OK" posted
+`clearTemplateCache`, removed every compiled template (only
+`t_compile/.gitignore` kept) and every top-level `*.css` (the site's,
+each context's, the theme's own), left `opcache*`, `HTML`, `URI`,
+`t_cache` and `t_config` untouched, and Administration showed again with
+its text unchanged and no notice, at once and after a reload. The home
+page, About and the item (on OJS also the issue), signed out, as a
+Reader and in a Reader's browser kept open since before the upgrade,
+painted the 1.0.0.0 styles before "OK" and the 1.0.1.0 styles after it;
+the browser kept open fetched the style sheet again (200), so no browser
+copy kept the old look (U62 A16). A second "OK" with nothing pending
+left every page's text, style sheet links, fonts and colours the same,
+the rebuilt style sheets byte-identical. Kept check
+`shared/playwright/checks/U61/I30D/i30d.js`.
 
 <a id="fn-m"></a>
 **m** — `admin/index.tpl`: a POST form with `confirm(…
