@@ -1146,9 +1146,19 @@ trips.
   [46174759524](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46174759524),
   the PR review of pkp-lib#13805 round 4, nothing announcement- or
   mail-related in it): green on the retry.
-  **Watch condition**: a third sighting; then read the mail catcher's
-  messages for the tag (which announcement id each carries) and the
-  `jobs`/`failed_jobs` rows after the drain.
+  Fifth sighting 2026-11-28 (pkp/ops hook run 46187353700, `main`
+  `6358403396`, serial 1/3, green on the retry). **Diagnosed 2026-11-30**
+  (housekeeping, `.reports/flake-1130/u12s4/diagnosis.md`): interference
+  through the shared job queue. "Cancelled meeting" is added with the
+  email ticked and deleted before S4's own drain; in the 0.3–2 s between,
+  another `ops-serial` worker's drain runs its two jobs, so it is mailed
+  and is the newest message for the tag. The OJS and OMP copies of S4
+  were already `@solo`; the OPS copy was not. Lever (a drain injected
+  before the DELETE, or the DELETE held until another drain takes the
+  jobs): red 3/3 before; with S4 `@solo` green 3/3, and the file
+  `--repeat-each 5` at eight workers 10/10. Fix: OPS S4 tagged `@solo`
+  (timings key moved), patterns.md "Parallel-load lessons" 7 widened.
+  Not an app defect. **Watch condition**: a sighting after the fix.
 
 - **OPS U35 S6 "Notify" message read before the template fills it**
   (OPS, PHP 8.3 MySQL, run 43340246182, 2026-11-13; green on the

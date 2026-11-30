@@ -356,8 +356,12 @@ over.
    find its job already run by another test's drain; that is fine for a
    test that looks for the effect after its own drain (which also waits for
    jobs other runners are still executing), and wrong for a test that
-   asserts "not yet, until the jobs run": tag that one `@solo` and it runs
-   alone in the `<app>-solo` project after the serial one.
+   asserts "not yet, until the jobs run", or that changes or removes what
+   a queued job will read before its own drain (an announcement deleted, a
+   bulk email withdrawn) and asserts the outcome on the changed state: tag
+   that one `@solo` and it runs alone in the `<app>-solo` project after
+   the serial one. A scenario's copy in another app's suite carries the
+   same tags as its siblings.
 8. **"Anonymous" contexts are not anonymous under `test.use({user})`.**
    `browser.newContext()` inherits the file's storageState, and editors can
    *preview* unpublished articles, so an expected 404 becomes a 200. Pass an
@@ -642,6 +646,10 @@ npm run fleet-prep -- --feature sync --apps ojs [--reset]   # instead, on a cold
 PROBE_FEATURE=U03 PROBE_AGENT=g1 node bin/probe.js all my-probe.js   # or ojs|omp|ops; ONLY=ojs,omp narrows
 ```
 
+`all` drives the apps one after another; a phase with long timed waits
+runs as three processes at once instead (`… probe.js ojs`, `omp`, `ops`),
+which keep apart: each app has its own servers and record files.
+
 ```js
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag} =
     require('../../shared/playwright/probe');
@@ -702,7 +710,9 @@ script.
   handle the hook" line (a PHP "Deprecated" line only with
   `serverLog(app, {match})`). The exception text of a plugin failure sits
   on the next line, which `since()` leaves out: read the file for it. The
-  log is the fleet's, so pin a line on a request by its time and address.
+  log is the fleet's: `log.since(from, {only: '/<your context path>/'})`
+  drops the request lines of other agents' contexts (a line with no
+  address, a PHP error's text, is kept), and its time pins the rest.
 - `usageLog(app, {contextId})`: the fleet's usage event log, read the
   same way (`mark()`, then `since(from)` for that context's parsed visit
   lines).

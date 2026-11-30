@@ -16,9 +16,8 @@
  *
  * Coverage boundaries are declared in the parallel suite's header
  * (playwright/tests/U12-announcements.spec.js); this file adds only:
- * - S4 reads the mail after the drain, never "still nothing before the
- *   jobs run": another serial worker's drain may pop the job first, and
- *   footnote s4 drains and reads (that reading would need `@solo`);
+ * - S4 reads the mail after the drain only; its "still nothing before
+ *   the jobs run" is not read on a server (the OJS and OMP suites read it);
  * - S4's "Cancelled meeting" is read as listed and then gone, never as
  *   the first row (it may share a posted second with the add before it);
  *   its two failed jobs are told on Administration › "View Failed Jobs"
@@ -32,6 +31,13 @@
  * - the site's announcements and types are shared state across runs, so
  *   S6 removes the type it added before unticking and sweeps its rows in
  *   a `finally` (PRINCIPLES A7).
+ *
+ * S4 carries `@solo` and runs alone in the `ops-solo` project: it deletes
+ * an announcement before its jobs run, and another serial worker's drain
+ * could run those jobs while the announcement still exists, mailing
+ * "Cancelled meeting" (patterns.md parallel lesson 7; flake-1130 u12s4);
+ * its own drains are then the only ones, so the deleted announcement's
+ * failed jobs are read with "Failed At" inside them.
  *
  * S6 carries `@solo` and runs alone in the `ops-solo` project: its notices
  * ("Announcement type added.", "…removed.") are the Site
@@ -157,7 +163,7 @@ async function restoreSite(site) {
 }
 
 test.describe('announcements (queued email; the site)', () => {
-    test('S4: the email and who gets it', async ({browser, baseURL, asUser, opsApi, pkpMail}, testInfo) => {
+    test('S4: the email and who gets it @solo', async ({browser, baseURL, asUser, opsApi, pkpMail}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s4', testInfo);
