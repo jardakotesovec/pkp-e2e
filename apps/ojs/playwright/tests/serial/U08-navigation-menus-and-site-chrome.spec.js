@@ -7,17 +7,16 @@
  * boundaries are in `../U08-navigation-menus-and-site-chrome.spec.js`.
  * Spec: docs/specs/U08-navigation-menus-and-site-chrome.md
  *
- * Serial project, alone (PRINCIPLES A7, A9): the scenario adds an item to
- * the site's own menus and renames the site's "Login" item, fleet-global
- * state every test reading a site page (the site's home, Login and
- * Register pages) would see, so it carries `@solo` and runs by itself in
- * the `ojs-solo` project after the serial one (harness.md "Project
- * chain"). It puts "Login" back and removes its "PKP" item before it
- * returns, and a best-effort restore runs even when the test fails midway.
+ * Serial project, alone (PRINCIPLES A7, A9): the scenario adds a menu and
+ * an item to the site's own menus and renames the site's "Login" item,
+ * fleet-global state every test reading a site page (the site's home,
+ * Login and Register pages) would see, so it carries `@solo` and runs by
+ * itself in the `ojs-solo` project after the serial one (harness.md
+ * "Project chain"). It removes its "Site links" menu, puts "Login" back
+ * and removes its "PKP" item before it returns, and a best-effort restore
+ * runs even when the test fails midway (spec footnote y).
  *
- * Not asserted here, by register ID: A4 🐞, A14 ❓, A27 ❓. The site's only
- * menu is never removed ("Remove" is answered "Cancel"): no screen could
- * give it back (the spec's Coverage, "No seed").
+ * Not asserted here, by register ID: A14 ❓, A27 ❓.
  *
  * Seeding: one scratch journal through `POST scenarios/context`, so the site
  * hosts two or more journals and offers the "Navigation" side tab (Rule 1b)
@@ -33,6 +32,11 @@ const REMOVE_QUESTION = 'Are you sure you wish to delete this item? This action 
 const ITEM_ADDED = 'Navigation menu item was successfully added';
 const ITEM_UPDATED = 'Navigation menu item was successfully updated';
 const ITEM_REMOVED = 'Navigation menu item was successfully removed';
+const MENU_ADDED = 'Navigation menu was successfully added';
+const MENU_REMOVED = 'Navigation menu was successfully removed';
+const NO_ITEMS_ASSIGNED = 'No items assigned to this menu. Drag items from Unassigned Menu Items.';
+const ALL_ASSIGNED = 'All items have been assigned.';
+const SITE_MENU = 'Site links';
 const SITE_ITEMS = ['Register', 'Login', 'admin', 'Dashboard', 'View Profile', 'Administration', 'Logout'];
 const APP_NAME = 'Open Journal Systems';
 
@@ -78,6 +82,7 @@ test.describe('navigation menus & site chrome (the site)', () => {
 
         let renamed = false;
         let added = false;
+        let menuAdded = false;
         try {
             // The tab: the same two tables; "User Navigation Menu" alone and
             // its seven items, no "Search" (Rules 1b, 2, 10).
@@ -105,6 +110,57 @@ test.describe('navigation menus & site chrome (the site)', () => {
             await nav.removeDialogButton('Cancel').click();
             await expect(nav.removeDialog()).toHaveCount(0);
             await expect(nav.row('menus', 'User Navigation Menu')).toHaveCount(1);
+
+            // The "Add Menu" window: "Title", the area at "None" offering
+            // "primary" and "user", the assigned panel's sentence, the
+            // site's seven items unassigned, "Cancel" and "Save" at its
+            // foot (Rule 1b; Fields).
+            const win = await nav.addMenu();
+            await expect(win.heading).toHaveText(whole('Add Menu'));
+            await expect(win.fieldLabel('Title')).toBeVisible();
+            await expect(win.titleInput).toHaveValue('');
+            await expect(win.fieldLabel('Active Theme Navigation Areas')).toBeVisible();
+            await expect(win.areaSelect.locator('option:checked')).toHaveText(whole('None'));
+            await expect(win.areaSelect.locator('option')).toHaveText([whole('None'), whole('primary'), whole('user')]);
+            await expect(win.panelTitle('assigned')).toHaveText(whole('Assigned Menu Items'));
+            await expect(win.panelTitle('unassigned')).toHaveText(whole('Unassigned Menu Items'));
+            await expect.poll(async () => sorted(await win.titles('unassigned'))).toEqual(sorted(SITE_ITEMS));
+            expect(await win.read('assigned')).toEqual({items: [], text: NO_ITEMS_ASSIGNED});
+            await expect(win.cancelButton).toBeVisible();
+            await expect(win.saveButton).toBeVisible();
+            const footFollows = (a, b) => a.evaluate((x, y) => !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING), b);
+            expect(await footFollows(win.editor, await win.cancelButton.elementHandle())).toBe(true);
+            expect(await footFollows(win.cancelButton, await win.saveButton.elementHandle())).toBe(true);
+
+            // A site menu added: "Site links" saved; the window closes, the
+            // notice, "Navigation" lists it beside "User Navigation Menu"
+            // (Rule 1b).
+            await win.titleInput.fill(SITE_MENU);
+            await nav.noticeDuring(MENU_ADDED, () => win.save());
+            menuAdded = true;
+            await expect(win.editor).toBeHidden();
+            await expect.poll(async () => sorted(await nav.rowTitles('menus'))).toEqual(sorted([SITE_MENU, 'User Navigation Menu']));
+
+            // The installed menu's "Edit": "Edit", its title, the seven items
+            // assigned, the unassigned panel's sentence; "Cancel" closes it
+            // at once (Rules 1b, 6).
+            const edited = await nav.editMenu('User Navigation Menu');
+            await expect(edited.heading).toHaveText(whole('Edit'));
+            await expect(edited.titleInput).toHaveValue('User Navigation Menu');
+            await expect.poll(async () => sorted(await edited.titles('assigned'))).toEqual(sorted(SITE_ITEMS));
+            expect(await edited.read('unassigned')).toEqual({items: [], text: ALL_ASSIGNED});
+            await edited.cancelButton.click();
+            await expect(edited.editor).toBeHidden();
+            await expect(edited.warningDialog).toHaveCount(0);
+
+            // The site menu removed: "Remove", "OK"; the notice, "User
+            // Navigation Menu" alone again (Rules 1b, 9).
+            await nav.openRemove('menus', SITE_MENU);
+            await nav.removeDialogButton('OK').click();
+            await expect(nav.notice(MENU_REMOVED)).toBeVisible();
+            await expect(nav.row('menus', SITE_MENU)).toHaveCount(0);
+            menuAdded = false;
+            await expect.poll(() => nav.rowTitles('menus')).toEqual(['User Navigation Menu']);
 
             // An item added: "PKP", "Remote URL", https://pkp.sfu.ca; the
             // notice, "PKP" listed (Rules 1b, 11; A14 not read).
@@ -175,9 +231,14 @@ test.describe('navigation menus & site chrome (the site)', () => {
             await expect.poll(async () => (await dashboard.innerText()).trim()).toBe('Dashboard');
             await expect.poll(async () => (await own.submenuLink('user', adminTop, 'View Profile').innerText()).trim()).toBe('View Profile');
         } finally {
-            // Best-effort restore of the site's items, whatever failed above.
-            if (renamed || added) {
+            // Best-effort restore of the site's menus and items, whatever failed above.
+            if (renamed || added || menuAdded) {
                 await nav.goto().catch(() => {});
+                if (menuAdded && (await nav.row('menus', SITE_MENU).count().catch(() => 0))) {
+                    await nav.openRemove('menus', SITE_MENU).catch(() => {});
+                    await nav.removeDialogButton('OK').click({timeout: T}).catch(() => {});
+                    await expect(nav.row('menus', SITE_MENU)).toHaveCount(0, {timeout: T}).catch(() => {});
+                }
                 if (renamed && (await nav.row('items', 'Sign in').count().catch(() => 0))) {
                     await renameItem(nav, 'Sign in', 'Login').catch(() => {});
                 }

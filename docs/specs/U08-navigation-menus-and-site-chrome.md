@@ -157,8 +157,8 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
        under "Assigned Menu Items"; for the installed "User Navigation
        Menu", which holds every site item, "Unassigned Menu Items" reads
        "All items have been assigned.". <sup>td9</sup>
-     - The item window works as on a journal. It offers the journal's
-       types, including those the site has no page for ⚠ [A14](#a14).
+     - The item window works as on a journal (Fields), "Navigation Menu
+       Type" listing types with no site page too ⚠ [A14](#a14).
 2. **What a new journal has.** Two menus and the items below (eighteen
    on a journal, seventeen on a press or preprint server), each under its
    installed title in the visitor's language while that language is one
@@ -1150,8 +1150,28 @@ are in the footnote. <sup>y</sup>
      Menu", then "Remove": the window "Remove" asks "Are you sure you wish
      to delete this item? This action cannot be undone."; press "Cancel":
      the row stays (Rules 1b, 9).
-   - **An item added**: press "Add item": the window opens as on a journal
-     [A14](#a14); type "PKP" in "Title", choose "Remote URL", type
+   - **The "Add Menu" window**: press "Add Menu": a window headed "Add
+     Menu" opens, with a "Title" box, "Active Theme Navigation Areas"
+     reading "None" and offering "primary" and "user", "Assigned Menu Items"
+     reading "No items assigned to this menu. Drag items from Unassigned
+     Menu Items.", "Unassigned Menu Items" listing the site's seven
+     items, and "Cancel" and "Save" at its foot (Rule 1b; Fields).
+   - **A site menu added**: type "Site links" in "Title" and press
+     "Save": the window closes, "Navigation menu was successfully added"
+     shows at the top right, and "Navigation" lists "Site links" and
+     "User Navigation Menu" (Rule 1b).
+   - **The installed menu's "Edit"**: press the "Settings" arrow of "User
+     Navigation Menu", then "Edit": a window headed "Edit" opens, "Title"
+     reading "User Navigation Menu", the seven items under "Assigned Menu
+     Items" and "Unassigned Menu Items" reading "All items have been
+     assigned."; press "Cancel": the window closes at once (Rules 1b, 6).
+   - **The site menu removed**: press the "Settings" arrow of "Site
+     links", then "Remove" and "OK": "Navigation menu was successfully
+     removed" shows at the top right, and "Navigation" lists "User
+     Navigation Menu" alone again (Rules 1b, 9).
+   - **An item added**: press "Add item": "Navigation Menu Type" lists a
+     journal's types (Fields), those with no site page included
+     [A14](#a14); type "PKP" in "Title", choose "Remote URL" there, type
      "https://pkp.sfu.ca" in "URL" and press "Save": "Navigation menu item
      was successfully added" shows at the top right and "Navigation Menu
      Items" lists "PKP" (Rules 1b, 11).
@@ -1163,13 +1183,12 @@ are in the footnote. <sup>y</sup>
    - **An item removed**: press the "Settings" arrow of "PKP", then
      "Remove" and "OK": "Navigation menu item was successfully removed"
      shows and "PKP" leaves the table (Rule 13).
-   - **The Site Administrator on the site's home page**: open the site's
-     home page in a wide browser window: the username at the top right
-     carries no number; press it: its list opens, and "Dashboard" in it
-     carries no number either (Rule 19c).
+   - **The Site Administrator on the site's home page**: in a wide
+     window, the username at the top right carries no count of unread
+     tasks, shown on a journal's pages even at "0" (Rule 19b); press it:
+     "Dashboard" in its list is bare too (Rule 19c).
    - **Control**: while "PKP" existed, the visitor's site home page showed
-     no "PKP" link, a new item belonging to no menu, and no primary menu
-     (Rules 2, 11).
+     no "PKP" link and no primary menu (Rules 2, 11).
 
 9. **The journals switcher, and a journal where the user holds no role**
 
@@ -1272,7 +1291,6 @@ are in the footnote. <sup>y</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the site's Navigation tab: "Add Menu" opens the menu window with the areas "None", "primary" and "user", a titled site menu saves with "Navigation menu was successfully added" and joins the table, and "User Navigation Menu"'s "Edit" opens with its title and items (Rule 1b; the guard of the retired [A4](#a4)) [report 2026-11-30]
   - the access-denied page a signed-in user gets: its heading, the breadcrumb's last step and the browser tab name the page (Rule 26a; the guard [A3](#a3)'s issue report proposes) [report 2026-10-03]
   - a Section Editor's "Dashboard" under the username on the public pages opens the Dashboard, with their task count (Rule 19a; the guard [A2](#a2)'s issue report proposes, shared with Notifications center & email preferences A3) [report 2026-10-03]
   - the eye notices of "Privacy Statement", "Contact" and "About" and the "About" type's description, on a journal, a press and a preprint server: each names the Settings place where the screens put it (Rules 7a–7b; the guard [A6](#a6) and [A13](#a13)'s issue report proposes) [report 2026-10-03]
@@ -2913,8 +2931,9 @@ one is "Current"); "Lists" is saved on screen.
 screen and English chosen back before the next role signs in. 8 — as
 `admin`, on a site where any scratch context exists (the side tab needs a second context, seed-facts) and
 with no "Site Name", as every fresh fleet has it (seed-facts); it
-changes the site's own items, which every test on the install shares,
-so it runs alone and puts "Login" back. 9 — two scratch contexts, each
+changes the site's own menus and items, which every test on the install
+shares, so it runs alone, removes the menu it adds and puts "Login"
+back. 9 — two scratch contexts, each
 enrolling `admin` as manager (every `createContext` does) and each
 seeded `enablePublicComments: true`, while `publicknowledge` keeps
 comments off (seed-facts); a throwaway
