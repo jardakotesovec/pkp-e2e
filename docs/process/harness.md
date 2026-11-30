@@ -613,7 +613,7 @@ Mac a plugin is only read.
   `fetchNotification` hands out once and a later DOM read misses.
 - **A plugin's row in Settings › Website › "Plugins"**: the grid's id
   carries a random suffix, so find the row by the plugin's lower-cased
-  class name (`tr[id$="-<class>-row"]`); its "Settings" and "Delete"
+  class name (`tr[id$="-row-<class>"]`); its "Settings" and "Delete"
   links sit in a separate control row (`tr[id$="-<class>-control-row"]`),
   shown only after the row's `a.show_extras` is clicked. Take the
   settings link as `a[href*="verb=settings"]`: a text match on "Settings"
@@ -628,7 +628,7 @@ node bin/plugin-sandbox.js up pg-<PR>
 node bin/plugin-sandbox.js snapshot pg-<PR> <label>  # file hashes, row counts, the watched tables
 node bin/plugin-sandbox.js diff pg-<PR> <from> <to>
 node bin/plugin-sandbox.js logs pg-<PR>               # DNS, requests, PHP errors, kept in the sandbox user's home
-node bin/plugin-sandbox.js show pg-<PR> <file>        # php-error.log, requests.log, dns.log, db.log, upgrade.log
+node bin/plugin-sandbox.js show pg-<PR> <file>        # php-error.log, requests.log (an uncaught exception's 500 lands here only), dns.log, db.log, upgrade.log
 node bin/plugin-sandbox.js egress pg-<PR>             # drops, allowances and names since the stage
 node bin/plugin-sandbox.js down pg-<PR>               # logs, removes the pod, withdraws every allowance, stops the user's processes
 node bin/plugin-sandbox.js purge pg-<PR>              # after the report
@@ -646,7 +646,11 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
   dataset's one-journal site Administration shows no site Plugins page
   (`AdminHandler::siteSettingsAvailability`): the site grid is fetched at
   `index/$$$call$$$/grid/admin/plugins/admin-plugin-grid/fetch-grid`, and
-  a plugin's "Delete" is offered to `admin` only.
+  a plugin's "Delete" is offered to `admin` only. A theme's upgrade
+  leaves the replaced version's compiled stylesheet in
+  `cache/<context>-stylesheet-<hash>.css` (core clears it only on its
+  own triggers, U62), so a theme's "after" shots follow Administration ›
+  "Delete Template Cache", a button that asks through a native `confirm()`.
 - **Allowing a host** opens it for a few hours (`--hours`, default 4):
   its public addresses go into the rule, its name into the pod's
   `/etc/hosts`, and the call into the log. `down` withdraws every

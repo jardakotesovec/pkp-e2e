@@ -4,7 +4,7 @@
 {{repo_root}}          absolute path of the pkp-e2e checkout
 {{spec_path}}          docs/specs/U<nn>-<feature>.md
 {{chunk}}              chunk id, e.g. K2
-{{chunk_scope}}        the chunk plan file and this chunk's body lines, register entries and Coverage rows
+{{chunk_scope}}        the chunk plan file and this chunk's body lines, register entries and Coverage rows; for an incidentals row, the row quoted, the rules, Fields rows and register entries it bears on, and the checklist line numbers they span at render time
 {{checklist_path}}     .reports/{{feature}}/claims.txt, from `node docs/process/lint/lint-spec.mjs --claims {{spec_path}}`
 {{agent}}              PROBE_AGENT, e.g. ccK2 (outputs land in .reports/{{feature}}/{{agent}}/)
 {{tag_prefix}}         scratch tag prefix, e.g. u03k2

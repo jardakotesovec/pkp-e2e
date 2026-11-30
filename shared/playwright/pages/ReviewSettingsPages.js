@@ -498,13 +498,15 @@ class ReviewFormsList extends BasePage {
      * "Add Item" under "Response Options": a new editable row at the bottom,
      * filled with the text and fixed with Enter (a row still open when
      * "Save" is pressed races the save and left the window open once).
+     * The row carries one box per form language; the text goes into its
+     * first (the form's first language), whatever the language count.
      */
     async addResponseOption(text) {
         const inputs = this.itemForm.locator('input[name^="newRowId[possibleResponse]"]');
         const before = await inputs.count();
         await this.itemAddOptionLink.dispatchEvent('mousedown');
-        await expect(inputs).toHaveCount(before + 1, {timeout: 30_000});
-        const input = inputs.last();
+        await expect.poll(() => inputs.count(), {timeout: 30_000}).toBeGreaterThan(before);
+        const input = inputs.nth(before);
         await input.fill(text);
         await input.press('Enter');
         await waitForJQueryIdle(this.page);

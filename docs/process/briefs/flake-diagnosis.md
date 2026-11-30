@@ -2,7 +2,7 @@
 {{repo_root}}     absolute path of the pkp-e2e checkout
 {{class}}         the flake class, a short slug and its ci-triage "Flake watch" heading, e.g. "u13s3-publish-panel: OJS U13 S3 'an older version beside the current one'"
 {{tests}}         the tests in the class: app, spec file, test title, line; the helper the failing line sits in
-{{sightings}}     where it fired: CI job-log paths and run ids with the error text's location, local final-run logs, error-context.md paths; counts from the CI tally (`.reports/ci-tally/ci-tally.md`)
+{{sightings}}     where it fired: CI job-log paths and run ids with the error text's location, local final-run logs, error-context.md paths; counts from the CI tally (`.reports/ci-tally/ci-tally.md`); for a run green on the retry, which has no failed job for `--log-failed` to print, its artifact (`gh run download <run> -R <repo> -n playwright-artifacts-<app>-<shard>`)
 {{leads}}         what the session already read (a code path, a helper's assumption), or "none"; never a conclusion
 {{apps}}          the apps to reproduce and verify on
 {{ports}}         the base port per app for this agent's own suite runs, e.g. in slot 0 "OJS PLAYWRIGHT_BASE_PORT=13000, OMP 13100, OPS 13200, PLAYWRIGHT_WORKERS=4", plus 300 times the slot's number (bands clear of every fleet, the +90 validation server included: harness.md "PLAYWRIGHT_BASE_PORT")

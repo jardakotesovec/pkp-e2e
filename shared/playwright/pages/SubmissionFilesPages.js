@@ -194,7 +194,8 @@ exports.downloadHead = downloadHead;
 /**
  * Record every browser dialog (confirm, alert, beforeunload) the page
  * raises and answer each with the answer at the head of `answers` (then
- * `fallback`). The returned recorder's `messages` lists what was asked.
+ * `fallback`). The returned recorder's `messages` lists what was asked and
+ * `types` the dialog's type at the same index (a `beforeunload` asks "").
  * Register it before the step that may ask (Playwright otherwise dismisses
  * a dialog silently).
  *
@@ -204,10 +205,13 @@ exports.downloadHead = downloadHead;
 function recordBrowserDialogs(page, {fallback = 'accept'} = {}) {
     /** @type {string[]} */
     const messages = [];
+    /** @type {string[]} */
+    const types = [];
     /** @type {Array<'accept' | 'dismiss'>} */
     const answers = [];
     const handler = async (/** @type {import('@playwright/test').Dialog} */ dialog) => {
         messages.push(dialog.message());
+        types.push(dialog.type());
         const answer = answers.shift() || fallback;
         if (answer === 'accept') {
             await dialog.accept().catch(() => {});
@@ -218,6 +222,7 @@ function recordBrowserDialogs(page, {fallback = 'accept'} = {}) {
     page.on('dialog', handler);
     return {
         messages,
+        types,
         /** Queue the answer to the next dialog. */
         answerNext(/** @type {'accept' | 'dismiss'} */ answer) {
             answers.push(answer);

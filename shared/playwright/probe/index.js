@@ -1172,18 +1172,26 @@ function sql(app, query) {
  * an error, exception, fatal, warning or a 5xx request line, and the
  * "Plugin … failed to handle the hook …" line that names a plugin whose
  * failure the page swallowed, answering 200 with its part left out).
+ * `since(mark, {only})` also drops the lines of other agents' requests on
+ * the same fleet: a line that carries a request address is kept only when
+ * it matches `only` (a string such as the script's context path, or a
+ * RegExp); a line with no address (a PHP error's text) is always kept.
  *
  * @param {object} app the bag from withApp
  * @param {{match?: RegExp}} [options]
- * @returns {{file: string, mark: () => number, since: (from?: number) => string[]}}
+ * @returns {{file: string, mark: () => number, since: (from?: number, opts?: {only?: string|RegExp}) => string[]}}
  */
 function serverLog(app, {match = /error|exception|fatal|warning|failed to handle the hook|\[5\d\d\]/i} = {}) {
     const kind = app.dataset ? `ds${app.dataset}` : 'probe';
     const file = path.join(app.suiteDir, '.server-logs', `server-${app.port}-${kind}.log`);
     const mark = () => (fs.existsSync(file) ? fs.statSync(file).size : 0);
-    const since = (from = 0) =>
+    const addressed = /\/index\.php\/|\$\$\$call\$\$\$|\s(GET|POST|PUT|DELETE)\s\//;
+    const since = (from = 0, {only = null} = {}) =>
         fs.existsSync(file)
-            ? fs.readFileSync(file).subarray(from).toString('utf8').split('\n').filter((line) => line && match.test(line))
+            ? fs.readFileSync(file).subarray(from).toString('utf8').split('\n')
+                .filter((line) => line && match.test(line))
+                .filter((line) => only === null || !addressed.test(line)
+                    || (typeof only === 'string' ? line.includes(only) : only.test(line)))
             : [];
     return {file, mark, since};
 }
@@ -1356,7 +1364,10 @@ async function drainJobs(app, {passes = 6, timeoutMs = 300_000} = {}) {
  * `pkp.currentUser.csrfToken` (sent as `X-Csrf-Token`). The page must be a
  * back-office page of the context that the user may open, idle; on a page
  * that carries neither (the reader side) the call throws. Returns
- * Playwright's APIResponse; it never throws for a status.
+ * Playwright's APIResponse; it never throws for a status. The answer goes
+ * into the run record's `responses` (`via: 'apiAs'`), and a 5xx into its
+ * `crashes`, as the page's own traffic does (a `page.request` call is not
+ * page traffic, so the context's listener never sees it).
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} method GET | POST | PUT | DELETE
@@ -1374,12 +1385,24 @@ async function apiAs(page, method, path, body) {
     if (!base || !csrfToken) {
         throw new Error(`probe: apiAs found no ${base ? 'CSRF token' : 'context API address'} on ${page.url()} — open a back-office page of the context as the user first`);
     }
-    return page.request.fetch(`${base.replace(/\/$/, '')}/${String(path).replace(/^\//, '')}`, {
+    const url = `${base.replace(/\/$/, '')}/${String(path).replace(/^\//, '')}`;
+    const response = await page.request.fetch(url, {
         method,
         headers: {'X-Csrf-Token': csrfToken},
         ...(body === undefined ? {} : {data: body}),
         failOnStatusCode: false,
     });
+    const record = currentRecord();
+    if (record) {
+        const status = response.status();
+        const entry = {at: new Date().toISOString(), method, url, status, size: null, via: 'apiAs'};
+        record.responses.push(entry);
+        if (status >= 500 && record.crashes.length < CONSOLE_CAP) {
+            const env = KNOWN_ENVIRONMENT.find((k) => k.url.test(url));
+            record.crashes.push({at: entry.at, kind: 'server', status, method, url, via: 'apiAs', ...(env ? {known: env.known} : {})});
+        }
+    }
+    return response;
 }
 
 // ---------------------------------------------------------------------------
