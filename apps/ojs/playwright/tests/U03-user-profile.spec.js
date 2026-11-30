@@ -27,7 +27,8 @@
  * reads are scoped by the throwaway recipient (PRINCIPLES A8) and every
  * silence claim is bounded by a message the test itself triggers. A
  * refused image upload raises a browser alert (Rule 9a), so S7 records
- * every dialog before its uploads; S3 answers the unsaved-changes question
+ * every dialog before its uploads, and S4 its third browser's "Login
+ * required." alert before the tab press; S3 answers the unsaved-changes question
  * itself; S9 answers the delete question. S9's "application" is a request
  * the test sends itself, as the spec's scenario names it (fn-s): a
  * cookie-less `GET {context}/api/v1/submissions` with the key as a bearer
@@ -54,6 +55,7 @@ const {UserMenu, LoginAsDialog} = require('../pages/LoginSessionsPages.js');
 const {StartSubmissionPage, SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {getPassword, getEmail} = require('../../../../shared/playwright/data/users.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
+const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 
 const JOURNAL = 'publicknowledge';
 const REQUIRED = 'This field is required.';
@@ -67,6 +69,7 @@ const PASSWORD_SAME_AS_OLD = 'Your new password is the same as your old password
 const PASSWORD_TOO_SHORT = 'The password must be at least 6 characters.';
 const ERRORS_HEADING = 'Errors occurred processing this form';
 const LOGIN_ERROR = 'Invalid username/email or password. Please try again.';
+const LOGIN_REQUIRED = 'Login required.';
 const CHANGE_EMAIL_SUBJECT = 'Confirm account contact email change request';
 const OTHER_JOURNALS = 'Register with other journals';
 const HIDE_OTHER_JOURNALS = 'Hide other journals';
@@ -683,7 +686,10 @@ test.describe('user profile', () => {
         // goes first: it rehashes the seeded password, which would end a
         // session opened before it; seed-facts); the second, with "Keep me
         // logged in" left ticked as the Login page shows it, and the third,
-        // with the box unticked, parked on the profile's Contact tab.
+        // with the box unticked, parked on the profile's Contact tab. The
+        // third opens "Identity" first and then presses "Contact", so its
+        // Identity panel holds what it last showed there (the account's
+        // names), the content the tab press below is read against.
         const first = await freshLogin(browser, baseURL, tag, username);
         const second = await freshLogin(browser, baseURL, tag, username);
         const third = await freshLogin(browser, baseURL, tag, username, getPassword(username), false);
@@ -691,7 +697,13 @@ test.describe('user profile', () => {
             const otherProfile = new ProfilePage(second.page, tag);
             await otherProfile.goto('contact');
             const thirdProfile = new ProfilePage(third.page, tag);
-            await thirdProfile.goto('contact');
+            await thirdProfile.goto('identity');
+            await expect(thirdProfile.givenName()).toHaveValue('Dee');
+            // Marks the Identity form drawn here, so the read after the tab
+            // press tells it from a freshly drawn one.
+            await thirdProfile.form('identity').evaluate((form) => form.setAttribute('data-u03-drawn', 'before-save'));
+            await thirdProfile.open('contact');
+            await thirdProfile.expectSelectedTab('contact');
 
             const profile = new ProfilePage(first.page, tag);
             await profile.goto('contact');
@@ -713,12 +725,45 @@ test.describe('user profile', () => {
             await expect(otherProfile.familyName()).toHaveValue('Probe');
             await expect(otherProfile.usernameText()).toContainText(username);
 
-            // The third browser, signed in with the box unticked: a full
-            // reload lands on the Login page; the save signed it out (Rule
-            // 6a). Only reloaded, never tab-pressed: the alert a press there
-            // raises is a Planned guard in the spec (Left out). The
-            // second browser's open profile above is the control that the
-            // account itself still opens it.
+            // The third browser, signed in with the box unticked, a tab
+            // press: "Identity" raises the browser alert "Login required."
+            // (the guard of the retired A26, whose alert read a raw key);
+            // after OK the tab is marked open on what it last showed there,
+            // the account's names in the form drawn before the save (its
+            // mark), and no fresh Identity form was drawn (Rule 6a). The
+            // recorder is armed before the press and the read is bounded by
+            // the tab's own answer; the second browser's Identity press
+            // above, which drew the form as the account, is the control.
+            const thirdDialogs = recordBrowserDialogs(third.page);
+            try {
+                const identityAnswer = third.page.waitForResponse((response) => /\/profile-tab\/identity/.test(response.url()), {
+                    timeout: 30_000,
+                });
+                await thirdProfile.tabLink('identity').click();
+                const answer = await identityAnswer;
+                expect(answer.status()).toBe(200);
+                await expect.poll(() => thirdDialogs.messages.length, {message: 'the tab press raised a dialog'}).toBe(1);
+                expect(thirdDialogs.types).toEqual(['alert']);
+                expect(thirdDialogs.messages).toEqual([LOGIN_REQUIRED]);
+                await thirdProfile.expectSelectedTab('identity');
+                await expect(thirdProfile.tabEntry('contact')).toHaveAttribute('aria-selected', 'false');
+                await expect(thirdProfile.panel()).toHaveCount(1);
+                await expect(thirdProfile.panel().locator('form#identityForm')).toBeVisible();
+                await expect(thirdProfile.givenName()).toHaveValue('Dee');
+                await expect(thirdProfile.familyName()).toHaveValue('Probe');
+                await expect(thirdProfile.form('identity')).toHaveCount(1);
+                await expect(thirdProfile.form('identity')).toHaveAttribute('data-u03-drawn', 'before-save');
+                await expect(thirdProfile.form('contact')).toBeHidden();
+                // Still the one alert once the reads above have settled.
+                expect(thirdDialogs.messages).toEqual([LOGIN_REQUIRED]);
+            } finally {
+                thirdDialogs.stop();
+            }
+
+            // The third browser, a reload: a full reload lands on the Login
+            // page; the save signed it out (Rule 6a). The second browser's
+            // open profile above is the control that the account itself
+            // still opens it.
             const thirdLogin = new LoginPage(third.page);
             await third.page.reload();
             await thirdLogin.expectForm();

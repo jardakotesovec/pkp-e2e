@@ -26,7 +26,8 @@
  * read (S6). Mailpit reads are scoped by the throwaway recipient
  * (PRINCIPLES A8) and every silence claim is bounded by a message the test
  * itself triggers. A refused image upload raises a browser alert (Rule
- * 9a), so S7 records every dialog before its uploads; S3 answers the
+ * 9a), so S7 records every dialog before its uploads; S4's third browser
+ * records its "Login required." alert before its tab press; S3 answers the
  * unsaved-changes question itself; S9 answers the delete question. S5
  * holds its French "Signature" box's start with an init script in its own
  * browser context (fn-s) and waits for that box's editor to start, never
@@ -50,6 +51,7 @@ const {
     logoutAs,
 } = require('../pages/LoginSessionsPages.js');
 const wizard = require('../pages/SubmissionWizardPages.js');
+const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {getPassword, getEmail} = require('../../../../shared/playwright/data/users.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
@@ -65,6 +67,7 @@ const PASSWORD_SAME_AS_OLD = 'Your new password is the same as your old password
 const PASSWORD_TOO_SHORT = 'The password must be at least 6 characters.';
 const ERRORS_HEADING = 'Errors occurred processing this form';
 const LOGIN_ERROR = 'Invalid username/email or password. Please try again.';
+const LOGIN_REQUIRED = 'Login required.';
 const CHANGE_EMAIL_SUBJECT = 'Confirm account contact email change request';
 const OTHER_PRESSES = 'Register with other presses';
 const HIDE_OTHER_PRESSES = 'Hide other presses';
@@ -702,10 +705,34 @@ test.describe('user profile', () => {
             await expect(otherProfile.familyName()).toHaveValue('Probe');
             await expect(otherProfile.usernameText()).toContainText(username);
 
-            // The third browser, signed in with the box unticked: a full
-            // reload (never a tab press, whose alert is a Planned guard) lands on
-            // the Login page; the save signed this browser out (Rule 6a).
-            // The second browser's open profile above is the control.
+            // The third browser, signed in with the box unticked, a tab
+            // press: "Identity" raises the alert "Login required." (its type
+            // and message recorded, answered OK); after OK "Identity" is
+            // marked open, showing what it last showed there, which is
+            // nothing, since this browser never opened it: no form in its
+            // panel, and Contact's form, still loaded, is hidden (Rule 6a).
+            // The second browser's "Identity" above, which opened with the
+            // names, is the control; the alert bounds the reads.
+            const thirdDialogs = recordBrowserDialogs(third.page);
+            try {
+                await thirdProfile.tabLink('identity').click();
+                await expect.poll(() => thirdDialogs.messages.length, {timeout: 30_000}).toBe(1);
+                expect(thirdDialogs.types).toEqual(['alert']);
+                expect(thirdDialogs.messages).toEqual([LOGIN_REQUIRED]);
+                await thirdProfile.expectSelectedTab('identity');
+                await expect(thirdProfile.tabEntry('contact')).toHaveAttribute('aria-selected', 'false');
+                const identityPanel = third.page.locator(`[id="${await thirdProfile.tabEntry('identity').getAttribute('aria-controls')}"]`);
+                await expect(identityPanel).toBeEmpty();
+                await expect(thirdProfile.form('identity')).toHaveCount(0);
+                await expect(thirdProfile.form('contact')).toHaveCount(1);
+                await expect(thirdProfile.form('contact')).toBeHidden();
+            } finally {
+                thirdDialogs.stop();
+            }
+
+            // The third browser, a reload: a full reload lands on the Login
+            // page; the save signed this browser out (Rule 6a). The second
+            // browser's open profile above is the control.
             await third.page.reload();
             await expect(third.page).toHaveURL(/\/login/);
             await expect(third.page.locator('form#login')).toBeVisible();

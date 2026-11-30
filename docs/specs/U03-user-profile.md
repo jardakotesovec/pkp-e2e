@@ -240,12 +240,13 @@ types and what the boxes do belong to
      We have already sent you an email with directions on how to validate the
      changed email." with a "Cancel" button, and the "Email address" box is
      read-only. The
-     save ends the account's other signed-in sessions. Another browser
-     that signed in with "Keep me logged in" ticked, as the Login page
-     offers it, is signed straight back in: its next tab press or page
-     load opens as the account. One that signed in with the box unticked
-     is signed out: a tab press on a Profile page still open there opens
-     nothing but the alert "Login required.", and its next page load shows the Login page.
+     save ends the account's other sessions. Another browser signed in
+     with "Keep me logged in" ticked, the Login page's default, is signed
+     straight back in: its next tab press or page load opens as the
+     account. One signed in with the box unticked is signed out: a tab
+     press on a Profile page still open there raises the alert "Login
+     required.", then marks the tab open on what it last showed; its next
+     page load shows the Login page.
    - 6b. **The email.** One message, subject "Confirm account contact email
      change request", is sent to the account's **current** address, not the
      new one ⚠ [A8](#a8); a later request goes to whichever address is
@@ -753,10 +754,13 @@ tooling recipe are in the footnote. <sup>s</sup>
      it, press "Identity": the tab opens with the account's names; the
      save ended this browser's session and it was signed straight back in
      (Rule 6a).
-   - **The third browser**: in the third browser, signed in as the same
-     account with "Keep me logged in" unticked on the Login page, load the
-     page afresh (a full reload, not a tab press): it lands on the Login
-     page; the save signed this browser out (Rule 6a).
+   - **The third browser, a tab press**: in the third browser, signed in
+     with "Keep me logged in" unticked, press "Identity": the alert
+     "Login required." appears; after OK "Identity" is marked open,
+     showing what it last showed there (Rule 6a).
+   - **The third browser, a reload**: in the same browser, load the page
+     afresh (a full reload, not a tab press): it lands on the Login page;
+     the save signed this browser out (Rule 6a).
    - **The mailbox**: the mailbox of the account's old address now holds a
      message "Confirm account contact email change request", from the
      account holder's own name, naming the new address; the new address
@@ -1094,10 +1098,6 @@ tooling recipe are in the footnote. <sup>s</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - after an email-change save, a tab press on the Profile page still
-    open in another browser signed in with "Keep me logged in" unticked,
-    answered by the alert "Login required." (Rules 6a and 10b): the guard for A26, retired by
-    pkp/pkp-lib#13862 [report 2026-11-25]
   - text typed into "Signature" alone, then another tab pressed, asking
     "The data on this form has changed. Do you wish to continue without
     saving?", "Cancel" keeping the text ([A19](#a19); Rule 2c): the
@@ -2549,9 +2549,9 @@ signed out in scenario 5 (its Login page continues to the Contact tab after
 the sign-in; the sign-in uses the username). Scenario 4's second context
 signs in on the Login page with "Keep me logged in" ticked as shown, and
 its third with the box unticked (`LoginPage.signInRemembered`); the third
-is only reloaded, never tab-pressed: the alert a press there raises
-("Login required.") is a **Planned**
-guard (Left out), A26 having retired. Scenario 5's control is
+presses "Identity" once, a dialog handler recording the alert's type
+(`alert`) and message ("Login required.", the retired A26's fix, f-a26)
+and accepting it, and is then reloaded. Scenario 5's control is
 `count()` of the old address's inbox = 3 after the third message is found.
 Scenario 5's context is seeded like scenario 2's
 (`context.supportedLocales` and `context.supportedFormLocales` both
