@@ -1684,6 +1684,7 @@ Left out of the scenarios above, by reason:
     "Radio buttons" question saved with no "Response Options", "Editor
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
+  - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1817,7 +1818,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A55](#a55) | On a review with answers saved on a review form, both PDF entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-23 — re-verified |
 | [A57](#a57) | A drop-down question the reviewer left blank reads as its first option in Review Details and the XML exports | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A58](#a58) | On a review form with a choice question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | — |
-| [A60](#a60) | {OJS} An older request no screen sends fails on a recommendation the journal does not have, after logging it as set | 🐞 | low · crash: server | — |
+| [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A6](#a6) | Declined and cancelled rows are silently hidden from assistant-level participants, so the same table shows different reviewers per role | 🐞 | medium | user request (claude), 2026-11-25 — regression report |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
@@ -2542,20 +2543,30 @@ and the save keeps it already, so only the window disagrees.
 Basis: probe, 2026-11-27. <sup>[f-a59](#fn-a59)</sup>
 
 <a id="a60"></a>
-**A60 — {OJS} An older request no screen sends fails on a recommendation the journal does not have, after logging it as set** · 🐞 · low · crash: server.
-The app still answers `…/reviewer-grid/review-read`, which the
-Reviewers table sent from its old "Read Review" window to record a
-review's recommendation on the reviewer's behalf. No window sends it
-since the Review Details windows replaced that one; the footnote gives
-it, sent by hand, with its values. Sent by a Journal Manager on a
-submitted review with a recommendation number the journal does not
-have, it fails on the server and nothing is stored: the row and Review
-Details read as before. The submission's activity log still gains a
-row saying the editor set the recommendation on the reviewer's behalf.
-Sent with something other than a number, it fails the same way, with
-no row. A press's version ignores the value and marks the review
-complete.
-Basis: probe, 2026-11-27. <sup>[f-a60](#fn-a60)</sup>
+**A60 — {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server** · 🐞 · low · crash: server.
+An editor's request sets a reviewer's recommendation to a number the
+journal does not have, and the server answers with an error (HTTP 500).
+Before it fails, the submission's Activity Log has already recorded
+that the editor set the recommendation on the reviewer's behalf.
+Nothing is stored, so the log reports a change that never happened.
+
+A value that is not a number behaves differently on each version:
+
+- On `main` it fails on the server too, and adds no log row.
+- On 3.5 it does not fail. It erases the review's recommendation, marks
+  the review complete, and adds the same log row, which names no
+  recommendation.
+- On 3.4 and 3.3 (read in the code) it fails on the server after
+  writing the log row, as an unknown number does, and erases nothing.
+
+This is the request the Reviewers table's "Read Review" window posts
+on 3.5 and older, where the window lists only valid recommendations.
+On `main` that window is gone and no screen posts the request, but the
+app still answers it. So an editor meets this only with a request
+built by hand. A press handles the same request without a
+recommendation and only marks the review complete.
+
+Basis: probe, 2026-11-30. <sup>[f-a60](#fn-a60)</sup>
 
 ### OMP
 
@@ -4890,6 +4901,7 @@ was ignored, and the op marked the review considered: the row read
 "Complete" with "Thank Reviewer" and "Revert Decision", Review Details
 "Review Completed: …", one `log.review.reviewConfirmed` event. Kept
 script as f-a58 (`PARTS=legacy`).
+Issue report: [docs/issues/U27-A60-unknown-recommendation-logged-then-server-error.md](../issues/U27-A60-unknown-recommendation-logged-then-server-error.md).
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only
