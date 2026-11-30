@@ -612,10 +612,17 @@ Mac a plugin is only read.
   ("Plugin installed", a settings save), which the page's next
   `fetchNotification` hands out once and a later DOM read misses.
 - **A plugin's row in Settings › Website › "Plugins"**: the grid's id
-  carries a random suffix, so find the row by the plugin's lower-cased
-  class name (`tr[id$="-row-<class>"]`); its "Settings" and "Delete"
-  links sit in a separate control row (`tr[id$="-<class>-control-row"]`),
-  shown only after the row's `a.show_extras` is clicked. Take the
+  carries a random suffix, so find the row by the plugin's name
+  (`getName()`, mostly the lower-cased class name, though
+  `Dc11MetadataPlugin` keeps its case): `tr[id$="-row-<class>"]`, e.g.
+  `…-settingsplugingrid-category-themes-row-<class>`; its "Settings"
+  and "Delete" links sit in a separate control row
+  (`tr[id$="-row-<class>-control-row"]`), shown only after the row's
+  `a.show_extras` is clicked. The tab's grids load after the "Plugins"
+  tab is clicked (`getByRole('tab', {name: 'Plugins', exact: true})`),
+  not from a `#plugins` hash; the gallery's rows are
+  `tr[id*="plugingallery"]`, and the hidden Installed Plugins rows match
+  a bare text filter first, so add `:visible`. Take the
   settings link as `a[href*="verb=settings"]`: a text match on "Settings"
   finds the row's `hide_extras` toggle first. The settings window is a
   `[role=dialog]`.
@@ -628,7 +635,7 @@ node bin/plugin-sandbox.js up pg-<PR>
 node bin/plugin-sandbox.js snapshot pg-<PR> <label>  # file hashes, row counts, the watched tables
 node bin/plugin-sandbox.js diff pg-<PR> <from> <to>
 node bin/plugin-sandbox.js logs pg-<PR>               # DNS, requests, PHP errors, kept in the sandbox user's home
-node bin/plugin-sandbox.js show pg-<PR> <file>        # php-error.log, requests.log (an uncaught exception's 500 lands here only), dns.log, db.log, upgrade.log
+node bin/plugin-sandbox.js show pg-<PR> <file>        # php-error.log, requests.log, dns.log, db.log, upgrade.log
 node bin/plugin-sandbox.js egress pg-<PR>             # drops, allowances and names since the stage
 node bin/plugin-sandbox.js down pg-<PR>               # logs, removes the pod, withdraws every allowance, stops the user's processes
 node bin/plugin-sandbox.js purge pg-<PR>              # after the report
@@ -646,11 +653,7 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
   dataset's one-journal site Administration shows no site Plugins page
   (`AdminHandler::siteSettingsAvailability`): the site grid is fetched at
   `index/$$$call$$$/grid/admin/plugins/admin-plugin-grid/fetch-grid`, and
-  a plugin's "Delete" is offered to `admin` only. A theme's upgrade
-  leaves the replaced version's compiled stylesheet in
-  `cache/<context>-stylesheet-<hash>.css` (core clears it only on its
-  own triggers, U62), so a theme's "after" shots follow Administration ›
-  "Delete Template Cache", a button that asks through a native `confirm()`.
+  a plugin's "Delete" is offered to `admin` only.
 - **Allowing a host** opens it for a few hours (`--hours`, default 4):
   its public addresses go into the rule, its name into the pod's
   `/etc/hosts`, and the call into the log. `down` withdraws every
@@ -831,10 +834,6 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
   a SIGTERM to the runner (a stopped background task, a timeout) exit
   through the same teardown. Only a SIGKILLed run leaves them serving,
   until the slot's release ("Slots"); a run in the meantime adopts them.
-  CI's servers keep a PHP file they have compiled for up to 2 s (OPcache
-  revalidation); the VM's run without it, so a test that rewrites a PHP
-  file under a running server (a plugin's new version) reads the change
-  in a bounded retry, or it passes here and reads the old code on CI.
 - **Worker count**: `PLAYWRIGHT_WORKERS`, or auto-detect when unset. The
   auto-detect uses the performance-core count where the OS exposes it (Apple
   Silicon sysctl, Intel hybrid sysfs), otherwise every CPU core, with a
