@@ -92,9 +92,9 @@ the journal has none. The windows opened from it are headed "Create Review
 Form", "Edit" (a form's and an item's edit window alike), "Preview" and
 "Create New Item". A refused save leaves the window open: an empty "Title"
 or an unchosen "Item type" shows "This field is required." under the box,
-while an empty "Item" with a type chosen shows the notice "A question is
-required for the form item. (English)" and nothing under the box:
-<sup>f</sup>
+while an empty "Item" with a type chosen shows the page notice "A
+question is required for the form item. (English)" at the top of the
+page, outside the window, and nothing under the box: <sup>f</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -105,7 +105,7 @@ required for the form item. (English)" and nothing under the box:
 | Same window: box "Reviewers required to complete item" | no | Off by default. On, the reviewer cannot submit the review with the item unanswered (Rule 15) |
 | Same window: box "Included in message to author" | no | On by default. Off, the item and its answer are left out of what the author gets to read (Rule 15) |
 | Same window: "Item type" | yes | A list: "Choose item type" (preselected, the empty choice), "Single word text box", "Single line text box", "Extended text box", "Checkboxes (you can choose one or more)", "Radio buttons (you can only choose one)", "Drop-down box". Saved with "Choose item type" still selected, the window is refused |
-| Same window: "Response Options" list with an "Add Item" link (no column heading) | for the three choice types | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed; they are kept when the item is saved with a choice type and dropped when it is saved with a text type ⚠ [A5](#a5) (Rule 14) |
+| Same window: "Response Options" list with an "Add Item" link (no column heading) | no | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed. Saved with a choice type, the item keeps its rows, except rows added before a save refused for an empty "Item": the next save stores none of them ⚠ [A17](#a17). Saved with a text type, the rows are dropped ⚠ [A5](#a5). A choice type saved with no row at all is accepted [A16](#a16) (Rule 14) |
 
 **"Reviewer Recommendations" tab {OJS}.** A table titled "Reviewer
 Recommendations" with the button "Add Recommendation", the columns
@@ -331,25 +331,38 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     between that mark and the answer control, and the controls can be
     typed into, though nothing is sent). Saving on "Review Form" closes
     the window and shows the page notice "Your changes have been saved.",
-    with the list behind updated. Row "Preview" opens the same window
-    headed "Preview" on "Preview Form"; on a form in use the two other
-    tabs are greyed out and pressing them does nothing (Rule 12).
+    with the list behind updated. A "Title" changed on "Review Form" and
+    not saved, left by pressing "Form Items" or the window's "Close",
+    raises the browser's question "The data on this form has changed. Do
+    you wish to continue without saving?"; going on drops the change, and
+    the form reopens with the saved title. Row "Preview" opens the same
+    window headed "Preview" on "Preview Form"; on a form in use the two
+    other tabs are greyed out and pressing them does nothing (Rule 12).
     <sup>f</sup>
 
 <a id="items"></a>
 14. **Items.** "Form Items" lists the items in order under the column
-    "Item" with "Create New Item" above ("Order" joins it once items are
-    listed) and "No Items" while empty. Each row offers "Edit" (the item
-    window again, headed "Edit") and "Delete" (which asks "Confirm delete of a published form item..."
-    before removing). The item window is Fields; a saved item closes the
-    window with the notice "Your changes have been saved." and lands at
-    the bottom, and "Order" reorders items as Rule 12d does forms. The
-    three choice types keep the "Response Options" rows as the choices the
-    reviewer sees. Of the text types, "Single word text box" and "Single
-    line text box" both show the same one-line box and "Extended text box"
-    a several-line box. Saving an item that has "Response Options" with a
-    text type drops the options without the warning the app carries for
-    it ⚠ [A5](#a5). <sup>f</sup>
+    "Item" with "Create New Item" above ("Order" joins it once the list
+    has two items) and "No Items" while empty. Each row offers "Edit" (the
+    item window again, headed "Edit") and "Delete", which asks "Confirm
+    delete of a published form item..." in a "Confirm" window; "OK"
+    removes the item with no notice. The item window is Fields; a saved
+    item closes the window with the notice "Your changes have been saved."
+    and lands at the bottom, and "Order" reorders items as Rule 12d does
+    forms. An item window left by "Cancel" or "Close" after typing in it
+    or changing "Item type" raises the same browser question as the form's
+    window (Rule 13), and going on drops what was typed. The three choice
+    types keep the "Response Options" rows as the choices the reviewer
+    sees. A "Drop-down box", "Radio buttons" or "Checkboxes" item saved
+    with no row is accepted: "Save" closes the window with "Your changes
+    have been saved.", nothing warns, and the item reopens with "No Items"
+    under "Response Options"; the reviewer then has nothing to pick
+    ⚠ [A16](#a16). Of the text types, in the preview and on the wizard's
+    step 3, "Single word text box" shows a short one-line box, about a
+    quarter as wide as the full-width one-line box of "Single line text
+    box", and "Extended text box" a box of four lines. Saving an item that has "Response Options" with a text type drops
+    the options without the warning the app carries for it ⚠ [A5](#a5).
+    <sup>f</sup>
 
 15. **What an item does for the reviewer.** The wizard's step 3 shows the
     form's title, description and items instead of its two free-text boxes
@@ -357,7 +370,9 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     complete item" makes the item one the reviewer must answer: "Submit
     Review" and its "Are you sure you want to submit this review?"
     confirmation still run, then step 3 stays with "This field is
-    required." under the item. "Included in message to author" unticked
+    required." under the item. A required choice item saved with no
+    "Response Options" can never be answered, so the review can never be
+    submitted [A16](#a16). "Included in message to author" unticked
     keeps the item and its answer out of everything the author is given: the reviews
     an editor copies into a decision email (*Editorial decision recording*)
     and the author's own reading of an open review
@@ -430,10 +445,11 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
   box is on; the assignment's "Reminder" date; an activity-log row "An
   automatic reminder email was sent to {reviewer} regarding their review
   assignment"; the email is also logged on the submission. <sup>i</sup>
-- **Review form actions** (create, save, copy, activate, deactivate, delete,
-  and every item action): the page notice "Your changes have been saved."
-  and the list redrawn; ordering's "Done" redraws with no notice; nothing
-  is emailed. Deleting a form is silent towards assignments: it is offered
+- **Review form actions** (create, save, copy, activate, deactivate and
+  delete a form; create and save an item): the page notice "Your changes
+  have been saved." and the list redrawn; deleting an item and ordering's
+  "Done" redraw with no notice; nothing is emailed. Deleting a form is
+  silent towards assignments: it is offered
   only when none carries it. <sup>f</sup>
 - **Recommendation actions** {OJS}: the table redraws with no notice;
   nothing is emailed. Deactivating an entry hides it from reviewers who
@@ -886,6 +902,12 @@ Left out of the scenarios above, by reason:
     request carries deactivated, then "OK" in the reviewer row's "Edit"
     window with nothing changed: the window lists the carried form selected,
     and the request and the reviewer's step 3 keep it. [report 2026-10-04]
+  - an item's "Delete" › "OK" removing the row with no page notice
+    (Rule 14; Side effects) [incidental 2026-11-30]
+  - a changed, unsaved form "Title" left by "Form Items", and an item
+    window with typed text left by "Cancel", asking "The data on this form
+    has changed. Do you wish to continue without saving?", the change
+    dropped on going on (Rules 13, 14) [incidental 2026-11-30]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -914,7 +936,9 @@ Left out of the scenarios above, by reason:
     notice (Rule 13): the notice scenario 6 reads on the create
   - the "Single word text box", "Checkboxes (you can choose one or more)"
     and "Drop-down box" item types (Rule 14): scenario 6's radio buttons
-    keep "Response Options" and its text boxes show a box the same way
+    keep "Response Options" as the other two choice types do, and the
+    single-word box differs from scenario 6's single-line box only in
+    width
   - "Edit Recommendation" on an unused entry, prefilled, and the six
     starting entries editing and deleting alike {OJS} (Rule 18): the
     "Delete" scenario 10 presses on an unused custom entry
@@ -948,6 +972,10 @@ Left out of the scenarios above, by reason:
   - A15 (a table left open while a reviewer submits with an entry still
     offering that entry's "Edit" and "Delete", both refused, one with a
     raw "##api.406.notAcceptable##"; Rule 18)
+  - A16 (a choice item saved with no "Response Options", unanswerable on
+    step 3 and, required, blocking "Submit Review"; Rules 14, 15)
+  - A17 ("Response Options" rows added before a save refused for an empty
+    "Item" not stored by the next save; Fields "Review Forms")
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -999,6 +1027,8 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A11](#a11) | A recommendation title abandoned in "Edit Recommendation" stays on the row and is stored by the next "Save" | 🐞 | medium | — |
 | [A12](#a12) | On "Reviewer Recommendations", a screen reader announces the "Activate" tick boxes and the status dropdown without a name | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A15](#a15) | A Journal Manager editing or deleting a reviewer recommendation a reviewer has just used gets an error that does not say why | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A16](#a16) | A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted | 🐞 | user-visible | — |
+| [A17](#a17) | "Response Options" rows added before a save refused for an empty "Item" are lost: the next save says "Your changes have been saved." and stores none | 🐞 | user-visible | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1205,6 +1235,42 @@ unexpected error has occurred. Please reload the page and try again."
 reads only "##api.406.notAcceptable##". Neither tells the manager that
 the entry is now in use.
 Basis: probe, 2026-11-16. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted** · 🐞 · user-visible.
+A Journal Manager can save a "Drop-down box", "Radio buttons" or
+"Checkboxes" question with no "Response Options": the window says "Your
+changes have been saved." and nothing warns. On the wizard's step 3 the
+reviewer sees the question with an empty drop-down (one blank entry) or
+with no radio button or tick box at all. Not required, the question
+cannot be answered and the review submits without it; the reviews an
+editor copies into a decision email then list the drop-down question
+with no answer and leave the other two out. Required ("Reviewers
+required to complete item"), it can never be answered: "Submit Review"
+asks "Are you sure you want to submit this review?", then step 3 stays.
+A drop-down question shows "This field is required." under it; a radio
+or checkboxes question shows no mark under any question, only the box
+"Errors occurred processing this form" with "Please fill in required
+fields." (on a press a raw text code in its place,
+[→ reviewer's review OMP3](U28-reviewers-review.md#omp3)). The review
+stays unsubmitted. A form in use cannot be edited, so the way round is a
+copy with the options added (Rule 12b). Downloading such a review as XML
+fails as well
+([→ reviewer assignment & management A58](U27-reviewer-assignment-and-management.md#a58)).
+Basis: probe, 2026-11-30. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — "Response Options" rows added before a save refused for an empty "Item" are lost: the next save says "Your changes have been saved." and stores none** · 🐞 · user-visible.
+In the item window, a Journal Manager picks a choice type, adds
+"Response Options" rows and presses "Save" before typing the "Item". The
+save is refused with "A question is required for the form item.
+(English)", and the rows stay listed. Once the question is typed, "Save"
+closes the window with "Your changes have been saved.", but the item
+reopens with "No Items" under "Response Options": every row has to be
+added again, and until then reviewers get the question with nothing to
+pick ([A16](#a16)). Rows added before any type is chosen, with no
+refused save in between, are kept.
+Basis: probe, 2026-11-30. <sup>f-a17</sup>
 
 ### OMP
 
@@ -1546,8 +1612,10 @@ submissions in review with an accepted and a declined reviewer where the
 counts were read): the empty list and the empty items list both read the
 generic "No Items" (`grid.noItems`), never the locale's own empty strings;
 the windows are headed "Create Review Form", "Edit" (form and item alike),
-"Preview", "Create New Item"; every save and every confirmed action showed the page notice "Your
-changes have been saved." (`common.changesSaved`) and the form window
+"Preview", "Create New Item"; every save and every confirmed action
+showed the page notice "Your changes have been saved."
+(`common.changesSaved`), an item's "Delete" › "OK" excepted (see the
+2026-11-30 probe below), and the form window
 closed on its own save; the confirmations are page windows headed
 "Confirm" with "OK" / "Cancel"; a copy kept the title verbatim and the
 items in the source's current order; ordering's "Done" showed no notice;
@@ -1565,20 +1633,20 @@ the list only with active forms). The listbuilder's "Add Item" is a plain
 link never disabled, the `select` carries no `onchange`, so
 `togglePossibleResponses()` and its `alert()` never run (finding A5); no
 column header row is rendered. In the preview, "Single word text box" and
-"Single line text box" are both `<input type="text">`; the required mark
+"Single line text box" are both `<input type="text">`, the single-word
+one rendered `size=$fbvStyles.size.SMALL` by `reviewFormResponse.tpl`
+(the drop-down `MEDIUM`); the required mark
 is `<span class="req">*</span>` after the question and the description a
 paragraph before the control. Live-probed 2026-09-06 (Fields "Review
 Forms", Rules 12, 14, 15, 16; OJS and OMP): "Order" is present but hidden
 on the empty and the one-row forms list and on the empty items list, and
-appears with the second form (an items list with exactly one item was not
-observed); the empty "Title" and the unchosen "Item type" are refused in
-the browser with "This field is required." (`form.required`), so
-`titleRequired` and `elementTypeRequired` are never reached through the
-screen, while an empty "Item" with a type chosen reaches the server's
-`questionRequired` notice "A question is required for the form item.
-(English)" with nothing under the box (whether that notice is the page bar
-or sits inside the window was not settled: it was gone four seconds
-later); a completed review's "Edit" window had no "Review Form" list with
+appears with the second form; the empty "Title" and the unchosen "Item
+type" are refused in the browser with "This field is required."
+(`form.required`), so `titleRequired` and `elementTypeRequired` are never
+reached through the screen, while an empty "Item" with a type chosen
+reaches the server's `questionRequired` notice "A question is required for
+the form item. (English)" with nothing under the box; a completed
+review's "Edit" window had no "Review Form" list with
 an active form present, while a review in progress had the list with its
 own form selected; the required item let "Submit Review" and its "Are you
 sure you want to submit this review?" confirmation run, then step 3 stayed
@@ -1588,7 +1656,23 @@ with "This field is required." under the item; with French ticked under
 "French" editor, hidden until the English box was focused, the toolbar's
 globe icon revealing nothing, and a reviewer reading the wizard in French
 saw the French item text with the untranslated title, description, items
-and options in English.
+and options in English. Live-probed 2026-11-30 (Fields "Review Forms",
+Rules 13–16, findings A16 and A17; OJS and OMP, two runs each on scratch
+contexts with a throwaway manager, reviewers, author and editor; OPS as
+the no-"Review"-tab control): the `questionRequired` notice is the page
+notice (`.pkpNotification`) outside the window, the window staying open;
+"Order" over "Form Items" is hidden with one item, shows with the second
+and hides again when a delete leaves one; an item's "Delete" › "OK"
+removed the row with no notice within five seconds; the single-word box
+measured 212 px against the single-line box's 848 on step 3 (266 against
+1062 in the preview) and the extended box is `rows=4`; a changed
+unsaved form "Title" left by "Form Items" or "Close", and an item window
+left by "Cancel" or "Close" with typed text or a changed type, raised the
+`confirm()` "The data on this form has changed. Do you wish to continue
+without saving?", accepted in every run (the title reopened as saved; the
+other answer was not tried); a saved radio switched to "Drop-down box" and
+then "Checkboxes" kept its rows; no response of 500 or more, page error
+or console error in any run.
 
 <a id="fn-g"></a>
 **g** — OJS only. `ojs pages/management/SettingsHandler::
@@ -2030,7 +2114,9 @@ execute()` stores `possibleResponses = null` for a text type. Live-probed
 selected added a row; a saved radio item with "Yes" / "No" switched to
 "Extended text box" and saved showed "Your changes have been saved." and,
 reopened, "No Items" under "Response Options"; `page.on('dialog')` recorded
-nothing. Since: the elided warning was wired when the listbuilder was
+nothing. Re-probed 2026-11-30 on both apps, two runs each: the same, also
+after a reload, and switched back to a choice type the list stayed "No
+Items". Since: the elided warning was wired when the listbuilder was
 written; the age of the missing binding was not traced.
 Issue report: [pkp-e2e#910](https://github.com/jardakotesovec/pkp-e2e/issues/910) ([docs/issues/U29-A5-review-form-item-text-type-drops-options.md](../issues/U29-A5-review-form-item-text-type-drops-options.md)).
 
@@ -2233,6 +2319,47 @@ before and after; after a reload both tabs showed the stored title with
 no menu. No response of 500 or more and no page error in any run. Kept
 script `shared/playwright/checks/U29/I33/i33.js` (phase `race`).
 Issue report: [pkp-e2e#1103](https://github.com/jardakotesovec/pkp-e2e/issues/1103) ([docs/issues/U29-A15-recommendation-in-use-edit-delete-unexplained.md](../issues/U29-A15-recommendation-in-use-edit-delete-unexplained.md)).
+
+<a id="fn-f-a16"></a>
+**f-a16** — Footnote f: `ReviewFormElementForm` checks only `question`
+(`questionRequired`) and `elementType`; nothing checks `possibleResponses`
+for the multiple-response types, so `execute()` saves a choice element with
+no options. On step 3, `reviewFormResponse.tpl` renders a `select` with only
+its empty `defaultLabel` entry, and a radio `fieldset` or checkbox list with
+no inputs; a required drop-down carries the browser's `required`, so
+"Submit Review" posts nothing, while a required radio or checkbox element
+passes the browser and fails `PKPReviewerReviewStep3Form`'s
+`FormValidatorCustom` (`reviewer.submission.reviewFormResponse.form.responseRequired`)
+on the server, which answers 200 with the form redrawn and its
+notification box. Live-probed 2026-11-30 on OJS and OMP, two runs each
+(scratch contexts, throwaway manager, reviewers, author and editor):
+three choice items with no options, saved without a dialog and reopened
+"No Items", also after a reload, no `possibleResponses` row stored; a
+reviewer on the form with none required submitted (step 4, also after a
+reload, `date_completed` set), the editor's "Review Details" listed the
+drop-down question with "-" and the other two with nothing, and the
+"Decline Submission" letter's copied reviews held the drop-down question
+only; with all three required, "Submit Review" › "OK" twice sent no
+request and the review stayed "not completed"; a form with a required
+radio and a required checkboxes item alone posted, got the refusal and
+stayed at step 3, not completed. The decision was left by "Cancel" ›
+"Cancel Decision". No response of 500 or more, page error or console error
+in any run. Kept script `shared/playwright/checks/U29/I30A/i30a.js`
+(parts `forms`, `review`, `editor`, `qradio`).
+
+<a id="fn-f-a17"></a>
+**f-a17** — Footnote f: the "Response Options" listbuilder sends its rows
+with the item form's save; after the server's `questionRequired` refusal
+the rows were still listed but the next, accepted save stored none
+(`ReviewFormElementForm::execute()` unpacks the listbuilder's posted
+rows; why the second post carries none was not traced). Live-probed
+2026-11-30 on OJS and OMP, two runs each: a radio item with two rows
+added after choosing the type, refused for an empty "Item", then saved
+with the question, closed with "Your changes have been saved." and
+reopened "No Items", no `possibleResponses` row stored; the control, a
+row added before any type was chosen and saved in one go, was kept. No
+response of 500 or more and no page error. Kept script
+`shared/playwright/checks/U29/I30A/i30a.js` (part `isolate`).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
