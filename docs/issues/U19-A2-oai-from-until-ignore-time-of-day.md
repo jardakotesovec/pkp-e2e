@@ -9,9 +9,11 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: none (code; the list query compares the date and the time)
 - **Introduced** `pkp/pkp-lib#9183` (OJS) · [2d57223e2c](https://github.com/pkp/ojs/commit/2d57223e2c6849f10e364953aea04e58422e5390) · 2023-07-24, and `pkp/pkp-lib#10155` (OMP, OPS, OJS's deleted records) · [29b1d354b8](https://github.com/pkp/omp/commit/29b1d354b881d0190c1aa14518c16b0c5958dc99), [3332ac5a08](https://github.com/pkp/ops/commit/3332ac5a08aa14660a21fd7205af77450ee3a881), [087e57a125](https://github.com/pkp/ojs/commit/087e57a1254ff3b77347ec0408d179450df40b6e) · 2024-07-03 · Alec Smecher (asmecher)
-- **Upstream** `pkp/pkp-lib#13161` (open), covering this fault as the
-  third of its three points; its other two (the toolkit's schema
-  address, the Dublin Core validation) are other faults
+- **Upstream** `pkp/pkp-lib#13903` (open), the team's copy of this
+  issue (2026-11-27), which also carries U19 OPS1 and A20. Earlier:
+  `pkp/pkp-lib#13161` (open), covering this fault as the third of its
+  three points; its other two (the toolkit's schema address, the Dublin
+  Core validation) are other faults
 - **Tracked in** spec U19 [A2](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U19-oai-pmh.md#a2)
 - **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

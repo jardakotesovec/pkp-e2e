@@ -10,7 +10,8 @@
   - 3.4: OPS (code)
   - 3.3: none (code; the list query names the right column)
 - **Introduced** `pkp/ops#162` for `pkp/pkp-lib#6963` · [5df1969511](https://github.com/pkp/ops/commit/5df1969511a3003f7a47a1a8979811261a7dc619) · 2021-06-11 · Alec Smecher (asmecher)
-- **Upstream** none found (2026-10-01)
+- **Upstream** `pkp/pkp-lib#13903` (open), the team's copy of this
+  issue (2026-11-27), which also carries U19 A2 and A20
 - **Tracked in** spec U19 [OPS1](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U19-oai-pmh.md#ops1)
 - **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

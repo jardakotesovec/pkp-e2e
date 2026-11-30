@@ -9,7 +9,8 @@
   - 3.4: OJS, OPS (code)
   - 3.3: none (code; the query there applies the dates to every deleted record)
 - **Introduced** `pkp/ojs#3134` and `pkp/ops#162` for `pkp/pkp-lib#6963` · [1c4b19b9c8](https://github.com/pkp/ojs/commit/1c4b19b9c8780ec2238b42fa78202763ea5f0793) (OJS), [5df1969511](https://github.com/pkp/ops/commit/5df1969511a3003f7a47a1a8979811261a7dc619) (OPS) · 2021-05-21, 2021-06-11 · Alec Smecher (asmecher)
-- **Upstream** none found (2026-10-01)
+- **Upstream** `pkp/pkp-lib#13903` (open), the team's copy of this
+  issue (2026-11-27), which also carries U19 A2 and OPS1
 - **Tracked in** spec U19 [A20](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U19-oai-pmh.md#a20)
 - **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
