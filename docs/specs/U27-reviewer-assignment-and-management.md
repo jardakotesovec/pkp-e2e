@@ -4866,7 +4866,7 @@ possible responses, null when none were saved, and passes them to
 `array_key_exists()` in its radio/drop-down branch, an uncaught
 TypeError. Kept script `shared/playwright/checks/U27/I27I/i27i.js`
 (`PARTS=forms`).
-Issue report: [docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md](../issues/U27-A58-review-form-choice-no-options-xml-error-window.md).
+Issue report: [pkp-e2e#1117](https://github.com/jardakotesovec/pkp-e2e/issues/1117) ([docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md](../issues/U27-A58-review-form-choice-no-options-xml-error-window.md)).
 
 <a id="fn-a59"></a>
 **f-a59** — Live-probed 2026-11-27 (Rule 14b; the runs of f-a58, OJS,

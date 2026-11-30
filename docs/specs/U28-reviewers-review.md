@@ -2917,7 +2917,7 @@ choice then submitted; 99999 at "Save for Later", no notice or toast,
 the recommendation stored empty, "Choose One" after a reload, and the
 typed text found saved (read after one run); "abc" at "Save for Later",
 "Your changes have been saved." and the recommendation stored empty.
-Issue report: [docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md).
+Issue report: [pkp-e2e#1119](https://github.com/jardakotesovec/pkp-e2e/issues/1119) ([docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md)).
 
 <a id="fn-a20"></a>
 **f-a20** — The step-3 validator of footnote i does not check the
@@ -2997,7 +2997,7 @@ enabled, that tab reading "Review Submitted" / "Thank you for completing
 the review of this submission. …", the assignment stored at step 4 with
 no completion date; a plain "Submit Review" then completed it. 99999 at
 "Save for Later": no notice, nothing stored. Three 500s per run.
-Issue report: [docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md).
+Issue report: [pkp-e2e#1119](https://github.com/jardakotesovec/pkp-e2e/issues/1119) ([docs/issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md](../issues/U28-A19-OMP5-review-recommendation-not-offered-server-error.md)).
 
 <a id="fn-ops1"></a>
 **f-ops1** — The `reviewAssignments` op and the sidebar's

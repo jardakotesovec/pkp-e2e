@@ -1991,7 +1991,7 @@ Every scratch journal was removed afterwards. `acronym` is not in the
 schema's `required` list (note d); live-probed 2026-10-30, the three
 apps: an add with `acronym` `{"en": ""}` and the other required fields
 empty was refused with errors on those fields and none on `acronym`.
-Issue report: [docs/issues/U59-A12-api-journal-add-without-required-fields.md](../issues/U59-A12-api-journal-add-without-required-fields.md).
+Issue report: [pkp-e2e#1118](https://github.com/jardakotesovec/pkp-e2e/issues/1118) ([docs/issues/U59-A12-api-journal-add-without-required-fields.md](../issues/U59-A12-api-journal-add-without-required-fields.md)).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — `PKPContextService::validate()` adds
