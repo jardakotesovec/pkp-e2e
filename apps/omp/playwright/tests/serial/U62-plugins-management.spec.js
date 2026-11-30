@@ -904,10 +904,19 @@ test.describe('plugins management', () => {
         const recorded = recordedVersions(testPlugin.product);
         expect(recorded.filter((v) => v.endsWith('current=1')), `versions rows ${JSON.stringify(recorded)}`).toEqual(['1.0.2.0 current=1']);
         expect(hasTable(files102.table), 'the 1.0.2.0 table after the tool').toBe(true);
-        await website.reload();
-        await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST, {timeout: T});
-        await expect(list.row(testPlugin.id)).toContainText(DESCRIPTION('1.0.2.0'));
-        await expect(list.row(testPlugin.id)).not.toContainText(DESCRIPTION('1.0.1.0'));
+        // The reload, repeated until the worker server compiles the new
+        // files: a server with OPcache on (CI's `php -S` workers) rechecks a
+        // PHP file at most every 2 s (`opcache.revalidate_freq`), so a reload
+        // sent within that window of the swap still runs the 1.0.1.0 class
+        // (CI run 46367831140 on OJS; the OPS copy's fix 18dd5d45). The exact
+        // text is the claim and its negative at once: 1.0.2.0's description,
+        // not 1.0.1.0's.
+        await expect(async () => {
+            await website.reload();
+            await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
+            await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
+            await expect(list.rowDescription(testPlugin.id)).toHaveText(DESCRIPTION('1.0.2.0'), {timeout: 1_000});
+        }).toPass({intervals: [1_000, 2_000], timeout: T});
 
         // "Delete", "Cancel": the window, nothing sent, the row stays (Rule 21).
         let confirm = await list.openDelete(testPlugin.id);

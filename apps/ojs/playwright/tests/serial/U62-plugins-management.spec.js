@@ -928,10 +928,17 @@ test.describe('plugins management', () => {
         expect(cli.status, `installPluginVersion.php: ${cli.error || ''}\n${cli.stdout}\n${cli.stderr}`).toBe(0);
         expect(currentVersions(testPlugin.product), 'the recorded version after the tool').toEqual(['1.0.2.0']);
         expect(hasTable(test102.table), 'the table after the tool').toBe(true);
-        await website.reload();
-        await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible({timeout: T});
-        await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
-        await expect(list.rowDescription(testPlugin.id)).toHaveText('A scratch plugin of the U62 tests, version 1.0.2.0.');
+        // The reload, repeated until the worker server compiles the new
+        // files: a server with OPcache on (CI's `php -S` workers) rechecks a
+        // PHP file at most every 2 s (`opcache.revalidate_freq`), so a reload
+        // sent within that window of the swap still runs the 1.0.1.0 class
+        // (CI run 46367831140, ojs; the OPS copy's fix 18dd5d45).
+        await expect(async () => {
+            await website.reload();
+            await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
+            await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
+            await expect(list.rowDescription(testPlugin.id)).toHaveText('A scratch plugin of the U62 tests, version 1.0.2.0.', {timeout: 1_000});
+        }).toPass({intervals: [1_000, 2_000], timeout: T});
 
         // "Delete", "Cancel": the window, nothing sent, the row stays (Rule 21).
         let confirm = await list.openDelete(testPlugin.id);
