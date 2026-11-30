@@ -370,17 +370,16 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
     <sup>k</sup>
 15. **What readers see.** On a published item's landing page:
     - a **"License"** block appears when the item has a License URL or
-      the journal has License Terms. With a Creative Commons license it
-      shows "Copyright (c) {year} {holder}" (when a holder is set) and
-      the Creative Commons badge with its sentence "This work is licensed
-      under a Creative Commons … License." The badge is an image the
-      page loads from Creative Commons' own website at every view. A
-      reader who cannot reach that website sees the browser's
-      broken-image icon with the text "Creative Commons License" in its
-      place, and the sentence and its link still show ⚠ [A24](#a24).
-      With any other License URL it
-      shows a link to that address labelled with the copyright statement
-      (or "License" when no holder is set). The journal's License Terms
+      the journal has License Terms. With a Creative Commons license (one
+      of the six 4.0 licenses the License setting offers, or the same six
+      in version 3.0) it shows "Copyright (c) {year} {holder}" (when a
+      holder is set) and the Creative Commons badge with its sentence
+      "This work is licensed under a Creative Commons … License." The
+      badge is loaded from Creative Commons' website at every view and
+      shows as a broken image where that website cannot be reached
+      ⚠ [A24](#a24). With any other License URL, another Creative Commons
+      license included, it shows a link to that address labelled with the
+      copyright statement (or "License" when no holder is set). The journal's License Terms
       text follows in either case. With terms but no License URL, the
       block is the heading and the terms alone. On a press the copyright
       statement is a separate line above the block, shown whenever year
@@ -1311,14 +1310,13 @@ Basis: probe, 2026-11-27. <sup>f-a23</sup>
 
 <a id="a24"></a>
 **A24 — The license badge is loaded from a third-party website** · ❓ · minor.
-On a published item with a Creative Commons license (any of the 4.0
-and 3.0 licenses the apps recognise), the badge in the "License" block
-(Rule 15) is an image the reader's browser fetches from Creative
-Commons' website, which passes the request on to a second website,
-each time the page is viewed. On a reachable network the badge shows.
-A reader whose network cannot reach that website sees the browser's
-broken-image icon with the text "Creative Commons License" in the
-badge's place; the sentence and its link still show.
+On a published item whose "License" block shows the Creative Commons
+badge (Rule 15), the badge is an image the reader's browser fetches
+from Creative Commons' website, which passes the request on to a
+second website, each time the page is viewed. On a reachable network
+the badge shows. A reader whose browser cannot reach outside websites
+sees the browser's broken-image icon with the text "Creative Commons
+License" in the badge's place; the sentence and its link still show.
 Question: should the apps carry the badge images themselves instead of
 loading them from Creative Commons? Lean: yes. The page contacts a third
 party at every view, and an offline or filtered install shows a broken
