@@ -37,6 +37,13 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
   it as `=main`; until then `ore` carries the bug (asked of the
   developer in the thread 2026-11-17).
 
+- U08 A4 (the site's Navigation window opens nothing): retired on
+  `main` by the housekeeping session of 2026-11-30 (pkp/pkp-lib#13649,
+  pkp/ui-library#1032; pkp-e2e#629 closed). The `ore` port merged on
+  2026-11-28 (pkp/pkp-lib#13777, pkp/ui-library#1054, pkp/ojs#6061):
+  when the read reaches it, walk it on the ore line and retire
+  `lines/ore/`'s A4 the same way.
+
 ## Read log
 
 - **2026-11-27 (daily session, VM s1) — ojs `ore` `3ef13cb7fb`, pkp-lib `ore` `663955ef34`, ui-library `ore` `1358f5e2`: no commits since the baselines (`fetch-apps --update` with `PKP_E2E_LINE=ore`, `origin/ore` fetched in the submodules). Baselines stay.**

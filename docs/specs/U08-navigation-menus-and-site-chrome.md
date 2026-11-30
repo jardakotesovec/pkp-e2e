@@ -36,7 +36,7 @@ account.
 | Action | Who may, and when |
 |--------|--------------------|
 | **Open Settings › Website › "Setup" › "Navigation" and add, edit or delete the journal's menus and items** (Rules 1, 3–14) | • whoever opens the Settings pages; nobody else: every other role has no "Settings" in the side menu and gets the access-denied page at the Settings address <sup>b</sup><br>• a manager-level role without "Permit changes to Settings" is refused the tab, yet can still add, rename and rearrange the journal's menus through the requests the menu window sends ⚠ [A26](#a26) |
-| **Add, edit or delete the site's menus and items** (Administration › "Site Settings" › "Site Setup" › "Navigation", Rule 1b) | • the Site Administrator, except while the site hosts exactly one journal: the side tab is then not offered<br>• there, the menus can be removed and the items added, edited and removed, but "Add Menu" and a menu's "Edit" open no window, so a site menu cannot be added or edited (Rule 1b, [A4](#a4)) <sup>c</sup> |
+| **Add, edit or delete the site's menus and items** (Administration › "Site Settings" › "Site Setup" › "Navigation", Rule 1b) | • the Site Administrator, except while the site hosts exactly one journal: the side tab is then not offered<br>• there, menus and items are added and removed as on a journal, and a menu's "Edit" opens its window (Rule 1b) <sup>c</sup> |
 | **See the public header, the footer, breadcrumbs, page links and skip links** (Rules 15–24) | • any visitor, signed in or not, on any public page of a journal or of the site but the bare "404 Not Found" (Rule 26b); a journal closed to signed-out visitors sends them to Login first ([Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rule 22) <sup>d</sup> |
 | **Use the public user menu** (Rules 18–19) | • signed out: "Login", and "Register" while the journal accepts registrations<br>• signed in: the username, "Dashboard", "View Profile", "Logout"<br>• "Administration": the Site Administrator only<br>• where "Dashboard" leads depends on the role, Rule 19; a Section Editor is sent to the Profile page [A2](#a2) <sup>e</sup> |
 | **See and follow the "Edit" shortcut on a public page** (Rule 25) | • a signed-in user holding a manager-level role in that journal<br>• nobody else, a Site Administrator without a manager-level role in the journal included <sup>f</sup> |
@@ -145,10 +145,18 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
      with its first scratch journal). A site with no journal offers it
      too (not seen on the test installs: each always hosts the seeded
      journal). <sup>c</sup>
-     - There, "Add Menu", a menu's title and its "Edit" dim the page and
-       open no window; nothing on the page can be pressed until it is
-       reloaded. A site menu can be removed, but not added or edited
-       ⚠ [A4](#a4). <sup>td9</sup>
+     - There, "Add Menu" opens the window headed "Add Menu", as on a
+       journal (Fields): "Title" (required), "Active Theme Navigation
+       Areas" with "None", "primary" and "user", "Assigned Menu Items"
+       reading "No items assigned to this menu. Drag items from
+       Unassigned Menu Items.", "Unassigned Menu Items" listing the
+       site's items, then "Cancel" and "Save". "Save" with a title
+       closes the window, shows "Navigation menu was successfully
+       added" and lists the new menu. A site menu's "Edit" opens the
+       window headed "Edit" with its title filled in and its items
+       under "Assigned Menu Items"; for the installed "User Navigation
+       Menu", which holds every site item, "Unassigned Menu Items" reads
+       "All items have been assigned.". <sup>td9</sup>
      - The item window works as on a journal. It offers the journal's
        types, including those the site has no page for ⚠ [A14](#a14).
 2. **What a new journal has.** Two menus and the items below (eighteen
@@ -1264,7 +1272,7 @@ are in the footnote. <sup>y</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the site's Navigation tab: "Add Menu" and a site menu's "Edit" open the menu window with the site theme's areas ("None", "primary", "user"), and a new site menu saves (Rule 1b; the guard [A4](#a4)'s issue report proposes) [report 2026-10-03]
+  - the site's Navigation tab: "Add Menu" opens the menu window with the areas "None", "primary" and "user", a titled site menu saves with "Navigation menu was successfully added" and joins the table, and "User Navigation Menu"'s "Edit" opens with its title and items (Rule 1b; the guard of the retired [A4](#a4)) [report 2026-11-30]
   - the access-denied page a signed-in user gets: its heading, the breadcrumb's last step and the browser tab name the page (Rule 26a; the guard [A3](#a3)'s issue report proposes) [report 2026-10-03]
   - a Section Editor's "Dashboard" under the username on the public pages opens the Dashboard, with their task count (Rule 19a; the guard [A2](#a2)'s issue report proposes, shared with Notifications center & email preferences A3) [report 2026-10-03]
   - the eye notices of "Privacy Statement", "Contact" and "About" and the "About" type's description, on a journal, a press and a preprint server: each names the Settings place where the screens put it (Rules 7a–7b; the guard [A6](#a6) and [A13](#a13)'s issue report proposes) [report 2026-10-03]
@@ -1298,11 +1306,11 @@ Left out of the scenarios above, by reason:
   - "Administration" pressed on a journal with one interface language after the site's pages opened in French, opening in French too (Rule 18a)
   - the initials menu read with the interface in French, every entry in French (Rule 28; scenario 2 reads it in English)
   - the notice area while an editorial page is left (Rule 31)
+  - the site's only menu removed with "OK": the same removal as a journal's (Rules 1b, 9; scenario 6), and "Add Menu" gives the site a menu back
   - the Editor and the Production Editor on the Navigation tab: the same tab and the same offer as the Journal Manager in scenarios 3 to 7 (Actors row 1)
 - **Register carries it**:
   - A2 (a Section Editor's "Dashboard" opening the Profile page; Rule 19a)
   - A3 (the access-denied page's empty heading and last trail step; Rule 26a)
-  - A4 (a site menu that cannot be added or edited; Rule 1b)
   - A5 (the "About" notice's condition never applied; item types table)
   - A6 (the "Privacy Statement" and "Contact" notices naming the wrong tab; item types table)
   - A7 ("Open Menu" in English in every language; Rule 15b)
@@ -1322,7 +1330,6 @@ Left out of the scenarios above, by reason:
   - OPS2 ("Posting Mode" not kept, so "Archives" stays {OPS}; Settings bullet 2)
   - OPS4 ("No server in context!" on a settings address opened at the site's level {OPS}; Rule 26c)
 - **No seed**:
-  - the site's only menu removed with "OK" (Rule 1b): no screen can give the site a menu back (A4), so the test install would stay without one
   - a site with no journal offering the site's "Navigation" tab (Rule 1b; Actors row 2): every test install hosts the seeded journal
   - "Series" and "Category" items {OMP}: no key seeds a series or category on a scratch press (item types table)
   - the principal contact's "Name" and "Mailing Address" both empty: the "Contact" tab refuses an empty "Name" (Settings bullet 3)
@@ -1355,7 +1362,6 @@ an entry notes otherwise; the team settles them on spec review.
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | A Section or Guest Editor's "Dashboard" on the journal's public pages opens the Profile page, with no task count | 🐞 | low | issues (claude), 2026-10-29 — re-verified |
 | [A3](#a3) | The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A4](#a4) | Site Settings › "Navigation": "Add Menu" and a menu's "Edit" open nothing and leave the page dimmed | 🐞 | medium · crash: script | issues (claude), 2026-10-03 — re-verified |
 | [A6](#a6) | The "Privacy Statement" and "Contact" notices send the manager to the wrong Settings tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A7](#a7) | In a narrow window the public header's menu button is named "Open Menu" in every language | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In the menu item window, a chosen type's description replaces the "Navigation Menu Type" heading and stays after "Choose a type..." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1418,25 +1424,6 @@ Most pages that refuse a signed-in user send them here: a settings or
 administration address opened by a role without access, an old
 bookmark, a link a colleague sent, a role that has since been removed.
 Basis: probe, 2026-10-03. <sup>f-a3</sup>
-
-<a id="a4"></a>
-**A4 — Site Settings › "Navigation": "Add Menu" and a menu's "Edit" open nothing and leave the page dimmed** · 🐞 · medium · crash: script.
-On Administration › "Site Settings" › "Site Setup" › "Navigation", the
-page's own script fails when the Site Administrator presses "Add Menu",
-a menu's title or its "Edit". They expect the menu window that opens on a
-journal's Navigation tab. Instead the page dims, no window opens, and
-nothing on the page can be pressed until it is reloaded. A journal's own
-Navigation tab works; the fault is the site's alone.
-
-A site menu can still be removed, and the site's items added, edited and
-removed. But no site menu can be added or renamed, given an area, or
-have items put in, taken out or reordered, so the site's pages keep the
-menus the installation placed. A site menu removed by mistake cannot be
-put back on any screen.
-
-The tab is hidden while the site hosts exactly one journal (press,
-server).
-Since: 2026-01-22 · Basis: probe, 2026-10-03. <sup>f-a4</sup>
 
 <a id="a5"></a>
 **A5 — The "About" notice describes a condition that never applies** · ❓ · minor.
@@ -1760,6 +1747,9 @@ Basis: probe, 2026-10-03. <sup>f-ops4</sup>
 
 <a id="a1"></a>
 **A1 — Screen readers announced the "i" (help) icon as a raw code** · ✅ · retired. Fixed upstream (`pkp/ui-library#1046`, for `pkp/pkp-lib#12719`).
+
+<a id="a4"></a>
+**A4 — Site Settings › "Navigation": "Add Menu" and a menu's "Edit" opened nothing** · ✅ · retired. Fixed upstream (`pkp/pkp-lib#13649` and `pkp/ui-library#1032`, for `pkp/pkp-lib#13648`; on `ore`, `pkp/pkp-lib#13777`, `pkp/ui-library#1054` and `pkp/ojs#6061`).
 
 <a id="a11"></a>
 **A11 — The item window refuses most saves without saying why** · ✅ · retired. Overturned: not a bug.
@@ -2440,22 +2430,41 @@ none. `DefaultThemePlugin::init()`: `addMenuArea(['primary', 'user'])`.
 Each app's `templates/frontend/components/primaryNavMenu.tpl` (a
 hand-written fallback list) is included by no template in any checkout,
 so an empty area shows nothing. `PKPNavigationMenuService::getNavigationAreas()`
-returns the active theme's areas when a context is given and `[]`
-otherwise, so a site menu's area list would hold "None" alone; the site's
-window does not open (A4), so that list was not seen.
+returns `ThemePlugin::getActive()?->getMenuAreas()`, the active theme's
+areas on the site's pages too (pkp-lib#13649, `fb33ebb1b7`, 2026-11-28;
+before it, `[]` without a context). Walked 2026-11-30 (td9): the site's
+menu window offered "None", "primary" and "user".
 `NavigationMenuDAO::updateObject()` forgets the menu's cached tree and
 its old and new area caches before the tree is saved.
 
 <a id="fn-td9"></a>
-**td9** — Live-probed 2026-09-23 (Rule 1b; A4, A14; all three apps): as
+**td9** — Live-probed 2026-09-23 (Rule 1b; A14; all three apps): as
 the Site Administrator with scratch journals present, on Administration
-› "Site Settings" › "Site Setup" › "Navigation", "Add Menu", the title
-of "User Navigation Menu" and its "Edit" each dimmed the page, opened no
-window and logged a page script error; the page took no press until
-reloaded, Escape included. "Remove" was offered on the menu. The site's
-"Add item" opened and listed the types A14 names; the site item "Login"
-renamed showed its new title on the next signed-out load of the site's
-home page.
+› "Site Settings" › "Site Setup" › "Navigation", "Remove" was offered on
+the menu. The site's "Add item" opened and listed the types A14 names;
+the site item "Login" renamed showed its new title on the next
+signed-out load of the site's home page. Walked 2026-11-30 (Rule 1b; all
+three apps; `admin` on dataset fleet 3, freshly reset, a scratch journal
+created first; OJS `25efce403b`, OMP `2b48ef97b`, OPS `6358403396`, all
+on pkp-lib `fb33ebb1b7` and ui-library `e005c8fa`; walk
+`shared/playwright/checks/issues/site-menu-window-opens-nothing/walk.js`):
+"Add Menu" opened the dialog "Add Menu" with the "Title" box empty, the
+area list "None" (selected), "primary", "user", the "Assigned Menu
+Items" text quoted in Rule 1b and the seven site items under
+"Unassigned Menu Items"; "Save" with the title "Site menu u08a" closed
+it with "Navigation menu was successfully added" and the table listed
+"Site menu u08a", with no items, below "User Navigation Menu". "User
+Navigation Menu"'s "Edit" opened the dialog "Edit" with the title
+filled, "user" selected, the seven items under "Assigned Menu Items"
+and "All items have been assigned."; no page script error in either.
+Before the fix, the probes of 2026-09-23 and 2026-10-03 saw each of
+those presses, and the menu's title, dim the page with the script error "TypeError:
+Cannot convert undefined or null to object" (ui-library `useForm.js`
+`setLocales()` reading `pkp.context.supportedFormLocales`, absent on the
+site's pages); pkp-lib#13649 gives the site's pages
+`supportedFormLocales` in `PKPTemplateManager` and lets the menu
+service's `getUnassignedItems()` and `getAllMenuItems()` take a null
+context.
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-23 (Rules 9, 11, 13; all three apps): as
@@ -2941,19 +2950,6 @@ at the site's address; the page body's only link was the breadcrumb's
 "Home".
 Issue report: [docs/issues/U08-A3-access-denied-page-no-heading.md](../issues/U08-A3-access-denied-page-no-heading.md), filed as [pkp-e2e#631](https://github.com/jardakotesovec/pkp-e2e/issues/631).
 
-<a id="fn-f-a4"></a>
-**f-a4** — Live-probed 2026-09-23 (td9), all three apps: each opening
-logged the page script error "TypeError: Cannot convert undefined or
-null to object" and left the page's overlay in place. Cause, read: the
-window's form reads `pkp.context.supportedFormLocales` in `setLocales()`
-(ui-library `useForm.js`, `Object.keys`), and the site's pages carry no
-context. The Vue window replaced the legacy `NavigationMenuForm` in
-pkp-lib#12177 (`e0a5aa2b02`, 2026-01-22); the legacy form opened on the
-site. Past the crash, `getNavigationAreas($context)` returns `[]` when
-`$context` is null (note o), so the site window's area list would offer
-`common.none` alone.
-Issue report: [docs/issues/U08-A4-site-menu-window-opens-nothing.md](../issues/U08-A4-site-menu-window-opens-nothing.md), filed as [pkp-e2e#629](https://github.com/jardakotesovec/pkp-e2e/issues/629). The team's copy is `pkp/pkp-lib#13648` (2026-10-29).
-
 <a id="fn-f-a5"></a>
 **f-a5** — `getMenuItemTypes()` gives `NMI_TYPE_ABOUT` a
 `conditionalWarning`; `getDisplayStatus()` has no case for it, so the item
@@ -3224,8 +3220,6 @@ Issue report: [docs/issues/U08-OPS4-server-site-level-refusal-wording.md](../iss
   `templates/controllers/grid/navigationMenus/seriesNMIType.tpl`,
   `categoriesNMIType.tpl`;
   `lib/pkp/js/controllers/grid/navigationMenus/form/NavigationMenuItemsFormHandler.js`.
-  Legacy, unused: `lib/pkp/controllers/grid/navigationMenus/form/NavigationMenuForm.php`,
-  `templates/controllers/grid/navigationMenus/form/navigationMenuForm.tpl`.
 - Menu window: ui-library `managers/NavigationMenuManager/NavigationMenuManagerFormModal.vue`,
   `useNavigationMenuManagerForm.js`, `NavigationMenuManagerField.vue`;
   `components/NavigationMenuEditor/NavigationMenuEditor.vue`,
