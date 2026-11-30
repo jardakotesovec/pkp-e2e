@@ -11,10 +11,12 @@
   - 3.4: none (code; answers "404 Not Found")
   - 3.3: none (code; answers "404 Not Found")
 - **Introduced** `pkp/pkp-lib#10072` · [657efbae75](https://github.com/pkp/pkp-lib/commit/657efbae75dba6609aba3fd053171d7640745795) · 2024-06-17 · Alec Smecher (asmecher)
-- **Upstream** none found for this fault (2026-10-01). `pkp/pkp-lib#13107`
-  (closed) met the same server error from OPS galleys' "Save Order"; its
-  fix (`pkp/ui-library#947`) corrected the address that screen sent, not
-  the router
+- **Upstream** `pkp/pkp-lib#13755` (open, no PR yet), the same fault,
+  filed 2026-11-07; on 2026-11-20 a maintainer asked for this report's
+  first alternative (the stop in `PKPComponentRouter::route()`) as the
+  PR. `pkp/pkp-lib#13107` (closed) met the same server error from OPS
+  galleys' "Save Order"; its fix (`pkp/ui-library#947`) corrected the
+  address that screen sent, not the router
 - **Tracked in** spec U09 [A12](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a12)
 - **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
@@ -168,7 +170,9 @@ operation still answers 404.
 - Throw `NotFoundHttpException` in `PKPComponentRouter::route()` when the
   endpoint is `null`, as `PKPPageRouter::route()` does. Equally right,
   but it leaves the base router's guard unreachable for the case it was
-  written for.
+  written for. Tried 2026-11-30 on OJS, main and 3.5: an address naming
+  no component and the disabled plugin's grid answer "404 Not Found"; a
+  real grid still answers, and its missing operation still 404s.
 - Remove the "Static Pages" tab, or reload Settings › Website, when the
   plugin is unticked. That is a product change for one screen, and
   addresses entered by hand or outdated would still fail.
