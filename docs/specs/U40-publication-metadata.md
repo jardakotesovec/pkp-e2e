@@ -373,7 +373,12 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
       the journal has License Terms. With a Creative Commons license it
       shows "Copyright (c) {year} {holder}" (when a holder is set) and
       the Creative Commons badge with its sentence "This work is licensed
-      under a Creative Commons … License." With any other License URL it
+      under a Creative Commons … License." The badge is an image the
+      page loads from Creative Commons' own website at every view. A
+      reader who cannot reach that website sees the browser's
+      broken-image icon with the text "Creative Commons License" in its
+      place, and the sentence and its link still show ⚠ [A24](#a24).
+      With any other License URL it
       shows a link to that address labelled with the copyright statement
       (or "License" when no holder is set). The journal's License Terms
       text follows in either case. With terms but no License URL, the
@@ -1008,6 +1013,8 @@ Left out of the scenarios above, by reason:
     box has finished loading, lost on a slow link; Rule 13b)
   - A23 (a term field emptied before its suggestions show, the list
     opening again under it; Rule 7b)
+  - A24 (the Creative Commons badge loaded from Creative Commons'
+    website, broken where that website cannot be reached; Rule 15)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OPS3 (a preprint server in French: the Author's "posted" banner and
@@ -1044,7 +1051,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-28; A16, A17 and the
-retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27), unreviewed unless an entry notes otherwise;
+retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30), unreviewed unless an entry notes otherwise;
 the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
 and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1070,6 +1077,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A14](#a14) | The language panel's Abstract is required but described as "recommended" | ❓ | minor | — |
 | [A18](#a18) | A Site Administrator whose manager role in the journal was ended finds Title & Abstract, Metadata and Data read-only, while the workflow header still offers publishing and "Change" | ❓ | minor | — |
 | [A20](#a20) | After an override, License URL (and a press's Default Chapter License URL) keeps the sentence naming the default beside the saved address | ❓ | minor | — |
+| [A24](#a24) | The Creative Commons badge on the reader's page is loaded from a third-party website at every view, and shows broken where that website cannot be reached | ❓ | minor | — |
 | [OJS2](#ojs2) | Whether a scheduled article's terms are offered as suggestions: Rule 7b names no scheduled source | ❓ | minor | — |
 | [OMP3](#omp3) | The press's reset-permissions wording is the older text | ❓ | minor | — |
 | [OPS2](#ops2) | A wizard-chosen license shows beside a sentence promising the server's default | ❓ | minor | — |
@@ -1300,6 +1308,22 @@ empty field then adds the highlighted term as a chip ("Remove tidal
 mixing") that nobody typed; it is stored only if Save is pressed.
 Text erased once the suggestions have shown closes the list.
 Basis: probe, 2026-11-27. <sup>f-a23</sup>
+
+<a id="a24"></a>
+**A24 — The license badge is loaded from a third-party website** · ❓ · minor.
+On a published item with a Creative Commons license (any of the 4.0
+and 3.0 licenses the apps recognise), the badge in the "License" block
+(Rule 15) is an image the reader's browser fetches from Creative
+Commons' website, which passes the request on to a second website,
+each time the page is viewed. On a reachable network the badge shows.
+A reader whose network cannot reach that website sees the browser's
+broken-image icon with the text "Creative Commons License" in the
+badge's place; the sentence and its link still show.
+Question: should the apps carry the badge images themselves instead of
+loading them from Creative Commons? Lean: yes. The page contacts a third
+party at every view, and an offline or filtered install shows a broken
+image.
+Basis: probe, 2026-11-30. <sup>f-a24</sup>
 
 ### OJS
 
@@ -2723,6 +2747,30 @@ with its empty-field pass (read, not driven). First seen as OJS
 scenario 2 failing on CI three times with one option left under the
 field after its first "clear the field"; the suites now wait for the
 list to take the answer before they empty the field.
+
+<a id="fn-f-a24"></a>
+**f-a24 — A24 evidence.** The badge markup is the locale string
+`PKPApplication::getCCLicenseBadge()` picks for the License URL (fn-l):
+the twelve `submission.license.cc.{by,by-sa,by-nd,by-nc,by-nc-sa,by-nc-nd}{4,3}.footer`
+strings of lib/pkp `locale/en/submission.po` (six 4.0, six 3.0), each
+an `<a rel="license">` around
+`<img alt="Creative Commons License" src="//i.creativecommons.org/l/<license>/<version>/88x31.png">`
+followed by the sentence, a protocol-relative address that takes the
+page's own scheme. The apps' own `locale/en/` adds none; `stable-3_5_0`
+carries the same strings (code read). `common.ccLicense` (an 80x15 CC
+BY 3.0 badge from the same host) is used by no template, PHP or JS file
+on `main`. Live-probed 2026-11-30 on OJS, OMP and OPS `main`, two runs
+each (a scratch context, Distribution › License saved before each
+publish, the landing page read signed out and as a signed-in Reader):
+CC BY 4.0 sent `GET http://i.creativecommons.org/l/by/4.0/88x31.png`,
+answered 301 to `https://licensebuttons.net/l/by/4.0/88x31.png`, 200;
+CC BY-NC-ND 3.0 the same under `/l/by-nc-nd/3.0/`. With outside hosts
+refused by the script (`net::ERR_INTERNET_DISCONNECTED`, a console
+error naming the address) the `img` had natural width 0 and showed the
+broken-image icon with "Creative Commons License" as the link's text
+(177×20 on OJS and OPS, 196×20 on OMP); the sentence and its link
+stayed. First sighted on a plugin-sandbox drive whose guard refused
+the host.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1 — OJS1 evidence.** The submission's status comes from lib/pkp
