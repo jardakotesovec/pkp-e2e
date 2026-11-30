@@ -9,10 +9,15 @@
   - 3.4: OJS, OPS (code)
   - 3.3: none (code; no DOIs page)
 - **Introduced** `pkp/ui-library#240` for `pkp/pkp-lib#7521` · [c475c5cf76](https://github.com/pkp/ui-library/commit/c475c5cf7627a48cb9279299767f9a6842d858f3) · 2023-02-02 · Erik Hanson (ewhanson)
-- **Upstream** none found (2026-11-23)
+- **Upstream** none found (2026-11-30)
 - **Tracked in** spec U45 [A4](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U45-dois.md#a4)
-- **Checked** 2026-11-23, each branch's tip (the commits in Evidence)
+- **Checked** 2026-11-30, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-11-30: the fix for `pkp/pkp-lib#13860` does not touch the
+"Submitted" state or this fault. It only changes step 8: a failed
+deposit now offers "View Error" with every agency, where the job tool's
+run used to drop the error message.
 
 Update 2026-11-23: `pkp/crossref-ojs#117`, `pkp/crossref-ops#74` and
 `pkp/ojs#5977` (for `pkp/pkp-lib#13591`, on `main` and `stable-3_5_0`)
@@ -128,13 +133,9 @@ This item has been manually registered with a registration agency.
 ```
 
 with no button. Step 8: badge "Error" and the "has not been submitted"
-sentence, as expected. On OJS with Crossref the box offers "Deposit
-DOI(s)" and "View Error"; on OPS with Crossref and on OJS with DataCite
-it offers "Deposit DOI(s)" alone, because the job tool's run keeps no
-error message there, a separate fault
-([U45 A31 report](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U45-A31-job-tool-deposit-error-no-message.md)).
-Step 9 as expected. With DataCite the box is headed "DataCite" and
-reads the same in steps 5 to 7 and 9.
+sentence with "Deposit DOI(s)" and "View Error", as expected. Step 9 as
+expected. With DataCite the box is headed "DataCite" and reads the same
+in steps 5 to 9.
 
 **Jobs at page loads.** With `job_runner = On`, as the dataset ships it,
 and step 8 left out: in steps 6 and 7 the item already reads "Error",
@@ -305,26 +306,55 @@ Small: one component, no data repair, no API change.
   again on the reverted code. The neighbour gives a second published
   item (OJS submission 1, OPS submission 5) a DOI and marks it
   registered without a deposit. DataCite was not walked with the fix
-  in; the component does not distinguish the agencies.
+  in; the component does not distinguish the agencies. The trial ran on
+  2026-11-23 and was not repeated: `pkp/pkp-lib#13860` touches neither
+  the component nor the stored status and agency the fix reads.
+- `pkp/pkp-lib#13860`: each agency plugin adds its own DOI schema
+  properties (the stored failure message among them) through the
+  `Schema::get::doi` hook. That hook was added only inside
+  `_pluginInitialization()`, which does not run when no journal or
+  server is in context, as under the job tool. The fix adds it in
+  `register()` whatever the context: on `main`, `pkp/ojs#6107` for
+  OJS's DataCite plugin (`DatacitePlugin::register()`) and
+  `pkp/crossref-ops#82` for OPS's Crossref plugin
+  (`CrossrefPlugin::register()`); OJS's Crossref plugin already added
+  it there (crossref-ojs `CrossrefPlugin.php` line 82). The stable
+  branches also needed it in OJS's Crossref plugin: on 3.5
+  `pkp/ojs#6106`, `pkp/crossref-ops#81` and `pkp/crossref-ojs#124`
+  ([30315f97c5](https://github.com/pkp/crossref-ojs/commit/30315f97c5e5152a5eece5d1def3555f5f61aaac),
+  merged as 606c1a62aa3c); on 3.4 crossref-ojs
+  [e9dc0915d7](https://github.com/pkp/crossref-ojs/commit/e9dc0915d7f78ede9148333a0f2563a3d52cda64)
+  and its OJS and crossref-ops twins. Read in the checkouts. None of
+  these touches the status or the `registrationAgency` a deposit
+  stores.
 - Walked on PostgreSQL, each install freshly loaded from pkp/datasets
-  [abdb5d17](https://github.com/pkp/datasets/commit/abdb5d172e547779ee2b350a8ef5aa76509956bd)
-  (2026-11-22), each way the queue runs:
-  - main: OJS [1e1d3fc49b](https://github.com/pkp/ojs/commit/1e1d3fc49b69290f0931e81982e4be8a35232cb3)
-    (crossref-ojs 08da83b18960, lib/pkp 3ea73a1a7e), OPS
-    [69d3cf6bad](https://github.com/pkp/ops/commit/69d3cf6badeb6fd9947aeb54ef5c7be4eb64d133)
-    (crossref-ops 0bcf460c288e, lib/pkp 3ea73a1a7e), ui-library
-    [836c01b500](https://github.com/pkp/ui-library/commit/836c01b500360d4e3bd6d17f7cb57ef50e110ca5):
-    as Observed, Crossref on both with the job tool and at page loads,
-    DataCite on OJS with the job tool. The stored DOI was status 2
-    ("Submitted") without a `registrationAgency` in steps 6 and 7, status
-    4 ("Error") after the job, and status 3 without one after step 9.
-  - stable-3_5_0: OJS [7f23f05a93](https://github.com/pkp/ojs/commit/7f23f05a9347ec72a51b6af638aa580550c5c92c)
-    (crossref-ojs 622a14df8d0c), OPS
-    [5a7aec98df](https://github.com/pkp/ops/commit/5a7aec98dfe69febe20006b711b854627bd9b5fb)
-    (crossref-ops e72c479a645c), lib/pkp 9295edd4f0, ui-library
-    [fd00e45f6e](https://github.com/pkp/ui-library/commit/fd00e45f6e1b45b2ae5879f7080d50b967f0e055):
-    as Observed, Crossref on both, with the job tool and at page loads;
-    DataCite not walked. The code has the same test (`DoiListItem.vue`
+  [3e8b70c4](https://github.com/pkp/datasets/commit/3e8b70c4e7cf8cd31a881adcae2324a3fbeb4c6b)
+  (2026-11-29), with the job tool (2026-11-30). "Jobs at page loads"
+  was walked on 2026-11-23 (pkp/datasets abdb5d17; main: OJS
+  1e1d3fc49b, OPS 69d3cf6bad, ui-library 836c01b500; 3.5: OJS
+  7f23f05a93, OPS 5a7aec98df, ui-library fd00e45f6e) and not again: the
+  job runs at the end of the DOIs page's own request, which has its
+  journal or server in context, so `pkp/pkp-lib#13860` does not reach it.
+  The walks of 2026-11-30:
+  - main: OJS [25efce403b](https://github.com/pkp/ojs/commit/25efce403b69e5cc809d14aa43e3401eb57c5931)
+    (crossref-ojs 08da83b18960, lib/pkp fb33ebb1b7), OPS
+    [6358403396](https://github.com/pkp/ops/commit/6358403396fc7d02564bc83251e44e4c977a186f)
+    (crossref-ops f4bd0f177db8, lib/pkp fb33ebb1b7), ui-library
+    [e005c8fa54](https://github.com/pkp/ui-library/commit/e005c8fa5491e5a34529bc67167837f561454f72):
+    as Observed, Crossref on both and DataCite on OJS. The stored DOI was
+    status 2 ("Submitted") without a `registrationAgency` in steps 6 and
+    7, status 4 ("Error") after the job, and status 3 without one after
+    step 9. The `pkp/pkp-lib#13860` change is in (OJS
+    `DatacitePlugin.php` line 71, crossref-ops `CrossrefPlugin.php` line
+    66: the `Schema::get::doi` hook now outside `_pluginInitialization()`).
+  - stable-3_5_0: OJS [398e14dd45](https://github.com/pkp/ojs/commit/398e14dd45e6c2ceaa8d06bf3bc1834904bd8b05)
+    (crossref-ojs 606c1a62aa3c), OPS
+    [699a034124](https://github.com/pkp/ops/commit/699a034124d6f3e2e801405b1a2d0647b217d48d)
+    (crossref-ops 8738fc17ca58), lib/pkp aa38b5c7bc, ui-library
+    [2174c7e22f](https://github.com/pkp/ui-library/commit/2174c7e22ff7e6d80426458fce8c41a6a55fad7b):
+    as Observed, Crossref on both and DataCite on OJS, with the stored
+    statuses as on main; the `pkp/pkp-lib#13860` backport is in. The
+    code has the same test (`DoiListItem.vue`
     line 151, `isDeposited` a computed over "Submitted" and "Registered",
     line 379), the same `markSubmitted()` (`DAO.php` line 176), and the
     `pkp/pkp-lib#13591` backport (`pkp/crossref-ojs#118`,
@@ -334,15 +364,16 @@ Small: one component, no data repair, no API change.
     [ee684b341b](https://github.com/pkp/ui-library/commit/ee684b341bacfcdd330b95073394a1fbf34a1f4f)
     contains c475c5cf76: `DoiListItem.vue` line 139 has the null test
     under `isDeposited` (line 431, both statuses). pkp-lib
-    [1310f00fed](https://github.com/pkp/pkp-lib/commit/1310f00fed01d4dd7adc4f43032acca204c66783)
+    [762235e120](https://github.com/pkp/pkp-lib/commit/762235e120544c5de0bef42d92f2f63c965c121d)
     `classes/doi/DAO.php` line 175 `markSubmitted()` updates the status
     alone. OJS
-    [4b437fd4c3](https://github.com/pkp/ojs/commit/4b437fd4c3ebe685fd8d555d5539e95a29a92607)
+    [86536a32bc](https://github.com/pkp/ojs/commit/86536a32bc7bba7f247f898d6847fc858fcba463)
     (its DataCite plugin) and crossref-ojs
-    [eb026ac182](https://github.com/pkp/crossref-ojs/commit/eb026ac1821395804da3d21332bb110c29d62bb7)
+    [e9dc0915d7](https://github.com/pkp/crossref-ojs/commit/e9dc0915d7f78ede9148333a0f2563a3d52cda64)
     and crossref-ops
-    [459daf7eae](https://github.com/pkp/crossref-ops/commit/459daf7eae2272c97de45a0ee513529082c727c4)
-    have no `pkp/pkp-lib#13591` change: the three plugins catch
+    [ae4db61e9f](https://github.com/pkp/crossref-ops/commit/ae4db61e9f1b318b5dcd7e4aed9644bba7a5c7fb)
+    carry the `pkp/pkp-lib#13860` backport but no
+    `pkp/pkp-lib#13591` change: the three plugins catch
     `RequestException` only, and Guzzle 7.9.2 (pkp-lib's
     `composer.lock`) raises `ConnectException`, a `TransferException`,
     for a refused connection.
@@ -358,13 +389,15 @@ Small: one component, no data repair, no API change.
   merge commit of its own. Its parent showed the "submitted to" sentence with
   the configured agency's name for both statuses, but was never
   released, hence Kind defect.
-- Upstream search (2026-11-23): pkp/pkp-lib, pkp/ojs, pkp/ops and
-  pkp/ui-library, by the symptom's words and by
+- Upstream search (2026-11-23, again 2026-11-30): pkp/pkp-lib, pkp/ojs,
+  pkp/ops and pkp/ui-library, by the symptom's words and by
   `manuallyMarkedRegistered`, `itemRegistrationAgency` and
-  `DoiListItem`; only `pkp/pkp-lib#7521` and its PRs came up, and the
-  open `pkp/pkp-lib#13462`, which asks to tell a deposited DOI from one
-  marked registered by hand on the same page: a wording and status
-  proposal, not this fault.
+  `DoiListItem`; only `pkp/pkp-lib#7521` and its PRs came up, the open
+  `pkp/pkp-lib#13462`, which asks to tell a deposited DOI from one
+  marked registered by hand on the same page (a wording and status
+  proposal, not this fault), and the closed `pkp/pkp-lib#13519`, whose
+  steps quote the sentence on a "Submitted" issue but whose fault and
+  fix are the DataCite issue export.
 - Unverified: the "Issues" tab, an item deposited again after an
   agency's registration, a work with several versions, how long an item
   reads "Submitted" at page loads when the agency does answer (the walks

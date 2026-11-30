@@ -2594,7 +2594,7 @@ an entry notes otherwise; the team settles them on spec review.
 |----|-----------------------------|------|--------|--------|
 | [A2](#a2) | "None" (and every peer review) gets a DOI that is the prefix and a bare "/" | 🐞 | high | issues (claude), 2026-10-12 — re-verified |
 | [A3](#a3) | A DOI refused on the DOIs page gets only "Some DOI(s) could not be updated", never the reason | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A4](#a4) | After "Deposit DOIs", the item's agency box says it "has been manually registered", though nobody marked it | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
+| [A4](#a4) | After "Deposit DOIs", the item's agency box says it "has been manually registered", though nobody marked it | 🐞 | low | issues (claude), 2026-11-30 — re-verified |
 | [A8](#a8) | On the DOIs page, a screen reader announces the "DOI Statuses" button and every row's tick box without a name | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A9](#a9) | A pattern symbol with nothing to fill it stays in the DOI | 🐞 | high | issues (claude), 2026-10-12 — re-verified |
 | [A12](#a12) | On the DOIs page, clearing a "Registration" filter chosen after "Unregistered" leaves only published works listed | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -2701,8 +2701,7 @@ It needs Crossref or DataCite configured, which a press cannot have. It
 hits every deposit of an item until an agency has registered its DOI
 once: the first, and any made again after an "Error". An item deposited
 again after an agency registered it reads the right sentence.
-Basis: probe + walk, 2026-11-23. <sup>f-a4</sup>
-Report: refresh owed — pkp/pkp-lib#13860 (OJS pkp/ojs#6107, OPS `plugins/generic/crossref` `f4bd0f177d` by pkp/ops#1501, merged 2026-11-26) retired [A31](#a31): the report's step 8 says OPS's Crossref and OJS's DataCite boxes offer "Deposit DOI(s)" alone because the job tool's run keeps no message, and links the A31 report, now deleted (pkp-e2e#1107 closed); with the fix both boxes offer "View Error" too; it touches `DatacitePlugin::register()` and the OPS `CrossrefPlugin::register()`, which the report does not name (2026-11-27)
+Basis: probe + walk, 2026-11-30. <sup>f-a4</sup>
 
 <a id="a5"></a>
 **A5 — The Registration tab keeps a new agency even when its fields are refused** · ❓ · minor.
