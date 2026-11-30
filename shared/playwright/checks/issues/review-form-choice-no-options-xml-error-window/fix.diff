@@ -1,0 +1,31 @@
+--- a/lib/pkp/api/v1/reviews/PKPReviewController.php
++++ b/lib/pkp/api/v1/reviews/PKPReviewController.php
+@@ -680,19 +680,22 @@
+                     continue;
+                 }
+                 $elementId = $reviewFormElement->getId();
++                // An item left unanswered has no response, and a choice item saved with no
++                // "Response Options" has no possible responses (null): both read as no answer.
++                $response = $reviewFormResponses[$elementId] ?? null;
++                $possibleResponses = $reviewFormElement->getLocalizedPossibleResponses() ?? [];
+                 if ($reviewFormElement->getElementType() == ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_CHECKBOXES) {
+                     $results = [];
+-                    foreach ($reviewFormResponses[$elementId] as $index) {
+-                        if (isset($reviewFormElement->getLocalizedPossibleResponses()[$index])) {
+-                            $results[] = $reviewFormElement->getLocalizedPossibleResponses()[$index];
++                    foreach ((array) $response as $index) {
++                        if (isset($possibleResponses[$index])) {
++                            $results[] = $possibleResponses[$index];
+                         }
+                     }
+                     $answer = implode(', ', $results);
+                 } elseif (in_array($reviewFormElement->getElementType(), [ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_RADIO_BUTTONS, ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_DROP_DOWN_BOX])) {
+-                    $possibleResponses = $reviewFormElement->getLocalizedPossibleResponses();
+-                    $answer = array_key_exists($reviewFormResponses[$elementId], $possibleResponses) ? $possibleResponses[$reviewFormResponses[$elementId]] : '';
++                    $answer = $response !== null && isset($possibleResponses[$response]) ? $possibleResponses[$response] : '';
+                 } else {
+-                    $answer = $reviewFormResponses[$elementId];
++                    $answer = (string) $response;
+                 }
+                 $customMetaObject = $xml->createElement('custom-meta');
+                 $nameTag = $xml->createElement('meta-name');

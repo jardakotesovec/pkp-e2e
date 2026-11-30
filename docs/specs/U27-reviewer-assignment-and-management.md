@@ -1817,7 +1817,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A54](#a54) | From the second date window opened on a page, screen readers cannot reach the date calendar | 🐞 | medium | issues (claude), 2026-11-19 — re-verified |
 | [A55](#a55) | On a review with answers saved on a review form, both PDF entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-23 — re-verified |
 | [A57](#a57) | A drop-down question the reviewer left blank reads as its first option in Review Details and the XML exports | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
-| [A58](#a58) | On a review form with a choice question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | — |
+| [A58](#a58) | On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A6](#a6) | Declined and cancelled rows are silently hidden from assistant-level participants, so the same table shows different reviewers per role | 🐞 | medium | user request (claude), 2026-11-25 — regression report |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
@@ -2503,25 +2503,31 @@ ticked, so any drop-down question left optional is affected.
 Basis: probe, 2026-11-27. <sup>[f-a57](#fn-a57)</sup>
 
 <a id="a58"></a>
-**A58 — On a review form with a choice question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file** · 🐞 · medium · crash: server.
+**A58 — On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file** · 🐞 · medium · crash: server.
 The app fails on the server when anyone downloads, as XML, a review
 made on a form that has a "Drop-down box" or "Radio buttons" question
 saved with no "Response Options". The form editor saves such a
-question with no warning
-([→ form items](U29-review-setup-and-review-forms.md#items)), the
-reviewer meets it on step 3 with an empty drop-down or with no radio
-button at all, and the review submits. In the review's "Review
-Details" window, "Download Review Form" › "Editor Form Shows All Review
-Sections (XML)" and "Author-Only Sections Displayed (XML)" each open an
-"Error" window holding a programming error message, with "OK", and no
-file arrives, every time. "OK" returns to Review Details.
+question with no warning, the reviewer meets it on step 3 with an
+empty drop-down or with no radio button at all, and the review
+submits. In the review's "Review Details" window, "Download Review
+Form" › "Editor Form Shows All Review Sections (XML)" and "Author-Only
+Sections Displayed (XML)" each open an "Error" window holding a
+programming error message, and no file arrives, every time.
 
-The PDFs are no way round when the question is a drop-down, which
-fails them as [A55](#a55); with a radio question as the form's only
-one, they download laid out as a free-form review's ([A56](#a56)). A
-choice question that has options, left blank, does not stop the XML
-download.
-Basis: probe, 2026-11-27. <sup>[f-a58](#fn-a58)</sup>
+The two PDF entries of the same menu are no full way round. A form
+whose questions are all radio buttons or checkboxes, left unanswered,
+gives a PDF laid out as a review written without a form, with no
+question in it. Any other form has a stored answer, because a text or
+drop-down question always stores one: on 3.5 its PDFs then download
+with the questions and answers, and on `main` they fail too, through a
+separate fault of the PDF template.
+
+A "Checkboxes" question saved with no options does not stop the XML
+download, and neither does a question that has options and that the
+reviewer left unanswered.
+The form editor's save is described in Review setup & review forms ([→ form items](U29-review-setup-and-review-forms.md#items)).
+
+Basis: probe, 2026-11-30. <sup>[f-a58](#fn-a58)</sup>
 
 <a id="a59"></a>
 **A59 — {OJS} "Modify Review" opens with the required "Recommendation" empty when the review's own recommendation has been switched off, yet the save keeps it** · ❓ · minor.
@@ -4857,6 +4863,7 @@ possible responses, null when none were saved, and passes them to
 `array_key_exists()` in its radio/drop-down branch, an uncaught
 TypeError. Kept script `shared/playwright/checks/U27/I27I/i27i.js`
 (`PARTS=forms`).
+Issue report: [docs/issues/U27-A58-review-form-choice-no-options-xml-error-window.md](../issues/U27-A58-review-form-choice-no-options-xml-error-window.md).
 
 <a id="fn-a59"></a>
 **f-a59** — Live-probed 2026-11-27 (Rule 14b; the runs of f-a58, OJS,
