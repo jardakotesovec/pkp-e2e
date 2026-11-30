@@ -7,23 +7,11 @@
  * scenario 11 is OPS's, in that tree).
  * Spec: docs/specs/U29-review-setup-and-review-forms.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞
- * (the daily reminder clock is off; S1 saves a slider and reads it back,
- * no test expects a reminder email), A5 🐞 (no test changes an item's type
- * after adding response options), A9 🐞 (S7 never presses "OK" in the
- * deactivated form's "Edit" window), A2 ❓ (S7 unticks a form in use and
- * asserts only the scenario's own sentence: the notice and the tick gone),
- * A3 ❓ (no deadline is saved as 0 or emptied), A4 ❓ (every reload runs the
- * tab chain again without asserting where the reload landed), A6 ❓ (S10
- * asserts only the scenario's own sentence: the "-" in the section and the
- * title on the line), A7 ❓ (S9 never asserts the toggled row's position),
- * A8 ❓ (no declined request is seeded), A10 ❓ (S2 reads "Save" greyed out
- * and never what gives it back), A11 🐞 (no test opens "Edit
- * Recommendation"), A12 🐞 (the ticks are read by row, never by their
- * name), A14 ❓ (no test reads the "More Actions" menu of a recommendation
- * a reviewer has only saved for later), A15 🐞 (S10 loads the table after
- * the reviews), OMP1–OMP4 ✅/🐞 (press-only, in the OMP tree). The spec's Coverage section records everything else left out.
+ * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
+ * contract, a ❓ is parked, not a gap): A1, A2, A3, A4, A5, A6, A7, A8, A9,
+ * A10, A11, A12, A14, A15, A16, A17, A18, A19, A20; OMP1–OMP3 are the OMP
+ * tree's.
+ * The spec's Coverage section is the record of the rest.
  *
  * Seeding: scenario endpoints only. S1–S10 and S13 run on their own scratch
  * journal (`POST scenarios/context`, install defaults unless a `review` /
@@ -67,7 +55,11 @@ const {waitForJQueryIdle} = require('../support/legacy.js');
 const {
     ReviewSettingsPage,
     REQUIRED_ERROR,
+    SAVED_NOTICE,
+    ITEM_DELETE_CONFIRM,
+    UNSAVED_QUESTION,
 } = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
+const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 
 const JOURNAL = 'publicknowledge';
@@ -494,6 +486,7 @@ test.describe('review setup & review forms', () => {
         const question = 'Is the method sound?';
         const scratch = 'Scratch question';
         const reworded = 'Scratch question, reworded';
+        const draft = 'Draft question';
         const {manager, spare, submissionId} = await seedJournal(ojsApi, tag, {spare: true});
         const page = await (await asUser(manager)).newPage();
         const settings = new ReviewSettingsPage(page, tag);
@@ -543,21 +536,83 @@ test.describe('review setup & review forms', () => {
         await expect(forms.itemRows().nth(0)).toContainText(question);
         await expect(forms.itemRows().nth(1)).toContainText('Other remarks');
 
-        // Edit and delete a third item: its "Edit" window (headed "Edit")
-        // saves the reworded question, its "Delete" asks and removes it.
+        // Edit an item: a third item's "Edit" window (headed "Edit") saves
+        // the reworded question with the notice (its notice fetch carries
+        // it: the positive control of the delete's no-notice read below).
         await forms.openCreateItem();
         await forms.saveItem({question: scratch, type: TEXTFIELD_TYPE});
         await expect(forms.itemRows()).toHaveCount(3);
         const scratchControls = await forms.rowControls(forms.itemRow(scratch));
         await forms.control(scratchControls, 'Edit').click();
         await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        const editNotices = forms.nextNoticeFetch();
         await forms.saveItem({question: reworded});
-        await expect(forms.savedNotice()).toBeVisible({timeout: 30_000});
+        expect((await editNotices).join(' ')).toContain(SAVED_NOTICE);
+        await expect(forms.pageNotices().filter({hasText: SAVED_NOTICE}).first()).toBeVisible({timeout: 30_000});
         await expect(forms.itemRows()).toHaveCount(3);
         await expect(forms.itemRows().nth(2)).toContainText(reworded);
-        await forms.deleteItem(forms.itemRow(reworded));
-        await expect(forms.itemRows()).toHaveCount(2, {timeout: 30_000});
-        await expect(forms.itemRow(scratch)).toHaveCount(0);
+
+        // Delete an item: "Delete" asks in the "Confirm" window, "OK" removes
+        // the row with no page notice: the redraw's notice fetch carries
+        // none and none shows (the edit's notice gone first, about five
+        // seconds), and two items remain.
+        await expect(forms.pageNotices()).toHaveCount(0, {timeout: 30_000});
+        const confirmDelete = await forms.pressItemDelete(forms.itemRow(reworded));
+        await expect(forms.confirmWindowHeading(ITEM_DELETE_CONFIRM)).toHaveText('Confirm');
+        await expect(confirmDelete).toContainText(ITEM_DELETE_CONFIRM);
+        const deleteNotices = forms.nextNoticeFetch();
+        await forms.answerConfirm(ITEM_DELETE_CONFIRM, 'OK');
+        expect(await deleteNotices).toEqual([]);
+        await expect(forms.itemRow(scratch)).toHaveCount(0, {timeout: 30_000});
+        await expect(forms.itemRows()).toHaveCount(2);
+        await expect(forms.pageNotices()).toHaveCount(0);
+
+        // Unsaved changes left, the item window (Rule 14a): "Draft question"
+        // typed and "Cancel": the window closes with no question (bounded by
+        // the window going; control: the "Close" below asks, read the same
+        // way) and nothing is added. Typed again with "Single line text box"
+        // chosen, then the window's "Close": the browser asks, "OK" goes on,
+        // the window closes and "Form Items" still lists the two items.
+        const dialogs = recordBrowserDialogs(page);
+        await forms.openCreateItem();
+        await forms.fillItem({question: draft});
+        await forms.cancelItemWindow();
+        expect(dialogs.messages).toEqual([]);
+        await expect(forms.itemRows()).toHaveCount(2);
+        await expect(forms.itemRow(draft)).toHaveCount(0);
+        await forms.openCreateItem();
+        await forms.fillItem({question: draft, type: TEXTFIELD_TYPE});
+        await forms.closeItemWindow();
+        expect(dialogs.messages).toEqual([UNSAVED_QUESTION]);
+        expect(dialogs.types).toEqual(['confirm']);
+        await expect(forms.itemRow(question)).toBeVisible();
+        await expect(forms.itemRow('Other remarks')).toBeVisible();
+        await expect(forms.itemRows()).toHaveCount(2);
+        await expect(forms.itemRow(draft)).toHaveCount(0);
+
+        // Unsaved changes left, the form's window (Rules 13, 13a): "Title"
+        // changed on "Review Form", then "Form Items": the same question,
+        // "OK" goes on. The window's "Close", the recorder going on at any
+        // question it raises (the repeat is register A19's, not asserted):
+        // the list still reads the saved title. Settings › Workflow ›
+        // "Review" › "Review Forms" again (the first "Edit" after a close
+        // opens nothing, A18), the row's "Edit" › "Review Form": the saved title.
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.blur();
+        await forms.openWindowTab('Form Items');
+        expect(dialogs.messages).toEqual([UNSAVED_QUESTION, UNSAVED_QUESTION]);
+        expect(dialogs.types).toEqual(['confirm', 'confirm']);
+        await forms.closeWindow();
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await settings.goto('Review Forms');
+        const reopenControls = await forms.rowControls(forms.row(title).first());
+        await forms.control(reopenControls, 'Edit').click();
+        await expect(forms.windowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
 
         // "Preview Form": the title, the starred question with two radios, the text box.
         await forms.openWindowTab('Preview Form');

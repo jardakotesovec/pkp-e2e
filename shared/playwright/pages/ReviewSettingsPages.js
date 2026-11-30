@@ -74,6 +74,10 @@ exports.ITEM_QUESTION_REQUIRED = ITEM_QUESTION_REQUIRED;
 const ITEM_DELETE_CONFIRM = 'Confirm delete of a published form item...';
 exports.ITEM_DELETE_CONFIRM = ITEM_DELETE_CONFIRM;
 
+/** The browser's own question when a changed legacy form or item window is left unsaved (Rules 13, 14). */
+const UNSAVED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
+exports.UNSAVED_QUESTION = UNSAVED_QUESTION;
+
 /** Select-all on the platform's key (TinyMCE ignores the other modifier). */
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
 
@@ -390,9 +394,46 @@ class ReviewFormsList extends BasePage {
         return this.page.getByText(SAVED_NOTICE).first();
     }
 
+    /** Every page notice on screen (a notice stays about five seconds). */
+    pageNotices() {
+        return this.page.locator('.pkpNotification');
+    }
+
+    /**
+     * Arm a wait for the next page-notice fetch: the GET the page sends
+     * after a legacy action's answer (`notifyUser`), the one way a page
+     * notice reaches the screen. A window that opens sends a POST of its
+     * own to the same address, which carries nothing and is not this one.
+     * Arm before the press; the promise resolves to the texts of the
+     * notices the answer carries (general and in-place, markup stripped).
+     */
+    nextNoticeFetch() {
+        return this.page.waitForResponse(
+            (r) => r.url().includes('/notification/fetchNotification') && r.request().method() === 'GET',
+            {timeout: 30_000},
+        ).then(async (response) => {
+            const body = await response.json().catch(() => null);
+            const content = body && typeof body.content === 'object' && body.content ? body.content : {};
+            /** @type {string[]} */
+            const texts = [];
+            for (const notice of Object.values(content.general || {}).flatMap((level) => Object.values(level || {}))) {
+                texts.push(String(notice?.text ?? ''));
+            }
+            for (const html of Object.values(content.inPlace || {}).flatMap((level) => Object.values(level || {}))) {
+                texts.push(String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+            }
+            return texts;
+        });
+    }
+
     /** The form window (headed "Create Review Form", "Edit" or "Preview"). */
     formWindow() {
         return this.page.getByRole('dialog').filter({has: this.page.locator('#editReviewFormTabs, form#reviewFormForm')}).last();
+    }
+
+    /** A "Confirm" window's heading, by its question. */
+    confirmWindowHeading(question) {
+        return this.confirmWindow(question).getByRole('heading').first();
     }
 
     /** The window's heading. */
@@ -608,6 +649,41 @@ class ReviewFormsList extends BasePage {
         await this.control(controls, 'Delete').click();
         await this.answerConfirm(ITEM_DELETE_CONFIRM, 'OK');
         await expect(row).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * A "Form Items" row's "Delete" pressed: returns the "Confirm" window,
+     * open, for the caller to read and answer (`answerConfirm`).
+     */
+    async pressItemDelete(row) {
+        const controls = await this.rowControls(row);
+        await this.control(controls, 'Delete').click();
+        const dialog = this.confirmWindow(ITEM_DELETE_CONFIRM);
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        return dialog;
+    }
+
+    /**
+     * The item window's "Cancel" pressed; waits for the window to go. A
+     * window changed and left this way raises the browser's own question
+     * (UNSAVED_QUESTION), which the caller answers with a dialog recorder
+     * armed before the press (SubmissionFilesPages.js `recordBrowserDialogs`).
+     */
+    async cancelItemWindow() {
+        await this.itemForm.getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(this.itemForm).toBeHidden({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+    }
+
+    /**
+     * The item window's own "Close" (the top control) pressed; waits for the
+     * window to go. A changed window asks the browser's question here too,
+     * answered by the caller's recorder.
+     */
+    async closeItemWindow() {
+        await this.itemWindow().getByRole('button', {name: /^Close/}).first().click();
+        await expect(this.itemForm).toBeHidden({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
     }
 
     /** The preview's answer control for a question: the radio/checkbox by label, or the box. */

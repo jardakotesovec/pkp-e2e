@@ -331,14 +331,23 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     between that mark and the answer control, and the controls can be
     typed into, though nothing is sent). Saving on "Review Form" closes
     the window and shows the page notice "Your changes have been saved.",
-    with the list behind updated. A "Title" changed on "Review Form" and
-    not saved, left by pressing "Form Items" or the window's "Close",
-    raises the browser's question "The data on this form has changed. Do
-    you wish to continue without saving?"; going on drops the change, and
-    the form reopens with the saved title. Row "Preview" opens the same
-    window headed "Preview" on "Preview Form"; on a form in use the two
-    other tabs are greyed out and pressing them does nothing (Rule 12).
-    <sup>f</sup>
+    with the list behind updated. Once the window is closed with its
+    "Close", the next press of the row's "Edit" opens nothing; a second
+    press opens the window, as does going to Settings › Workflow ›
+    "Review" › "Review Forms" again ⚠ [A18](#a18). Row "Preview" opens
+    the same window headed "Preview" on "Preview Form"; on a form in use
+    the two other tabs are greyed out and pressing them does nothing
+    (Rule 12). <sup>f</sup>
+    - 13a. **Unsaved changes.** A "Title" changed on "Review Form" and
+      not saved, left by pressing "Form Items" or the window's "Close",
+      raises the browser's question "The data on this form has changed.
+      Do you wish to continue without saving?". Going on from "Close"
+      closes the window. Going on from "Form Items" opens the items, but
+      the window still counts the change: its "Close" then asks the same
+      question a second time ⚠ [A19](#a19), unless "Review Form" was
+      pressed first: it shows the saved title, and "Close" then asks
+      nothing. In every case nothing is saved: the list and the reopened form keep
+      the saved title.
 
 <a id="items"></a>
 14. **Items.** "Form Items" lists the items in order under the column
@@ -349,12 +358,9 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     removes the item with no notice. The item window is Fields; a saved
     item closes the window with the notice "Your changes have been saved."
     and lands at the bottom, and "Order" reorders items as Rule 12d does
-    forms. An item window left by "Cancel" or "Close" after typing in it
-    or changing "Item type" raises the same browser question as the form's
-    window (Rule 13), and going on drops what was typed. The three choice
-    types keep the "Response Options" rows as the choices the reviewer
-    sees. A "Drop-down box", "Radio buttons" or "Checkboxes" item saved
-    with no row is accepted: "Save" closes the window with "Your changes
+    forms. The three choice types keep the "Response Options" rows as
+    the choices the reviewer sees. A "Drop-down box", "Radio buttons" or
+    "Checkboxes" item saved with no row is accepted: "Save" closes the window with "Your changes
     have been saved.", nothing warns, and the item reopens with "No Items"
     under "Response Options"; the reviewer then has nothing to pick
     ⚠ [A16](#a16). Of the text types, in the preview and on the wizard's
@@ -363,6 +369,13 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     box", and "Extended text box" a box of four lines. Changing a choice
     item to a text type raises no warning, and "Save" then deletes its
     "Response Options" ⚠ [A5](#a5). <sup>f</sup>
+    - 14a. **Leaving a new item unsaved.** An item window left by its
+      "Close" after "Item type" was changed raises the same browser
+      question as the form's window (Rule 13a); going on closes it.
+      "Cancel" closes it with no question, whatever was typed or chosen.
+      Text typed into "Item" alone does not count as a change: "Close"
+      then asks nothing either ⚠ [A20](#a20). In every case nothing is
+      saved, and "Form Items" lists no new item.
 
 15. **What an item does for the reviewer.** The wizard's step 3 shows the
     form's title, description and items instead of its two free-text boxes
@@ -665,24 +678,41 @@ recipe are in the footnote. <sup>s0</sup>
      the window closes with "Your changes have been saved." and the row is
      listed under "Item". Add a second item "Other remarks" of type
      "Extended text box": it lands under the first (Rule 14; Fields).
-   - **Edit and delete an item**: add a third item "Scratch question" of
-     type "Single line text box"; open its row's "Edit" (the item window,
-     headed "Edit"), change "Item" to "Scratch question, reworded"
-     and press "Save": "Your changes have been saved." shows and the row
-     reads the new text; press the row's "Delete", read "Confirm delete of
-     a published form item..." and confirm: the row is gone and two items
-     remain (Rule 14).
+   - **Edit an item**: add a third item "Scratch question" of type "Single
+     line text box"; open its row's "Edit" (the item window, headed
+     "Edit"), change "Item" to "Scratch question, reworded" and press
+     "Save": "Your changes have been saved." shows and the row reads the
+     new text (Rule 14).
+   - **Delete an item**: press the row's "Delete", read "Confirm delete of
+     a published form item..." in the "Confirm" window and press "OK": the
+     row is gone with no page notice, and two items remain (Rule 14; Side
+     effects).
+   - **Unsaved changes left**: press "Create New Item", type "Draft
+     question" in "Item" and press "Cancel": the window closes with no
+     question and nothing is added. Press "Create New Item" again, type
+     "Draft question" in "Item", choose "Single line text box" as "Item
+     type" and press the window's "Close": the browser asks "The data on
+     this form has changed. Do you wish to continue without saving?"; go
+     on: the window closes, nothing is added, and "Form Items" still lists
+     the two items (Rule 14a). Press the "Review Form" tab, change "Title"
+     to "Method check, draft" without saving and press "Form Items": the
+     browser asks the same question; go on, press the window's "Close" and
+     go on at the same question once more [A19](#a19): the list still
+     reads "Method check". Go to Settings › Workflow › "Review" › "Review
+     Forms" again (the row's first "Edit" after a close opens nothing
+     [A18](#a18)), press the row's "Edit" and its "Review Form" tab:
+     "Title" reads "Method check" (Rules 13, 13a).
    - **"Preview Form"**: shows the title, "Is the method sound?" followed by
      "*" with two radio buttons and "Other remarks" with a text box; close
      the window (Rule 13).
-   - **Activate**: tick "Active" on the row, read "Are you sure you wish to
-     activate this review form? Once it's assigned to a review you will no
-     longer be able to deactivate it." and press "OK" in the "Confirm"
-     window: "Your changes have been saved." shows and the submission's
-     "Add Reviewer" now has a "Review Form" list with "None / Free Form
-     Review" and "Method check" (Rules 12, 12a).
-   - **Control**: before the tick, the submission's "Add Reviewer" had no
-     "Review Form" list, the form being inactive (Rule 12).
+   - **Activate**: after the Control, tick "Active" on the row, read "Are
+     you sure you wish to activate this review form? Once it's assigned to
+     a review you will no longer be able to deactivate it." and press "OK"
+     in the "Confirm" window: "Your changes have been saved." shows; select
+     the Reviewer in the submission's "Add Reviewer": a "Review Form" list
+     offers "None / Free Form Review" and "Method check" (Rules 12, 12a).
+   - **Control**: before the tick, the same selection showed no "Review
+     Form" list (Rule 12).
      <sup>s6</sup>
 
 7. **A form in use is frozen**
@@ -902,12 +932,6 @@ Left out of the scenarios above, by reason:
     request carries deactivated, then "OK" in the reviewer row's "Edit"
     window with nothing changed: the window lists the carried form selected,
     and the request and the reviewer's step 3 keep it. [report 2026-10-04]
-  - an item's "Delete" › "OK" removing the row with no page notice
-    (Rule 14; Side effects) [incidental 2026-11-30]
-  - a changed, unsaved form "Title" left by "Form Items", and an item
-    window with typed text left by "Cancel", asking "The data on this form
-    has changed. Do you wish to continue without saving?", the change
-    dropped on going on (Rules 13, 14) [incidental 2026-11-30]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -976,6 +1000,12 @@ Left out of the scenarios above, by reason:
     step 3 and, required, blocking "Submit Review"; Rules 14, 15)
   - A17 ("Response Options" rows added before a save refused for an empty
     "Item" not stored by the next save; Fields "Review Forms")
+  - A18 (the row's "Edit" opening nothing on its first press after the
+    form's window was closed; Rule 13; scenario 6 marks it)
+  - A19 (the window's "Close" asking again about a "Title" change
+    already dropped at "Form Items"; Rule 13a; scenario 6 marks it)
+  - A20 (an item window left by "Close" with only "Item" typed dropping
+    the text without asking; Rule 14a)
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -1029,6 +1059,8 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | A Journal Manager editing or deleting a reviewer recommendation a reviewer has just used gets an error that does not say why | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A16](#a16) | A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted | 🐞 | user-visible | — |
 | [A17](#a17) | "Response Options" rows added before a save refused for an empty "Item" are lost: the next save says "Your changes have been saved." and stores none | 🐞 | user-visible | — |
+| [A18](#a18) | On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing | 🐞 | minor | — |
+| [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | minor | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1037,6 +1069,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A8](#a8) | A form whose only requests were declined reads 0 / 0 and offers "Edit" and "Delete" like a fresh one; deleting it drops it from the declined request | ❓ | minor | — |
 | [A10](#a10) | After a refused "Setup" save, what gives back the greyed-out "Save" is not known | ❓ | minor | — |
 | [A14](#a14) | A recommendation a reviewer has only saved for later, on a review not yet submitted, was seen once already without its "More Actions" menu; whether that makes it in use is not settled | ❓ | minor | — |
+| [A20](#a20) | An item window left by "Close" with only "Item" typed drops the text without asking | ❓ | minor | — |
 | [OMP1](#omp1) | A press has no "Reviewer Recommendations" tab | ✅ | — | — |
 | [OMP2](#omp2) | A press words five strings differently and has a guideline box per review stage | ✅ | — | — |
 
@@ -1274,6 +1307,40 @@ added again, and until then reviewers get the question with nothing to
 pick ([A16](#a16)). Rows added before any type is chosen, with no
 refused save in between, are kept.
 Basis: probe, 2026-11-30. <sup>f-a17</sup>
+
+<a id="a18"></a>
+**A18 — On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing** · 🐞 · minor.
+A Journal Manager closes a form's window with its "Close" and presses
+the row's "Edit" to open it again: nothing happens, with no window and
+no message. A second press opens the window, as does going to Settings ›
+Workflow › "Review" › "Review Forms" again. Pressed on after each close,
+"Edit" goes on opening the window only every other time, so a manager
+can take the form for one that will not open.
+Basis: test run, 2026-11-30 (every try on a journal, once on a press).
+<sup>f-a18</sup>
+
+<a id="a19"></a>
+**A19 — A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close"** · 🐞 · minor.
+A Journal Manager changes a form's "Title" on "Review Form", presses
+"Form Items" without saving and goes on at "The data on this form has
+changed. Do you wish to continue without saving?". The window's "Close"
+then asks the same question again, although nothing is left to save:
+pressing "Review Form" would show the saved title. Going on closes the
+window, and the list and the reopened form keep the saved title.
+Basis: test run, 2026-11-30. <sup>f-a19</sup>
+
+<a id="a20"></a>
+**A20 — An item window left by "Close" with only "Item" typed drops the text without asking** · ❓ · minor.
+A Journal Manager presses "Create New Item", types a question into
+"Item" and leaves by the window's "Close": the window closes with no
+question, and "Form Items" lists no new item. A changed "Item type" does count: "Close"
+then asks "The data on this form has changed. Do you wish to continue
+without saving?". "Cancel" never asks (Rule 14a).
+Question: should "Close" ask before dropping text typed into "Item", as
+it does for a changed "Item type"? Lean: yes, a 🐞 (minor): "Item" is
+the window's main box and the question already guards the smaller
+change, while "Cancel" closing without asking is what its name says.
+Basis: test run, 2026-11-30 (a press); code (a journal). <sup>f-a20</sup>
 
 ### OMP
 
@@ -1670,10 +1737,12 @@ removed the row with no notice within five seconds; the single-word box
 measured 212 px against the single-line box's 848 on step 3 (266 against
 1062 in the preview) and the extended box is `rows=4`; a changed
 unsaved form "Title" left by "Form Items" or "Close", and an item window
-left by "Cancel" or "Close" with typed text or a changed type, raised the
+left by its "Close" with typed text and a changed type, raised the
 `confirm()` "The data on this form has changed. Do you wish to continue
 without saving?", accepted in every run (the title reopened as saved; the
-other answer was not tried); a saved radio switched to "Drop-down box" and
+other answer was not tried; pressing "Review Form" again before "Close"
+showed the saved title and raised no second question); a saved radio
+switched to "Drop-down box" and
 then "Checkboxes" kept its rows; no response of 500 or more, page error
 or console error in any run.
 
@@ -1931,7 +2000,17 @@ suites add each one with "Add Item", the text typed into the new
 `newRowId[possibleResponse]` box and Enter, which lists it as a fixed row,
 and press "Save" with no row open (every green run since 2026-09-05 on both
 apps); a row still open at "Save" once raced the save and left the window
-open.
+open. The "Unsaved changes left" question is the browser's own `confirm()`
+dialog, accepted to go on each time it is asked; the "Delete an item"
+no-notice read waits about five seconds after "OK" (live-probed
+2026-11-30, both apps, footnote f). Test runs 2026-11-30, both apps: an
+item window with "Draft question" typed and left by "Cancel" raised no
+`confirm()` and added nothing, with or without "Single line text box"
+chosen (on OMP no `update-review-form-element` was posted); the window's "Close" after the type was
+chosen raised one (footnote f-a20); the form window's "Close" after going
+on at "Form Items" raised a second (footnote f-a19); the reopen after a
+close needs a fresh visit to "Review Forms" or a second press of "Edit"
+(footnote f-a18).
 
 <a id="fn-s7"></a>
 **s7** — Scenario 7: `reviewForms: [{title: 'Method check', elements: […]}]`
@@ -2363,6 +2442,55 @@ reopened "No Items", no `possibleResponses` row stored; the control, a
 row added before any type was chosen and saved in one go, was kept. No
 response of 500 or more and no page error. Kept script
 `shared/playwright/checks/U29/I30A/i30a.js` (part `isolate`).
+
+<a id="fn-f-a18"></a>
+**f-a18** — Footnote f: the row's "Edit" is `ReviewFormGridRow`'s link
+action, an `AjaxModal` on `editReviewForm`; why the press after a close
+sends nothing was not traced. Test runs 2026-11-30 on OJS: the suite's
+press after closing the window never opened it within 30 seconds, the
+row's "Edit", "Copy", "Preview" and "Delete" on screen; two probes on a
+scratch journal opened, closed with "Close" and pressed again three ways
+(plainly, after "Form Items", after a changed "Title" and the question
+gone on), each second press opening nothing, and a fresh visit to
+"Review Forms" opening it; four presses in a row on one page, the window
+closed between, went opened, nothing (no `edit-review-form` request),
+opened, nothing. On OMP the suite's press after a close opened nothing
+once in one run; no probe there. No page error or console error in any
+drive. Both suites reopen the row through a fresh visit or a repeated
+press.
+
+<a id="fn-f-a19"></a>
+**f-a19** — Footnote f: the window's "Close" reaches `FormHandler`'s
+`containerCloseHandler`, which asks `form.dataHasChanged` while the
+form's change tracking says changed; going on at "Form Items" leaves that
+tracking set although the "Review Form" tab, pressed again, reloads with
+the saved title. Test runs 2026-11-30 on both apps: on OJS a run noted
+one more `confirm()` at "Close" after the two the suite asserts, and a
+probe the same (one at "Form Items", one at "Close"); on OMP a run
+received two at "Close" where one was expected, and a probe saw "Form
+Items" › "Close" ask twice, "Form Items" › "Review Form" › "Close" ask
+once, and "Close" alone ask once. The list and the reopened form read
+the saved title every time.
+
+<a id="fn-f-a20"></a>
+**f-a20** — Footnote f: change tracking is a jQuery `change` on the
+form's inputs (`FormHandler`, `$(':input', $form).change(…)`); "Item" is
+a TinyMCE editor whose blur handler copies the text back to its textarea
+without firing `change`, so typed text alone leaves the form unchanged.
+The window's "Cancel" runs `cancelForm()`, which calls `unregisterForm()`
+before `formCanceled` closes the modal, so it never asks; only "Close"
+reaches `containerCloseHandler`. Test runs 2026-11-30: on OMP a run and
+three probe runs on a scratch press, text typed then "Cancel" (twice),
+typed then focus moved to "Item type" then "Cancel", typed then "Close"
+(twice), the type changed then "Cancel", typed and the type changed then
+"Cancel", the type changed then typed then "Cancel": no dialog; the type
+changed then "Close", and typed plus the type changed then "Close": one
+`confirm()`; nothing added in any case. On OJS two runs, text typed then
+"Cancel", with and without "Single line text box" chosen: no dialog, the
+window closed; typed text alone left by "Close" was not driven there
+(read in the code, shared with OMP). The 2026-11-30 probe of footnote f
+pressed the window's "Close", not "Cancel", after typing and changing
+the type.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
