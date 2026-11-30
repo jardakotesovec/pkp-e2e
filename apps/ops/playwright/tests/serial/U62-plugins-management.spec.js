@@ -896,15 +896,13 @@ test.describe('plugins management', () => {
         // worker's test config; the recorded version reads 1.0.2.0 and the
         // 1.0.2.0 installation step's table is there (1.0.1.0 current and
         // no table before the run, the reads' controls); a reload: the
-        // row's description names 1.0.2.0, 1.0.1.0's on a reload before it
-        // (Rule 18b; footnotes sc, x, y).
+        // row's description reads 1.0.2.0's
+        // (Rule 18b; footnotes sc, x, y). No description is read before the
+        // tool: the spec claims none there, and the recorded version is the
+        // before-read's control.
         const appRoot = process.env.PKP_APP_ROOT || '';
         const folder = path.join(appRoot, 'plugins', 'generic', testPlugin.product);
         const cliTable = `${testPlugin.product}_cli`;
-        // The control's reload: the row the upgrade redrew still names 1.0.0.0
-        // (that request had the old class in memory; the spec claims nothing there).
-        await website.reload();
-        await expect(list.row(testPlugin.id)).toContainText(DESCRIBED('1.0.1.0'));
         expect(versionsOf(testPlugin.product).filter((v) => v.endsWith('current=1')), 'the current version before the tool').toEqual([
             '1.0.1.0 current=1',
         ]);
@@ -924,11 +922,18 @@ test.describe('plugins management', () => {
         expect(recorded.filter((v) => v.endsWith('current=1')), 'the current version after the tool').toEqual(['1.0.2.0 current=1']);
         expect(recorded, 'the versions recorded after the tool').toContain('1.0.2.0 current=1');
         expect(hasTable(cliTable), 'the 1.0.2.0 table after the tool').toBe(true);
-        await website.reload();
-        await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
-        await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
-        await expect(list.row(testPlugin.id)).toContainText(DESCRIBED('1.0.2.0'));
-        await expect(list.row(testPlugin.id)).not.toContainText(DESCRIBED('1.0.1.0'));
+        // The reload, repeated until the worker server compiles the new
+        // files: a server with OPcache on (CI's `php -S` workers) rechecks a
+        // PHP file at most every 2 s (`opcache.revalidate_freq`), so a reload
+        // sent within that window of the swap still runs the 1.0.1.0 class
+        // (CI run 46362352804). The exact text is the claim and its negative
+        // at once: 1.0.2.0's description, not 1.0.1.0's.
+        await expect(async () => {
+            await website.reload();
+            await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
+            await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
+            await expect(list.rowDescription(testPlugin.id)).toHaveText(DESCRIBED('1.0.2.0'), {timeout: 1_000});
+        }).toPass({intervals: [1_000, 2_000], timeout: T});
 
         // "Delete", "Cancel": the window, nothing sent, the row stays (Rule 21).
         let confirm = await list.openDelete(testPlugin.id);
