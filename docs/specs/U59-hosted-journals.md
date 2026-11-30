@@ -927,7 +927,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A8](#a8) | Signing in at a journal not enabled publicly leads to the Dashboard or home page, not the page asked for | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A10](#a10) | A press or preprint server that holds an institution cannot be removed and is left half deleted {OMP OPS} | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | Journal form: a path of zeros such as "00" is refused with "A path is required." | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
-| [A12](#a12) | A program adding a journal through the API without its required fields gets a server error, or a journal with no name or principal contact | 🐞 | low · crash: server | — |
+| [A12](#a12) | A program adding a journal through the API without required fields gets a server error, or a journal whose submissions fail | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | Hosted Servers: a path of zeros ("0", "00") on a preprint server is refused with a raw code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A5](#a5) | A changed path leaves the default "For Readers" and "For Authors" texts linking to the old address {OJS OMP} | ❓ | minor | — |
 | [A9](#a9) | On the Login page of a journal not enabled publicly, "Register" and "Home" load the Login page again | ❓ | minor | — |
@@ -1104,28 +1104,26 @@ reported apart under [OPS1](#ops1)
 Basis: probe, 2026-10-21. <sup>f-a11</sup>
 
 <a id="a12"></a>
-**A12 — A program adding a journal through the API without its required fields gets a server error, or a journal with no name or principal contact** · 🐞 · low · crash: server.
-"Create Journal" always sends every field of the journal form, and
-refuses the required ones left empty (Fields). A program can send the
-same request to the install's programming interface at the site's
-address, not a journal's, signed in as the Site Administrator, the only
-account it answers (by hand: note f-a12), leaving fields out. It
-expects the add refused with an error on each required field left out,
-as the window refuses an empty one.
+**A12 — A program adding a journal through the API without required fields gets a server error, or a journal whose submissions fail** · 🐞 · medium · crash: server.
+A program adds a journal through the REST API as the Site
+Administrator and leaves out a field the journal form requires. It
+expects an error naming that field, as "Create Journal" gives for an
+empty one. Instead, the API accepts a request with required fields left
+out, and checks only the fields the request carries.
 
-Instead the add checks none of the required fields its request leaves
-out. A request with no "Path" fails with a server error, and no journal
-is stored. A request with a path but no "Journal Title" ("Press Name",
-"Server Title") is stored: Administration › "Hosted Journals" lists the
-journal as "Untitled", and its "Remove" asks "Are you sure you want to
-permanently delete  and all of its contents?", with nothing where the
-name goes; "OK" removes it. A request with no "Principal Contact Name"
-and "Principal Contact Email address" is stored with no principal
-contact. The untitled journal's Settings Wizard opens as any other
-journal's does. "Journal Initials" is not required by the server at
-all: sent empty, it draws no error. A press and a preprint server
-behave the same way.
-Since: 2021-06-03 (pkp/pkp-lib#5328) · Basis: probe, 2026-11-27. <sup>f-a12</sup>
+Without "Path" the server fails, with a database error in its answer,
+and no journal is stored. Without "Journal Title" the journal is stored
+and Administration › "Hosted Journals" lists it as "Untitled". Without
+"Principal Contact Name" and "Principal Contact Email address" the
+journal is stored with no principal contact, and then every author's
+final "Submit" in it ends in a server error: the submission is recorded
+as submitted, but the wizard stays on its Review step, and no email
+about the submission is sent to the author or the editors.
+
+The journal's manager ends this by setting the principal contact on
+screen, and the Site Administrator names an unnamed journal on "Edit".
+
+Since: 2021-06-03 (pkp/pkp-lib#5328) · Basis: probe, 2026-11-30. <sup>f-a12</sup>
 
 ### OPS
 
@@ -1993,6 +1991,7 @@ Every scratch journal was removed afterwards. `acronym` is not in the
 schema's `required` list (note d); live-probed 2026-10-30, the three
 apps: an add with `acronym` `{"en": ""}` and the other required fields
 empty was refused with errors on those fields and none on `acronym`.
+Issue report: [docs/issues/U59-A12-api-journal-add-without-required-fields.md](../issues/U59-A12-api-journal-add-without-required-fields.md).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — `PKPContextService::validate()` adds

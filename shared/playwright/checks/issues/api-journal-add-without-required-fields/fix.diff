@@ -1,0 +1,16 @@
+--- a/lib/pkp/classes/services/PKPContextService.php
++++ b/lib/pkp/classes/services/PKPContextService.php
+@@ -293,10 +293,11 @@
+             ]
+         );
+ 
+-        // Check required fields
++        // Check required fields: required() takes the object being edited,
++        // null on an add, so that an add refuses a required prop left out
+         ValidatorFactory::required(
+             $validator,
+-            $action,
++            $action === EntityWriteInterface::VALIDATE_ACTION_ADD ? null : $action,
+             $schemaService->getRequiredProps(PKPSchemaService::SCHEMA_CONTEXT),
+             $schemaService->getMultilingualProps(PKPSchemaService::SCHEMA_CONTEXT),
+             $allowedLocales,
