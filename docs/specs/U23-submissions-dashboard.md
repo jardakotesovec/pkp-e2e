@@ -66,7 +66,7 @@ the account's roles, never on which dashboard page it opens from:
 | Assigned To Editor (labelled "Assigned to Moderator" on a preprint server {OPS}) | the account holds Journal Manager or Site Administrator | pick one or more people from a suggest list of the journal's Journal Managers and Section Editors. The list offers nothing until a name is typed <sup>i</sup> |
 | Categories | the journal has at least one category | pick one or more categories <sup>i</sup> |
 | Issues {OJS} | the journal has at least one issue | pick one or more issues <sup>i</sup> |
-| Days since last activity | always | a slider from 0 to 180 days. It keeps only submissions idle for at least that many days; 0 means no restriction <sup>i</sup> |
+| Days since last activity | always | a slider from 0 to 180 days with a number box beside it; both show the same value, 0 while no value is applied. The slider moves one day per arrow key and ten per Page Up or Page Down. A number typed in the box moves the slider when the box is left or Enter is pressed, rounded to a whole day and kept between 0 and 180: 999 becomes 180, a negative number or an emptied box 0. "Apply Filters" pressed straight after typing applies the typed number. The field keeps only submissions idle for at least that many days; 0 means no restriction <sup>i</sup> |
 
 ## Rules & state
 
@@ -596,6 +596,10 @@ scenario's starting state are in its footnote.
      closes, the list narrows to the idle submission, the heading count
      follows, and a chip for the filter shows above the table with "Clear
      Filters" beside it.
+   - **The number box**: press "Filters", type 999 into the number box
+     beside "Days since last activity" in place of its value and leave the
+     box with Tab: the box reads 180 and the slider stands at 180, its
+     right end (Fields); press "Close".
    - **"Clear Filters"**: press it: the full view is back.
    - **Inactive and editor-only sections** {OJS OPS}: press "Filters":
      "Section" lists all three sections, each with its checkbox and
@@ -1660,6 +1664,34 @@ in the address; the X of "Section: Archive" left "Active submissions (2)",
 the two "Main" submissions, the chip "Section: Main" alone and one
 `sectionIds`. "Cat One" and "Cat Two" picked in "Categories" (all three
 apps) gave the two chips "Categories: Cat One" and "Categories: Cat Two".
+The number box (Fields row "Days since last activity"): pkp/ui-library#998,
+for the accessibility issue pkp/pkp-lib#9360 (setting the days took too
+long by keyboard and was cumbersome with a screen reader), gave
+`FieldSlider` a number box (`input#submissionFilters-daysInactive-input`,
+`type=number`, `min=0`, `max=180`, `step=1`) that the `<label>` now
+names, so the label names both the slider and the box; the box reaches
+the form on `change` (blur or Enter) and PageUp/PageDown on the slider
+move 10 steps. Live-probed 2026-11-30 (OJS `main`, `editor.diana` on the
+seeded journal; the typed-then-applied legs on OJS, OMP and OPS `main`):
+under the label "Days since last activity" the track's ends read "0" and
+"180", the box beside it with no value text above it; a fresh panel read
+"0" in the box and in the slider's `aria-valuenow` and `aria-valuetext`;
+the accessibility tree read `slider "Days since last activity"`, then
+`text: 0 180`, then `spinbutton "Days since last activity": "0"`.
+Typing left the slider at "0" until the box was left: after Tab, 999 read
+"180" in both, -5 read "0", 12.5 read "13", an emptied box "0"; 45 then
+Enter moved the slider to "45" at once with the panel still open and the
+address unchanged until "Apply Filters". ArrowUp twice inside the box
+read "2" in both before leaving it. On the slider, from 0: PageUp "10",
+PageUp "20", PageDown "10", ArrowRight "11"; End then PageUp "180"; Home
+then PageDown "0"; the box followed every press. 30 typed and "Apply
+Filters" pressed at once with the mouse closed the panel with the chip
+"Clear filter: Days since last activity: 30" and `daysInactive=30` in the
+address, and "Filters" reopened with "30" in the box (all three apps; the
+same on "My Submissions" for `author.alex` and, OJS and OMP, on the
+reviewer's assignments list). After "Apply Filters" or "Close", the
+reopened panel held one box, named by the label, and a press on the label
+text focused it (all three apps).
 
 <a id="fn-j"></a>
 **j — the activity cell.**
@@ -1971,6 +2003,11 @@ cannot be seeded, because the scenario endpoints cannot backdate last
 activity (checked 2026-08-26), so the suites set the slider to 30 against
 fresh rows and assert the chip, the narrowing (to no rows) and the
 restore; the slider keeps rows idle *at or above* the value (fn-i). The
+number-box leg reopens the panel over the applied 30, types 999 over it,
+presses Tab and reads the box's value and the slider's `aria-valuenow`,
+both "180", then closes the panel unapplied; the box is reached by its
+role, `spinbutton`, since the label names the slider and the box alike
+(fn-i, 2026-11-30). The
 "Section" legs (OJS and OPS) need a three-section scratch context,
 `sections: [{abbrev: …}, {abbrev: …, isInactive: true}, {abbrev: …,
 editorRestricted: true}]`, the first entry renaming the default section,

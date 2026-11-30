@@ -710,6 +710,16 @@ test.describe('submissions dashboard', () => {
         await dash.expectViewHeading('Active submissions', 0);
         await expect(page.getByText('No Items')).toBeVisible();
 
+        // The number box: reopen "Filters" over the applied 30, type 999
+        // into the box beside "Days since last activity" and leave it with
+        // Tab: the box reads 180 and the slider stands at its right end
+        // (Fields; fn-i, fn-s5); "Close" leaves the applied 30 as it was.
+        await dash.openFilters();
+        await dash.typeDays(999);
+        await expect(dash.daysBox()).toHaveValue('180');
+        await expect(dash.daysSlider()).toHaveAttribute('aria-valuenow', '180');
+        await dash.closeFilters();
+
         // "Clear Filters" restores the view.
         await dash.clearFiltersButton().click();
         await dash.expectViewHeading('Active submissions', ACTIVE);

@@ -24,7 +24,8 @@
  *   ("Saving" then "Saved", gone after about five seconds), the page notice
  *   `.pkpNotification`; the reminder sliders are PrimeVue sliders whose
  *   handle is `role=slider` named by its label, driven by keyboard, with
- *   the read-back box (`aria-valuetext` and the div beside the track);
+ *   the value text (`aria-valuetext`, and the div above the number box
+ *   beside the track since pkp/ui-library#998);
  * - the guidance boxes are TinyMCE iframes `iframe[id^="reviewerGuidance-
  *   <setting>-control"]`; the anonymizing sentence's link words are a
  *   `button` inside the option label and its window has "Close" only;
@@ -240,7 +241,7 @@ class SetupForm extends VueSettingsForm {
         return this.form.getByRole('slider', {name: label});
     }
 
-    /** The read-back box beside a slider ("No reminder set", "3 days before due date"). */
+    /** The value text above a slider's number box ("No reminder set", "3 days before due date"). */
     sliderReadout(label) {
         return this.slider(label).locator('xpath=ancestor::div[contains(@class,"flex")][1]/div[last()]');
     }

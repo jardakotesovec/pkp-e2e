@@ -80,7 +80,7 @@ trips.
 
 - **OMP U01 S12 page error "reading 'serialize'" in the first browser** (OMP). The read `expect(failures, 'no request failed on the server and no page script failed').toEqual([])` (`apps/omp/playwright/tests/U01-login-and-sessions.spec.js`, end of S12) received `"first browser: page error Cannot read properties of undefined (reading 'serialize')"`, green on retry: pkp/omp hook run 43478905202 (`main` 9b55d2cf3b) and run 43436165740 (the `13789` PR check), both 2026-11-13, shard 1/3. **Diagnosed 2026-11-17** (housekeeping, `.reports/flake-1117/u01s12/`): app defect, worked around (app-changes row 24). The served `js/pkp.min.js` (2026-08-27) lacks pkp/pkp-lib#13490's guard: its TinyMCE `deactivate` handler (`pkp.min.js:170`) calls `getContent()` on an editor that has not started. S12's English-only scratch press has no multilingual popover on "Contact", which rules out the other unguarded function (#13381's `isIncomplete_()`). Not made red by timing: 16 runs under a 4 s `-fr_CA-` hold, a 3 s hold on every editor frame and CPU ×6 with a 2 s hold, all green. A lever that dispatches `deactivate` on a started editor with its serializer removed (`lever-throw.js`) gives the CI message from that frame: red 3/3 before, green 3/3 after. Fix: OMP U01's `watchFailures` (S11, S12) records that one error, when its stack names `pkp.min.js`, as an `app-defect` annotation with the bundle's frames, and `freshPage` raises `Error.stackTraceLimit` so the frame shows. **Watch condition**: a U01 `app-defect` annotation whose frames are not `pkp.min.js:170`, or the same page error on another suite; delete this entry when the bundles are rebuilt.
 
-- **U15 S1 the search label measured below the box's top** (OJS, serial). `SearchPage.expectLabelAboveBox()` (`apps/ojs/playwright/pages/SearchPages.js:129`) read the label's bottom at 426.9 against the box's top + 1 at 409.9, green on retry (9.2 s): a layout read before the page settled. Sighted once: pkp-e2e dispatch [43469962200](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43469962200) (2026-11-13, the PR review of pkp/pkp-lib#13552, which touches only the users grid's role filter), ojs 3/3. Watch: a second sighting → wait for the label and box to hold still (two equal reads) before comparing.
+- **U15 S1 the search label measured below the box's top** (OJS, serial). `SearchPage.expectLabelAboveBox()` (`apps/ojs/playwright/pages/SearchPages.js:129`) read the label's bottom at 426.9 against the box's top + 1 at 409.9, green on retry (9.2 s): a layout read before the page settled. Sighted once: pkp-e2e dispatch [43469962200](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43469962200) (2026-11-13, the PR review of pkp/pkp-lib#13552, which touches only the users grid's role filter), ojs 3/3. Watch: a second sighting → wait for the label and box to hold still (two equal reads) before comparing. **Second sighting 2026-11-30** (tripped, red on both tries): pkp-e2e push run [46367831140](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46367831140) (`main` at the housekeeping session's commits), OJS shard 1/3, `SearchPages.js:129` from `serial/U15-search.spec.js:151`: label bottom 444.9 against 427.9, the retry another pair (expected ≤ 339.97); green in the next push run [46402992052](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46402992052). No change in the day's range touches the search page. Diagnosis owed (housekeeping).
 
 - **U11 S4 "highlights in a second language" reads another highlight's title** (OJS). The assertion on the French titles (`apps/ojs/playwright/tests/U11-highlights.spec.js:542`) expected `["Call for papers", "Appel à contributions"]` and received `["Call for papers", "Second call"]`; green on retry. Sighted once: pkp/ojs `main` hook run 41257374494 (2026-11-01, `bc4a83e9db`, shard 2/3). Not diagnosed. **Watch condition**: a second sighting on CI; then a diagnostician (a list read before the second language's save landed, or another test's highlight in the same journal).
 
@@ -1098,7 +1098,12 @@ trips.
   [45731670607](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45731670607)
   (2026-11-26, PHP 8.2 MariaDB, both green on the retry): OJS U04 S11
   (serial, `DELETE FROM journal_settings`) and OPS U16 S5 (serial,
-  `DELETE FROM server_settings`). The run's "Database log" step holds both sides of each
+  `DELETE FROM server_settings`); again in the configurations run
+  [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007)
+  (2026-11-30, PHP 8.2 MariaDB, all green on the retry): OJS U04 S8
+  (serial, `DELETE FROM journal_settings`), OPS U16 S5 (serial,
+  `DELETE FROM server_settings`) and, outside a serial file, OJS U51 S1
+  (`seedJournal`, `UPDATE journals SET seq`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1227,6 +1232,36 @@ trips.
   until the field is emptied): 8/8 red before, 0/8 after. Fixed in the
   page objects of the three apps (`termSuggestionsApplied()`); the
   finding is U40 A23. Watch: a sighting after the fix.
+
+- **OMP U72 S3's chapter save answered 500 by a deadlock** (OMP, MySQL
+  and MariaDB, the configurations run). `ChapterWindow.save()`
+  (`apps/omp/playwright/pages/ChapterPages.js:659`, from
+  `U72-chapters-work-type.spec.js:537`, "S3: The Author builds the
+  chapter list while submitting"): "update-chapter answered 500", green
+  on the retry. The job's "Database log" shows the app's own request
+  deadlocking, not the seeding: `delete from submission_file_settings
+  where setting_name = 'chapterId' and setting_value = 20` waiting on
+  record locks of other submissions' `name` rows (no index on
+  `setting_value`, so the delete locks what it scans while another
+  worker writes file settings). Sightings: configurations run
+  [45919172681](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45919172681)
+  (2026-11-27, PHP 8.2 MariaDB, logged then without a line here, its cause not read) and
+  [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007)
+  (2026-11-30, PHP 8.2 MySQL 8.0, omp 3/3). **Watch condition**: tripped
+  on the second sighting; a diagnostician (housekeeping) reads both
+  sides of the deadlock and says whether two editors saving chapters at
+  once on MySQL is an app fault (MAINTENANCE "The configurations run",
+  step 2) or only the suite's parallel load.
+
+- **OJS U42 S9's reviewer "submission details" window not shown in 30 s**
+  (OJS, PHP 8.2 PostgreSQL, configurations run
+  [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007),
+  2026-11-30, ojs 3/3; green on the retry).
+  `ReviewWizardPage.openSubmissionDetails()`
+  (`shared/playwright/pages/ReviewerPages.js:447`, from
+  `U42-citations-and-references.spec.js:1229`, "S9: what a Reviewer
+  sees"): `getByRole('dialog').last()` never appeared. Not diagnosed.
+  **Watch condition**: a second sighting.
 
 - **U40 S2 "Word Count: 0/50" for a four-word abstract** (OJS, local
   only). `wordLimitLine()` (`apps/ojs/playwright/pages/PublicationMetadataPages.js`,

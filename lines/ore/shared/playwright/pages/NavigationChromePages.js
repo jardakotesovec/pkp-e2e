@@ -307,6 +307,12 @@ class NavigationTab extends BasePage {
         return this.openMenuWindowBy(this.addMenuLink);
     }
 
+    /** A menu's "Edit" under its "Settings" arrow: the menu window. */
+    async editMenu(title) {
+        const controls = await this.openRowControls('menus', title);
+        return this.openMenuWindowBy(controls.getByRole('link', {name: 'Edit', exact: true}));
+    }
+
     /**
      * Press a link that opens the item window until the window shows: right
      * after a window closed, a legacy link action can still be `disabled`
@@ -380,6 +386,16 @@ class MenuWindow extends BasePage {
     /** A panel ('assigned' | 'unassigned'). */
     panel(which) {
         return which === 'assigned' ? this.assignedPanel : this.unassignedPanel;
+    }
+
+    /** A panel's title ("Assigned Menu Items", "Unassigned Menu Items"), the label in the strip above its body. */
+    panelTitle(which) {
+        return this.panel(which).locator('xpath=preceding-sibling::div[1]').locator('label').first();
+    }
+
+    /** A field's label in the window's form ("Title", "Active Theme Navigation Areas"), by its opening words. */
+    fieldLabel(label) {
+        return this.form.locator('label, legend').filter({hasText: new RegExp(`^\\s*${esc(label)}`)}).first();
     }
 
     /** An item of a panel by its title. */

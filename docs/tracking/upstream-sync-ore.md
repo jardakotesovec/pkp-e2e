@@ -14,8 +14,8 @@ below) plus the U03 S4 skip of `68975b4f`. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `3ef13cb7fb` | 2026-11-24 | claude (daily upstream session, VM s1) |
-| pkp-lib | `663955ef34` (the branch tip, the merge of pkp/pkp-lib#13865; ojs at its head `eb496f125a`); ui-library `1358f5e2` (the branch tip, the merge of pkp/ui-library#1062; ojs at its head `f57dfe21`); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-11-23 | claude (merge of the PR review of the `ore` ports of pkp/pkp-lib#11972, VM s1: `=main`) |
+| ojs | `32e5e5546a` | 2026-11-30 | claude (daily upstream session, VM s1) |
+| pkp-lib | `d618a7dc4b` (the branch tip, pkp/pkp-lib#13777; ojs at it); ui-library `ce1e39f4` (the branch tip, pkp/ui-library#1054; ojs at it); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-11-30 | claude (daily upstream session, VM s1) |
 
 The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U14 A6 retired, U30 and U26 follow pkp/ui-library#981), its specs brought to the present template by script: the Planned lists dropped, retired entries one line. CI from the folder at the same OJS commit as the branch's last run, the same counts (run 43259507107 against 43211539187: 543 + 38 + 33 passed, 1 skipped).
 
@@ -37,15 +37,15 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
   it as `=main`; until then `ore` carries the bug (asked of the
   developer in the thread 2026-11-17).
 
-- U08 A4 (the site's Navigation window opens nothing): retired on
-  `main` by the housekeeping session of 2026-11-30 (pkp/pkp-lib#13649,
-  pkp/ui-library#1032; pkp-e2e#629 closed). The `ore` port merged on
-  2026-11-28 (pkp/pkp-lib#13777, pkp/ui-library#1054, pkp/ojs#6061):
-  when the read reaches it, walk it on the ore line and retire
-  `lines/ore/`'s A4 the same way.
 
 ## Read log
 
+- **2026-11-30 (daily session, VM s1) — ojs `ore` `3ef13cb7fb..32e5e5546a` (pointer bump `b0e1d83991` + merge, pkp/ojs#6061), pkp-lib `ore` `663955ef34..d618a7dc4b` (1), ui-library `ore` `1358f5e2..ce1e39f4` (1). Read in full; baselines advanced.**
+  - pkp-lib `d618a7dc4b` (#13777) `~main fb33ebb1b7` and ui-library `ce1e39f4` (#1054) `~main 4f896fa2` (pkp/pkp-lib#13648, the site's Navigation menu window): `git range-diff` shows the same patch, the only difference a line inside the deleted `NavigationMenuForm.php` (`duplicateTitle` vs `duplicateTitles`). The `main` read of today is the read (reader rr2 also grepped the `ore` callers: the same at both commits): no regression, security none.
+  - Carried: U08 A4 retired in `lines/ore/` as on `main` (`fab8a38b`, `e6172838` applied with `git apply --3way`; kept out: `main`'s Planned list, the S2 French initials, Rule 19b/19c, the item counts, A27, which `ore`'s copy lacks); the `ore` U08 serial file on the ore line (reset, `--project=ojs-solo --no-deps`): S8 green, the site's menu window opens. The Open bullet deleted.
+  - Runs: pkp/ojs hook [46189352427](https://github.com/pkp/ojs/actions/runs/46189352427) at `32e5e5546a` green; nightly `ojs-ore` (run [46347350333](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46347350333)) 3/3 green. Gate: dispatched after this push (the result in the next entry line).
+  - Carried from `main`: no regression confirmed today; open rows unchanged.
+  - Security: none routed.
 - **2026-11-27 (daily session, VM s1) — ojs `ore` `3ef13cb7fb`, pkp-lib `ore` `663955ef34`, ui-library `ore` `1358f5e2`: no commits since the baselines (`fetch-apps --update` with `PKP_E2E_LINE=ore`, `origin/ore` fetched in the submodules). Baselines stay.**
   - Runs (step 0): the pkp/ojs `ore` hook [45323352439](https://github.com/pkp/ojs/actions/runs/45323352439) green at `3ef13cb7fb`; the nightly `ojs-ore` job of [45934157251](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45934157251) 3/3 green at the same tip (pkp-e2e `5dc2f224`; `lines/ore/` unchanged since), so no dispatch.
   - Carried from `main`: no regression confirmed today; `main`'s range (pkp/pkp-lib#13778, the OPS crossref pointer, pkp/pkp-lib#13527) has no `ore` port. U45 A31's OJS half (pkp/ojs#6107, DataCite) is not on `ore`: a backport candidate, named in the summary. Open regression rows: no code moved; none re-run.

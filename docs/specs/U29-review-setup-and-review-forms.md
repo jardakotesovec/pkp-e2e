@@ -69,7 +69,7 @@ the form's, in screen order. <sup>d</sup>
 | "Default Response Deadline" (help "Number of weeks to accept or decline a review request.") | no | A whole number of weeks, 0 or more; the install default is 4. Letters or a decimal are refused with "This is not a valid integer."; a negative number with "This must be at least 0.". An emptied box is accepted, comes back blank after a reload and behaves like 0 (Rule 7). Effect: Rule 7 |
 | "Default Completion Deadline" (help "Weeks allowed to complete the review"; on a press "Weeks allowed for review completion" [OMP2](#omp2)) | no | As above; install default 4. Effect: Rule 7 |
 | "Minimum Confirmed Reviews Required" (help "Minimum number of confirmed reviews required for a submission") | no | A whole number, 0 or more; install default 0. The same refusals as the deadlines; an emptied box comes back as "0". Effect: Rule 8 |
-| "Set Reminders for Review" (help "Send an email reminder before or after for review request response (if reviewer has not responded to review request yet) or review submission (if reviewer has not submitted review yet)") — four sliders: "Review Request Response - Before Due Date", "Review Request Response - After Due Date", "Review Submission - Before Due Date", "Review Submission - After Due Date" | no | Each slider runs between its end labels "None" and "14", set by dragging, by a click on the track or by the keyboard arrows (one day per press); a box beside it reads the value back: "No reminder set" at the left end, otherwise "{n} days before due date" / "{n} days after due date" ("1 days" at 1; there is no singular). The install default is "No reminder set" on all four. Effect: Rule 9 |
+| "Set Reminders for Review" (help "Send an email reminder before or after for review request response (if reviewer has not responded to review request yet) or review submission (if reviewer has not submitted review yet)") — four sliders: "Review Request Response - Before Due Date", "Review Request Response - After Due Date", "Review Submission - Before Due Date", "Review Submission - After Due Date" | no | Each slider runs between its end labels "None" and "14", with a number box beside it showing the same number of days. The slider is set by dragging, by a click on the track, by the keyboard arrows (one day per press) or by Page Up and Page Down (ten days per press). A number typed in the box moves the slider when the box is left or Enter is pressed, rounded to a whole day and kept between 0 and 14; "Save" pressed straight after typing saves the typed number. A text directly above the box says what the value means: "No reminder set" at 0, otherwise "{n} days before due date" / "{n} days after due date" ("1 days" at 1; there is no singular). The install default is "No reminder set" on all four, with 0 in the box. Effect: Rule 9 |
 
 **"Reviewer Guidance" tab.** One form with "Save". Every text box here is a
 rich-text box. With more than one form language the form shows a language
@@ -551,8 +551,9 @@ recipe are in the footnote. <sup>s0</sup>
      publicly visible with published content" under "Publicly Show Reviewer
      Comments", type 2 in "Default Response Deadline" and 1 in "Minimum
      Confirmed Reviews Required", drag "Review Request Response - Before
-     Due Date" to 3 (the box beside it reads "3 days before due date") and
-     press "Save": "Saved" appears beside the button (Rule 2; Fields).
+     Due Date" to 3 (the text above its number box reads "3 days before
+     due date") and press "Save": "Saved" appears beside the button
+     (Rule 2; Fields).
    - **After a reload**: reload the page and open "Review" › "Setup" again:
      every value shows as saved (Rule 2).
    - **Add Reviewer**: open the submission's review stage and press "Add
@@ -572,8 +573,8 @@ recipe are in the footnote. <sup>s0</sup>
    - **Control**: before the save, "Setup" read the install defaults:
      "Anonymous Reviewer/Anonymous Author", the box under "Publicly Show
      Reviewer Comments" unticked, 4 in both deadlines, 0 in "Minimum
-     Confirmed Reviews Required" and "No reminder set" beside all four
-     sliders (Fields). <sup>s1</sup>
+     Confirmed Reviews Required" and "No reminder set" above the number box
+     of all four sliders (Fields). <sup>s1</sup>
 
 2. **A refused deadline saves nothing**
 
@@ -952,6 +953,14 @@ Left out of the scenarios above, by reason:
     the way scenario 1 reads "Response Due Date"
   - an emptied "Minimum Confirmed Reviews Required" coming back "0"
     (Fields)
+  - typing a number into a reminder's number box (Fields): the box is the
+    same kind of slider box as the dashboard's "Days since last
+    activity", with its own ends (0 to 14 here, 0 to 180 there), and the
+    rounding and the keeping between the ends are the box's own, so the
+    typed 999 read back as 180 in
+    [Submissions dashboard](U23-submissions-dashboard.md) scenario 5
+    stands for both; what "Save" stores is scenario 1's, whichever way
+    the value was set
   - step 3's "Reviewer Guidelines" block and its "Review Guidelines" window
     (Rule 10): the text scenario 4 reads on step 2
   - "Cancel" on the activate or deactivate "Confirm" window leaving the
@@ -1577,6 +1586,26 @@ scratch Editor and `admin` on scratch contexts): "Default Response
 Deadline" 4 typed over as 7 still read 7 after "Reviewer Guidance" and
 back and after "Submission" › "Review" (address `#review`, "Setup"
 shown), and a reload showed 4; no browser dialog at any step.
+The reminders' number box: pkp/ui-library#998, for the accessibility
+issue pkp/pkp-lib#9360 (setting the days took too long by keyboard and
+was cumbersome with a screen reader), gave every `FieldSlider` a number
+box (`type=number`, `min`/`max`/`step` from the field, here 0, 14, 1)
+that reaches the form on `change` (blur or Enter), rounded to the step
+and clamped to the ends; PageUp/PageDown on the slider move 10 steps; a
+field with a `valueLabel` shows that text above the box (the box's
+`aria-describedby`) instead of in the read-back box it had beside the
+track. Live-probed 2026-11-30 (OJS `main`, a scratch journal's manager):
+"Review Request Response - Before Due Date" with "None" and "14" under
+the track and "No reminder set" directly above the box, left-aligned
+with it, the box "0", the slider's `aria-valuetext` "No reminder set";
+3 typed then Tab read "3" in the box, "3 days before due date" above it
+and in the slider's `aria-valuetext`; PageUp on the slider from 3 read
+"13" and "13 days before due date". The other three, "Review Request
+Response - After Due Date", "Review Submission - Before Due Date" and
+"Review Submission - After Due Date", each read "No reminder set" above
+a box showing "0". OJS and OMP scratch journals: 5 typed in the first box and
+"Save" pressed at once saved 5 (the box read 5 and the text "5 days
+before due date" after a reload).
 
 <a id="fn-e"></a>
 **e** — `PKPReviewGuidanceForm`: `reviewGuidelines` and
@@ -1948,7 +1977,7 @@ deadline reached Add Reviewer. For the test author (2026-09-06): a mouse
 drag lands where the pointer is released and is not pixel-exact (a drag
 from the left end read 2), so the suite sets the slider by keyboard (focus
 it, Home, then ArrowRight three times) and reads "3 days before due date"
-in the box beside it.
+in the text above the slider's number box (fn-d, 2026-11-30).
 
 <a id="fn-s2"></a>
 **s2** — Scenario 2: the context schema's `integer` and `min:0` rules and

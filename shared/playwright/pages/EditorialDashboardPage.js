@@ -195,6 +195,32 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         await expect(slider).toHaveAttribute('aria-valuenow', String(days));
     }
 
+    /** The "Days since last activity" slider's handle in the open Filters panel. */
+    daysSlider() {
+        return this.filtersModal().getByRole('slider', {name: 'Days since last activity', exact: true});
+    }
+
+    /**
+     * The number box beside the "Days since last activity" slider. The
+     * label names both the handle and the box, so `getByLabel` matches
+     * two elements: reach the box by its role.
+     */
+    daysBox() {
+        return this.filtersModal().getByRole('spinbutton', {name: 'Days since last activity', exact: true});
+    }
+
+    /**
+     * Type a value into the Days box in place of what it holds and leave
+     * it with Tab (the box reaches the slider on leaving or Enter).
+     */
+    async typeDays(value) {
+        const box = this.daysBox();
+        await box.click();
+        await box.press('ControlOrMeta+a');
+        await box.pressSequentially(String(value), {delay: 25});
+        await box.press('Tab');
+    }
+
     /** Apply the open Filters panel and wait for it to close. */
     async applyFilters() {
         await this.filtersModal()
