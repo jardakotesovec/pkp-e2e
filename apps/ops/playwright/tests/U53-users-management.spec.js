@@ -633,6 +633,16 @@ test.describe('users management', () => {
             await list.expectPagingLine('Showing 1 to 25 of 32');
             await expect(list.pageButton(2)).toBeVisible();
 
+            // The row buttons' name (Rule 7; Fields; the guard of the retired
+            // A5): each of the 25 rows' "…" is named "Options" exactly, read
+            // through the page object's wide locator so a raw code or the old
+            // "More Actions" fails here rather than as a missing button.
+            // Control: the 25 rows counted above.
+            for (let i = 0; i < 25; i++) {
+                await expect(list.menuButton(rows.nth(i))).toHaveAccessibleName('Options');
+            }
+            await expect(list.table.getByRole('button', {name: 'Options', exact: true})).toHaveCount(25);
+
             // The second page: the last 7 rows (Rule 5).
             await list.gotoListPage(2);
             await expect(list.table.locator('tbody tr td:first-child')).toHaveText(
@@ -658,7 +668,7 @@ test.describe('users management', () => {
             await list.openMenu(lastRow);
             const menu = mp.getByRole('menu');
             await expect(menu).toBeInViewport({ratio: 1});
-            for (const label of ['Edit', 'Email', 'Remove User', 'Disable User', 'Merge user']) {
+            for (const label of ['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user']) {
                 await expect(menu.getByRole('menuitem', {name: label, exact: true})).toBeInViewport({ratio: 1});
             }
             // Above the button, which has no room under it for the menu.
@@ -713,7 +723,7 @@ test.describe('users management', () => {
 
             // Control: Quinn's row offers the rest (Rule 7).
             expect(await list.menuLabels(list.row(mail(quinn)))).toEqual(
-                expect.arrayContaining(['Edit', 'Email', 'Remove User', 'Disable User', 'Merge user'])
+                expect.arrayContaining(['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user'])
             );
 
             // The Site Administrator's grid, in a second browser (Rule 19).

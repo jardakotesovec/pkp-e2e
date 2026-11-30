@@ -630,6 +630,15 @@ test.describe('users management', () => {
             await list.expectPagingLine('Showing 1 to 25 of 32');
             await expect(list.pageButton(2)).toBeVisible();
 
+            // The row buttons' name (Rule 7; Fields, the "Current Users"
+            // list; the guard of retired A5): each of the 25 rows' "…" is
+            // named exactly "Options", read through the page object's
+            // tolerant locator so a raw code or an old name would be caught.
+            await expect(rows.getByRole('button', {name: 'Options', exact: true})).toHaveCount(25);
+            for (let i = 0; i < 25; i++) {
+                await expect(list.menuButton(rows.nth(i))).toHaveAccessibleName('Options');
+            }
+
             // The second page: the last 7 rows (Rule 5).
             await list.gotoListPage(2);
             await expect(list.table.locator('tbody tr td:first-child')).toHaveText(
@@ -662,7 +671,7 @@ test.describe('users management', () => {
                     };
                 })
                 .toEqual({noRoomBelow: true, aboveButton: true, insideWindow: true});
-            for (const label of ['Edit', 'Email', 'Remove User', 'Disable User', 'Merge user']) {
+            for (const label of ['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user']) {
                 await expect(menu.getByRole('menuitem', {name: label, exact: true})).toBeInViewport({ratio: 1});
             }
             await list.closeMenu(lastRow);
@@ -708,10 +717,15 @@ test.describe('users management', () => {
             await expect(list.emailCell(ownRow)).toHaveText(mail(manager));
             expect(await list.menuLabels(ownRow)).toEqual(['Edit', 'Email']);
 
-            // Control: Quinn's row offers the rest (Rule 7).
-            expect(await list.menuLabels(list.row(mail(quinn)))).toEqual(
-                expect.arrayContaining(['Edit', 'Email', 'Remove User', 'Disable User', 'Merge user'])
-            );
+            // Control: Quinn's row offers all six actions (Rule 7).
+            expect(await list.menuLabels(list.row(mail(quinn)))).toEqual([
+                'Edit',
+                'Email',
+                'Login As',
+                'Remove User',
+                'Disable User',
+                'Merge user',
+            ]);
 
             // The Site Administrator's grid, in a second browser (Rule 19).
             const ap = await signedIn(asUser, 'admin');

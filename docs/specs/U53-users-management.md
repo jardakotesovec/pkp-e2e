@@ -190,10 +190,10 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    |---|---|
    | "Edit" | every row |
    | "Email" | every row |
-   | "Login As" | rows of users the signed-in manager may impersonate, never their own (see *Login & sessions*) |
+   | "Login As" | the rows that offer "Merge user" (see *Login & sessions*) |
    | "Remove User" | rows that name a role under "Roles" (Fields), never the signed-in user's own: a role not yet begun counts [A19](#a19), a role with an end date still to come does not [A20](#a20) |
    | "Disable User", or "Enable User" on a disabled account | every row but the signed-in user's own |
-   | "Merge user" | rows of users within the signed-in manager's [reach](#reach), never their own |
+   | "Merge user" | rows of users within the signed-in manager's [reach](#reach) (Actors paragraph), never their own |
 
    The menu opens under its button, or above it when the window has no
    room below, and moves sideways rather than past the window's edge, so
@@ -507,13 +507,16 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      "Reader" alone under "Roles". Under the list a line reads "Showing
      1 to 25 of 32", with page buttons (Rules 4, 5; Fields, the "Current
      Users" list).
+   - **The row buttons' name**: to a screen reader, the "…" button at
+     the end of each of the 25 rows is named "Options" (Rule 7; Fields,
+     the "Current Users" list).
    - **The second page**: press the page button 2: the list shows the
      last 7 rows (Rule 5).
    - **The last row's menu**: make the browser window short and scroll
-     until the "…" at the end of the list's last row, a Reader's, sits
-     just above the window's bottom edge, with no room under it for the
-     menu. Press that "…": the menu opens above the button, wholly inside
-     the window, its "Edit", "Email", "Remove User", "Disable User" and
+     until the "…" of the list's last row, a Reader's, sits just above
+     the window's bottom edge, with no room under it for the menu. Press
+     that "…": the menu opens above the button, wholly inside the window,
+     its "Edit", "Email", "Login As", "Remove User", "Disable User" and
      "Merge user" all in view (Rule 7).
    - **A search**: type harbour in the search box: the list does not
      change. Press Enter: the heading reads "Current Users (1)", and the
@@ -543,8 +546,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      the manager role the journal gave the Site Administrator with no
      start date being named like any other (Fields, the shared list).
    - **Control**: on the Users & Roles list, the "…" of Quinn Ashdown's
-     row offers "Remove User", "Disable User" and "Merge user" beside
-     "Edit" and "Email" (Rule 7). <sup>s</sup>
+     row offers "Edit", "Email", "Login As", "Remove User", "Disable
+     User" and "Merge user" (Rule 7). <sup>s</sup>
 
 2. **Email a user**
 
@@ -862,8 +865,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U53-A4-user-search-example-journal-role.md`): on a press
     and a preprint server, searching the users box's own example lists at
     least one user [report 2026-10-02]
-  - the guard for A5, retired by pkp/ui-library#1065: every row's "…"
-    button on the users list is named "Options" (Fields; Rule 7) [report 2026-11-25]
 - **Nothing new to test**:
   - a "Username" outside the characters the Fields section allows, on
     "Add User", whose refusal the Fields section does not quote (Fields
