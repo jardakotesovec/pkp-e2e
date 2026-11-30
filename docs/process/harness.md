@@ -831,6 +831,10 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
   a SIGTERM to the runner (a stopped background task, a timeout) exit
   through the same teardown. Only a SIGKILLed run leaves them serving,
   until the slot's release ("Slots"); a run in the meantime adopts them.
+  CI's servers keep a PHP file they have compiled for up to 2 s (OPcache
+  revalidation); the VM's run without it, so a test that rewrites a PHP
+  file under a running server (a plugin's new version) reads the change
+  in a bounded retry, or it passes here and reads the old code on CI.
 - **Worker count**: `PLAYWRIGHT_WORKERS`, or auto-detect when unset. The
   auto-detect uses the performance-core count where the OS exposes it (Apple
   Silicon sysctl, Intel hybrid sysfs), otherwise every CPU core, with a

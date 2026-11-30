@@ -554,14 +554,27 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
         });
         await context.addInitScript(watchNotices);
     }
+    // A request to a host other than the install's (a badge, an icon, a
+    // font) is page traffic too: it goes into the record marked `outside`,
+    // its failure as status 0, so a check reads which hosts a page contacts.
+    const appOrigin = new URL(app.baseURL).origin;
+    const isOutside = (url) => /^https?:/.test(url) && new URL(url).origin !== appOrigin;
+    if (keepRecord) context.on('requestfailed', (request) => {
+        if (isOutside(request.url())) {
+            record.responses.push({at: new Date().toISOString(), method: request.method(), url: request.url(), status: 0, size: null, outside: true,
+                failure: (request.failure() || {}).errorText || null});
+        }
+    });
     if (keepRecord) context.on('response', (response) => {
         const url = response.url();
         const status = response.status();
-        if (!url.includes('/api/') && !LEGACY_CALL.test(url) && status < 400) {
+        const outside = isOutside(url);
+        if (!outside && !url.includes('/api/') && !LEGACY_CALL.test(url) && status < 400) {
             return;
         }
         const entry = {
             at: new Date().toISOString(),
+            ...(outside ? {outside: true} : {}),
             method: response.request().method(),
             url,
             status,
