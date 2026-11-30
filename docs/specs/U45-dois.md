@@ -2609,7 +2609,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A29](#a29) | A journal upgraded from 3.3 can come out with an old leftover DOI prefix, and new DOIs are made with it | 🐞 | user-visible | — |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
-| [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-23 — re-verified |
+| [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OJS8](#ojs8) | With DataCite and "DOI Versioning" "Yes", a deposit is given only the current version, yet "Deposit All" and "Deposit DOIs" mark every published major version's DOIs "Submitted" | 🐞 | user-visible | @bozana 2026-10-08 · tracked upstream |
 | [OJS9](#ojs9) | With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
 | [OJS10](#ojs10) | A cancelled reviewer's review stays on the DOIs page and is still deposited with Crossref | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
@@ -3067,8 +3067,7 @@ starts no deposit unless the article's own DOI goes out with it. So it
 also leaves galley DOIs unsent when the article's DOI is already
 "Registered" (galley DOIs turned on after the articles were registered)
 and when "Articles" is unticked.
-Basis: probe + walk, 2026-11-23. <sup>f-ojs5</sup>
-Report: refresh owed — pkp/pkp-lib#13860 (pkp/ojs#6107, merged 2026-11-26) retired [A31](#a31): the report's Expected says the job tool loses the message and links the A31 report, now deleted (pkp-e2e#1107 closed); DataCite now keeps it, so the PDF's "View Error" names the failed connection under the job tool too; it touches `DatacitePlugin::register()`, which the report does not name (2026-11-27)
+Basis: probe + walk, 2026-11-30. <sup>f-ojs5</sup>
 
 <a id="ojs7"></a>
 **OJS7 — A review that loses its "Unregistered" DOI and qualifies again gets a new DOI under "Immediately…" and none under the other settings** · ✅ · minor.

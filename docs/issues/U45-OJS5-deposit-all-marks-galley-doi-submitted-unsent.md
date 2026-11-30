@@ -10,10 +10,13 @@
   - 3.4: OJS (code; as 3.5)
   - 3.3: none (code; no DOIs page and no "Deposit All")
 - **Introduced** `pkp/pkp-lib#7014` · [81664e1421](https://github.com/pkp/ojs/commit/81664e142122e18afc5333eb9602d3e1ea48b2a3) · 2022-02-15 · Erik Hanson (ewhanson) wrote the DataCite plugin's list of what a deposit sends, which takes the article without asking for its DOI
-- **Upstream** none found for this fault (2026-11-23). The older "Deposit All" fault of 3.5 and 3.4 is `pkp/pkp-lib#13253` (closed, fixed on `main` only, no backport)
+- **Upstream** none found for this fault (2026-11-30). The older "Deposit All" fault of 3.5 and 3.4 is `pkp/pkp-lib#13253` (closed, fixed on `main` only, no backport)
 - **Tracked in** spec U45 [OJS5](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U45-dois.md#ojs5)
-- **Checked** 2026-11-23, each branch's tip (the commits in Evidence)
+- **Checked** 2026-11-30, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+**Update 2026-11-30.** The fault is unchanged on `main` and 3.5,
+however the deposit job runs.
 
 **Update 2026-11-23.** Since `pkp/pkp-lib#13591` a deposit that cannot
 connect reads "Error"; this fault is unchanged on `main`, and on 3.5 its
@@ -187,11 +190,9 @@ Setting up:
 leaves out the article, which has none, as a deposit on a journal with
 "Articles" unticked does. The PDF then reads "Registered", or "Error"
 with DataCite's answer. On an install that cannot reach DataCite, the
-PDF reads "Error", and its "View Error" names the failed connection.
-(With the job tool the message is lost, a separate fault:
-[report](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/U45-A31-job-tool-deposit-error-no-message.md).)
-"Export DOIs" downloads the PDF's record alone, as on a journal with
-"Articles" unticked.
+PDF reads "Error", and its "View Error" names the failed connection,
+under the job tool too. "Export DOIs" downloads the PDF's record
+alone, as on a journal with "Articles" unticked.
 
 **Observed.** "Deposit All": step 7 shows "Items successfully submitted
 for deposit", and one `PKP\jobs\doi\DepositSubmission` is queued. Step 8:
@@ -264,10 +265,10 @@ deposit gets as far too.
 ## Cause
 
 `DatacitePlugin::depositSubmissions()` (OJS
-`plugins/generic/datacite/DatacitePlugin.php`, lines 155–166) lists what
+`plugins/generic/datacite/DatacitePlugin.php`, lines 157–168) lists what
 a work's deposit sends. It adds a galley only when the galley has a DOI
-(line 161), but adds the work itself whenever "Articles" is ticked
-(lines 156–158), without asking whether its current publication has a
+(line 163), but adds the work itself whenever "Articles" is ticked
+(lines 158–160), without asking whether its current publication has a
 DOI.
 
 `DataciteExportPlugin::exportAndDeposit()` (lines 159–179) posts the
@@ -295,8 +296,8 @@ Nothing moves the DOI on after the failure. The plugin's
 `updateDepositStatus()` (lines 347–361) runs only after an object's
 post, on DataCite's answer or, since `pkp/pkp-lib#13591` (`pkp/ojs#5977`),
 on a post that cannot connect (the `TransferException` catches, lines
-307–313 and 326–332). The article's throw comes before its post, and the
-galley is never posted. "Deposit All" lists only DOIs reading
+307–313 and 326–332). The article's throw comes before its post, and
+the galley is never posted. "Deposit All" lists only DOIs reading
 "Unregistered", "Error" or "Needs Sync" (OJS `classes/doi/DAO.php`, line
 121).
 
@@ -343,7 +344,7 @@ Reach:
   endpoint as "Deposit DOIs" (`DoiListItem.vue` emits
   `deposit-triggered`). Code read.
 - "Export DOIs" on the same work: `DatacitePlugin::exportSubmissions()`
-  (lines 120–131) builds its list the same way. On `main` the endpoint
+  (lines 122–133) builds its list the same way. On `main` the endpoint
   (`PKPDoiController::exportSubmissions()`) lets the work through on its
   galley's DOI, by the same `getExportableDOIsSubmissionIds()`; on 3.5
   and 3.4 it lets any published work through. `DataciteXmlFilter` then
@@ -402,13 +403,15 @@ current version has no DOI at all.
 
 Tried on `main`, with the fix in:
 
-- Both deposit paths of the Steps showed the Expected as far as a test
-  install can. No job failed, and the PDF read "Error", its "View Error"
+- "Deposit All" at page loads and "Deposit DOIs" under the job tool
+  (2026-11-30), and "Deposit DOIs" at page loads (2026-11-23, an older
+  `main`), showed the Expected as far as a test install can. No job
+  failed, and the galley (the "PDF" row) read "Error", its "View Error"
   holding the failed connection:
-  `cURL error 7: Failed to connect to mds.datacite.org port 443 …`
-  (without the message under the job tool, the separate fault named
-  under Expected). Without the fix the PDF stayed "Submitted" and the
-  job failed on the article.
+  `cURL error 7: Failed to connect to mds.datacite.org port 443 …`.
+  Without the fix the galley stayed "Submitted" and the job failed on
+  the article. "Deposit All" under the job tool was not run with the
+  fix in.
 - The deposit control (the article keeps its DOI), "Deposit All" with
   the fix in and out: the same both times, no job failed and both the
   article and the PDF read "Error" with the failed connection.
@@ -517,29 +520,46 @@ repair. A unit test adds the small seam named above.
   database (read only) instead of "View Jobs" and "Details". The
   export's records were put through DataCite's kernel-4 schema in a PHP
   CLI outside the install, which cannot fetch the schema.
-- Walked 2026-11-23 on PostgreSQL, PHP 8.3.36 with
+- Walked 2026-11-30 on PostgreSQL, PHP 8.3.36 with
   `zend.assertions = -1`, each install freshly loaded from pkp/datasets
-  [abdb5d1](https://github.com/pkp/datasets/commit/abdb5d172e547779ee2b350a8ef5aa76509956bd)
-  (2026-11-22), with no upgrade needed:
-  - main: OJS [1e1d3fc49b](https://github.com/pkp/ojs/commit/1e1d3fc49b69290f0931e81982e4be8a35232cb3)
-    (lib/pkp [3ea73a1a7e](https://github.com/pkp/pkp-lib/commit/3ea73a1a7e3e49f1167db3d31913d3068603c0b5)):
-    `WALK=galleyall` and `WALK=galley`, each at page loads and with
-    `RUNNER=jobtool`, as Observed.
-  - stable-3_5_0: OJS [7f23f05a93](https://github.com/pkp/ojs/commit/7f23f05a9347ec72a51b6af638aa580550c5c92c)
-    (lib/pkp [9295edd4f0](https://github.com/pkp/pkp-lib/commit/9295edd4f0d02f70cdde54958260dcddd7a83de5)):
-    `WALK=galleyall` at page loads, and `WALK=galley` at page loads and
-    with `RUNNER=jobtool`, as Observed.
-  - Not walked again, since `pkp/pkp-lib#13591` changes only what
-    follows a post: `WALK=galleyfirst`, the "Export DOIs" walks and the
-    way round. Their results are from the walks of 2026-10-15 below.
-- The fix, tried 2026-11-23 on the `main` tip above, as one command
+  [3e8b70c](https://github.com/pkp/datasets/commit/3e8b70c4e7cf8cd31a881adcae2324a3fbeb4c6b)
+  (2026-11-29), with no upgrade needed:
+  - main: OJS [25efce403b](https://github.com/pkp/ojs/commit/25efce403b69e5cc809d14aa43e3401eb57c5931)
+    (lib/pkp [fb33ebb1b7](https://github.com/pkp/pkp-lib/commit/fb33ebb1b7263248e6550318204ebf527d17bf92)),
+    which carries `pkp/ojs#6107`: `WALK=galleyall` and `WALK=galley` at
+    page loads and `WALK=galley RUNNER=jobtool`, as Observed.
+  - stable-3_5_0: OJS [398e14dd45](https://github.com/pkp/ojs/commit/398e14dd45e6c2ceaa8d06bf3bc1834904bd8b05)
+    (lib/pkp [aa38b5c7bc](https://github.com/pkp/pkp-lib/commit/aa38b5c7bcbea0c8da5a7c98ff33bcbdef7f7e0c)),
+    which carries the 3.5 copy of `pkp/pkp-lib#13860`
+    ([5c3916f748](https://github.com/pkp/ojs/commit/5c3916f748eb9eb674fa15da20672feaa5eda997)): the same
+    three walks, as Observed: both `WALK=galley` walks, the job tool's
+    included, end in the `Repository::edit()` type error.
+  - Not walked again, since neither `pkp/pkp-lib#13591` nor
+    `pkp/pkp-lib#13860` touches the list of what a deposit sends:
+    `WALK=galleyfirst`, the "Export DOIs" walks and the way round. Their
+    results are from the walks of 2026-10-15 below.
+- The fix, tried 2026-11-30 on the `main` tip above, as one command
   under `bin/app-lock.sh exclusive ojs`: `node bin/try-fix.js apply`
-  of `fix-datacite-ojs.diff` on OJS, then `WALK=galleyall`,
-  `WALK=galley` and `WALK=galley RUNNER=jobtool`, then
-  `NEIGHBOUR=1 WALK=galleyall` with the fix in and, after the revert,
-  out. The empty list (`WALK=galleyleft`) and the export
-  (`WALK=galleyexport`, with its control) were tried on 2026-10-12 and
-  2026-10-15 on the tips below.
+  of `fix-datacite-ojs.diff` on OJS, then `WALK=galley RUNNER=jobtool`
+  and `WALK=galleyall` (each: no failed job, the PDF "Error" with the
+  `cURL error 7` message), then `NEIGHBOUR=1 WALK=galleyall` with the
+  fix in and, after the revert, out (both: article and PDF "Error" with
+  the message, no failed job). `WALK=galley` at page loads was tried on
+  2026-11-23 (OJS 1e1d3fc49b), the empty list (`WALK=galleyleft`) and
+  the export (`WALK=galleyexport`, with its control) on 2026-10-12 and
+  2026-10-15 on the tips below. `WALK=galleyall RUNNER=jobtool` has not
+  been run with the fix in.
+- The job tool's message: `pkp/pkp-lib#13860` (`pkp/ojs#6107` on
+  `main`,
+  [d308f26514](https://github.com/pkp/ojs/commit/d308f2651449a18f5b336519de210f19ea2f8e33);
+  3.5
+  [5c3916f748](https://github.com/pkp/ojs/commit/5c3916f748eb9eb674fa15da20672feaa5eda997);
+  3.4 `pkp/ojs#6123`) moves `Hook::add('Schema::get::doi', …)` in
+  `DatacitePlugin::register()` (line 71 on `main`) out of
+  `_pluginInitialization()` and ahead of the `getEnabled()` check. It now
+  registers whether or not the plugin is enabled, so a deposit the job
+  tool runs, with no journal loaded, keeps DataCite's message. It does not
+  touch the list of what a deposit sends.
 - Walked 2026-10-15 on PostgreSQL, PHP 8.3 with `zend.assertions = -1`,
   each install freshly loaded from pkp/datasets
   [7912e09](https://github.com/pkp/datasets/commit/7912e09c2191e44b25b6926d1755bc5f2aa00f09)
@@ -562,24 +582,26 @@ repair. A unit test adds the small seam named above.
   `WALK=galleylater`, which queued nothing and left the PDF's DOI
   "Submitted".
 - Code reads, not walked: 3.4, OJS `upstream/stable-3_4_0`
-  [4b437fd4c3](https://github.com/pkp/ojs/commit/4b437fd4c3ebe685fd8d555d5539e95a29a92607)
-  (2026-11-23: `DatacitePlugin::depositSubmissions()` lines 138–149,
+  [86536a32bc](https://github.com/pkp/ojs/commit/86536a32bc7bba7f247f898d6847fc858fcba463)
+  (2026-11-30: since 2026-11-23 only `pkp/ojs#6123`, the 3.4 copy of
+  `pkp/ojs#6107`, touched the DataCite plugin, `register()` alone;
+  `DatacitePlugin::depositSubmissions()` lines 140–151,
   `depositXML()` lines 271, 301, 320 and 355, Guzzle 7.9.2 in lib/pkp's
   `composer.lock`, `getAllDepositableSubmissionIds()` lines 42 and 71,
   and no `pkp/pkp-lib#13591` in the branch's log) and lib/pkp
   `origin/stable-3_4_0`
-  [1310f00fed](https://github.com/pkp/pkp-lib/commit/1310f00fed01d4dd7adc4f43032acca204c66783)
+  [762235e120](https://github.com/pkp/pkp-lib/commit/762235e120544c5de0bef42d92f2f63c965c121d)
   (`depositAll()`, `DepositSubmission::handle()`), with no
   `pkp/pkp-lib#13253` in either branch's log, nor in 3.5's; the export:
-  `DatacitePlugin::exportSubmissions()` lines 111–122, the filter's
+  `DatacitePlugin::exportSubmissions()` lines 113–124, the filter's
   `<identifier>` at line 185 from the object's `getDoi()` (line 179),
   and `PKPDoiHandler::exportSubmissions()` accepting any published work
   and answering 400 on an XML error, as on 3.5. 3.3, OJS
   `upstream/stable-3_3_0`
-  [d7d9dd14ec](https://github.com/pkp/ojs/commit/d7d9dd14ec9d08d48b30d55c49cc97d714866b61)
-  (lib/pkp 5e84acd11b): no `api/v1/dois`, no DOIs page and no
+  [b33c96cb9b](https://github.com/pkp/ojs/commit/b33c96cb9b39e38bba29bde118f236b266942a86)
+  (lib/pkp 486ca25dac): no `api/v1/dois`, no DOIs page and no
   `depositAll()`; deposits go through the agencies' export pages.
-- Introduced: `git blame` on `DatacitePlugin.php` lines 121 and 156
+- Introduced: `git blame` on `DatacitePlugin.php` lines 123 and 158
   (both loops) leads through 2eaf4ccc25 (`pkp/pkp-lib#11621`, which
   added the "Articles" test) to 81664e1421, which wrote the loops with
   the article and every galley listed unchecked (no PR found for that
@@ -590,7 +612,8 @@ repair. A unit test adds the small seam named above.
   asymmetry the fix closes. On `main` the export reaches the loop for this
   work since `pkp/pkp-lib#13460` (`whereHasDoi()`); before it, the
   endpoint refused the work.
-- Upstream search, 2026-10-12, 2026-10-15 and 2026-11-23: pkp/pkp-lib,
+- Upstream search, 2026-10-12, 2026-10-15, 2026-11-23 and 2026-11-30
+  (that day pkp/pkp-lib and pkp/ojs only): pkp/pkp-lib,
   pkp/ojs and pkp/ui-library, by the symptom (DataCite, galley DOI, deposit,
   export, empty identifier, article without a DOI, "Submitted", "Deposit
   All") and by `DatacitePlugin`, `depositSubmissions`,

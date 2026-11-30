@@ -1,6 +1,6 @@
 --- a/plugins/generic/datacite/DatacitePlugin.php
 +++ b/plugins/generic/datacite/DatacitePlugin.php
-@@ -118,7 +118,8 @@
+@@ -120,7 +120,8 @@
          $items = [];
  
          foreach ($submissions as $submission) {
@@ -10,7 +10,7 @@
                  $items[] = $submission;
              }
              if (in_array(Repo::doi()::TYPE_REPRESENTATION, $context->getEnabledDoiTypes())) {
-@@ -130,6 +131,11 @@
+@@ -132,6 +133,11 @@
              }
          }
  
@@ -22,7 +22,7 @@
          $temporaryFileId = $exportPlugin->exportAsDownload($context, $items, null, $xmlErrors);
          return ['temporaryFileId' => $temporaryFileId, 'xmlErrors' => $xmlErrors];
      }
-@@ -153,7 +159,8 @@
+@@ -155,7 +161,8 @@
          $items = [];
  
          foreach ($submissions as $submission) {
