@@ -224,12 +224,26 @@ Fields "Email"). <sup>e</sup>
    name, ORCID iD, and details of your submission." ⚠ [A8](#a8) that line
    says "journal manager" verbatim on presses and preprint servers too. <sup>f</sup>
 10. **The What-is-ORCID page.** Every journal's public "What is ORCID?"
-    page, linked from the ORCID emails and reachable by URL, explains the iD
-    and its use. Only a member-API journal's "How and why" section says
-    "publication metadata will automatically be pushed to your ORCID
-    record". ⚠ [A15](#a15) the
+    page, linked from the ORCID emails and reachable by URL (the journal's
+    address followed by `/orcid/about`), explains the iD and its use.
+    ⚠ [A15](#a15) the
     browser tab of this page and of the "ORCID Authorization" page (Rule 9)
-    reads only "| {journal name}", with no page name before it. <sup>f</sup>
+    reads only "| {journal name}", with no page name before it.
+    ⚠ [A28](#a28) the same address typed at the site level, with `index`
+    in place of the journal's path, shows a blank page instead. <sup>f</sup>
+    10a. **The member sentence.** Only a journal whose ORCID tab has
+    Member (or Member Sandbox) saved says, in its "How and why we collect
+    ORCID iDs?" section, "publication metadata will automatically be
+    pushed to your ORCID record". The section follows the API last saved,
+    so a journal that turns ORCID off afterwards still says it (nothing
+    links to the page then). <sup>f</sup>
+    10b. **The iD icon.** Under "Where are ORCID iDs displayed?" the page
+    reads "To acknowledge that you have used your iD and that it has been
+    authenticated, we display the ORCID iD icon alongside your name on the
+    article page of your submission and on your public user profile."
+    ⚠ [A29](#a29) the icon in that sentence is an image from ORCID's web
+    site, which every visitor's browser fetches. ⚠ [A30](#a30) a press and
+    a preprint server say "article page" too. <sup>f</sup>
 11. **Member API = deposits.** With a Member (or Member Sandbox) API
     configured, publishing an article adds it as a "work" to the ORCID record
     of every contributor holding a verified iD with a live deposit
@@ -370,7 +384,7 @@ Fields "Email"). <sup>e</sup>
   default): with a value, every ORCID link returns the browser to an
   address starting with it instead of the site's own (Rule 2a).
 - **ORCID API**: Public collects verified iDs only; Member also deposits
-  (Rules 11–12). The two Sandbox variants aim every link and deposit at
+  (Rules 11–12), and the What-is-ORCID page says so (Rule 10a). The two Sandbox variants aim every link and deposit at
   ORCID's test service instead of the real one.
 - **Send e-mail to request ORCID authorization…**: the Rule 13 automatic
   emails; off by default.
@@ -780,6 +794,7 @@ Left out of the scenarios above, by reason:
     (Rule 8d); on a press, scenario 8's "An Organization and an
     Anonymous contributor" (Rule 13): waits for OMP and OPS `main` to
     take pkp-lib#11972 [upstream 2026-11-24]
+  - a journal whose Journal Manager saved "Member Sandbox" and then unticked "Enable ORCID functionality" and saved: its "What is ORCID?" page, typed by address, still says "publication metadata will automatically be pushed to your ORCID record" (Rule 10a; scenario 6's page, with a Public Sandbox journal's page as the control). [incidental 2026-11-30]
 - **Nothing new to test**:
   - a Site Administrator on the journal's ORCID tab (Actors row 1; scenario 1's Journal Manager sees the same tab)
   - a Site Administrator or an assigned Section Editor requesting verification (Actors row 5; scenario 4's button)
@@ -802,6 +817,9 @@ Left out of the scenarios above, by reason:
   - A13 (no "Delete" for the owner's unauthenticated iD on the Identity tab; Actors row 4, Rule 6c; scenario 3 marks it)
   - A14 (the re-authorization email's link failing with a server error; Rule 11)
   - A15 (the public ORCID pages' browser tab showing no page name; Rule 10)
+  - A28 (the "What is ORCID?" address typed at the site level showing a blank page; Rule 10)
+  - A29 (the "What is ORCID?" page's iD icon loaded from ORCID's web site, broken where it cannot be reached; Rule 10b)
+  - A30 (a press's and a preprint server's "What is ORCID?" page saying "article page"; Rule 10b)
   - A16 (the "All" log level writing informational entries in place of errors; Fields, Side effects)
   - A17 ("Save" on the locked tab switching the journal's own ORCID on; Rule 3)
   - A18 (the popup left blank when the journal's server cannot reach ORCID or ORCID fails, and on the registration page when ORCID refuses the journal's credentials; Rules 5, 7)
@@ -851,7 +869,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-07; additions
-2026-08-29, 2026-09-28, 2026-10-05, 2026-10-16, 2026-10-22, 2026-10-26 and 2026-11-24), unreviewed unless an entry notes otherwise; the team settles
+2026-08-29, 2026-09-28, 2026-10-05, 2026-10-16, 2026-10-22, 2026-10-26, 2026-11-24 and 2026-11-30), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 
@@ -872,6 +890,8 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A23](#a23) | An edit to a published article's or preprint's metadata no longer reaches its contributors' ORCID records | 🐞 | medium | — |
 | [A25](#a25) | "Request verification" for a contributor without an email sends nothing, and nobody is told | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A26](#a26) | Adding a contributor fails when ORCID verification was requested and the type then changed from Person | 🐞 | low | issues (claude), 2026-11-27 — re-verified |
+| [A28](#a28) | The "What is ORCID?" address typed at the site level shows a blank page | 🐞 | latent · crash: server | — |
+| [A29](#a29) | The "What is ORCID?" page loads its iD icon from ORCID's web site, and shows it broken where that site cannot be reached | 🐞 | minor | — |
 | [OJS1](#ojs1) | A review sent to ORCID by a journal with no country fails in the background instead of being skipped | 🐞 | low · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OJS2](#ojs2) | Verifying from the email for an article published without an issue ends on a blank page, though the iD is stored | 🐞 | medium · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OPS2](#ops2) | The ORCID request emails have no rows on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -883,6 +903,7 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A20](#a20) | Deleting a contributor's unauthenticated iD asks ORCID to cancel a token it never had | ❓ | latent | — |
 | [A24](#a24) | "Resend Verification Email" sends nothing while the first request email still waits to go out | ❓ | latent | — |
 | [A27](#a27) | A Person asked to verify can be made an Organization or Anonymous, and keeps the verification link | ❓ | latent | — |
+| [A30](#a30) | A press's and a preprint server's "What is ORCID?" page says the iD icon shows "on the article page" | ❓ | minor | — |
 | [OPS1](#ops1) | The author-email toggle exists on a preprint server that can never trigger it | ❓ | latent | — |
 | [OMP1](#omp1) | A press requests and verifies iDs but deposits no works | ✅ | user-visible | — |
 
@@ -1255,6 +1276,41 @@ no longer a person?
 Lean: drop the pending request with the type change, so that no live
 link outlives the person it was sent to.
 Basis: probe, 2026-11-24. <sup>[f-a27](#fn-a27)</sup>
+
+<a id="a28"></a>
+**A28 — The "What is ORCID?" address typed at the site level shows a blank page** · 🐞 · latent · crash: server.
+A visitor who types the "What is ORCID?" address at the site level,
+with `index` in place of a journal's path, gets a blank page with no
+header, footer or message, because the app fails on the server. The same
+address on a journal shows the page (Rule 10). Nothing on the screens
+links to the site-level address, so only someone who types or edits the
+address meets it. Seen while the site-wide ORCID switch is off (Rule 2).
+Basis: probe, 2026-11-30. <sup>[f-a28](#fn-a28)</sup>
+
+<a id="a29"></a>
+**A29 — The "What is ORCID?" page loads its iD icon from ORCID's web site, and shows it broken where that site cannot be reached** · 🐞 · minor.
+Under "Where are ORCID iDs displayed?", the sentence "…we display the
+ORCID iD icon alongside your name…" shows an image loaded from ORCID's
+web site (info.orcid.org), so every visitor's browser contacts that site
+when the page opens, signed in or out. Where that site cannot be
+reached, the sentence shows a broken image followed by the words "iD
+icon". The icon is the only part of the page that comes from outside
+the install, which carries its own ORCID icon. (Rule 10b)
+Basis: probe, 2026-11-30. <sup>[f-a29](#fn-a29)</sup>
+
+<a id="a30"></a>
+**A30 — A press's and a preprint server's "What is ORCID?" page says the iD icon shows "on the article page"** · ❓ · minor.
+On a press and on a preprint server, the "What is ORCID?" page reads,
+under "Where are ORCID iDs displayed?", "…we display the ORCID iD icon
+alongside your name on the article page of your submission and on your
+public user profile." A press publishes monographs and a preprint server
+preprints; neither has article pages. It is the journal's sentence,
+unchanged, like the failure line of [A8](#a8). (Rule 10b)
+Question: should a press's and a preprint server's page name their own
+item's page?
+Lean: yes, as for A8: one shared English sentence that neither a press
+nor a preprint server replaces with its own.
+Basis: probe, 2026-11-30. <sup>[f-a30](#fn-a30)</sup>
 
 ### OJS
 
@@ -1699,7 +1755,30 @@ metadata will automatically be pushed to your ORCID record…" and a link
 "Six ways to make your ORCID iD work for you!". The page's links: the
 breadcrumb "Home" (the context's front page) and two info.orcid.org
 articles; the "Requesting updated ORCID record access" email links the
-page too.
+page too. Live-probed 2026-11-30 (Rules 10, 10a, 10b; OJS, OMP, OPS on
+`main`, two runs each, signed out and as a signed-in Author; scratch
+contexts under Public Sandbox, Member Sandbox, Member Production, never
+configured, and Member Sandbox then turned off on screen; the seeded
+context signed out): every context's `orcid/about` answered 200 with h2
+"What is ORCID?", h3 "How and why we collect ORCID iDs?" and h3 "Where
+are ORCID iDs displayed?" inside its header and footer, breadcrumb "Home
+/ What is ORCID?", the never-configured one included. "Request
+verification" under Public Sandbox ("Submission ORCID", link "More
+information about ORCID at {context name}") and Member Sandbox
+("Requesting ORCID record access", "More about ORCID at {context
+name}") sent a link to `/index.php/<context>/orcid/about`, which opened
+the page signed out. The deposit sentence showed under Member Sandbox
+and Member Production, with a third info.orcid.org link "Six ways to
+make your ORCID iD work for you!", and not under Public Sandbox or on
+the never-configured context (OMP's press too, finding OMP1). The
+context whose manager unticked "Enable ORCID functionality" after
+Member Sandbox and saved (the save sent `orcidEnabled=false` with
+`orcidApiType=memberSandbox`; stored `orcidEnabled=0`, `orcidApiType`
+kept) still showed the sentence and the "Six ways" link:
+`OrcidManager::isMemberApiEnabled()` reads `orcidApiType` only, and
+the unticked box hides the API field without clearing it. The
+"Where are ORCID iDs displayed?" sentence is `orcid.about.display`
+(findings A29, A30); the site-level address: finding A28.
 
 <a id="fn-g"></a>
 **g** — {OJS} Row action: `useReviewerManagerConfig.js` pushes
@@ -2581,6 +2660,47 @@ fires only when the contributor holds an `orcid`. The landing
 (`OrcidHandler::verify()`, `getAuthorToVerify()`, note f) matches the
 contributor by the emailed token and checks no type (code); completing
 the link needs ORCID's token answer, not stood in on this run.
+
+<a id="fn-a28"></a>
+**f-a28** — Live-probed 2026-11-30 (OJS, OMP, OPS on `main`, two runs
+each, signed out): `GET /index.php/index/en/orcid/about` answered 500
+with an empty body and an empty `<title>`; the server log read "PHP
+Fatal error: Uncaught Error: Call to a member function getData() on
+null" in `lib/pkp/classes/orcid/OrcidManager.php`. Each context's own
+`orcid/about` answered 200 in the same runs (note f). Cause:
+`OrcidHandler::about()` passes the site's missing context to
+`OrcidManager::isMemberApiEnabled()`, whose `getApiType()` falls back to
+the request's context, also none at the site level, and calls
+`getData()` on it. With the site-wide switch on, `getApiType()` reads
+the site's setting and never reaches that call (code, not driven: the
+test installs keep the switch off). `stable-3_5_0` has the same path
+(code). The ORCID emails link the context's address, never the site's
+(note f).
+
+<a id="fn-a29"></a>
+**f-a29** — Live-probed 2026-11-30 (OJS, OMP, OPS on `main`, two runs
+each, signed out and as a signed-in Author, every outside request
+logged): the section's `<img alt="iD icon">` has `src`
+`https://info.orcid.org/wp-content/uploads/2020/12/ORCIDiD_icon16x16.png`;
+the browser fetched it (200, drawn 16×16), the page's only request to
+another host. With every outside request refused
+(`net::ERR_INTERNET_DISCONNECTED`) the image did not load (natural
+width 0, a 62×20 box showing its alt text) and the console logged
+"Failed to load resource". The `<img>` sits inside the translated
+string `orcid.about.display` (`lib/pkp/locale/en/user.po`; the same
+address in the string's 22 `user.po` translations; `stable-3_5_0` the
+same, code). `OrcidHandler::about()` already assigns the install's own
+icon (`orcidIcon`, `OrcidManager::getIcon()`,
+`lib/pkp/templates/images/orcid.svg`) to `orcidAbout.tpl`, which does
+not use it.
+
+<a id="fn-a30"></a>
+**f-a30** — Live-probed 2026-11-30 (OMP, OPS on `main`, two runs each,
+signed out, Public Sandbox): the section after h3 "Where are ORCID iDs
+displayed?" read the sentence quoted, the words OJS shows. The string is
+the shared `orcid.about.display` (`lib/pkp/locale/en/user.po`); neither
+OMP nor OPS overrides it or `orcidAbout.tpl`. The same journal wording
+in the landing's closing line: finding A8 (note f-a8).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — Live-probed 2026-10-16 (OJS on `main`, two runs): Member
