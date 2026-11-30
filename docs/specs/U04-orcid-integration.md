@@ -546,7 +546,7 @@ the footnote. <sup>s</sup>
      the denial voided the link (Rules 6b, 9).
    - **The What-is-ORCID link in each email**: open it: each journal's "What
      is ORCID?" page renders; only the member-API one's "How and why" says
-     "publication metadata will automatically be pushed…" (Rule 10).
+     "publication metadata will automatically be pushed…" (Rule 10a).
    - **The field per contributor type**: back on the first journal's
      Contributors list, press "Add Contributor". Choose "Organization or
      group" under "Contributor Type": the form has no ORCID iD field.
@@ -585,18 +585,28 @@ the footnote. <sup>s</sup>
 
 6. **The public ORCID pages by URL**
 
-   Given: a visitor, signed out, on a scratch journal with ORCID enabled.
+   Given: a visitor, signed out, on a scratch journal with ORCID enabled on
+   the "Public Sandbox" API; a second scratch journal whose Journal Manager
+   saved "Member Sandbox" under "ORCID API" on its "ORCID" tab (Settings →
+   Users & Roles), then unticked "Enable ORCID functionality" and saved.
    <sup>s</sup>
 
-   - **The "What is ORCID?" page**: type the journal's `/orcid/about`
-     address. The "What is ORCID?" page renders inside the journal's own
-     header and footer.
-   - **The "ORCID Authorization" page**: type `/orcid/verify`. The "ORCID
-     Authorization" page answers "Your ORCID iD could not be verified. The
-     link is no longer valid." and "Please contact the journal manager with
-     your name, ORCID iD, and details of your submission." ⚠ [A8](#a8). A
-     stale or truncated verification link gets this explanation, never an
-     error page.
+   - **The "What is ORCID?" page**: type the first journal's
+     `/orcid/about` address. The "What is ORCID?" page renders inside the
+     journal's own header and footer.
+   - **The "ORCID Authorization" page**: type the first journal's
+     `/orcid/verify` address. The "ORCID Authorization" page answers "Your
+     ORCID iD could not be verified. The link is no longer valid." and
+     "Please contact the journal manager with your name, ORCID iD, and
+     details of your submission." ⚠ [A8](#a8). A stale or truncated
+     verification link gets this explanation, never an error page.
+   - **The page of a journal that turned ORCID off**: type the second
+     journal's `/orcid/about` address. Its "What is ORCID?" page renders,
+     and its "How and why we collect ORCID iDs?" section says "publication
+     metadata will automatically be pushed to your ORCID record": the
+     section follows the API last saved, though ORCID is now off there
+     (Rule 10a). The first journal's page, on "Public Sandbox", has no such
+     sentence in that section.
    - **Control**: `/orcid/about`, typed the same way while signed out,
      rendered its page, so the "no longer valid" answer is `/orcid/verify`'s
      own, an explanation and never an error page.
@@ -794,7 +804,6 @@ Left out of the scenarios above, by reason:
     (Rule 8d); on a press, scenario 8's "An Organization and an
     Anonymous contributor" (Rule 13): waits for OMP and OPS `main` to
     take pkp-lib#11972 [upstream 2026-11-24]
-  - a journal whose Journal Manager saved "Member Sandbox" and then unticked "Enable ORCID functionality" and saved: its "What is ORCID?" page, typed by address, still says "publication metadata will automatically be pushed to your ORCID record" (Rule 10a; scenario 6's page, with a Public Sandbox journal's page as the control). [incidental 2026-11-30]
 - **Nothing new to test**:
   - a Site Administrator on the journal's ORCID tab (Actors row 1; scenario 1's Journal Manager sees the same tab)
   - a Site Administrator or an assigned Section Editor requesting verification (Actors row 5; scenario 4's button)
@@ -2211,7 +2220,13 @@ throwaway `author` entry; the site-level Register page is the site's
 `index/user/register` (present because the install hosts more than one
 context once any scratch context exists), and its registration types a
 throwaway username `u04s7-<app>` with `<username>@mail.test`. Scenario 6
-types `{journal}/orcid/about` and `{journal}/orcid/verify`. Scenario 10's
+types `{journal}/orcid/about` and `{journal}/orcid/verify` on its first
+journal (`orcid: {}`) and `{journal}/orcid/about` on its second, which
+passes `apiType: memberSandbox` and a `manager` entry; before the
+visitor's reads that manager opens the journal's "ORCID" tab, unticks
+"Enable ORCID functionality" and presses the tab's own "Save" (the save
+keeps the stored "Member Sandbox", note f), and the visitor's page carries
+no session. Scenario 10's
 submissions are two seeds by the same `author` submitter, `submitted: true`
 (opened from the author's dashboard, My Submissions on OJS, whose
 contributor list offers no edit on OJS and OMP; on OPS the row's "Edit" is

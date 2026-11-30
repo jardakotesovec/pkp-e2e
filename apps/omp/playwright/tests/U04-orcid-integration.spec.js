@@ -20,7 +20,8 @@
  * Every test seeds its own scratch press via the scenario endpoints
  * (publicknowledge and the seeded roster stay untouched); ORCID enablement
  * and iD fixture states use the U4 scenario passthroughs (context `orcid`,
- * users[] `orcid`/`orcidIsVerified`, submission `author`). ORCID's own
+ * users[] `orcid`/`orcidIsVerified`, submission `author`); S6's second
+ * press is then turned off on its own tab, as the spec's given says. ORCID's own
  * sign-in never completes on the fleets (dead-port proxy, dummy
  * credentials), so every scenario stops at the popup; verified and
  * unauthenticated iDs are seeded. S10's request email is queued mail this
@@ -55,6 +56,9 @@ const {
 
 /** A seedable test iD (ORCID's own example iD, sandbox-hosted). */
 const TEST_ORCID = 'https://sandbox.orcid.org/0000-0002-1825-0097';
+
+/** The member-API sentence of the "How and why" section (Rule 10a). */
+const DEPOSIT_SENTENCE = 'publication metadata will automatically be pushed to your ORCID record';
 
 const UNVERIFIED_NOTE =
     'This ORCID has not been verified. Please remove this unverified ORCID and request verification from the user/author directly.';
@@ -310,9 +314,28 @@ test.describe('ORCID integration', () => {
         await expect(hollowOrcidIcon(field)).toHaveCount(0);
     });
 
-    test('S6: the public ORCID pages render by URL', async ({page, ompApi}, testInfo) => {
+    test('S6: the public ORCID pages render by URL', async ({page, asUser, ompApi}, testInfo) => {
         const tag = makeTag('s6', testInfo);
-        await ompApi.createContext({tag, orcid: {}});
+        const tagOff = makeTag('s6f', testInfo);
+        const manager = `mgr${tagOff}`;
+        await ompApi.createContext({tag, orcid: {}}); // Public Sandbox
+        // The second press: Member Sandbox saved, then ORCID turned off on
+        // its own tab by its Press Manager (footnote s; the tab's save keeps
+        // the stored API, note f).
+        await ompApi.createContext({
+            tag: tagOff,
+            users: [{username: manager, roles: ['manager']}],
+            orcid: {apiType: 'memberSandbox'},
+        });
+        const managerSession = await asUser(manager);
+        const settings = new OrcidSettingsTab(await managerSession.newPage(), tagOff);
+        await settings.goto();
+        await expect(settings.enableCheckbox).toBeChecked();
+        await expect(settings.apiSelect).toHaveValue('memberSandbox');
+        await settings.enableCheckbox.uncheck();
+        await settings.save();
+        await settings.goto();
+        await expect(settings.enableCheckbox).not.toBeChecked();
 
         // Signed-out visitor (the default page carries no session), addresses
         // typed directly — both render inside the press chrome (Rule 10;
@@ -338,6 +361,23 @@ test.describe('ORCID integration', () => {
         ).toBeVisible();
         // The page's closing contact sentence is register finding A8 (it says
         // "journal manager" on a press) — deliberately not asserted.
+
+        // The page of a press that turned ORCID off, typed by the same
+        // signed-out visitor: it renders, and its "How and why" section still
+        // carries the member-API sentence (the section follows the API last
+        // saved, Rule 10a); the first press's page, on Public Sandbox, is the
+        // control read the same way and has no such sentence.
+        const offAbout = new AboutOrcidPage(page);
+        await offAbout.goto(tagOff);
+        await expect(offAbout.header).toContainText(`Scratch context ${tagOff}`);
+        await expect(offAbout.footer).toBeVisible();
+        const offHowAndWhy = await offAbout.howAndWhyText();
+        await about.goto(tag);
+        const publicHowAndWhy = await about.howAndWhyText();
+        expect(offHowAndWhy.length).toBeGreaterThan(0);
+        expect(publicHowAndWhy.length).toBeGreaterThan(0);
+        expect(offHowAndWhy).toContain(DEPOSIT_SENTENCE);
+        expect(publicHowAndWhy).not.toContain(DEPOSIT_SENTENCE);
     });
 
     test('S7: a press with ORCID off shows none of it', async ({page, asUser, ompApi}, testInfo) => {

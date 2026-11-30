@@ -369,9 +369,32 @@ test.describe('ORCID integration', () => {
         await expect(contributors.row(author)).toHaveCount(0);
     });
 
-    test('S6: the public ORCID pages render by URL', async ({page, ojsApi}, testInfo) => {
+    test('S6: the public ORCID pages render by URL', async ({page, asUser, ojsApi}, testInfo) => {
         const tag = makeTag('s6', testInfo);
         await ojsApi.createContext({tag, orcid: {}});
+        // The second journal: "Member Sandbox" saved, then its Journal
+        // Manager unticks "Enable ORCID functionality" on the "ORCID" tab
+        // and presses the tab's own "Save" (the save keeps the stored API;
+        // spec note s).
+        const tagOff = makeTag('s6f', testInfo);
+        const managerOff = `mgr${tagOff}`;
+        await ojsApi.createContext({
+            tag: tagOff,
+            users: [{username: managerOff, roles: ['manager']}],
+            orcid: {apiType: 'memberSandbox'},
+        });
+        const managerPage = await (await asUser(managerOff)).newPage();
+        const offSettings = new OrcidSettingsTab(managerPage, tagOff);
+        await offSettings.goto();
+        await expect(offSettings.enableCheckbox).toBeChecked();
+        await expect(offSettings.apiSelect).toHaveValue('memberSandbox');
+        await offSettings.enableCheckbox.uncheck();
+        await expect(offSettings.apiSelect).toHaveCount(0);
+        await offSettings.save();
+        await expect(offSettings.savedStatus).toContainText('Saved');
+        // ORCID is off there now: the tab, opened again, reads unticked.
+        await offSettings.goto();
+        await expect(offSettings.enableCheckbox).not.toBeChecked();
 
         // Signed-out visitor (the default page carries no session), addresses
         // typed directly. The "What is ORCID?" page renders inside the
@@ -386,6 +409,7 @@ test.describe('ORCID integration', () => {
             new RegExp(`/index\\.php/${tag}/about/aboutThisPublishingSystem$`)
         );
         await expect(about.howAndWhyHeading).toBeVisible();
+        const publicHowAndWhy = await about.howAndWhyText();
 
         // The "ORCID Authorization" page answers the "no longer valid"
         // explanation and the contact line, never an error page (Rule 9);
@@ -402,6 +426,19 @@ test.describe('ORCID integration', () => {
             )
         ).toBeVisible();
         await expect(about.footer).toBeVisible();
+
+        // The second journal's "What is ORCID?" page, typed the same way by
+        // the same signed-out visitor: it renders, and its "How and why"
+        // section says the member-API sentence, the API last saved, though
+        // ORCID is off there (Rule 10a). The first journal's section, read
+        // the same way on "Public Sandbox", is the control: no such
+        // sentence there.
+        const aboutOff = new AboutOrcidPage(page, tagOff);
+        await aboutOff.goto();
+        await expect(aboutOff.header.getByText(`Scratch context ${tagOff}`).first()).toBeVisible();
+        const offHowAndWhy = await aboutOff.howAndWhyText();
+        expect(offHowAndWhy).toContain('publication metadata will automatically be pushed to your ORCID record');
+        expect(publicHowAndWhy).not.toContain('publication metadata will automatically be pushed');
     });
 
     test('S7: a journal with ORCID off shows none of it', async ({page, asUser, ojsApi}, testInfo) => {

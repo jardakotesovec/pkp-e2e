@@ -14,8 +14,8 @@
  * Spec: docs/specs/U04-orcid-integration.md
  *
  * Not covered, by register ID: A4 🐞, A5 🐞, A8 🐞, A11 🐞, A14 🐞,
- * A15 🐞, A16 🐞, A17 🐞, A18 🐞, A21 🐞, A22 🐞, A23 🐞, OPS2 🐞, A3 ❓,
- * A6 ❓, A7 ❓, A19 ❓, A20 ❓, OPS1 ❓.
+ * A15 🐞, A16 🐞, A17 🐞, A18 🐞, A21 🐞, A22 🐞, A23 🐞, A28 🐞, A29 🐞,
+ * OPS2 🐞, A3 ❓, A6 ❓, A7 ❓, A19 ❓, A20 ❓, A30 ❓, OPS1 ❓.
  *
  * Every test seeds its own scratch preprint server via the scenario
  * endpoints (publicknowledge and the seeded roster stay untouched); ORCID
@@ -36,6 +36,7 @@ const {
     requestVerification,
     REQUEST_QUESTION,
     REQUESTED_TEXT,
+    DEPOSIT_SENTENCE,
 } = require('../pages/OrcidPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {RegisterPage, RegistrationCompletePage} = require('../pages/RegistrationPages.js');
@@ -294,9 +295,33 @@ test.describe('ORCID integration', () => {
         await expect(field).not.toContainText('(unauthenticated)');
     });
 
-    test('S6: the public ORCID pages render by URL', async ({page, opsApi}, testInfo) => {
+    test('S6: the public ORCID pages render by URL', async ({page, asUser, opsApi}, testInfo) => {
+        test.slow();
         const tag = makeTag('s6', testInfo);
+        const tagOff = makeTag('s6f', testInfo);
+        const managerOff = `mgr${tagOff}`;
+        // The first preprint server on "Public Sandbox"; the second saved
+        // "Member Sandbox" and is then turned off on screen by its manager.
         await opsApi.createContext({tag, orcid: {}});
+        await opsApi.createContext({
+            tag: tagOff,
+            users: [{username: managerOff, roles: ['manager']}],
+            orcid: {apiType: 'memberSandbox'},
+        });
+
+        // The second server's manager unticks "Enable ORCID functionality"
+        // and presses the tab's "Save"; the tab, opened again, keeps it off.
+        const managerPage = await (await asUser(managerOff)).newPage();
+        const settings = new OrcidSettingsTab(managerPage, tagOff);
+        await settings.goto();
+        await expect(settings.enableCheckbox).toBeChecked();
+        await expect(settings.apiSelect).toHaveValue('memberSandbox');
+        await settings.enableCheckbox.uncheck();
+        await expect(settings.apiSelect).toHaveCount(0);
+        await settings.save();
+        await settings.goto();
+        await expect(settings.enableCheckbox).not.toBeChecked();
+        await expect(settings.apiSelect).toHaveCount(0);
 
         // Signed-out visitor (the default page carries no session), addresses
         // typed directly — both render inside the preprint server's chrome
@@ -306,6 +331,13 @@ test.describe('ORCID integration', () => {
         await expect(about.header).toContainText(`Scratch context ${tag}`);
         await expect(about.footer).toBeVisible();
         await expect(about.footerBrandLink(tag)).toBeVisible();
+        // "Public Sandbox": the "How and why" section has its text but no
+        // deposit sentence (Rule 10a); the server-rendered page is settled
+        // once its three headings show (goto), and the second server's same
+        // read below is the positive control.
+        const publicHowAndWhy = await about.howAndWhyText();
+        expect(publicHowAndWhy).toContain('correctly identified');
+        expect(publicHowAndWhy).not.toContain(DEPOSIT_SENTENCE);
 
         await page.goto(`/index.php/${tag}/orcid/verify`);
         await expect(page.getByRole('heading', {name: 'ORCID Authorization'})).toBeVisible();
@@ -315,6 +347,18 @@ test.describe('ORCID integration', () => {
         // The page's closing contact sentence is register finding A8 🐞 (it
         // says "journal manager" verbatim on a preprint server) — not
         // asserted; see the header.
+
+        // The server that turned ORCID off: its page still renders, inside
+        // its own chrome, and its "How and why" section still carries the
+        // member-API deposit sentence — the section follows the API last
+        // saved (Rule 10a).
+        await about.goto(tagOff);
+        await expect(about.header).toContainText(`Scratch context ${tagOff}`);
+        await expect(about.footerBrandLink(tagOff)).toBeVisible();
+        await expect(about.body).toContainText(DEPOSIT_SENTENCE);
+        const offHowAndWhy = await about.howAndWhyText();
+        expect(offHowAndWhy).toContain('correctly identified');
+        expect(offHowAndWhy).toContain(DEPOSIT_SENTENCE);
     });
 
     test('S7: a preprint server with ORCID off shows none of it', async ({page, asUser, opsApi}, testInfo) => {
