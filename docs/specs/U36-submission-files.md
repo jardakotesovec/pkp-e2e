@@ -1134,7 +1134,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A10](#a10) | "Add Note" with an empty box posts a note with no text, on a file's "Notes" and in "Activity Log & Notes" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | Submission wizard: "Save" in a file's "Edit" panel with no component chosen shows "An unexpected error has occurred" | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | "Download All Files" names its zip with two hyphens after the submission's number | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A14](#a14) | Upload wizard: "Change File" on step 1 uploads the second file but keeps the first, and the list shows both | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A14](#a14) | Upload wizard: "Change File" on step 1 uploads the second file but keeps the first, and the list shows both | 🐞 | medium | issues (claude), 2026-11-30 — re-verified |
 | [A15](#a15) | Upload wizard: a reopened "2. Review Details" keeps the "Complete" button, which shows "File Added" again instead of closing | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A19](#a19) | In "Upload/Select Files", another stage's files refuse "More Information", "Edit", "Delete" and their download | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | Reviewer's "Review Files" list: "Search" keeps every file listed, whatever text is typed | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1380,27 +1380,24 @@ presses "Change File" and picks another, expecting the second to replace
 the first. The second is uploaded, but the first stays: after "Complete"
 the list holds both. The first is listed under the file name it was
 uploaded with and the component chosen in step 1 (none on a reviewer's
-file, Rule 5). "Cancel" after the swap closes the window and removes only
-the second file; the first stays listed, with no message. The wizard's
-own attempt to remove the first file fails unseen, whatever the
-person's role.
+file). "Cancel" after the swap closes the window and removes only the
+second file; the first stays listed, with no message. The wizard does
+ask the server to remove the first file, but the server refuses it for
+every role, and no message shows.
 
-The person who swapped the file believes the first one is gone. It sits
-on the list as a file of the submission until someone deletes it there.
-On "Submission Files" that is in front of the editors; an author's
-leftover on "Revisions Uploaded" is among the revised files the editors
-read. A reviewer's leftover on step 3's "Reviewer Files" is listed among
-the reviewer's files in the editor's "Read Review" window; the reviewer
-can delete it until the review is submitted, not after
-([→ Reviewer's review](U28-reviewers-review.md#save-submit), its Rule
-13).
+The first file sits on the list as a file of the submission until
+someone deletes it there. On "Submission Files" that is in front of the
+editors; an author's leftover on "Revisions Uploaded" is among the
+revised files the editors read. A reviewer's leftover on step 3's
+"Reviewer Files" is listed among the reviewer's files in the editor's
+"Read Review" window.
 
 Only a new file is affected. When the upload revises an existing file,
 no second row appears. On a preprint server the wizard uploads a new
 galley's file, and there the first file stays stored but no screen
 shows it.
-Basis: probe, 2026-11-27. <sup>[f-a14](#fn-a14)</sup>
-Report: refresh owed — incidental re-probe 2026-11-27 (OJS and OMP `main`): "Cancel" after the swap removes only the second file and leaves the first on the list, which the report's Summary and Steps do not say; the reviewer's attachment, which the report's Reach reads in the code, was seen on screen (the leftover in step 3's "Reviewer Files" and in the editor's "Read Review"), as were the assigned Section Editor (Series Editor on OMP) and Funding coordinator; the Summary's "the component chosen in step 1" holds only on a list with components; each refused delete also logs a PHP warning in `PKPManageFileApiHandler::authorize()`; no code changed, so no class or method the report names is touched; the new readings bear on `wizardCancelRequested()` and `PKPManageFileApiHandler::authorize()` (2026-11-27)
+
+Basis: probe, 2026-11-30. <sup>[f-a14](#fn-a14)</sup>
 
 <a id="a15"></a>
 **A15 — Upload wizard: a reopened "2. Review Details" keeps the "Complete" button, which shows "File Added" again instead of closing** · 🐞 · low.

@@ -129,6 +129,146 @@ async function finish(page) {
     return {passed, confirm, closed: !(await w.isVisible().catch(() => false))};
 }
 
+/** The wizard's "Cancel" under the steps: the window closes; returns whether it did. */
+async function cancel(page) {
+    const w = wizard(page);
+    const link = w.getByRole('link', {name: 'Cancel', exact: true}).or(w.getByRole('button', {name: 'Cancel', exact: true})).first();
+    const answered = page.waitForResponse((r) => /cancel-file-upload/.test(r.url()), {timeout: T}).catch(() => null);
+    await link.click();
+    const r = await answered;
+    await w.waitFor({state: 'hidden', timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(600);
+    return {cancelAnswer: r ? flat(await r.text().catch(() => null), 300) : null, closed: !(await w.isVisible().catch(() => false))};
+}
+
+// The reviewer's steps (adapted from the U28 A4 walk's helpers, docs/issues/U28-A4-emptied-review-text-kept-after-save.md,
+// and copied here so this folder stays self-contained). The review page object is required lazily, since
+// base-test reads the app's env (patterns.md "Probe kit").
+function reviewWizard(page, app) {
+    const {ReviewWizardPage} = require('../../../pages/ReviewerPages.js');
+    return new ReviewWizardPage(page, app.contextPath);
+}
+
+/** Open the review by address, "Accept Review, Continue to Step #2" (privacy box ticked if shown), "Continue to Step #3". */
+async function reviewerToStep3(page, app, id) {
+    const w = reviewWizard(page, app);
+    await page.goto(app.url(`/index.php/${app.contextPath}/en/reviewer/submission/${id}`));
+    await w.expectOpen();
+    const heading = flat(await page.getByRole('heading', {level: 1}).first().innerText(), 160);
+    await w.accept();
+    await w.continueToStep3();
+    await w.reviewerFilesGrid.waitFor({timeout: T});
+    await idle(page);
+    return {heading, tab: flat(await page.locator('li.ui-tabs-active').first().innerText().catch(() => null), 60)};
+}
+
+/** "Upload File" under "Reviewer Files": the upload window on "1. Upload File". */
+async function openReviewerUpload(page, app) {
+    await reviewWizard(page, app).uploadFileLink.click();
+    await uploadBox(page).waitFor({state: 'attached', timeout: T});
+    await idle(page);
+}
+
+/** "Reviewer Files": its header and rows; with `actions`, the link names behind each row's controls. */
+async function reviewerFiles(page, {actions = false, app = null} = {}) {
+    const grid = page.locator('#reviewAttachmentsGridContainer');
+    await grid.waitFor({timeout: T});
+    await page.waitForFunction(() => { const e = document.querySelector('#reviewAttachmentsGridContainer'); return e && !/Loading/.test(e.innerText); }, null, {timeout: T}).catch(() => {});
+    await idle(page);
+    const rowLoc = grid.locator('tbody tr.gridRow');
+    const rows = (await rowLoc.allInnerTexts()).map((t) => flat(t, 200));
+    const out = {header: flat(await grid.locator('thead').innerText().catch(() => null), 120), rows};
+    if (actions && app) {
+        out.actions = [];
+        for (let i = 0; i < rows.length; i++) {
+            const controls = await reviewWizard(page, app).reviewerFileActions(rowLoc.nth(i)).catch(() => null);
+            out.actions.push(controls ? (await controls.getByRole('link').allInnerTexts()).map((t) => flat(t, 40)).filter(Boolean) : null);
+        }
+    }
+    return out;
+}
+
+/** Step 3's comment typed, (journal) the recommendation, "Submit Review", "OK"; the page then shows "Review Submitted". */
+async function submitReview(page, app, recommendation) {
+    const w = reviewWizard(page, app);
+    await w.typeComments('u36hk30f review');
+    if (recommendation) await page.locator('#reviewStep3Form select[name="reviewerRecommendationId"], #reviewStep3Form select[name="recommendation"]').selectOption({label: recommendation});
+    const dialog = await w.pressSubmitReview();
+    await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+    const completed = await w.completedHeading.waitFor({timeout: T}).then(() => true, () => false);
+    await idle(page);
+    return {completed, tab: flat(await page.locator('li.ui-tabs-active').first().innerText().catch(() => null), 60)};
+}
+
+/** The editor opens the submission's workflow and presses "Read Review" on the reviewer's row; the window's "Reviewer Files". */
+async function editorReadsReview(page, app, id, name) {
+    await page.goto(app.url(`/index.php/${app.contextPath}/en/dashboard/editorial?workflowSubmissionId=${id}`));
+    const row = page.locator('[data-cy="reviewer-manager"]').getByRole('row').filter({hasText: name}).first();
+    await row.waitFor({timeout: T});
+    await idle(page);
+    await row.getByRole('button', {name: 'Read Review', exact: true}).click();
+    const dialog = page.getByRole('dialog').last();
+    await page.waitForFunction((n) => {
+        const d = document.querySelectorAll('[role="dialog"]');
+        const last = d[d.length - 1];
+        return !!last && last.innerText.includes(n) && last.innerText.length > 150 && !/Loading/.test(last.innerText);
+    }, name, {timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(1000);
+    const text = flat(await dialog.innerText(), 3000);
+    return {row: flat(await row.innerText().catch(() => null), 200), reviewerFiles: flat((text.match(/Reviewer Files[\s\S]{0,500}/) || [''])[0], 500)};
+}
+
+/**
+ * In the open "Read Review" window (and, when `modify`, after "Modify Review" and its confirmation, in the
+ * window that opens over it): per reviewer-file row of "Reviewer Files", the items behind its "More Actions"
+ * button (none pressed). Nothing is changed: the menu is closed with Escape and the windows left open.
+ */
+async function readReviewFileActions(page, {modify = false} = {}) {
+    const out = {};
+    const rowsActions = async (dialog) => {
+        const rows = dialog.getByRole('row').filter({hasText: /u36c-(first|second)\.pdf/});
+        const n = await rows.count();
+        const list = [];
+        for (let i = 0; i < n; i++) {
+            const row = rows.nth(i);
+            const name = flat(await row.innerText(), 120);
+            const more = row.getByRole('button', {name: /more actions/i});
+            if (!(await more.count())) { list.push({row: name, moreActions: null}); continue; }
+            await more.first().click();
+            await sleep(400);
+            const items = (await page.getByRole('menuitem').allInnerTexts().catch(() => [])).map((t) => flat(t, 40)).filter(Boolean);
+            await page.keyboard.press('Escape');
+            await sleep(300);
+            list.push({row: name, moreActions: items});
+        }
+        return list;
+    };
+    const read = page.getByRole('dialog').last();
+    out.readReview = await rowsActions(read);
+    out.buttons = (await read.getByRole('button').allInnerTexts().catch(() => [])).map((t) => flat(t, 40)).filter(Boolean);
+    if (!modify) return out;
+    const btn = read.getByRole('button', {name: 'Modify Review', exact: true});
+    if (!(await btn.count())) { out.modify = 'no "Modify Review" button'; return out; }
+    await btn.first().click();
+    const confirm = page.getByRole('dialog').filter({hasText: 'Modify this review?'}).last();
+    await confirm.waitFor({timeout: T});
+    out.confirm = flat(await confirm.innerText(), 300);
+    await confirm.getByRole('button', {name: 'Modify Review', exact: true}).click();
+    await page.waitForFunction(() => {
+        const d = document.querySelectorAll('[role="dialog"]');
+        const last = d[d.length - 1];
+        return !!last && /u36c-/.test(last.innerText) && !/Loading/.test(last.innerText);
+    }, null, {timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(800);
+    const edit = page.getByRole('dialog').last();
+    out.modifyTitle = flat(await edit.getByRole('heading').first().innerText().catch(() => null), 120);
+    out.modifyWindow = await rowsActions(edit);
+    return out;
+}
+
 /** The submission's stored files, as the database holds them: id, stage, component, what it hangs on, name, its uploads' file ids. */
 function stored(app, submissionId) {
     const rows = sql(app, `select sf.submission_file_id, sf.file_stage, coalesce(sf.genre_id::text,''), coalesce(sf.assoc_type::text,''), coalesce(sf.assoc_id::text,''),
@@ -138,4 +278,5 @@ function stored(app, submissionId) {
     return rows ? rows.split('\n').map((l) => { const [id, stage, genre, assocType, assocId, name, uploads, fileId] = l.split('|'); return {id: Number(id), stage: Number(stage), genre, assocType, assocId, name, uploads, fileId: Number(fileId)}; }) : [];
 }
 
-module.exports = {T, flat, sleep, twoFiles, openWorkflow, listRows, uploadButton, wizard, uploadBox, stepOne, watchWizard, pick, finish, stored, sideEffects, lastLogId};
+module.exports = {T, flat, sleep, twoFiles, openWorkflow, listRows, uploadButton, wizard, uploadBox, stepOne, watchWizard, pick, finish, cancel, stored, sideEffects, lastLogId,
+    reviewerToStep3, openReviewerUpload, reviewerFiles, submitReview, editorReadsReview, readReviewFileActions};

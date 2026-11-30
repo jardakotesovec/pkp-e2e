@@ -18,6 +18,16 @@
 //   the dataset's own file chosen under "If you are uploading a revision of an existing file…"
 //   instead of a component. The list must keep its number of rows, the revised one named
 //   u36c-second.pdf: the first pick's delete must never remove the file being revised.
+// MODE=cancel (OJS, OMP): steps 1 to 6, then the wizard's "Cancel" (step 7) instead of "Continue";
+//   the list must read as before the window opened.
+// MODE=reviewer (OJS, OMP): the reviewer (OJS jjanssen on submission 12, OMP alzacharia on submission 2,
+//   both "not responded" in the dataset) accepts the review, goes to step 3, "Upload File" under
+//   "Reviewer Files", the same swap (no component list), "Continue", "Continue", "Complete"; reload and
+//   read "Reviewer Files" with each row's actions; types a comment, (OJS) "Accept Submission",
+//   "Submit Review", "OK", then "3. Download & Review" again; then dbarnes opens the submission and the
+//   reviewer's "Read Review", reads each reviewer file's "More Actions", presses "Modify Review", confirms,
+//   and reads them again in the window that opens (nothing deleted).
+// Every mode records the fleet's server log lines (warnings, errors) written during the walk.
 // MODE=rev (OJS; the dataset's press has no revision request): the same swap by the author
 //   lkumiega on submission 13's "Revisions Uploaded" (revisions requested), from the author's view
 //   (/dashboard/mySubmissions), with "Article Text"; also the round's status and the activity
@@ -25,14 +35,16 @@
 //
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run (main):   PROBE_FEATURE=issues-u36c PROBE_AGENT=u36c node bin/probe.js all shared/playwright/checks/issues/change-file-keeps-first-upload/walk.js
+// Other modes: MODE=<nb|cancel|reviewer|rev> in front, each after its own reset.
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <feature>-3_5 --dataset <n> --reset
 //               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u36c-3_5 PROBE_AGENT=u36c node bin/probe.js all shared/playwright/checks/issues/change-file-keeps-first-upload/walk.js
 // Facts: .reports/<feature>/u36c/a14-facts[-<run>]-<app>.json
-const {forEachApp, launch, signIn, screen, shot, record, idle} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, idle, serverLog} = require('../../../probe');
 const L = require('./lib');
 
 const MODE = process.env.MODE || 'walk';
-const SUBMISSION = MODE === 'rev' ? {ojs: 13} : {ojs: 4, omp: 3, ops: 1};
+const SUBMISSION = MODE === 'rev' ? {ojs: 13} : MODE === 'reviewer' ? {ojs: 12, omp: 2} : {ojs: 4, omp: 3, ops: 1};
+const REVIEWER = {ojs: {username: 'jjanssen', name: 'Julie Janssen', recommendation: 'Accept Submission'}, omp: {username: 'alzacharia', name: 'Al Zacharia', recommendation: null}};
 const LIST = MODE === 'rev' ? 'Revisions Uploaded' : 'Submission Files';
 const COMPONENT = {ojs: 'Article Text', omp: 'Book Manuscript', ops: 'Preprint Text'};
 
@@ -47,13 +59,15 @@ forEachApp(async (app) => {
     const id = SUBMISSION[app.name];
     const files = L.twoFiles();
     if (MODE === 'rev' && app.name !== 'ojs') { fact('surface', 'not walked: the dataset holds no revision request here'); return; }
-    if (app.name === 'ops' && MODE !== 'walk') { fact('surface', 'none: a preprint server has no file list to revise a file on'); return; }
+    if (app.name === 'ops' && MODE !== 'walk') { fact('surface', 'not walked: a preprint server has no file list or reviewer'); return; }
     const {page} = await launch(app);
     const dialogs = [];
     page.on('dialog', (d) => { dialogs.push(`${d.type()}: ${d.message()}`); d.accept().catch(() => {}); });
     const requests = L.watchWizard(page);
 
-    await signIn(page, MODE === 'rev' ? 'lkumiega' : 'dbarnes');                                    // 1
+    const slog = serverLog(app);
+    const logMark = slog.mark();
+    await signIn(page, MODE === 'rev' ? 'lkumiega' : MODE === 'reviewer' ? REVIEWER[app.name].username : 'dbarnes'); // 1
     fact('stored-before', L.stored(app, id));
     const logFrom = L.lastLogId(app);
     fact('side-before', L.sideEffects(app, id, logFrom));
@@ -76,8 +90,53 @@ forEachApp(async (app) => {
         fact('requests-step1', requests.slice());
         fact('notices-step1', (await screen(page)).notices);
         fact('stored-after-second', L.stored(app, id));
-        fact('finish', await step('finish', () => L.finish(page)));                                 // 7
+        if (MODE === 'cancel') fact('cancel', await step('cancel', () => L.cancel(page)));          // 7 (B)
+        else fact('finish', await step('finish', () => L.finish(page)));                            // 7
+        await L.sleep(800);
+        fact('requests-wizard', requests.slice());
+        fact('server-log', slog.since(logMark));
     };
+
+    if (MODE === 'reviewer') {
+        const rv = REVIEWER[app.name];
+        fact('accept', await step('accept', () => L.reviewerToStep3(page, app, id)));            // C2
+        fact('reviewer-files-before', await step('reviewer-files-before', () => L.reviewerFiles(page)));
+        await step('open-wizard', () => L.openReviewerUpload(page, app));                         // C3
+        await throughWizard(async () => {});                                                      // C4, C5
+        fact('reviewer-files-same-page', await step('reviewer-files-same-page', () => L.reviewerFiles(page)));
+        await page.reload(); await idle(page);                                                    // C6
+        const files = await step('reviewer-files-reload', () => L.reviewerFiles(page, {actions: true, app}));
+        fact('reviewer-files-reload', files);
+        record('a14-reviewer-files-reload', await screen(page));
+        await shot(page, 'a14-reviewer-files-reload');
+        fact('stored-after', L.stored(app, id));
+        fact('submit', await step('submit', () => L.submitReview(page, app, rv.recommendation)));  // C7
+        // after the submit the page shows "4. Completion": "3. Download & Review" pressed again, its "Reviewer Files"
+        fact('reviewer-files-after-submit', await step('reviewer-files-after-submit', async () => {
+            await page.getByRole('tab', {name: /^3\./}).first().click();
+            await idle(page);
+            return L.reviewerFiles(page, {actions: true, app});
+        }));
+        await signOut(page).catch(() => {});
+        await signIn(page, 'dbarnes');                                                            // C8
+        const read = await step('read-review', () => L.editorReadsReview(page, app, id, rv.name));
+        fact('read-review', read);
+        record('a14-reviewer-read-review', await screen(page));
+        await shot(page, 'a14-reviewer-read-review');
+        // C9: what the editor is offered on the reviewer's files: each row's "More Actions" in "Read Review",
+        // then in the window "Modify Review" opens (confirmed); nothing is deleted
+        fact('editor-file-actions', await step('editor-file-actions', () => L.readReviewFileActions(page, {modify: true})));
+        record('a14-reviewer-modify-review', await screen(page));
+        await shot(page, 'a14-reviewer-modify-review');
+        fact('server-log-end', slog.since(logMark));
+        fact('dialogs', dialogs);
+        if (files) {
+            const names = ['u36c-first.pdf', 'u36c-second.pdf'];
+            fact('verdict', {rowsAfter: files.rows.length, listed: names.filter((n) => files.rows.some((r) => r.includes(n))),
+                readReviewLists: read ? names.filter((n) => (read.reviewerFiles || '').includes(n)) : null});
+        }
+        return;
+    }
 
     if (app.name === 'ops') {
         await L.openWorkflow(page, app, id, app.line === 'stable-3_5_0' ? 'publication_galleys' : 'publication_1_galleys');
@@ -104,6 +163,7 @@ forEachApp(async (app) => {
         fact('stored-after', L.stored(app, id));
         fact('requests', requests);
         fact('dialogs', dialogs);
+        fact('server-log-end', slog.since(logMark));
         return;
     }
 
@@ -135,6 +195,7 @@ forEachApp(async (app) => {
     fact('stored-after', L.stored(app, id));
     fact('requests', requests);
     fact('dialogs', dialogs);
+    fact('server-log-end', slog.since(logMark));
     if (before && reloaded) {
         const names = (rows) => ['u36c-first.pdf', 'u36c-second.pdf'].filter((n) => rows.some((r) => r.includes(n)));
         fact('verdict', {rowsBefore: before.length, rowsAfter: reloaded.length, listed: names(reloaded)});
