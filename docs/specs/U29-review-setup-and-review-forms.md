@@ -360,19 +360,19 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     ⚠ [A16](#a16). Of the text types, in the preview and on the wizard's
     step 3, "Single word text box" shows a short one-line box, about a
     quarter as wide as the full-width one-line box of "Single line text
-    box", and "Extended text box" a box of four lines. Saving an item that has "Response Options" with a text type drops
-    the options without the warning the app carries for it ⚠ [A5](#a5).
-    <sup>f</sup>
+    box", and "Extended text box" a box of four lines. Changing a choice
+    item to a text type raises no warning, and "Save" then deletes its
+    "Response Options" ⚠ [A5](#a5). <sup>f</sup>
 
 15. **What an item does for the reviewer.** The wizard's step 3 shows the
     form's title, description and items instead of its two free-text boxes
     ([→ step 3](U28-reviewers-review.md#step-3)). "Reviewers required to
     complete item" makes the item one the reviewer must answer: "Submit
     Review" and its "Are you sure you want to submit this review?"
-    confirmation still run, then step 3 stays with "This field is
-    required." under the item. A required choice item saved with no
-    "Response Options" can never be answered, so the review can never be
-    submitted [A16](#a16). "Included in message to author" unticked
+    confirmation still run, then step 3 stays with the messages of
+    [→ saving and submitting](U28-reviewers-review.md#save-submit). A
+    required choice item with no "Response Options" can never be answered,
+    nor the review submitted [A16](#a16). "Included in message to author" unticked
     keeps the item and its answer out of everything the author is given: the reviews
     an editor copies into a decision email (*Editorial decision recording*)
     and the author's own reading of an open review
@@ -894,9 +894,9 @@ Left out of the scenarios above, by reason:
     "Competing Interests". [report 2026-10-04]
   - the guard for A5 (issue report
     `docs/issues/U29-A5-review-form-item-text-type-drops-options.md`): a
-    review form item with "Response Options" switched from a choice type to
-    a text type raises the confirmation, and "Cancel" keeps the type and its
-    options. [report 2026-10-04]
+    choice item with "Response Options" changed to a text type raising a
+    warning at once, not on "Save", that saving deletes them; "Cancel"
+    keeps the type and its options. [report 2026-10-04]
   - the guard for A9 (issue report
     `docs/issues/U29-A9-edit-review-drops-deactivated-form.md`): a form a
     request carries deactivated, then "OK" in the reviewer row's "Edit"
@@ -1240,22 +1240,25 @@ Basis: probe, 2026-11-16. <sup>f-a15</sup>
 **A16 — A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted** · 🐞 · user-visible.
 A Journal Manager can save a "Drop-down box", "Radio buttons" or
 "Checkboxes" question with no "Response Options": the window says "Your
-changes have been saved." and nothing warns. On the wizard's step 3 the
+changes have been saved." with no warning. On the wizard's step 3 the
 reviewer sees the question with an empty drop-down (one blank entry) or
-with no radio button or tick box at all. Not required, the question
-cannot be answered and the review submits without it; the reviews an
-editor copies into a decision email then list the drop-down question
-with no answer and leave the other two out. Required ("Reviewers
-required to complete item"), it can never be answered: "Submit Review"
-asks "Are you sure you want to submit this review?", then step 3 stays.
-A drop-down question shows "This field is required." under it; a radio
-or checkboxes question shows no mark under any question, only the box
+with no radio button or tick box. Not required, it cannot be answered
+and the review submits without it; the reviews an editor copies into a
+decision email list the drop-down question unanswered and leave the
+other two out. Required ("Reviewers required to complete item"), it can
+never be answered: "Submit Review" asks "Are you sure you want to submit
+this review?", then step 3 stays, the review unsubmitted. A drop-down
+question shows "This field is required." under it; a radio or
+checkboxes question shows no mark under any question, only the box
 "Errors occurred processing this form" with "Please fill in required
-fields." (on a press a raw text code in its place,
-[→ reviewer's review OMP3](U28-reviewers-review.md#omp3)). The review
-stays unsubmitted. A form in use cannot be edited, so the way round is a
-copy with the options added (Rule 12b). Downloading such a review as XML
-fails as well
+fields." (on a press
+"##reviewer.submission.reviewFormResponse.form.responseRequired##"
+instead of that line,
+[→ reviewer's review OMP3](U28-reviewers-review.md#omp3)). A form in use
+cannot be edited; the way round is a copy with the options added
+(Rule 12b). For a drop-down or radio question, "Download Review Form" ›
+either XML entry in the editor's "Review Details" opens an "Error"
+window, no file
 ([→ reviewer assignment & management A58](U27-reviewer-assignment-and-management.md#a58)).
 Basis: probe, 2026-11-30. <sup>f-a16</sup>
 
