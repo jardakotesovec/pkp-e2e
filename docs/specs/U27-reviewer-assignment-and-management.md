@@ -4901,7 +4901,7 @@ was ignored, and the op marked the review considered: the row read
 "Complete" with "Thank Reviewer" and "Revert Decision", Review Details
 "Review Completed: …", one `log.review.reviewConfirmed` event. Kept
 script as f-a58 (`PARTS=legacy`).
-Issue report: [docs/issues/U27-A60-unknown-recommendation-logged-then-server-error.md](../issues/U27-A60-unknown-recommendation-logged-then-server-error.md).
+Issue report: [pkp-e2e#1116](https://github.com/jardakotesovec/pkp-e2e/issues/1116) ([docs/issues/U27-A60-unknown-recommendation-logged-then-server-error.md](../issues/U27-A60-unknown-recommendation-logged-then-server-error.md)).
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only
