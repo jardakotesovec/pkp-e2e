@@ -36,10 +36,18 @@
  * the app's own schema facade in a CLI call (`hasTable()`, footnote x's
  * table read without the PostgreSQL function, PRINCIPLES D8). The table
  * stays in the test database (Rule 21), under the run-tagged product name.
+ * S5's command-line leg (Rule 18b; footnotes sc, y) puts the plugin's
+ * 1.0.2.0 files (`buildCliVersion()`, after `buildMigrationPlugin()` in
+ * `shared/playwright/checks/U62/I62/i62.js`) over its folder in the app
+ * checkout and runs `php lib/pkp/tools/installPluginVersion.php` there
+ * with the worker's environment (its `PKP_CONFIG_FILE`, the test config
+ * the worker server reads), as that script's part `cli` does; the
+ * recorded version is read through the app's query builder
+ * (`versionsOf()`); the 1.0.2.0 table stays in the test database too.
  */
 const fs = require('fs');
 const path = require('path');
-const {execFileSync} = require('child_process');
+const {execFileSync, spawnSync} = require('child_process');
 const {test, expect} = require('../../support/fixtures.js');
 const {
     WebsitePluginsPage,
@@ -102,6 +110,8 @@ const WRONG_CATEGORY = 'The uploaded plugin does not fit the category of the upg
 const WRONG_NAME = 'The version.xml in the uploaded plugin contains a plugin name that does not fit the name of the upgraded plugin.';
 const UPGRADE_LINE = 'This form allows you to upgrade a plugin.  Please ensure the plugin is compressed as a .tar.gz file.';
 const DELETE_TEXT = 'Are you sure you wish to delete this plugin from the system?';
+/** A test package's description, naming its version (footnote sc). */
+const DESCRIBED = (version) => `A scratch plugin of the U62 tests, version ${version}.`;
 /** The Delete notice, either spelling of "successfully" (A7 left unasserted either way). */
 const DELETED = (name) => new RegExp(`^\\s*Plugin "${esc(name)}" successfu(l)?ly deleted\\s*(×\\s*)?(Close\\s*)?$`);
 
@@ -291,6 +301,118 @@ function hasTable(table) {
     const answer = out.trim().split('\n').pop();
     if (answer !== 'yes' && answer !== 'no') throw new Error(`hasTable(${table}): unexpected output ${out}`);
     return answer === 'yes';
+}
+
+/**
+ * The plugin's 1.0.2.0 files, put in its folder by hand for the
+ * command-line tool (Rule 18b; footnote sc): the plugin built like its
+ * other versions (its description "A scratch plugin of the U62 tests,
+ * version 1.0.2.0."), with an installation step that makes the table
+ * `<product>_cli` (after `buildMigrationPlugin()` in
+ * shared/playwright/checks/U62/I62/i62.js). Returns the folder that holds
+ * the plugin's files.
+ *
+ * @param {string} dir the test's own folder
+ * @param {{product: string, displayName: string}} spec
+ */
+function buildCliVersion(dir, {product, displayName}) {
+    const {className} = pluginNames(product);
+    const ns = `APP\\plugins\\generic\\${product}`;
+    const mig = `${className}Migration`;
+    const src = path.join(dir, `src-${product}-1.0.2.0-cli`);
+    fs.rmSync(src, {recursive: true, force: true});
+    const files = {
+        'version.xml': `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE version SYSTEM "../../../lib/pkp/dtd/pluginVersion.dtd">
+<version>
+	<application>${product}</application>
+	<type>plugins.generic</type>
+	<release>1.0.2.0</release>
+	<date>2026-11-30</date>
+	<lazy-load>1</lazy-load>
+	<class>${className}</class>
+</version>
+`,
+        [`${className}.php`]: `<?php
+namespace ${ns};
+
+require_once __DIR__ . '/${mig}.php';
+
+use PKP\\plugins\\GenericPlugin;
+
+class ${className} extends GenericPlugin
+{
+    public function getDisplayName()
+    {
+        return '${displayName}';
+    }
+
+    public function getDescription()
+    {
+        return 'A scratch plugin of the U62 tests, version 1.0.2.0.';
+    }
+
+    public function getInstallMigration()
+    {
+        return new ${mig}();
+    }
+}
+`,
+        [`${mig}.php`]: `<?php
+namespace ${ns};
+
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
+
+class ${mig} extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('${product}_cli', function (Blueprint $table) {
+            $table->bigIncrements('id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('${product}_cli');
+    }
+}
+`,
+        'index.php': `<?php
+require_once __DIR__ . '/${className}.php';
+return new \\${ns}\\${className}();
+`,
+    };
+    for (const [rel, body] of Object.entries(files)) {
+        const file = path.join(src, product, rel);
+        fs.mkdirSync(path.dirname(file), {recursive: true});
+        fs.writeFileSync(file, body);
+    }
+    return path.join(src, product);
+}
+
+/**
+ * A plugin's recorded versions, oldest first, as `1.0.1.0 current=1`,
+ * through the app's own query builder in a CLI call on the worker's
+ * install (footnote x's `versions` read, PRINCIPLES D8).
+ *
+ * @param {string} product lower-case letters and digits
+ */
+function versionsOf(product) {
+    if (!/^[a-z0-9]+$/.test(product)) throw new Error(`versionsOf: unexpected name ${product}`);
+    const out = execFileSync(
+        'php',
+        [
+            '-r',
+            `require 'tools/bootstrap.php'; echo json_encode(\\Illuminate\\Support\\Facades\\DB::table('versions')->where('product', '${product}')->orderBy('major')->orderBy('minor')->orderBy('revision')->orderBy('build')->get(['major', 'minor', 'revision', 'build', 'current']));`,
+        ],
+        {cwd: process.env.PKP_APP_ROOT, env: process.env, encoding: 'utf8', timeout: 60_000},
+    );
+    const rows = JSON.parse(out.trim().split('\n').pop() || 'null');
+    if (!Array.isArray(rows)) throw new Error(`versionsOf(${product}): unexpected output ${out}`);
+    return rows.map((r) => `${r.major}.${r.minor}.${r.revision}.${r.build} current=${Number(r.current)}`);
 }
 
 /** A file's lines (none when it does not exist). */
@@ -767,6 +889,46 @@ test.describe('plugins management', () => {
         // footnote sc). The upgrade's answer came before the notice, so the
         // file is settled.
         expect(linesOf(stepFile), 'the step file after the 1.0.1.0 upgrade').toEqual([stepLine]);
+
+        // From the server's command line: the 1.0.2.0 files put in the
+        // plugin's folder in place of the 1.0.1.0 ones, then
+        // `installPluginVersion.php` from the app's directory against the
+        // worker's test config; the recorded version reads 1.0.2.0 and the
+        // 1.0.2.0 installation step's table is there (1.0.1.0 current and
+        // no table before the run, the reads' controls); a reload: the
+        // row's description names 1.0.2.0, 1.0.1.0's on a reload before it
+        // (Rule 18b; footnotes sc, x, y).
+        const appRoot = process.env.PKP_APP_ROOT || '';
+        const folder = path.join(appRoot, 'plugins', 'generic', testPlugin.product);
+        const cliTable = `${testPlugin.product}_cli`;
+        // The control's reload: the row the upgrade redrew still names 1.0.0.0
+        // (that request had the old class in memory; the spec claims nothing there).
+        await website.reload();
+        await expect(list.row(testPlugin.id)).toContainText(DESCRIBED('1.0.1.0'));
+        expect(versionsOf(testPlugin.product).filter((v) => v.endsWith('current=1')), 'the current version before the tool').toEqual([
+            '1.0.1.0 current=1',
+        ]);
+        expect(hasTable(cliTable), 'no 1.0.2.0 table before the tool').toBe(false);
+        const v102 = buildCliVersion(dir, {product: testPlugin.product, displayName: HARBOUR_TEST});
+        expect(fs.existsSync(path.join(folder, 'version.xml')), 'the plugin folder the upload made').toBe(true);
+        fs.rmSync(folder, {recursive: true, force: true});
+        fs.cpSync(v102, folder, {recursive: true});
+        const cli = spawnSync('php', ['lib/pkp/tools/installPluginVersion.php', `plugins/generic/${testPlugin.product}/version.xml`], {
+            cwd: appRoot,
+            env: process.env,
+            encoding: 'utf8',
+            timeout: 120_000,
+        });
+        expect(cli.status, `installPluginVersion.php: ${cli.stdout}${cli.stderr}`).toBe(0);
+        const recorded = versionsOf(testPlugin.product);
+        expect(recorded.filter((v) => v.endsWith('current=1')), 'the current version after the tool').toEqual(['1.0.2.0 current=1']);
+        expect(recorded, 'the versions recorded after the tool').toContain('1.0.2.0 current=1');
+        expect(hasTable(cliTable), 'the 1.0.2.0 table after the tool').toBe(true);
+        await website.reload();
+        await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
+        await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
+        await expect(list.row(testPlugin.id)).toContainText(DESCRIBED('1.0.2.0'));
+        await expect(list.row(testPlugin.id)).not.toContainText(DESCRIBED('1.0.1.0'));
 
         // "Delete", "Cancel": the window, nothing sent, the row stays (Rule 21).
         let confirm = await list.openDelete(testPlugin.id);

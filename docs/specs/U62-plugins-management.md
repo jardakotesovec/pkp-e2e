@@ -658,7 +658,9 @@ one at a time and put back what they changed. <sup>sc</sup>
    › "Plugins", where the scenario's own "Harbour Test Plugin" is
    installed at version 1.0.0.0 and ticked, with, as files on the
    computer, its package at 1.0.1.0, whose upgrade file holds one step
-   with no range that writes a line to a file on the server, a package
+   with no range that writes a line to a file on the server, and its
+   files at 1.0.2.0, whose installation step makes a table in the
+   database, each version's description naming that version, a package
    of a block plugin of the scenario's own, "Harbour Block Plugin", one
    of another generic plugin of its own, "Harbour Other Plugin", and
    one of a generic plugin of its own at version 1.0.0.0 whose
@@ -685,6 +687,15 @@ one at a time and put back what they changed. <sup>sc</sup>
    - **The upgrade's own step**: the file the 1.0.1.0 step writes to
      holds its line; the file and the read are in the footnote
      (Rule 18).
+   - **From the server's command line**: on the server, in the
+     application's directory, put the "Harbour Test Plugin" 1.0.2.0
+     files in the plugin's folder in place of the 1.0.1.0 ones, and run
+     `php lib/pkp/tools/installPluginVersion.php plugins/generic/{plugin}/version.xml`
+     with the plugin's folder name for {plugin}: the recorded version
+     reads 1.0.2.0, and the table the 1.0.2.0 installation step makes
+     is in the database; the folder name and the reads are in the
+     footnote. Reload the page: the "Harbour Test Plugin" row's
+     description names version 1.0.2.0 (Rule 18b).
    - **"Delete", "Cancel"**: press "Delete" in the row's arrow: a window
      headed "Delete" reads "Are you sure you wish to delete this plugin
      from the system?", with "OK" and "Cancel". Press "Cancel": the
@@ -721,7 +732,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U62-A5-failed-upgrade-removes-plugin.md`): a row's "Upgrade" whose upgrade step fails leaves that row ticked, with the old version's description after a reload [report 2026-10-02]
   - the guard for A14: an upgrade through a row's "Upgrade" whose new release makes its own installation step create one more table (Rule 18) leaves that table in the database [incidental 2026-11-23]
   - the guard for A16: after a row's "Upgrade" of a journal's theme with a ".less" style (Rule 18a), the journal's public pages show the new styles at their next load, with no "Delete Template Cache" or "Save"; waits for the fix [incidental 2026-11-30]
-  - the command-line tool on a newer version of a plugin of the scenario's own put in its folder by hand: the version recorded, its installation step run, and a reload of the list showing the new version's description (Rule 18b) [incidental 2026-11-30]
   - the guard for A17: the command-line tool on "Dublin Core 1.1 metadata" ends without an error (Rule 18b); waits for the fix [incidental 2026-11-30]
 - **Nothing new to test**:
   - a tick made in the Settings Wizard's "Plugins" tab showing on the
@@ -1748,7 +1758,20 @@ table read after "Delete"; it is uploaded only after "Harbour Test
 Plugin" is deleted, since every later installation or upgrade runs its
 install step again, which throws on its own table (f-a12). The table
 stays in the test database (Rule 21), under the run-tagged product
-name. Scenario 2's {OJS} given is
+name. Scenario 5's command-line leg (Rule 18b, fn-y): the "Harbour
+Test Plugin" 1.0.2.0 files are built by the test like its other
+versions, with an install migration that creates one table, as
+`buildMigrationPlugin()` in `shared/playwright/checks/U62/I62/i62.js`
+builds its newer version, and copied over `plugins/generic/<product>`
+in the app checkout; the tool runs from the checkout's root against
+the test configuration, as that script's part `cli` does; the
+recorded version is fn-x's `versions` read (`1.0.2.0`, `current` 1)
+and the table fn-x's table read; the descriptions are the packages'
+"A scratch plugin of the U62 tests, version {version}." The leg runs
+after the upgrade and before "Delete", with no installation between,
+since a later installation runs the plugin's install step again, which
+throws on its own table (f-a12); that table, too, stays in the test
+database. Scenario 2's {OJS} given is
 `issues: [{volume: 1, number: 1, year: 2025, published: true}]`
 on the first scratch journal and a
 submission published into that issue through the submission

@@ -270,6 +270,11 @@ class PluginsList extends BasePage {
         return this.row(id).locator('td').first().locator('.label');
     }
 
+    /** A row's description (the "Description" column's cell). */
+    rowDescription(id) {
+        return this.row(id).locator('td').nth(1);
+    }
+
     /** A row's "Enabled" box. */
     box(id) {
         return this.row(id).locator('input[type=checkbox]');
