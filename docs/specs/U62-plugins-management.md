@@ -271,9 +271,10 @@ None of these is shown for a plugin with no compatible version.
 18. **"Upgrade".** A row's "Upgrade" opens the "Upgrade Plugin" window.
     "Save" with a newer version of the same plugin replaces it: the
     notice "Successfully upgraded to version {version}" shows and the row
-    keeps its box as it was. Right after "Save" the row still shows the
-    replaced version's description; a reload a few seconds later shows
-    the new version's ⚠ [A15](#a15). <sup>m</sup> <sup>td16</sup>
+    keeps its box as it was. Right after "Save" the row usually still
+    shows the replaced version's description; a reload a few seconds
+    later shows the new version's ⚠ [A15](#a15). <sup>m</sup>
+    <sup>td16</sup>
 
     The new version's upgrade file lists the steps the upgrade runs,
     such as changes to the database, and may limit a step to a range of
@@ -289,6 +290,30 @@ None of these is shown for a plugin with no compatible version.
     writes to a file in the plugin's folder. <sup>m</sup> The application's
     own version stays as it was, whatever version the upgrade file
     names. <sup>v</sup>
+
+18a. **A theme upgraded.** After a theme's "Upgrade", every public page
+    of a journal that uses the theme keeps the replaced version's
+    styles, for every reader, signed in or not ⚠ [A16](#a16). The new
+    version's styles show from the next page load after the Site
+    Administrator presses Administration › "Delete Template Cache"
+    ([System administration & jobs](U61-system-administration.md),
+    Rule 11), or after a Journal Manager presses "Save" on Settings ›
+    Website › "Appearance" › "Theme", even with nothing changed.
+    <sup>f-a16</sup>
+
+18b. **From the server's command line.** A newer version of an
+    installed plugin, its files put in the plugin's folder on the server
+    by hand, is installed with
+    `php lib/pkp/tools/installPluginVersion.php plugins/{category}/{plugin}/version.xml`.
+    The tool records the new version, runs the plugin's own installation
+    step (Rule 16) as the new version wrote it, and runs none of the
+    upgrade file's steps (Rule 18); a reload of the list shows the new
+    version's description. On some plugins that ship with the
+    applications, "Dublin Core 1.1 metadata" in every app and "Crossref
+    Manager Plugin" {OJS OPS} among them, it records the version and
+    then stops with a PHP fatal error, before the installation step
+    ⚠ [A17](#a17). <sup>y</sup>
+
 19. **Upgrade refused.** Each of these shows its notice and leaves the
     plugin as it was: another category's plugin "The uploaded plugin
     does not fit the category of the upgraded plugin."; another plugin
@@ -372,7 +397,11 @@ None of these is shown for a plugin with no compatible version.
   the whole installation: every journal's list and the site's show the
   result at their next load, except that a load in the first two
   seconds or so after an upgrade can still show the replaced version's
-  description (Rules 5, 16, 18, 21). <sup>k</sup> <sup>n</sup>
+  description (Rules 5, 16, 18, 21). A theme's styles do not follow:
+  after an upgrade the public pages of a journal that uses the theme
+  keep the replaced version's styles until "Delete Template Cache" is
+  pressed or the theme is saved again (Rule 18a, [A16](#a16)).
+  <sup>k</sup> <sup>n</sup>
 - When the installation's audit logging is on ("log_audit" under "logs"
   in the configuration file; off by default, and off on the test
   installs), each switch, install, upgrade and deletion is written to
@@ -691,6 +720,9 @@ Left out of the scenarios above, by reason:
   - the guard for A5 (issue report
     `docs/issues/U62-A5-failed-upgrade-removes-plugin.md`): an upgrade through a row's "Upgrade" whose own upgrade step fails leaves the old version listed, ticked and working [report 2026-10-02]
   - the guard for A14: an upgrade through a row's "Upgrade" whose new release makes its own installation step create one more table (Rule 18) leaves that table in the database [incidental 2026-11-23]
+  - the guard for A16: after a row's "Upgrade" of the theme a journal uses, the journal's public pages show the new version's styles at their next load, with no "Delete Template Cache" and no "Save" (Rule 18a); waits for the fix [incidental 2026-11-30]
+  - the command-line tool on a newer version of a plugin of the scenario's own put in its folder by hand: the version recorded, its installation step run, and a reload of the list showing the new version's description (Rule 18b) [incidental 2026-11-30]
+  - the guard for A17: the command-line tool on "Dublin Core 1.1 metadata" ends without an error (Rule 18b); waits for the fix [incidental 2026-11-30]
 - **Nothing new to test**:
   - a tick made in the Settings Wizard's "Plugins" tab showing on the
     journal's own list, and the reverse (Rule 3)
@@ -731,6 +763,11 @@ Left out of the scenarios above, by reason:
     so the new release's database change is not made; Rule 18)
   - A15 (the replaced version's description on the row right after an
     upgrade; Rule 18; Side effects bullet 2)
+  - A16 (an upgraded theme's public pages keeping the replaced
+    version's styles until the template cache is deleted or the theme
+    saved; Rule 18a; Side effects bullet 2)
+  - A17 (the command-line tool stopping with a PHP fatal error on
+    plugins that ship with the applications; Rule 18b)
 - **No seed**:
   - browsing the Plugin Gallery, searching it and opening a plugin's
     details, since the test installs never reach PKP's site (Actors
@@ -786,6 +823,8 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | Plugins: a plugin whose own database step fails is reported "Successfully installed" and kept as installed | 🐞 | medium | issues (claude), 2026-11-05 — re-verified |
 | [A13](#a13) | Plugins: a failed plugin installation's notice shows raw markup and database details, and the same package then fails with "already exists" | 🐞 | low | issues (claude), 2026-11-05 — re-verified |
 | [A14](#a14) | Plugins: "Upgrade" runs the replaced version's installation step, so the database change a new release adds is not made | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
+| [A16](#a16) | Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles | 🐞 | user-visible | — |
+| [A17](#a17) | Plugins: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the applications | 🐞 | minor · crash: server | — |
 | [A4](#a4) | "Delete" is offered on plugins nobody can switch off, and on the theme in use | ❓ | minor | — |
 | [A6](#a6) | A Site Administrator with no manager role in a journal cannot switch its plugins | ❓ | minor | — |
 | [A8](#a8) | The theme a journal uses can be switched off | ❓ | user-visible | — |
@@ -1054,9 +1093,10 @@ Since: 2020-05-12 (pkp/pkp-lib#2493) · Basis: probe + walk, 2026-11-23. <sup>f-
 <a id="a15"></a>
 **A15 — Plugins: right after "Successfully upgraded", the row still shows the replaced version's description** · ❓ · minor.
 After "Save" in "Upgrade Plugin", the notice reads "Successfully
-upgraded to version {version}", but the plugin's row in the list still
-shows the description of the version replaced. A reload a few seconds
-later shows the new version's; a reload within about two seconds can
+upgraded to version {version}", but the plugin's row in the list
+usually still shows the description of the version replaced (in one
+read of many, on a press, it already showed the new one). A reload a
+few seconds later shows the new version's; a reload within about two seconds can
 still show the old one. On the test installs, PHP keeps compiled copies
 of the application's code and checks them for changes at most every
 two seconds, and the application does not clear those copies when it
@@ -1069,6 +1109,39 @@ of the application: on the test installs the delay is the two-second
 check, and it would matter only on a server that never checks, which
 has not been driven.
 Basis: probe, 2026-11-23. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles** · 🐞 · user-visible.
+A Site Administrator upgrades a theme that a journal uses with its
+row's "Upgrade" and gets "Successfully upgraded to version {version}",
+so the journal's public pages should show the new version's styles at
+their next load. Instead every public page of the journal (the home
+page, About, search, an article and the rest) keeps the replaced
+version's styles for every reader, signed in or not, and nothing on
+screen says so, until Administration › "Delete Template Cache" or a
+"Save" on Settings › Website › "Appearance" › "Theme" (Rule 18a). A
+theme release that fixes the pages' look does not reach the readers.
+It concerns the styles the application builds from the theme's style
+files, as for "Default Theme" and the themes built on it; the Plugin
+Gallery's "Upgrade" takes the same path (read from the code).
+Basis: probe, 2026-11-30. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — Plugins: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the applications** · 🐞 · minor · crash: server.
+A server administrator runs the command-line tool of Rule 18b on a
+plugin's "version.xml" to install a version put in place by hand. On a
+plugin whose "version.xml" names no class and whose folder has no
+"index.php" file, the tool records the version and then fails, before
+the plugin's installation step, printing
+`PHP Fatal error: Uncaught Error: Class "\APP\plugins\<category>\<plugin>\" not found`
+and ending with an error status. "Dublin Core 1.1 metadata" in every
+app and "Crossref Manager Plugin" on a journal and a preprint server
+fail this way; going by their files, so would a journal's "Usage
+event" and "Review Report" and a press's "Monograph Report" and
+"Review Report".
+The Plugins lists load these plugins without trouble; an administrator
+who updates one of them by hand cannot finish the update with the tool.
+Basis: probe, 2026-11-30. <sup>f-a17</sup>
 
 ### OMP
 
@@ -1619,6 +1692,26 @@ Static Pages' tables are `static_pages` and `static_page_settings`; its
 step writes no marker, so its runs are read from the code alone
 (f-a12).
 
+<a id="fn-y"></a>
+**y** — The command-line tool (Rule 18b).
+`lib/pkp/tools/installPluginVersion.php` (`InstallPluginVersionTool::execute()`)
+reads the given `version.xml`, calls `VersionDAO::insertVersion()`,
+then loads the plugin from its folder's `index.php` or, when there is
+none, as `\APP\<product type>\<product>\<class>` from `version.xml`'s
+`<class>`, registers it and runs its install migration
+(`Plugin::updateSchema()`); it runs no `upgrade.xml` step. Live-probed
+2026-11-30, as first on 2026-11-23 (OJS, OMP, OPS `main`, lib/pkp
+`fb33ebb1b7`, two runs each), as `admin` on a scratch
+journal, press or server: a scratch generic plugin installed at
+1.0.0.0 through "Upload A New Plugin", its 1.0.1.0 files put in its
+folder by hand, then the tool: exit status 0, the 1.0.1.0 class's
+`up()` ran once and made its new table, none of `upgrade.xml`'s five
+marker steps ran, `versions` read `1.0.0.0 current=0` and
+`1.0.1.0 current=1`, and a reload of the list showed "version
+1.0.1.0" in the row's description. The failure: f-a17. Kept scripts
+`shared/playwright/checks/U62/I62/i62.js` (part `cli`) and
+`shared/playwright/checks/U62/I30B/i30b.js` (part `cli`).
+
 <a id="fn-sc"></a>
 **sc** — Scenarios. Each scratch journal comes from `POST
 scenarios/context` with a throwaway `manager` (scenario 2's second
@@ -1917,7 +2010,11 @@ New Plugin" of another plugin ran 1.0.1.0's `up()` from its own
 `php lib/pkp/tools/installPluginVersion.php` ran the 1.0.1.0 class and
 made the table, and ran none of `upgrade.xml`'s steps. Kept script
 `shared/playwright/checks/U62/I62/i62.js` (parts `web`, `cli`). No
-pkp/pkp-lib issue found by search (2026-11-23).
+pkp/pkp-lib issue found by search (2026-11-23). Live-probed 2026-11-30
+(OJS, OMP, OPS `main`, lib/pkp `fb33ebb1b7`, two runs each): the same
+upgrade, notice, two `up()` calls at 1.0.0.0, missing table and
+next-upload repair, and the same control (fn-y); the control's tool
+stops on a plugin whose `version.xml` names no class (A17).
 Issue report: [pkp-e2e#1108](https://github.com/jardakotesovec/pkp-e2e/issues/1108) ([docs/issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md](../issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md)).
 
 <a id="fn-f-a15"></a>
@@ -1932,6 +2029,71 @@ held the new). The test servers are PHP's `cli-server` with
 `opcache_invalidate()` after it replaces a plugin's files. With
 `opcache.validate_timestamps=0` the old code would run until PHP
 restarts: read from the configuration and the code, not driven.
+Live-probed 2026-11-30 (OJS, OMP, OPS `main`, two runs each; f-a14's and
+scenario 5's runs and f-a16's theme): right after the notice the row
+showed the replaced version's description in 23 of 24 reads; one, the
+theme's first upgrade on OMP's second run, already read "version
+1.0.1.0". The list's own `fetch-grid` held the old one 6 of 6, and a
+reload 3 s later the new one 6 of 6.
+
+<a id="fn-f-a16"></a>
+**f-a16** — `PluginHelper::upgradePlugin()` replaces the plugin's
+folder and calls no `PKPTemplateManager::clearCssCache()` (`main` and
+stable-3_5_0, read). A theme's `.less` style is served by the `css`
+page op (`PageHandler::css()`, `$$$call$$$/page/page/css?name=…`),
+which compiles it only when
+`cache/<contextId>-<style>-<crc32(base URL)>.css` is missing and
+otherwise serves that file, its `Last-Modified` the file's time; a
+style a theme adds as a plain `.css` file is linked as it is and not
+cached (read from `ThemePlugin::addStyle()`). `clearCssCache()` runs
+on an application upgrade (`Upgrade::clearCssCache()`), a change of
+the context's `themePluginPath` (`PKPTemplateManager::clearThemeTemplateCache()`),
+the theme API's save (`PKPContextController`, `PKPSiteController`) and
+"Delete Template Cache" (`AdminHandler::clearTemplateCache()`). The
+gallery's "Upgrade" (`PluginGalleryGridHandler::installPlugin()`)
+calls the same `upgradePlugin()`, per the code and not driven (A1). Live-probed
+2026-11-30 (Rule 18a; Side effects bullet 2; OJS, OMP, OPS `main`, OJS
+`25efce403b`, OMP `2b48ef97b`, OPS `6358403396`, lib/pkp
+`fb33ebb1b7`; two runs each), as `admin` on a scratch journal, press
+or server holding one published item (and on OJS its issue), with a
+theme of our own built on "Default Theme" that adds one `.less` style
+painting a colour and a selector per version, ticked and chosen in
+"Appearance" › "Theme". The home page, About, search, the lost
+password page and the item (and the issue) were read in a fresh
+browser signed out and as a scratch Reader; every read painted, and
+the served stylesheet carried, the same version on every page:
+installed 1.0.0.0, 1.0.0.0 (the cache file written at the first read);
+after the row's "Upgrade" to 1.0.1.0 ("Successfully upgraded to
+version 1.0.1.0"), read 3 s later and again after a refused "Upload A
+New Plugin" of 1.0.2.0, still 1.0.0.0, the cache file unchanged and
+`Last-Modified` the first read's time; after "Delete Template Cache"
+(the confirm "Are you sure you want to clear the cache of compiled
+templates?" accepted, no notice), 1.0.1.0; after "Upgrade" to 1.0.2.0,
+1.0.1.0 again; after "Save" on "Appearance" › "Theme" with nothing
+changed, 1.0.2.0. Kept script
+`shared/playwright/checks/U62/I30B/i30b.js` (part `theme`, with
+`theme.js`, the package builder).
+
+<a id="fn-f-a17"></a>
+**f-a17** — fn-y. `InstallPluginVersionTool::execute()` calls
+`insertVersion()` first and then, with no `index.php` in the plugin's
+folder, `new $fqcn()` with the class name built from `version.xml`'s
+`<class>` alone; with no `<class>` the name ends in `\` and PHP
+stops. The web loader (`PluginRegistry::instantiatePlugin()`) falls
+back to `<Plugin>Plugin` and loads these plugins. Live-probed 2026-11-30
+(OJS, OMP, OPS `main`, two runs each) on the installed copies:
+`php lib/pkp/tools/installPluginVersion.php plugins/metadata/dc11/version.xml`
+(three apps) and `…/plugins/generic/crossref/version.xml` (OJS, OPS)
+exited 255 with
+`PHP Fatal error: Uncaught Error: Class "\APP\plugins\generic\crossref\" not found`
+(or `…\metadata\dc11\`); their `versions` rows read the same before and after (the tool
+rewrote each unchanged). Read from the files on `main`: OJS's
+`usageEvent` and `reviewReport` and OMP's `monographReport` and
+`reviewReport` name no `<class>` and have no `index.php`. On
+stable-3_5_0 OJS's Crossref names `CrossrefPlugin` (crossref-ojs
+`04eeef7`) and OPS's names none (read). The same lines of the tool on
+both lines. Kept script `shared/playwright/checks/U62/I30B/i30b.js`
+(part `cli`).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with
@@ -2149,6 +2311,7 @@ Plugin" has been disabled.", unticked after a reload.
 | Site "Installed Plugins" | Administration › "Site Settings" › "Plugins" (`admin/settings#plugins`); grid `grid.admin.plugins.AdminPluginGridHandler` | AFFM-228, GRID-006 |
 | Site "Plugin Gallery" | the same tab's "Plugin Gallery" | AFFM-229 |
 | "The plugin … has been enabled." / "… disabled." notices | after a tick or an untick | NOTIF-009, NOTIF-010 |
+| Command-line plugin install | the server's shell: `php lib/pkp/tools/installPluginVersion.php plugins/{category}/{plugin}/version.xml` | — |
 | Install policy and gallery source | configuration file `[security]` `allow_plugin_install`, `plugin_gallery_urls` (owned by Login & sessions) | SET-052 |
 
 ## Reference — code anchors
@@ -2175,6 +2338,10 @@ Plugin" has been disabled.", unticked after a reload.
   `lib/pkp/templates/controllers/grid/plugins/form/uploadPluginForm.tpl`,
   `lib/pkp/templates/controllers/grid/gridRow.tpl`,
   `lib/pkp/templates/controllers/fileUploadContainer.tpl`.
+- Tools: `lib/pkp/tools/installPluginVersion.php` (`InstallPluginVersionTool`).
+- A theme's compiled styles: `lib/pkp/controllers/page/PageHandler.php`
+  (`css()`), `lib/pkp/classes/template/PKPTemplateManager.php`
+  (`clearCssCache()`).
 - Configuration: `<app>/config.TEMPLATE.inc.php` `[security]`.
 - Locale: `lib/pkp/locale/en/{manager,grid,common}.po` (`manager.plugins.*`,
   `grid.plugin.*`, `common.pluginEnabled`, `common.pluginDisabled`,
