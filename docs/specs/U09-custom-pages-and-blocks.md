@@ -223,11 +223,12 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
 15. **Plugin disabled.** With "Static Pages Plugin" unticked again, every
     static page's address answers "404 Not Found", and the tab is gone
     from the next load of Settings › Website. Until that reload the tab
-    stays and still lists the pages, but its "Add Static Page" fails: an
+    stays and still lists the pages, but its "Add Static Page" no longer
+    works, since the window's address answers "404 Not Found": an
     empty window opens with, over it, a window "Error": "An unexpected
-    error has occurred. Please reload the page and try again." and "OK"
-    ⚠ [A12](#a12). The pages stay stored and come back when the plugin is
-    ticked again. <sup>e</sup> <sup>td15</sup>
+    error has occurred. Please reload the page and try again." and "OK".
+    The pages stay stored and come back when the plugin is ticked again.
+    <sup>e</sup> <sup>td15</sup>
 16. **Shared addresses.** A static page and a "Custom Page" item can hold
     the same path, since each window refuses only its own kind's
     duplicates [A6](#a6). At that address the custom page opens,
@@ -882,7 +883,7 @@ Left out of the scenarios above, by reason:
   - a change made only in "Content" of the static page window and of the block window, then the back arrow: the question "The data on this form has changed. Do you wish to continue without saving?" (A19; the guard its issue report names) [report 2026-10-01]
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
   - with English and French as form languages and the French "Content" box slow to start, the English "Content" box taking the click and the text with no "Loading..." spinner left over it, in the block window, the "Custom Page" item window (from "Add item" and from "Edit") and the static page window {OJS OMP} (the guard of the retired [A20](#a20); Settings bullet 4): waits for each application to rebuild its minified scripts with the fix, since the suites serve those, and with them the box still stays under the spinner [report 2026-10-01]
-  - "Add Static Page" on the tab left open after "Static Pages Plugin" is unticked: no server error {OJS OMP} (A12; the guard its issue report names) [report 2026-10-01]
+  - "Add Static Page" on the tab left open after "Static Pages Plugin" is unticked: the empty window under "Error", its address answering "404 Not Found" and no server error {OJS OMP} (the guard of the retired [A12](#a12); Rule 15): waits for OMP's lib/pkp to take pkp-lib `b3323b4aad`, since OMP's still answers with a server error; OJS's already carries it [report 2026-10-01]
   - a placed custom block's "Custom Block Manager" unticked, then a "Page Footer" saved on "Appearance" › "Setup" without a refusal (A15; the guard its issue report names) [report 2026-10-01]
   - a preview's address typed by a section editor, an author or a signed-out visitor: the access-denied page, or Login (A7; the guard its issue report names) [report 2026-10-01]
   - a picture over the server's file limit, and one over its request limit, chosen in "Insert/edit image": each refused with "Files larger than {size} can not be uploaded." and no server error (A18; the guard its two issue reports name) [report 2026-10-01]
@@ -917,7 +918,6 @@ Left out of the scenarios above, by reason:
   - A9 ("Paste" on the editor's bar pasting nothing; Fields)
   - A10 (a static page {OJS OMP} or a "Custom Page" item with a "." in the first or second part of its "Path" answering "404 Not Found"; Rule 1; Fields)
   - A11 (the static page window repeating an old refusal after a good save {OJS OMP}; Rule 10)
-  - A12 ("Add Static Page" failing on the tab left open after the plugin is unticked {OJS OMP}; Rule 15)
   - A13 (a block whose name holds "&" never placed, edited or deleted; Rule 18b)
   - A15 ("Appearance" › "Setup" refusing a save over a placed block while "Custom Block Manager" is unticked; Rule 25a)
   - A16 (a ".pdf" or ".svg" chosen in the picture window ignored with no message; Rule 29)
@@ -945,7 +945,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A7](#a7) | Typing a page preview's address below manager level, or signed out, gives a blank page | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A10](#a10) | A static page or custom page whose "Path" has a "." in its first two parts answers "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | A manager's good save in the static page window shows the earlier refusal as a red notice | 🐞 | low | issues (claude), 2026-10-12 — re-verified |
-| [A12](#a12) | Right after "Static Pages Plugin" is unticked, the tab's "Add Static Page" fails on the server | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A13](#a13) | A custom block whose name holds "&" can never be placed, edited or deleted | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | With "Custom Block Manager" unticked, "Appearance" › "Setup" refuses every save over a placed block it no longer lists | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A16](#a16) | An SVG, a PDF or any file but a JPEG, PNG, GIF, BMP or WEBP is ignored in "Insert/Edit Image", with no message | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1124,27 +1123,6 @@ Citation Style Language, Announcement Feed, PubMed export and Browse
 block plugins and, in 3.5 and older, the file metadata window.
 Basis: probe, 2026-10-12. <sup>f-a11</sup>
 
-<a id="a12"></a>
-**A12 — Right after "Static Pages Plugin" is unticked, the tab's "Add Static Page" fails on the server** · 🐞 · low · crash: server · {OJS OMP}.
-The application fails on the server when a manager unticks "Static
-Pages Plugin" and then, on the same open Settings › Website page, presses
-"Add Static Page". The "Static Pages" tab stays until the page is
-reloaded. The button opens an empty window. Over it, a window "Error"
-says "An unexpected error has occurred. Please reload the page and try
-again."
-The user sees that same "Error" window with the fix too, and a reload
-takes the tab away. The difference is the server's answer: today a PHP
-fatal error and status 500, written to the server log; with the fix a
-"404 Not Found" and nothing logged. On 3.4, before the change that broke
-it, the server answered 404 and the browser showed "Failed Ajax request
-or invalid JSON returned." (read in the code, not driven).
-The same server error answers every address that the settings pages'
-tables and windows load when no code serves it. In normal work only a
-page left open while a plugin is turned off leads there; otherwise it
-takes an address entered by hand or a screen that sends a wrong address.
-The fix is one parameter type in the shared router.
-Basis: probe, 2026-10-01. <sup>f-a12</sup>
-
 <a id="a13"></a>
 **A13 — A custom block whose name holds "&" is stuck** · 🐞 · medium · crash: script.
 A manager who names a block "News 2026 & Events" gets it saved and
@@ -1273,6 +1251,9 @@ configuration*, [A15](U58-submission-intake-configuration.md#a15)).
 Basis: probe, 2026-11-16. <sup>f-a21</sup>
 
 ### Retired
+
+<a id="a12"></a>
+**A12 — Right after "Static Pages Plugin" was unticked, the tab's "Add Static Page" failed on the server** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13755).
 
 <a id="a14"></a>
 **A14 — A custom block could not be deleted on PostgreSQL** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13692, for pkp/pkp-lib#13690).
@@ -1793,13 +1774,27 @@ be undone." with "OK" and "Cancel"; "Cancel" left the list as it was;
 bare "404 Not Found".
 
 <a id="fn-td15"></a>
-**td15** — Live-probed 2026-09-24 (Rule 15, A12; OJS, OMP): unticking
+**td15** — Live-probed 2026-09-24 (Rule 15; OJS, OMP): unticking
 asked "Disable" / "Are you sure you want to disable this plugin?" and
 showed "The plugin "Static Pages Plugin" has been disabled."; on that
-page the tab stayed and its "Add Static Page" failed (note f-a12). After
-a reload the tab was gone, the row had no arrow and the pages answered
-"404 Not Found"; ticked again, every page was back in the list and at its
-address.
+page the tab stayed. After a reload the tab was gone, the row had no
+arrow and the pages answered "404 Not Found"; ticked again, every page
+was back in the list and at its address. Walked 2026-11-30 (Rule 15; OJS
+`36e281175d` with its own lib/pkp `3e56836292`, OMP `a3c254182` with
+lib/pkp pinned at that same commit; the default dataset, freshly
+reset): the open page keeps the tab it loaded with, while the unticked
+plugin no longer registers its grid (note e), so the tab's
+`add-static-page` request answered status 404 with the body "404 Not
+Found" and nothing was written to the server log; the screen showed the
+empty window under "Error" as Rule 15 says, and a reload took the tab
+away. Ticked again, "Add Static Page" opened its window (200); a typed
+address naming no component also answered 404, nothing logged. The 404
+comes from `PKPComponentRouter::route()`, which throws
+`NotFoundHttpException` when `getRpcServiceEndpoint()` returns null
+(pkp-lib `b3323b4aad`, merged to `main` 2026-11-30); before it the
+request answered status 500 with a PHP TypeError in the server log.
+OMP's own lib/pkp pointer `cfceb678bf` does not carry that commit yet,
+so OMP answers 500 there until its next lib/pkp bump.
 
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-24 (Rule 16, A6; OJS, OMP): a static page
@@ -2202,14 +2197,6 @@ closed after "This path already exists for another static page.", that
 message showed on the Editor Dashboard; no notification request was
 sent after either refusal.
 Issue report: [pkp-e2e#367](https://github.com/jardakotesovec/pkp-e2e/issues/367) ([docs/issues/U09-A11-static-page-refusal-repeated-after-save.md](../issues/U09-A11-static-page-refusal-repeated-after-save.md)).
-
-<a id="fn-f-a12"></a>
-**f-a12** — The open page keeps the tab it loaded with, while the
-unticked plugin no longer registers its grid (note e, `LoadComponentHandler`
-only while enabled), so the grid's `add-static-page` request answers
-status 500. Live-probed 2026-09-24 (OJS, OMP): td15; the request failed
-twice per app.
-Issue report: [pkp-e2e#368](https://github.com/jardakotesovec/pkp-e2e/issues/368) ([docs/issues/U09-A12-static-page-add-after-plugin-off-server-error.md](../issues/U09-A12-static-page-add-after-plugin-off-server-error.md)).
 
 <a id="fn-f-a13"></a>
 **f-a13** — The row's controls carry the block name in their element

@@ -2132,7 +2132,13 @@ unticked plugin no longer registers its grid (note e, `LoadComponentHandler`
 only while enabled), so the grid's `add-static-page` request answers
 status 500. Live-probed 2026-09-24 (OJS, OMP): td15; the request failed
 twice per app.
-Issue report: [pkp-e2e#368](https://github.com/jardakotesovec/pkp-e2e/issues/368) ([docs/issues/U09-A12-static-page-add-after-plugin-off-server-error.md](../../../../docs/issues/U09-A12-static-page-add-after-plugin-off-server-error.md)).
+Issue report: [pkp-e2e#368](https://github.com/jardakotesovec/pkp-e2e/issues/368),
+closed when `main` took the fix (`pkp/pkp-lib#13755`, pkp-lib
+`b3323b4aad`, 2026-11-30: `PKPComponentRouter::route()` answers 404
+for an address no handler serves); the report deleted, git keeps it.
+Not on `ore`: the developer chose not to port it to other branches
+(2026-11-30, in the PR review thread on Mattermost), so A12 stands
+here.
 
 <a id="fn-f-a13"></a>
 **f-a13** — The row's controls carry the block name in their element

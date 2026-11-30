@@ -18,7 +18,7 @@
  * - A7 🐞: S3 asserts that no preview opens for the Reader and the
  *   signed-out visitor (the preview's empty-title tab title is absent);
  *   it never asserts the blank page or the server's answer.
- * - A4, A10, A12, A13, A15, A16, A17, A18, A19 🐞: no test reaches
+ * - A4, A10, A13, A15, A16, A17, A18, A19 🐞: no test reaches
  *   those states (no block named with "&" or outside the
  *   primary language, no plugin is unticked, no "." path, no refused
  *   paste, no file over the upload limit, no "Content"-only change is
