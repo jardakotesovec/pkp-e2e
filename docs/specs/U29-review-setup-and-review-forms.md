@@ -2451,7 +2451,7 @@ stayed at step 3, not completed. The decision was left by "Cancel" ›
 "Cancel Decision". No response of 500 or more, page error or console error
 in any run. Kept script `shared/playwright/checks/U29/I30A/i30a.js`
 (parts `forms`, `review`, `editor`, `qradio`).
-Issue report: [docs/issues/U29-A16-review-form-choice-question-no-options-saved.md](../issues/U29-A16-review-form-choice-question-no-options-saved.md).
+Issue report: [pkp-e2e#1124](https://github.com/jardakotesovec/pkp-e2e/issues/1124) ([docs/issues/U29-A16-review-form-choice-question-no-options-saved.md](../issues/U29-A16-review-form-choice-question-no-options-saved.md)).
 
 <a id="fn-f-a17"></a>
 **f-a17** — Footnote f: the "Response Options" listbuilder sends its rows
@@ -2466,7 +2466,7 @@ reopened "No Items", no `possibleResponses` row stored; the control, a
 row added before any type was chosen and saved in one go, was kept. No
 response of 500 or more and no page error. Kept script
 `shared/playwright/checks/U29/I30A/i30a.js` (part `isolate`).
-Issue report: [docs/issues/U29-A17-review-form-options-lost-after-refused-save.md](../issues/U29-A17-review-form-options-lost-after-refused-save.md).
+Issue report: [pkp-e2e#1125](https://github.com/jardakotesovec/pkp-e2e/issues/1125) ([docs/issues/U29-A17-review-form-options-lost-after-refused-save.md](../issues/U29-A17-review-form-options-lost-after-refused-save.md)).
 
 <a id="fn-f-a18"></a>
 **f-a18** — Footnote f: the row's "Edit" is `ReviewFormGridRow`'s link
