@@ -2697,7 +2697,7 @@ the site's setting and never reaches that call (code, not driven: the
 test installs keep the switch off). `stable-3_5_0` has the same path
 (code). The ORCID emails link the context's address, never the site's
 (note f).
-Issue report: [docs/issues/U04-A28-orcid-about-site-level-blank-page.md](../issues/U04-A28-orcid-about-site-level-blank-page.md).
+Issue report: [pkp-e2e#1122](https://github.com/jardakotesovec/pkp-e2e/issues/1122) ([docs/issues/U04-A28-orcid-about-site-level-blank-page.md](../issues/U04-A28-orcid-about-site-level-blank-page.md)).
 
 <a id="fn-a29"></a>
 **f-a29** — Live-probed 2026-11-30 (OJS, OMP, OPS on `main`, two runs
@@ -2715,7 +2715,7 @@ same, code). `OrcidHandler::about()` already assigns the install's own
 icon (`orcidIcon`, `OrcidManager::getIcon()`,
 `lib/pkp/templates/images/orcid.svg`) to `orcidAbout.tpl`, which does
 not use it.
-Issue report: [docs/issues/U04-A29-orcid-about-icon-from-orcid-site.md](../issues/U04-A29-orcid-about-icon-from-orcid-site.md).
+Issue report: [pkp-e2e#1123](https://github.com/jardakotesovec/pkp-e2e/issues/1123) ([docs/issues/U04-A29-orcid-about-icon-from-orcid-site.md](../issues/U04-A29-orcid-about-icon-from-orcid-site.md)).
 
 <a id="fn-a30"></a>
 **f-a30** — Live-probed 2026-11-30 (OMP, OPS on `main`, two runs each,
