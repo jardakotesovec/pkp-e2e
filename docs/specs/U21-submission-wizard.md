@@ -3280,7 +3280,7 @@ closed with "OK" at about 3 s, was open again at 36 s. A reload opened
 "Yes" sent the save, 200, and a second reload showed the comment and
 "Category A" kept (but one OMP run: A28). No server error and no page
 error in any run.
-Issue report: [docs/issues/U21-A27-wizard-signed-in-again-resends-refused-save.md](../issues/U21-A27-wizard-signed-in-again-resends-refused-save.md).
+Issue report: [pkp-e2e#1127](https://github.com/jardakotesovec/pkp-e2e/issues/1127) ([docs/issues/U21-A27-wizard-signed-in-again-resends-refused-save.md](../issues/U21-A27-wizard-signed-in-again-resends-refused-save.md)).
 
 <a id="fn-a28"></a>
 **fn-a28** — A28. The autosave mixin's `_getNextAutosave()` removes the
@@ -3313,7 +3313,7 @@ and 3 s after the press, no dialog and no browser dialog, the step rail
 still shown; a wait of 30 s for the start form timed out. OPS not driven;
 its suite, like the other two, reaches the start form through My
 Submissions. The run logs record no server error and no page error.
-Issue report: [docs/issues/U21-A29-wizard-sidebar-start-does-nothing.md](../issues/U21-A29-wizard-sidebar-start-does-nothing.md).
+Issue report: [pkp-e2e#1128](https://github.com/jardakotesovec/pkp-e2e/issues/1128) ([docs/issues/U21-A29-wizard-sidebar-start-does-nothing.md](../issues/U21-A29-wizard-sidebar-start-does-nothing.md)).
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
