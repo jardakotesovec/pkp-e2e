@@ -2094,7 +2094,7 @@ templates?" accepted, no notice), 1.0.1.0; after "Upgrade" to 1.0.2.0,
 changed, 1.0.2.0. Kept script
 `shared/playwright/checks/U62/I30B/i30b.js` (part `theme`, with
 `theme.js`, the package builder).
-Issue report: docs/issues/U62-A16-upgraded-theme-keeps-old-styles.md
+Issue report: [pkp-e2e#1120](https://github.com/jardakotesovec/pkp-e2e/issues/1120) ([docs/issues/U62-A16-upgraded-theme-keeps-old-styles.md](../issues/U62-A16-upgraded-theme-keeps-old-styles.md)).
 
 <a id="fn-f-a17"></a>
 **f-a17** — fn-y. `InstallPluginVersionTool::execute()` calls
@@ -2116,7 +2116,7 @@ stable-3_5_0 OJS's Crossref names `CrossrefPlugin` (crossref-ojs
 `04eeef7`) and OPS's names none (read). The same lines of the tool on
 both lines. Kept script `shared/playwright/checks/U62/I30B/i30b.js`
 (part `cli`).
-Issue report: docs/issues/U62-A17-command-line-plugin-installer-fatal-error.md
+Issue report: [pkp-e2e#1121](https://github.com/jardakotesovec/pkp-e2e/issues/1121) ([docs/issues/U62-A17-command-line-plugin-installer-fatal-error.md](../issues/U62-A17-command-line-plugin-installer-fatal-error.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with
