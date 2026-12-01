@@ -6,16 +6,21 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
-  - 3.4: OJS, OMP, OPS (code; the notes and the "Identifiers" tabs)
-  - 3.3: OJS, OMP, OPS (code; the notes and the "Identifiers" tabs)
-- **Introduced** `pkp/pkp-lib#1648` for `pkp/pkp-lib#1647` · [a90c31b1e8](https://github.com/pkp/pkp-lib/commit/a90c31b1e8164c8a441821181dd47b07e50ef826) · 2016-07-26 · Nate Wright (NateWr), for the notes window's silent close. The other two are not traced: the repeated question after a tab switch is present since at least [ea8d4cda2f](https://github.com/pkp/pkp-lib/commit/ea8d4cda2f959149b9f5471f858f4defef931355) (2012-07-24), and a window's close has asked only its first form since [fa58d3dc19](https://github.com/pkp/pkp-lib/commit/fa58d3dc190cbfa85efe073d66d0c739a259e401) (2011-12-06)
-- **Upstream** none found (2026-10-04; for the "Identifiers" tabs, 2026-10-19)
-- **Tracked in** spec U38 [A3](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a3), [A9](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a9), [A10](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a10); spec U44 [A17](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U44-identifiers.md#a17)
-- **Checked** 2026-10-04, and 2026-10-19 for the "Identifiers" tabs, each branch's tip (the commits in Evidence)
+  - 3.4: OJS, OMP, OPS (code; the notes, the "Identifiers" tabs and the review form window)
+  - 3.3: OJS, OMP, OPS (code; the notes, the "Identifiers" tabs and the review form window)
+- **Introduced** `pkp/pkp-lib#1648` for `pkp/pkp-lib#1647` · [a90c31b1e8](https://github.com/pkp/pkp-lib/commit/a90c31b1e8164c8a441821181dd47b07e50ef826) · 2016-07-26 · Nate Wright (NateWr), for the notes window's silent close; [ea8d4cda2f](https://github.com/pkp/pkp-lib/commit/ea8d4cda2f959149b9f5471f858f4defef931355) · 2012-07-24 · Jason Nugent (jnugent), no PR (the old tracker's bug 6725), for the close asking only the window's first form and for the question repeated after a tab switch. The close has picked the first form since [fa58d3dc19](https://github.com/pkp/pkp-lib/commit/fa58d3dc190cbfa85efe073d66d0c739a259e401) (2011-12-06), which only unregistered it without asking
+- **Upstream** none found (2026-10-04; for the "Identifiers" tabs, 2026-10-19; for the review form window, 2026-12-01)
+- **Tracked in** spec U38 [A3](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a3), [A9](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a9), [A10](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U38-submission-activity-log-and-notes.md#a10); spec U44 [A17](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U44-identifiers.md#a17); spec U29 [A19](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U29-review-setup-and-review-forms.md#a19)
+- **Checked** 2026-10-04, 2026-10-19 for the "Identifiers" tabs and 2026-12-01 for the review form window, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
 
 Update 2026-10-19: the item windows' "Identifiers" tabs added (Summary's
 third paragraph, Steps 12 to 16, Cause, the fix trial).
+
+Update 2026-12-01: added a manager's review form editor, where "Close"
+asks a second time about a "Title" change already discarded at a tab
+switch (spec U29 A19). Summary, Impact, Steps 17 to 22, Cause,
+Introduced and the fix trial updated.
 
 ## Summary
 
@@ -27,19 +32,19 @@ form has changed. Do you wish to continue without saving?". Once the
 submission has a note, it closes at once and the typed text is gone,
 with no question.
 
-Two questions come when nothing is left to lose. After such a silent
-close, the next reload or page change raises the browser's "Leave
-site?", though nothing is typed. And on a submission with no note,
+Two needless questions come as well, after the text is already gone
+or discarded. After such a silent close, the next reload or page
+change raises the browser's "Leave site?", though nothing is typed.
+And on a submission with no note,
 after the editor switches to "History" and answers "OK" to discard the
 text, "Close" asks the same question again.
 
 The "Identifiers" tab of a galley's window, of "Edit Chapter" and of a
-publication format's "Edit" loses typed text every time, with no
-condition: an identifier typed on that tab and not saved is gone when
-the window is closed ("Close", Escape or a click beside it), with no
-question, and the next reload raises "Leave site?". Closing asks only
-when the window's first tab was changed too. Pressing that first tab
-instead of closing does ask.
+publication format's "Edit" loses typed text on every item: an
+identifier typed on that tab and not saved is gone when the window is
+closed ("Close", Escape or a click beside it), with no question unless
+the window's first tab was changed too, and the next reload raises
+"Leave site?". Pressing that first tab instead of closing does ask.
 
 The tab offers a "Publisher ID" box where a manager has ticked that kind
 of item under Settings › Workflow › Submission › "Metadata" ›
@@ -48,32 +53,44 @@ URN plugin is enabled for it with "Enter an individual URN suffix"
 chosen. A DOI is not on this tab from 3.4 on; on 3.3 the DOI plugin's
 suffix box is, and is lost the same way.
 
+A manager's review form editor (Settings › Workflow › "Review" ›
+"Review Forms", a form's "Edit") repeats the question the same way. A
+"Title" changed on its "Review Form" tab and not saved makes "Form
+Items" ask the question. After "OK", the window's "Close" asks it
+again, though the change is already discarded. Nothing is lost there:
+"OK" closes the window, the saved title is kept, and the page asks
+nothing more.
+
 ## Impact
 
 - **Lost:** the text of a note typed and not yet added, or an identifier
   typed on an "Identifiers" tab and not saved, silently. What was saved
-  before is kept.
+  before is kept. The review form editor loses nothing.
 - **Who:** editors, section editors and managers who use the
   submission's notes, on every submission that holds at least one note;
-  and editors and managers who type publisher IDs or URN suffixes for
-  galleys, chapters or publication formats, where those boxes are on.
+  editors and managers who type publisher IDs or URN suffixes for
+  galleys, chapters or publication formats, where those boxes are on;
+  and managers who change a review form's title and go to "Form Items"
+  without saving.
 - **Way round:** press "Add Note", or the tab's "Save", before closing.
-  Nothing is stored wrong: a reload ends both needless questions.
+  The needless questions store nothing wrong, and each comes once:
+  answered, it does not return.
 
-Low: a draft internal note or a typed identifier is lost without the
-question the same window asks on a submission with no note, or on a
-switch to another tab, and the other two symptoms only ask once too
-often. It would be medium if the text lost were a core task's, such as a review or a
-decision's message.
+Low: a draft internal note or a typed identifier is lost without a
+question, and the other symptoms only ask once too often. It would be
+medium if the text lost were a core task's, such as a reviewer's review
+or a decision's message. The review form editor is the manager's setup
+screen, and no reviewer's text is involved.
 
 ## Steps to reproduce
 
 Preconditions:
 
 - PKP's default test dataset for `main`, freshly loaded.
-- The submission used has no note. No submission in the dataset has one:
-  OJS submission 4, "Computer Skill Requirements for New and Existing
-  Teachers: Implications for Policy and Practice"; OMP submission 3, "The
+- The submission used has no note. None of the dataset's submissions
+  has one; the steps use OJS submission 4, "Computer Skill
+  Requirements for New and Existing Teachers: Implications for Policy
+  and Practice"; OMP submission 3, "The
   Political Economy of Workplace Injury in Canada"; OPS submission 1,
   "The influence of lactation on the quantity and quality of cashmere
   production". Step 8 adds the one note the steps need.
@@ -157,6 +174,32 @@ saved.". At step 16 "Publisher ID" is empty; nothing was saved. Control:
 with `h19n` typed on "Identifiers", pressing the first tab asks "The data
 on this form has changed. Do you wish to continue without saving?".
 
+In a review form's window (journals and presses), from a freshly loaded
+dataset, which holds no review form (step 18 makes one):
+
+17. Sign in as `rvaca` and go to Settings › Workflow › "Review" ›
+    "Review Forms".
+18. Press "Create Review Form", type "Method check ir1201n" in "Title"
+    and press "Save". The row appears.
+19. Open the row's controls (the arrow by the title) and press "Edit".
+    The window opens on its "Review Form" tab.
+20. Change "Title" to "Method check ir1201n, draft", and do not press
+    "Save".
+21. Press "Form Items". The question of step 4; press "OK". "Form Items"
+    opens ("No Items").
+22. Press the window's "Close".
+
+**Expected:** at step 22 the window closes without a question, since
+step 21 already discarded the change.
+
+**Observed:** at step 22 the browser asks "The data on this form has
+changed. Do you wish to continue without saving?" again. "OK" closes the
+window. The row still reads "Method check ir1201n", and so does "Title"
+when the form is opened again from a fresh "Review Forms" page, which
+loads without a question. Control:
+with "Review Form" pressed between steps 21 and 22 (it shows "Method
+check ir1201n"), "Close" closes without a question.
+
 ## Cause
 
 The window is a legacy page fragment shown in a Vue side panel. Each of
@@ -191,17 +234,25 @@ form's entry stays in `SiteHandler`'s list, and `pageUnloadHandler_()`
 raises "Leave site?" at the next reload (step 11). The form came first
 until a90c31b1e8 moved it below the list.
 
-The tab switch is the other half. `TabHandler.tabsBeforeActivate()`
+The repeated question at step 6 is a second, separate fault, in the
+tab switch. `TabHandler.tabsBeforeActivate()`
 (`lib/pkp/js/controllers/TabHandler.js`) asks the same question when a
-form in the tab being left has changes. On "OK" it triggers
-`unregisterAllForms` (line 148), but it leaves each form's
-`formChangesTracked` set. The window's tabs keep the content of the tab
-being left (no
-`emptyLastTab`), and reload it when it is opened again. So after the
-switch, `newNoteForm` sits in the hidden "Notes" panel still marked
-changed. With no note it is the window's first form, and "Close" asks
-again (step 6). Opening "Notes" again loads a fresh form, which
-ends it.
+form in the tab being left has `formChangesTracked` set. On "OK" it
+triggers `unregisterAllForms` (line 148), which clears `SiteHandler`'s
+list, but it leaves each form's `formChangesTracked` set. The window's
+tabs keep the content of the tab being left (no `emptyLastTab`), and
+reload it when it is opened again. So after the switch, `newNoteForm`
+sits in the hidden "Notes" panel with `formChangesTracked` still set.
+With no note it is the window's first form, and "Close" asks again
+(step 6). Opening "Notes" again loads a fresh form, which ends it.
+
+The form's `formChangesTracked` and `SiteHandler`'s list have disagreed
+since ea8d4cda2f (2012). That commit moved the tab switch's check onto
+each form's `formChangesTracked`, and made the window's close ask the
+first form on the same flag, while "OK" at the switch went on clearing
+only `SiteHandler`'s list. Before it, the switch read that list, and
+the close only unregistered the first form, without asking (fa58d3dc19,
+2011).
 
 Reach:
 
@@ -228,10 +279,8 @@ Reach:
   and each identifier plugin's fields (checked on screen with a
   Publisher ID on `main` and 3.5, all three apps; spec U44
   [A17](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U44-identifiers.md#a17)).
-  The galley, chapter and format templates (`editFormat.tpl`,
-  `editChapter.tpl`, OMP's `catalogEntry/editFormat.tpl`) set up the
-  same tabs on 3.4 and 3.3, where the DOI plugin's fields join that form
-  on 3.3 (checked in the code).
+  On 3.3 the DOI plugin's fields join that form (checked in the
+  code).
 - Every other legacy window opened in a side panel goes through the same
   close check: any whose typed-in form is not its first one drops the
   typing the same way (checked in the code; no other such window was
@@ -239,21 +288,27 @@ Reach:
 - `tabsBeforeActivate()` serves every legacy tab set (`TabHandler`):
   among them the file metadata window, an issue's window, the review
   form editor and the import/export plugin pages (checked in the code).
-  A tab's forms stay marked changed after "OK" in each of them. Only a
-  window's close check reads that mark later (the side panel's on `main`
-  and 3.5, `ModalHandler.modalClose()` on 3.4 and 3.3), so the repeated
-  question shows in windows only, and on every version.
-- 3.4 and 3.3 open the window through the legacy `AjaxModalHandler`.
-  `ModalHandler.modalClose()` there has the same first-form check, and
-  the templates and `TabHandler` are the same (checked in the code).
+  A tab's forms keep `formChangesTracked` set after "OK" in each of
+  them. In the review form editor (`editReviewForm.tpl`, no
+  `emptyLastTab`) the hidden "Review Form" tab's `reviewFormForm` stays
+  the window's first form after the switch to "Form Items", so "Close"
+  asks again (steps 17 to 22). Only a window's close check reads the
+  flag later, so the repeated question shows in windows only: a tab set
+  on a full page, such as the import/export plugins, never asks again.
+- 3.4 and 3.3 open these windows through the legacy `AjaxModalHandler`,
+  whose `ModalHandler.modalClose()` asks the first form the same way;
+  the templates and `TabHandler` are the same there (checked in the
+  code).
 
 ## Proposed fix
 
 Two changes, proposed as one fix because each one alone leaves a
 symptom. In the wrapper, ask the form that holds changes, wherever it
-sits. In `TabHandler`, clear the mark of the forms a switch has just
-discarded. Without the second change, the first would make step 6 ask
-again on every submission, notes or not.
+sits. In `TabHandler`, clear `formChangesTracked` on the forms whose
+changes a switch has just discarded. With the wrapper change alone, the
+hidden "Notes" form, still flagged after a tab switch, would be found
+as the changed form on closing, so "Close" after a switch would ask
+again whether or not the submission has notes.
 
 ```diff
 --- a/lib/ui-library/src/components/Modal/AjaxModalWrapper.vue
@@ -296,9 +351,10 @@ The diff against the app root is
 and it applies unchanged to all three apps. Both changes follow code
 already there. `tabsBeforeActivate()` itself finds a changed form among
 all the tab's forms with `Handler.getHandler(...).formChangesTracked`.
-The close link `TabHandler.addTab()` adds to a tab, and
-`WizardHandler.checkForm_()`, call `unregisterForm()` on a form whose
-changes the user has agreed to drop. The question, its "OK" and the
+`WizardHandler.checkForm_()` calls `unregisterForm()` on a form whose
+changes the user has agreed to drop, and the close link
+`TabHandler.addTab()` adds to a tab calls it on every form of the tab
+it closes. The question, its "OK" and the
 `unregisterAllForms` that clears the page-leave list stay in
 `FormHandler.containerCloseHandler()`, so the window still asks once.
 
@@ -320,16 +376,28 @@ without it, each reloading without a question afterwards:
   then "Close": no question.
 - A change on the first tab, then "Close": the question, as before.
 
+On 2026-12-01 the same diff was tried on the review form window, on
+`main` for journals and presses. With the fix, step 22 closes without a
+question, and the control's "Close" after "Review Form" still asks
+nothing. Two neighbouring paths behaved the same with the fix and
+without it:
+
+- A changed "Title", then "Close": the question; "OK" closes.
+- A changed "Title", "Form Items" answered "Cancel" (the window stays on
+  "Review Form" with the change), then "Close": the question again;
+  "OK" closes, and the saved title is kept.
+
 **Alternatives:**
 
 - Ask from `SiteHandler`'s page-leave list instead of the forms. That
   list is page-wide, so it cannot tell this window's forms from a form
   changed elsewhere on the page.
 - Put the new note's form above the list again. That fixes only this
-  window: the file window's search form stays first.
+  window: in the file window the History tab's "All events" filter
+  stays first.
 - Empty the tab being left (`emptyLastTab`) in this window. That ends
   the repeated question here only, and every other tab set keeps the
-  stale mark.
+  stale flag.
 
 **What goes with it:**
 
@@ -340,12 +408,10 @@ without it, each reloading without a question afterwards:
   spec U38; the kept script below takes them today). A ui-library unit
   test would need a mock of the legacy handler registry
   (`$.pkp.classes.Handler`), which its test setup does not provide.
-- Shipping: the ui-library change reaches each app through a submodule
-  bump and a JavaScript rebuild, beside the pkp-lib change.
-- Backport: 3.5 takes the diff as it stands. 3.4 and 3.3 need the
-  wrapper's change made in `ModalHandler.modalClose()` instead, plus the
-  same `TabHandler` change. No diff is given for that backport, and it
-  was not tried.
+- Backport: 3.5 takes the diff as it stands. On 3.4 and 3.3 the
+  wrapper's change would go into `ModalHandler.modalClose()`, with the
+  same `TabHandler` change. That backport has no diff and was not
+  tried.
 
 Medium: two separate faults in the change tracking, a few lines each,
 but in two repositories (pkp-lib and ui-library), and the change of
@@ -353,92 +419,89 @@ close check reaches every legacy window.
 
 ## Evidence
 
-- Kept script:
-  [shared/playwright/checks/issues/activity-log-close-drops-typed-note/walk.js](https://github.com/jardakotesovec/pkp-e2e/blob/main/shared/playwright/checks/issues/activity-log-close-drops-typed-note/walk.js)
-  takes the Steps on each app, signed in as `dbarnes`, with its helpers
-  in `lib.js` beside it. It reads what the browser asked at each step and
-  answers as the Steps say. It runs under pkp-e2e's own probe runner,
-  on an install loaded with the default dataset:
-  `PROBE_FEATURE=<feature> PROBE_AGENT=<agent> node bin/probe.js all shared/playwright/checks/issues/activity-log-close-drops-typed-note/walk.js`.
-  `MODE=neighbour` in front runs, alone, the paths the fix must leave
-  alone: on a fresh load, the window with nothing typed, the tab switch
-  answered "Cancel", a note added with "Add Note", and "History" and
-  back to "Notes" with nothing typed, each followed by "Close" and a
-  reload.
-- Walked on `main` and 3.5, OJS, OMP and OPS, on PKP's default test
-  dataset (pkp/datasets 566bb1f, 2026-10-03), PostgreSQL. The browser's
-  questions are the `confirm()` and `beforeunload` dialogs the page
-  raised. No request failed and no script error was logged.
-- The fix trial: `fix.diff` applied to the `main` checkouts of the
-  three apps (JavaScript rebuilt), the dataset reloaded before each run,
-  then the script, then `MODE=neighbour` with the fix and again after
-  reverting it.
-- Tips: `main` OJS ff004d0973 (pkp-lib 987776cd04, ui-library 64d67363),
-  OMP 3b0ecf794 and OPS c8af945bb7 (pkp-lib 3dc90c81a6, ui-library
-  280f98c5); 3.5 OJS c1cee76b95 (pkp-lib 771474347e), OMP 9c5e24246 and
-  OPS 38b61882d3 (pkp-lib cf3f984335), ui-library d4e01883; 3.4 pkp-lib
-  767353f4fe, ui-library ee684b34, OJS d68934d0d1, OMP 0aec65441, OPS
-  acd8ae704b; 3.3 pkp-lib ac3fa73402, ui-library 96959f9e, OJS
-  ac77c9fb35, OMP 8e72fc883, OPS c5532e2161.
-- Code reads: `AjaxModalWrapper.vue` and `SideModal.vue` (`main`, 3.5);
-  `TabHandler.js`, `FormHandler.js` (`containerCloseHandler`,
+- Kept scripts, each taking its Steps on an install loaded with the
+  default dataset and reading what the browser asked at each step:
+  - notes, steps 1 to 11, signed in as `dbarnes`:
+    [shared/playwright/checks/issues/activity-log-close-drops-typed-note/walk.js](https://github.com/jardakotesovec/pkp-e2e/blob/main/shared/playwright/checks/issues/activity-log-close-drops-typed-note/walk.js)
+    (helpers in `lib.js` beside it);
+  - "Identifiers" tabs, steps 12 to 16 with their preconditions and the
+    control:
+    [shared/playwright/checks/issues/identifiers-tab-close-drops-typed-value/walk.js](https://github.com/jardakotesovec/pkp-e2e/blob/main/shared/playwright/checks/issues/identifiers-tab-close-drops-typed-value/walk.js)
+    (it reads the database only to confirm nothing was saved);
+  - review form editor, steps 17 to 22 and the control, signed in as
+    `rvaca`:
+    [shared/playwright/checks/issues/review-form-close-asks-again/walk.js](https://github.com/jardakotesovec/pkp-e2e/blob/main/shared/playwright/checks/issues/review-form-close-asks-again/walk.js).
+
+  Each runs under pkp-e2e's probe runner,
+  `node bin/probe.js <apps> <script>`, and has a neighbour mode that
+  walks the paths the fix must leave alone.
+- Walks, on PKP's default test dataset, PostgreSQL, `main` and 3.5: the
+  notes on all three apps (pkp/datasets 566bb1f, 2026-10-03), the
+  "Identifiers" tabs on all three apps (eaf024c5, 2026-10-18), the
+  review form editor on OJS and OMP (45d4a191, 2026-11-30). Each gave
+  the same result on both lines, with no failed request and no script
+  error. The browser's questions are the `confirm()` and `beforeunload`
+  dialogs the page raised.
+- The fix trials: `fix.diff` applied to the `main` checkouts (JavaScript
+  rebuilt), the dataset reloaded before each run, then the script, then
+  its neighbour mode with the fix and again after reverting it.
+- The "Leave site?" at step 15 is the stray page-leave entry, not a
+  side effect of the closing: on OJS `main` it came both with the
+  reload sent as soon as the window was gone and ten seconds later, and
+  not at all with the fix in.
+- Tips (2026-10-04; 2026-10-19; 2026-12-01):
+  - `main`: pkp-lib 987776cd04 (OJS) and 3dc90c81a6 (OMP, OPS); 042726ebf6; 3e56836292. ui-library 64d67363 and 280f98c5; 99abe252; 9d1430bf.
+  - 3.5: pkp-lib 771474347e (OJS) and cf3f984335 (OMP, OPS); 092ec34b0f; c0a2734ef7. ui-library d4e01883; 2576e00a; 2174c7e2.
+  - 3.4 (code): pkp-lib 767353f4fe; a71d6bd2ca; 875733ba76. ui-library ee684b34.
+  - 3.3 (code): pkp-lib ac3fa73402; 5e84acd11b; 6ef2dd2cdb. ui-library 96959f9e.
+- Code reads, on every line unless named: `AjaxModalWrapper.vue` and
+  `SideModal.vue` (`main`, 3.5); `ModalHandler.modalClose()` (3.4,
+  3.3); `TabHandler.js`, `FormHandler.js` (`containerCloseHandler`,
   `unregisterForm`), `SiteHandler.js` (`unsavedFormElements_`,
-  `pageUnloadHandler_`), `notes.tpl`, `note.tpl`, `newNoteForm.tpl` and
-  `informationCenter.tpl` on every line. On 3.4 and 3.3:
-  `ModalHandler.modalClose()` (the same `find('form').first()` and
-  `containerClose`), ui-library's `WorkflowPage.vue` `openActivity()`
-  (an `AjaxModalHandler`), and each app's `templates/workflow/workflow.tpl`
-  (the "Activity Log" button, in all three apps).
-- Introduced: blame on the wrapper's line leads to ui-library bca29726a
-  (2023-11-27, the side panel), which copied `ModalHandler.modalClose()`'s
-  check, which dates from pkp-lib fa58d3dc19 (2011). It read the right
-  form until a90c31b1e8 moved the new note's form below the notes list;
-  before it (pkp-lib 002fb605a8, 2013) the form came first. GitHub's
-  `commits/a90c31b1e8…/pulls` names `pkp/pkp-lib#1648` as its pull
-  request. `TabHandler`'s `unregisterAllForms` without clearing the
-  forms' mark is present at ea8d4cda2f (2012), the oldest commit read.
-- Upstream: pkp/pkp-lib, pkp/ui-library, pkp/ojs, pkp/omp and pkp/ops,
-  issues and pull requests, searched by the symptom's words ("note",
-  "close", "unsaved", "continue without saving", "Leave site") and by
-  `containerClose`, `formChangesTracked`, `AjaxModalWrapper`,
-  `registerCloseCallback`, `unregisterAllForms` and
-  `tabsBeforeActivate`; no match. `pkp/pkp-lib#7869` (a multilingual
-  field closing a window on "Save", 3.3) is another fault.
-- Not driven, and so unverified on screen: 3.4 and 3.3, and the other
-  legacy windows whose typed-in form is not the first one (the file
-  window apart). MySQL not checked; the fault is in the browser's script
-  and does not depend on the database.
-- The "Identifiers" tabs (2026-10-19): kept script
-  [shared/playwright/checks/issues/identifiers-tab-close-drops-typed-value/walk.js](https://github.com/jardakotesovec/pkp-e2e/blob/main/shared/playwright/checks/issues/identifiers-tab-close-drops-typed-value/walk.js),
-  run like the notes script, takes steps 12 to 16 with their
-  preconditions and the control; `MODE=neighbour` runs the three paths
-  of the fix trial. It reads the database only to confirm nothing was
-  saved. Walked on `main` and 3.5 (pkp/datasets eaf024c5, 2026-10-18),
-  with the same result on both lines and no failed request or script
-  error. The fix trial ran as the first one did. The "Leave site?" at
-  step 15 is the stray page-leave entry, not a side effect of the
-  closing: on OJS `main` it came both with the reload sent as soon as
-  the window was gone and ten seconds later (`WAIT=10000` in front), and
-  not at all with the fix in. The notes script still reloads two
-  seconds after the close; a reload at once was walked on the
-  "Identifiers" tab only.
-- Tips for that walk: `main` OJS 6b4323ced7, OMP 5777025be, OPS
-  f048e747b4 (pkp-lib 042726ebf6, ui-library 99abe252); 3.5 OJS
-  007c2cd0d6, OMP 2d575f250, OPS e737a9e465 (pkp-lib 092ec34b0f,
-  ui-library 2576e00a); 3.4 OJS 0012bd1022, OMP e30fa7e38, OPS
-  0f1e21a117 (pkp-lib a71d6bd2ca, ui-library ee684b34); 3.3 OJS
-  d7d9dd14ec, OMP 8e72fc883, OPS c5532e2161 (pkp-lib 5e84acd11b,
-  ui-library 96959f9e).
-- Code reads for it, on every line: the galley windows'
+  `pageUnloadHandler_`); `notes.tpl`, `note.tpl`, `newNoteForm.tpl`,
+  `informationCenter.tpl`; ui-library's `WorkflowPage.vue`
+  `openActivity()` and each app's `templates/workflow/workflow.tpl`
+  (3.4, 3.3: the "Activity Log" button); the galley windows'
   `editFormat.tpl` (`articleGalleys/` in OJS and in OPS 3.3,
   `preprintGalleys/` in OPS from 3.4), OMP's `editChapter.tpl` and
-  `catalogEntry/editFormat.tpl`, and `publicIdentifiersForm.tpl` with
-  each line's `plugins/pubIds/` (URN in OJS and OMP; DOI as well on 3.3,
-  OJS and OPS). OMP's `PublicationFormatGridHandler::editFormat()` shows
+  `catalogEntry/editFormat.tpl`, `publicIdentifiersForm.tpl` and each
+  line's `plugins/pubIds/` (URN in OJS and OMP; on 3.3 the DOI plugin
+  in all three apps, OMP's covering chapters and formats through
+  `enableChapterDoi` and `enableRepresentationDoi`); OMP's
+  `PublicationFormatGridHandler::editFormat()`, which shows
   "Identifiers" only for a format that is not remote, hence the added
-  format.
-- Not walked for the "Identifiers" tabs: a URN or DOI suffix (the walk
+  format; `editReviewForm.tpl` (no `emptyLastTab`).
+- Introduced: blame on the wrapper's line leads to ui-library bca29726a
+  (2023-11-27, the side panel), which copied `ModalHandler.modalClose()`'s
+  choice of the window's first form. That choice dates from pkp-lib
+  fa58d3dc19 (2011-12-06), where the close only unregistered that form,
+  without asking. The question came with ea8d4cda2f (2012-07-24,
+  "*6725* use events for tracking form changes, fix in general";
+  GitHub names its author jnugent, and it has no PR), which is also
+  where `TabHandler`'s `unregisterAllForms` on "OK" (line 148) blames
+  to. At its parent the switch asked `SiteHandler.isFormUnsaved()` and
+  "OK" cleared that list (`unregisterAllUnsavedFormElements()`); the
+  commit made the switch and the close read the form's own
+  `formChangesTracked` and left "OK" clearing the list alone. The close
+  read the right form in the notes window until a90c31b1e8 moved the
+  new note's form below the notes list; before it (pkp-lib 002fb605a8,
+  2013) the form came first. GitHub's `commits/a90c31b1e8…/pulls` names
+  `pkp/pkp-lib#1648` as its pull request.
+- Upstream: pkp/pkp-lib, pkp/ui-library, pkp/ojs, pkp/omp and pkp/ops,
+  issues and pull requests, searched by the symptom's words ("note",
+  "close", "unsaved", "continue without saving", "data on this form has
+  changed", "Leave site", "galley", "chapter", "publication format",
+  "identifiers", review form, a warning shown twice) and by
+  `containerClose`, `formChangesTracked`, `dataHasChanged`,
+  `AjaxModalWrapper`, `registerCloseCallback`, `unregisterAllForms`,
+  `TabHandler` and `tabsBeforeActivate`; no match.
+  `pkp/pkp-lib#7869` (a multilingual field closing a window on "Save",
+  3.3) and `pkp/pkp-lib#4352` (the question at a tab switch repeating
+  after "Cancel", closed 2019) are other faults.
+- Not driven, and so unverified on screen: 3.4 and 3.3; the other
+  legacy windows whose typed-in form is not the first one (the file
+  window apart); on the "Identifiers" tabs a URN or DOI suffix (the walk
   types a Publisher ID; they sit in the same form), Escape and a click
-  beside the window, a format file's "Edit a file", and 3.4 and 3.3.
-  Upstream searched for them by "galley", "chapter", "publication
-  format", "identifiers", "close", "unsaved" and "Leave site"; no match.
+  beside the window, and a format file's "Edit a file"; Escape and a
+  click beside the review form editor. MySQL not checked; the fault is
+  in the browser's script and does not depend on the database.
