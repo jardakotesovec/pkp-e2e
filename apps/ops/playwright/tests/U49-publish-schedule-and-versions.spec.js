@@ -66,6 +66,8 @@ const NEW_VERSION_NOTICE = 'A new version of a submission was created';
 const STAGE_SENTENCE = 'The publication must have a version stage assigned before it can be published.';
 const ORCID_WARNING_HEAD = 'The following issues were found, but will not prevent publishing';
 const ORCID_WARNING_LINE = 'Unauthenticated ORCiDs for contributors detected.';
+/** S4's original posting day, before today (footnote s4). */
+const ORIGINAL_POSTED = '2024-03-05';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -426,10 +428,12 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expect(dialog.getByText('The publication version is')).toHaveCount(0);
         await confirmPostWindow(managerPage, dialog);
 
-        // "Published": "Status: Posted", the offered control flips to
-        // "Unpost" (Rule 9's precondition), and the reader page is live
+        // "Published": the window closes and, with no reload, "Status:
+        // Posted", the offered control flips to "Unpost" (Rule 9's
+        // precondition), and the reader page is live
         // (anonymous context; scratch servers are single-locale — probe
         // bare, patterns.md lesson 9).
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
         await expect(
             managerPage.getByRole('button', {name: 'Unpost', exact: true})
         ).toBeVisible({timeout: 30_000});
@@ -644,17 +648,34 @@ test.describe('Publish, schedule & versions (U49)', () => {
         ).toBeVisible({timeout: 30_000});
     });
 
-    test('S4: create a new version', async ({asUser, opsApi, page, pkpMail}, testInfo) => {
+    test('S4: create a new version', async ({asUser, opsApi, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         const title = `Preprint ${tag}`;
-        await opsApi.createContext({tag, users: contextUsers(tag, {moderator: true})});
+        const reader = `${tag}rd`;
+        await opsApi.createContext({
+            tag,
+            users: [
+                ...contextUsers(tag, {moderator: true}),
+                {
+                    username: reader,
+                    givenName: 'Rosa',
+                    familyName: 'Reader',
+                    email: mailOf(reader),
+                    roles: ['reader'],
+                },
+            ],
+        });
+        // Posted before today (footnote s4: `datePublished` in the past, so
+        // A6's two dates differ; the date line itself is A6's 🐞 and is not
+        // asserted either way).
         const {submissionId} = await opsApi.createSubmission({
             tag: `${tag}s`,
             context: tag,
             submitter: `${tag}au`,
             title,
             published: true,
+            datePublished: ORIGINAL_POSTED,
             participants: [{username: `${tag}md`, role: 'sectionEditor'}],
         });
 
@@ -666,13 +687,15 @@ test.describe('Publish, schedule & versions (U49)', () => {
         const managerPage = await (await asUser(`${tag}mg`)).newPage();
         await openWorkflow(managerPage, tag, submissionId);
         await expectOneVersionListed(managerPage);
-        await gotoReaderPage(page, tag, submissionId);
-        await expect(page.getByRole('heading', {name: title, exact: true})).toBeVisible({
-            timeout: 30_000,
-        });
-        await expect(preprintDateLine(page)).toContainText('Posted');
-        await expect(preprintVersionsList(page)).toContainText(`(${AO} 1.0)`);
-        await expect(preprintDateLine(page)).not.toContainText('Updated on');
+        const readerPage = await (await asUser(reader)).newPage();
+        await gotoReaderPage(readerPage, tag, submissionId);
+        await expect(
+            readerPage.getByRole('heading', {name: title, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect(preprintDateLine(readerPage)).toContainText('Posted');
+        await expect(preprintDateLine(readerPage)).toContainText(ORIGINAL_POSTED);
+        await expect(preprintVersionsList(readerPage)).toContainText(`(${AO} 1.0)`);
+        await expect(preprintDateLine(readerPage)).not.toContainText('Updated on');
 
         // "Create New Version": the dialog arrives pre-answered on a
         // stage-assigned source (Rule 11 / fn-i): the copied version as
@@ -708,19 +731,26 @@ test.describe('Publish, schedule & versions (U49)', () => {
             {timeout: 30_000}
         );
 
-        // "The reader page": mark the draft so the reader-side read can
-        // tell the versions apart, then the page still serves the OLD
-        // version and its "Versions" list shows nothing new (Rule 11; the
-        // shifted date line is A6's 🐞 and is not asserted either way).
-        await screen.fillRichText('titleAbstract', 'title', 'en', `${title} vNext`);
+        // "The reader page": Journal Manager: on the new version's "Title &
+        // Abstract" page " (revised)" typed at the end of "Title" and
+        // saved. Reader: the page still serves the OLD version, its title
+        // without " (revised)" (the exact old heading bounds the absence),
+        // and its "Versions" list shows nothing new (Rule 11; the date
+        // line's "Published {today} — Updated on {…}" is A6's 🐞 and is not
+        // asserted either way).
+        const revisedTitle = `${title} (revised)`;
+        await screen.fillRichText('titleAbstract', 'title', 'en', revisedTitle);
         await screen.save();
-        await gotoReaderPage(page, tag, submissionId);
-        await expect(page.getByRole('heading', {name: title, exact: true})).toBeVisible({
-            timeout: 30_000,
-        });
-        await expect(page.getByText(`${title} vNext`)).toHaveCount(0);
-        await expect(preprintVersionsList(page)).toContainText(`(${AO} 1.0)`);
-        await expect(preprintVersionsList(page)).not.toContainText(`(${AO} 1.1)`);
+        await expect(screen.richTextBody('titleAbstract', 'title', 'en')).toContainText(
+            revisedTitle
+        );
+        await gotoReaderPage(readerPage, tag, submissionId);
+        await expect(
+            readerPage.getByRole('heading', {name: title, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect(readerPage.getByText(revisedTitle)).toHaveCount(0);
+        await expect(preprintVersionsList(readerPage)).toContainText(`(${AO} 1.0)`);
+        await expect(preprintVersionsList(readerPage)).not.toContainText(`(${AO} 1.1)`);
 
         // "The emails and notices": the submitting Author and the
         // stage-assigned Moderator get the "A new version was created…"
@@ -838,12 +868,13 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expectStatus(managerPage, 'Unpublished');
         await expectIdentity(managerPage, serverName);
 
-        // "The email switched off": the Author switches the email of the
-        // "…was published." row off on Profile › Notifications and saves
-        // (Side effects). The row's box reads "Do not send me an email for
-        // these types of notifications." and arrives unticked, so the
-        // opt-out is ticking it, not unticking (T-ops-1 in the findings
-        // file: the scenario says "untick").
+        // "The email switched off": Author: on Profile › Notifications,
+        // under "Submission Events", the row reading exactly "A new version
+        // of your submission, "Title", was published." (read inside the
+        // helper: its sentence, its heading, and both boxes taken in that
+        // row); its "Do not send me an email for these types of
+        // notifications." box arrives unticked; tick it and save (Side
+        // effects).
         await switchOffPublishedEmail(authorPage, tag);
 
         // "Publish": mark the new version's title so the reader swap is

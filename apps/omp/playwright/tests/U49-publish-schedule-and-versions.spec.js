@@ -16,17 +16,9 @@
  * Unschedule.
  * Spec: docs/specs/U49-publish-schedule-and-versions.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * A5 🐞 (S5 publishes a Summary of Changes without asserting the amendment
- * notice either way), A6 🐞 (S4 reads the date line only before the
- * draft), A10, A12, A14–A17 🐞 (French screens, versions made by program),
- * A18 🐞 (S4 seeds no publication format, so no upload line), A1 ❓, A2 ❓
- * (S8 asserts the on-screen absence only), A3 ❓, A4 ❓, A7 ❓ (S1 asserts
- * the stage sentence as the scenario's own line, nothing about its
- * meaning), A9 ❓, A13 ❓, OMP1 ❓ (S9 and S14 assert the window's wording
- * only); OJS2, OJS4–OJS7, OPS1–OPS6 (other apps).
+ * Deliberately NOT covered (the spec's Findings register; its Coverage
+ * section is the record of everything else left out): A1–A7, A9, A10,
+ * A12–A18, OMP1; OJS2, OJS4–OJS8, OPS1–OPS6 (other apps).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7): the mailbox- and profile-scoped tests (S1, S3,
@@ -46,6 +38,7 @@ const {test, expect} = require('../support/fixtures.js');
 const {AO} = require('../../../../shared/playwright/support/version-stage.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {closeMenu} = require('../../../../shared/playwright/support/menus.js');
 
 const PK = 'publicknowledge';
@@ -55,6 +48,12 @@ const FIXTURES = path.join(__dirname, '..', 'fixtures', 'files');
 /** The Author's task notice for a published version (Side effects). */
 const publishedNotice = (title) =>
     `A new version of your submission, "${title}", was published.`;
+
+/** The Profile › Notifications row of that notice, worded with a literal "Title" (Side effects). */
+const PUBLISHED_ROW = 'A new version of your submission, "Title", was published.';
+
+/** The task notice a new version raises for its recipients (Side effects). */
+const VERSION_CREATED_NOTICE = 'A new version of a submission was created';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -235,6 +234,18 @@ async function expectLogLine(page, text) {
     await expect(log).toHaveCount(0, {timeout: 30_000});
 }
 
+/**
+ * Open the Tasks window from the context's submissions page (each role's
+ * own dashboard) and return it settled: its grid loaded (TasksPanel).
+ */
+async function openTasksPanel(page, contextPath) {
+    await page.goto(`/index.php/${contextPath}/submissions`);
+    const tasks = new TasksPanel(page);
+    await expect(tasks.bell()).toBeVisible({timeout: 30_000});
+    await tasks.open();
+    return tasks;
+}
+
 /** Open the dashboard Tasks dialog for the given context/dashboard. */
 async function openTasks(page, contextPath, {author = false} = {}) {
     const dashboard = author ? 'mySubmissions' : 'editorial';
@@ -335,7 +346,19 @@ function bookVersions(page) {
 async function optOutOfPublishedEmail(authorPage, contextPath) {
     const profile = new ProfilePage(authorPage, contextPath);
     await profile.goto('notifications');
+    // The row reads exactly the sentence, under "Submission Events", and
+    // the boxes switched below are that row's own.
+    const row = profile.notificationRow(PUBLISHED_ROW);
+    await expect(row).toHaveCount(1, {timeout: 30_000});
+    await expect
+        .poll(async () => {
+            const groups = await profile.notificationTable();
+            return (groups.find((g) => g.group === 'Submission Events') || {rows: []}).rows;
+        }, {timeout: 30_000})
+        .toContain(PUBLISHED_ROW);
     const pair = profile.notificationPair('notificationPublicationPublished');
+    await expect(row.locator('input#emailNotificationPublicationPublished')).toHaveCount(1);
+    await expect(row.locator('input#notificationPublicationPublished')).toHaveCount(1);
     await expect(pair.allow).toBeChecked();
     await expect(pair.email).not.toBeChecked();
     await pair.email.check();
@@ -469,12 +492,21 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await confirmPublish(managerPage, modal);
         await expectStatus(managerPage, 'Published');
 
-        // Rule 17's replacement pair on the Production stage view.
+        // Rule 17's replacement pair on the Production stage view: the
+        // banner gone, two stacked notices in its place, "Status /
+        // Submission published." and, below it, the catalog notice (its
+        // wording is Catalog management's; read here by its heading).
         await managerPage.getByRole('link', {name: 'Production', exact: true}).click();
-        await expect(managerPage.getByText('Submission published.')).toBeVisible({
+        const workflow = new WorkflowPage(managerPage, tag);
+        await expect(workflow.statusBox('Status')).toContainText('Submission published.', {
             timeout: 30_000,
         });
-        await expect(managerPage.getByText('Status', {exact: true}).first()).toBeVisible();
+        await expect(
+            workflow.primaryColumn().getByRole('heading', {name: 'Catalog Management', exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect
+            .poll(async () => (await workflow.panelHeadingLabels()).slice(0, 2), {timeout: 30_000})
+            .toEqual(['Status', 'Catalog Management']);
         await expect(managerPage.getByText('Awaiting approval.')).toHaveCount(0);
 
         // The catalog book page is live (anonymous).
@@ -734,6 +766,9 @@ test.describe('Publish, schedule & versions (U49)', () => {
             ],
             participants: [{username: `${tag}ed`, role: 'editor'}],
             published: true,
+            // Published before today (the Given), so the original's date
+            // and the day of the draft differ.
+            datePublished: '2024-03-05',
         });
 
         // Control: before the new version the reader page's date line is
@@ -785,24 +820,22 @@ test.describe('Publish, schedule & versions (U49)', () => {
             `Submission ${tag}`
         );
 
-        // Give the draft a distinguishable abstract so the reader-side
-        // check below is positive, not date-based (A6 stays unasserted).
-        const abstractBody = richBody(managerPage, /^Abstract/);
-        await abstractBody.click();
-        await abstractBody.fill(`V2 abstract ${tag}`);
-        await abstractBody.blur();
+        // The reader page: the manager types " (revised)" at the end of the
+        // draft's Title and saves; the reader still gets the OLD version,
+        // its title without " (revised)", and the "Versions" list holds only
+        // the published entry (the date line is A6's, not asserted).
+        const titleBody = richBody(managerPage, /^Title\b/);
+        await titleBody.click();
+        await titleBody.fill(`Submission ${tag} (revised)`);
+        await titleBody.blur();
         await savePublicationForm(managerPage);
-
-        // Readers still get the OLD version: the catalog page's "Versions"
-        // list holds only the published entry and the draft's abstract is
-        // nowhere on it.
         await page.goto(bookUrl(tag, submissionId));
-        await expect(page.getByText(`Submission ${tag}`).first()).toBeVisible({
-            timeout: 30_000,
-        });
+        await expect(
+            page.getByRole('heading', {name: `Submission ${tag}`, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect(page.getByText('(revised)')).toHaveCount(0);
         await expect(bookVersions(page)).toHaveCount(1);
         await expect(page.locator('.versions')).toContainText('Version of Record 1.0');
-        await expect(page.getByText(`V2 abstract ${tag}`)).toHaveCount(0);
 
         // Activity log: "A new version was created." (Side effects).
         await expectLogLine(managerPage, 'A new version was created.');
@@ -828,16 +861,19 @@ test.describe('Publish, schedule & versions (U49)', () => {
                 afterControl: {to: `${tag}ed@mail.test`, contains: `Submission ${tag}`},
             });
         }
-        const editorPage = await (await asUser(`${tag}ed`)).newPage();
-        const tasks = await openTasks(editorPage, tag);
-        await expect(
-            tasks.getByText('A new version of a submission was created').first()
-        ).toBeVisible({timeout: 30_000});
-        const authorPage = await (await asUser(`${tag}au`)).newPage();
-        const authorTasks = await openTasks(authorPage, tag, {author: true});
-        await expect(
-            authorTasks.getByText('A new version of a submission was created').first()
-        ).toBeVisible({timeout: 30_000});
+        // The task notice: the participating editor's and the Author's
+        // Tasks hold it (the positive control), the assigned reviewer's
+        // and the manager's, read the same way (the window's grid loaded),
+        // do not.
+        const editorTasks = await openTasksPanel(await (await asUser(`${tag}ed`)).newPage(), tag);
+        await expect(editorTasks.row(VERSION_CREATED_NOTICE).first()).toBeVisible({timeout: 30_000});
+        const authorTasks = await openTasksPanel(await (await asUser(`${tag}au`)).newPage(), tag);
+        await expect(authorTasks.row(VERSION_CREATED_NOTICE).first()).toBeVisible({timeout: 30_000});
+        for (const silent of [`${tag}rv`, `${tag}mg`]) {
+            const silentTasks = await openTasksPanel(await (await asUser(silent)).newPage(), tag);
+            await expect(silentTasks.grid()).toBeVisible();
+            await expect(silentTasks.row(VERSION_CREATED_NOTICE)).toHaveCount(0);
+        }
     });
 
     test('S5: publish the new version', async ({asUser, ompApi, page, pkpMail}, testInfo) => {
@@ -930,8 +966,10 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await summaryBody.blur();
         await savePublicationForm(managerPage);
 
-        // The email switched off: the Author unticks the row's email box on
-        // Profile › Notifications and saves (Side effects).
+        // The email switched off: on Profile › Notifications, under
+        // "Submission Events", the row reading exactly PUBLISHED_ROW; the
+        // Author ticks its "Do not send me an email…" box and saves (Side
+        // effects).
         await optOutOfPublishedEmail(authorPage, tag);
 
         // Publish the new version: the window names "Version of Record
@@ -1260,61 +1298,43 @@ test.describe('Publish, schedule & versions (U49)', () => {
         ).toHaveCount(0);
     });
 
-    test('S10: republish with what was kept', async ({asUser, ompApi, page}, testInfo) => {
+    test('S10: republish with what was kept', async ({asUser, ompApi}, testInfo) => {
         test.setTimeout(300_000);
         const tag = makeTag('s10', testInfo);
-        const [{submissionId}, control] = await Promise.all([
-            ompApi.createSubmission({
-                tag,
-                context: PK,
-                submitter: 'author.alex',
-                title: `Submission ${tag}`,
-                decisions: ['skipExternalReview', 'sendToProduction'],
-            }),
-            ompApi.createSubmission({
-                tag: `${tag}c`,
-                context: PK,
-                submitter: 'author.alex',
-                title: `Submission ${tag}c`,
-                decisions: ['skipExternalReview', 'sendToProduction'],
-            }),
-        ]);
-
-        // A filled (past) date is kept on publish (Rule 8).
-        const managerPage = await (await asUser('manager.maya')).newPage();
-        await openWorkflow(managerPage, PK, submissionId);
-        await saveDatePublished(managerPage, '2020-01-02');
-        await publishFromWorkflow(managerPage);
-        await expectStatus(managerPage, 'Published');
-
-        // Unpublish keeps the date (Rule 9).
-        await unpublishFromWorkflow(managerPage);
-        await expectStatus(managerPage, 'Unscheduled');
-        await openPublicationPage(managerPage, 'Catalog Entry');
-        await expect(datePublishedBox(managerPage)).toHaveValue('2020-01-02');
-
-        // Republishing goes straight to the confirmation window and back
-        // to "Published" carrying the ORIGINAL date (Rule 10).
-        await publishFromWorkflow(managerPage);
-        await expectStatus(managerPage, 'Published');
-        await openPublicationPage(managerPage, 'Catalog Entry');
-        await expect(datePublishedBox(managerPage)).toHaveValue('2020-01-02');
-
-        // The catalog page is live again.
-        await page.goto(bookUrl(PK, submissionId));
-        await expect(page.getByText(`Submission ${tag}`).first()).toBeVisible({
-            timeout: 30_000,
+        const {submissionId} = await ompApi.createSubmission({
+            tag,
+            context: PK,
+            submitter: 'author.alex',
+            title: `Submission ${tag}`,
+            decisions: ['skipExternalReview', 'sendToProduction'],
         });
 
-        // Control: a first publish with the date left empty stamps today
-        // (Rule 8).
-        await openWorkflow(managerPage, PK, control.submissionId);
+        // The Given: the book published with "Date Published" left empty;
+        // the publish stamps today (the control, Rule 8), a date already
+        // reached.
+        const managerPage = await (await asUser('manager.maya')).newPage();
+        await openWorkflow(managerPage, PK, submissionId);
         await openPublicationPage(managerPage, 'Catalog Entry');
         await expect(datePublishedBox(managerPage)).toHaveValue('');
         await publishFromWorkflow(managerPage);
         await expectStatus(managerPage, 'Published');
         await openPublicationPage(managerPage, 'Catalog Entry');
         await expect(datePublishedBox(managerPage)).toHaveValue(todayPattern());
+        const stamped = await datePublishedBox(managerPage).inputValue();
+
+        // Unpublish: the Catalog Entry page keeps the stamped date (Rule 9).
+        await unpublishFromWorkflow(managerPage);
+        await expectStatus(managerPage, 'Unscheduled');
+        await openPublicationPage(managerPage, 'Catalog Entry');
+        await expect(datePublishedBox(managerPage)).toHaveValue(stamped);
+
+        // The publish button again opens the confirmation window directly;
+        // Confirm: "Status: Published", and "Date Published" still reads
+        // the date stamped at the first publish (Rule 10).
+        await publishFromWorkflow(managerPage);
+        await expectStatus(managerPage, 'Published');
+        await openPublicationPage(managerPage, 'Catalog Entry');
+        await expect(datePublishedBox(managerPage)).toHaveValue(stamped);
     });
 
     test('S14: a future date schedules the book', async ({asUser, ompApi, page, pkpMail}, testInfo) => {
@@ -1448,6 +1468,12 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expect(
             rightControls(managerPage).getByRole('button', {name: 'Preview', exact: true})
         ).toHaveCount(0);
+        // Nor in the workflow window's header (Actors row 4): its other
+        // buttons, read the same way, are the settled bound.
+        const workflow = new WorkflowPage(managerPage, PK);
+        await expect(workflow.headerButton('Activity Log')).toBeVisible({timeout: 30_000});
+        await expect(workflow.headerButton('Library')).toBeVisible();
+        await expect(workflow.headerButton('Preview')).toHaveCount(0);
 
         // Control: the Production-stage submission's Publication area offers
         // the same publish button and "Preview" beside it, while the
@@ -1464,6 +1490,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expect(
             rightControls(managerPage).getByRole('button', {name: 'Preview', exact: true})
         ).toBeVisible();
+        await expect(workflow.headerButton('Preview')).toBeVisible({timeout: 30_000});
         await expect(
             managerPage.getByRole('button', {name: 'Preview', exact: true})
         ).toHaveCount(2);
@@ -1499,10 +1526,13 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expect(docxItems.filter({hasText: 'Send to Text Editor'})).toHaveCount(0);
         await closeMenu(managerPage);
 
-        // Control: the Markdown row's "More Actions" offers no "Send to Text
-        // Editor" either (the menu's other items are the settled bound).
+        // Control: the Markdown row's "More Actions" offers "Update File
+        // Details", "More Information" and "Delete" (the settled bound),
+        // and no "Send to Text Editor" either.
         const mdItems = await openFileRowMenu(managerPage, 'notes.md');
-        expect(await mdItems.count()).toBeGreaterThan(0);
+        for (const item of ['Update File Details', 'More Information', 'Delete']) {
+            await expect(mdItems.filter({hasText: item})).toHaveCount(1);
+        }
         await expect(mdItems.filter({hasText: 'Send to Text Editor'})).toHaveCount(0);
         await closeMenu(managerPage);
     });

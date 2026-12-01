@@ -50,6 +50,7 @@ const {expect} = require('@playwright/test');
 const {closeMenu: closeOpenMenu} = require('../../../../shared/playwright/support/menus.js');
 const {PublicationScreen} = require('./PublicationMetadataPages.js');
 const {uploadViaWizard} = require('./ReviewStagePages.js');
+const {waitForJQueryIdle} = require('../support/legacy.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 
 exports.PublishScreen = class PublishScreen extends PublicationScreen {
@@ -383,6 +384,24 @@ exports.PublishScreen = class PublishScreen extends PublicationScreen {
             })
         ).toBeVisible({timeout: 30_000});
     }
+};
+
+/**
+ * Open Issues › "Future Issues" or "Back Issues" (legacy jQuery tabs, each
+ * loading its issues grid by XHR) and return the tab's panel once its grid
+ * has drawn its rows (or its "No Items" row).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} contextPath
+ * @param {'Future Issues' | 'Back Issues'} tabName
+ */
+exports.openIssuesTab = async function openIssuesTab(page, contextPath, tabName) {
+    await page.goto(`/index.php/${contextPath}/manageIssues`);
+    await page.getByRole('tab', {name: tabName, exact: true}).click();
+    const panel = page.getByRole('tabpanel', {name: tabName});
+    await expect(panel.locator('table tbody tr').first()).toBeVisible({timeout: 30_000});
+    await waitForJQueryIdle(page);
+    return panel;
 };
 
 /**

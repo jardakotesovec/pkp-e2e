@@ -53,6 +53,8 @@
  * - Added 2026-11-17 (U22's revision): `saveDatePosted` ("Date Posted"
  *   on "Preprint entry", saved) and `postPreprint`'s `after` option, for
  *   the author list's scheduling leg.
+ * - Added 2026-12-01 (U49's revision): `PUBLISHED_ROW_SENTENCE`, read
+ *   exactly by `switchOffPublishedEmail` before the opt-out.
  *
  * Labels are the live locale strings (ops + lib/pkp locale/en/*.po at the
  * pinned commits); DOM shapes from lib/ui-library WorkflowPublicationForm /
@@ -822,12 +824,21 @@ function identityListItems(page) {
 
 exports.identityListItems = identityListItems;
 
+/** The Profile › Notifications row sentence of the "Publication Published"
+ * notice, as the tab prints it ("Title" a literal word, not a title). */
+const PUBLISHED_ROW_SENTENCE = 'A new version of your submission, "Title", was published.';
+
+exports.PUBLISHED_ROW_SENTENCE = PUBLISHED_ROW_SENTENCE;
+
 /**
  * As the signed-in user, switch off the email of Profile › Notifications ›
  * "Submission Events" row "A new version of your submission, "Title", was
  * published." and save the tab through its own "Save" (the
- * `…/profile-tab/save-notification-settings` POST). The row's second box
- * reads "Do not send me an email for these types of notifications."
+ * `…/profile-tab/save-notification-settings` POST). The row is read first:
+ * its sentence exactly PUBLISHED_ROW_SENTENCE, under the "Submission
+ * Events" heading (2026-12-01, U49's revision: S5's row text), and both
+ * boxes are taken inside that row. Its second box reads "Do not send me an
+ * email for these types of notifications."
  * (`emailNotificationPublicationPublished`): it arrives UNTICKED and the
  * opt-out is TICKING it (the form stores the ticked ones as
  * `blocked_emailed_notification`; live 2026-09-16, the U49 OPS run's
@@ -843,12 +854,28 @@ async function switchOffPublishedEmail(page, contextPath) {
     const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
     const profile = new ProfilePage(page, contextPath);
     await profile.goto('notifications');
-    const pair = profile.notificationPair('notificationPublicationPublished');
-    await expect(pair.allow).toBeChecked({timeout: 30_000});
-    await expect(pair.email).not.toBeChecked();
-    await pair.email.check();
+    const row = profile.notificationRow(PUBLISHED_ROW_SENTENCE);
+    await expect(row).toHaveCount(1, {timeout: 30_000});
+    await expect(row.locator('ul.checkbox_and_radiobutton > label')).toHaveText(
+        PUBLISHED_ROW_SENTENCE
+    );
+    // The tab is server-rendered and its form already visible, so the
+    // table read is settled (patterns.md lesson 14a).
+    const table = await profile.notificationTable();
+    const group = table.find((g) => g.rows.includes(PUBLISHED_ROW_SENTENCE));
+    expect(group?.group).toBe('Submission Events');
+    const allow = row.getByRole('checkbox', {name: 'Enable these types of notifications.'});
+    const email = row.getByRole('checkbox', {
+        name: 'Do not send me an email for these types of notifications.',
+    });
+    await expect(allow).toHaveAttribute('id', 'notificationPublicationPublished');
+    await expect(email).toHaveAttribute('id', 'emailNotificationPublicationPublished');
+    await expect(allow).toBeChecked({timeout: 30_000});
+    await expect(email).not.toBeChecked();
+    await email.check();
     await profile.save();
     await profile.goto('notifications');
+    const pair = profile.notificationPair('notificationPublicationPublished');
     await expect(pair.allow).toBeChecked({timeout: 30_000});
     await expect(pair.email).toBeChecked();
 }

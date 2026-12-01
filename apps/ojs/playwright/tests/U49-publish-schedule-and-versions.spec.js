@@ -13,7 +13,8 @@
  * - A5 🐞 (the amendment notice): S5 saves and publishes a summary; its
  *   reader-side rendering is asserted neither way.
  * - A6 🐞 (the draft's day as the "Published" date): S4 reads the date line
- *   before the draft only.
+ *   before the draft only; after it, the reader page's title and Versions
+ *   list.
  * - A18 🐞 (the upload line nobody made): S4 reads "A new version was
  *   created." only.
  * - OJS2 🐞 (the first "Schedule Only" pick): S11 and S12 schedule on a
@@ -24,7 +25,8 @@
  * - A10 🐞, A12 🐞, A14–A17 🐞, A13 ❓: French, the programming interface and
  *   cover pictures; nothing here drives them.
  * - A1 ❓ (S4 asserts the participating editor's receipt and the reviewer's
- *   silence; the submitting author's copy neither way), A2 ❓ (S8 asserts
+ *   and the manager's silence; the submitting author's copy neither way),
+ *   A2 ❓ (S8 asserts
  *   what the screens offer), A3 ❓ (every published version is a Version of
  *   Record; S6's button is matched by regex), A4 ❓ (S6 asserts "Minor
  *   Revision" greyed only), A9 ❓, OJS7 ❓: parked.
@@ -41,8 +43,9 @@
  * "Publication Published" the test itself causes the same way, publishing a
  * second scratch submission on the same journal (to the same address for a
  * scheduling silence, to a spare author's for an opt-out silence; M6); the
- * Tasks silences are settled reads of the author's Tasks grid paired with a
- * positive read of the same grid (S1's, or S3's second submission's notice);
+ * Tasks silences are settled reads of a Tasks grid paired with a positive
+ * read of the same kind (S1's, S3's second submission's notice, or S4's
+ * participating editor's);
  * the Activity Log lines are row reads. No
  * hard waits — flows are bounded by API responses and web-first assertions;
  * the one known timing quirk (the occasionally swallowed first press of
@@ -57,7 +60,7 @@ const {
     publishIssue,
     waitForPublicationSave,
 } = require('../pages/PublicationMetadataPages.js');
-const {PublishScreen, openTasks} = require('../pages/PublishSchedulePages.js');
+const {PublishScreen, openTasks, openIssuesTab} = require('../pages/PublishSchedulePages.js');
 const {
     EditorialDashboardPage,
 } = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
@@ -138,7 +141,7 @@ function reviewerUser(tag) {
  * Seed a submission through one external review round (the reviewer
  * accepted), Accept and Send To Production; `published` takes it live.
  */
-function seedThroughReview(ojsApi, {tag, context, submitter, reviewer, published = false, participants, issue}) {
+function seedThroughReview(ojsApi, {tag, context, submitter, reviewer, published = false, participants, issue, datePublished}) {
     return ojsApi.createSubmission({
         tag,
         context,
@@ -148,6 +151,7 @@ function seedThroughReview(ojsApi, {tag, context, submitter, reviewer, published
         reviewRounds: [{reviewers: [{username: reviewer, status: 'accepted'}]}],
         ...(participants ? {participants} : {}),
         ...(issue ? {issue} : {}),
+        ...(datePublished ? {datePublished} : {}),
         published,
     });
 }
@@ -163,6 +167,16 @@ async function readerStatus(page, contextPath, submissionId) {
 /** The reader page's "Published" date line (its value under the label). */
 function readerDateLine(page) {
     return page.locator('.item.published > .sub_item').first().locator('.value');
+}
+
+/** An open row menu's item by its exact name (headlessui menuitems at the document root). */
+function menuItem(page, name) {
+    return page.getByRole('menuitem', {name, exact: true});
+}
+
+/** The "A new version of a submission was created" rows in a Tasks grid. */
+function newVersionNoticeRows(tasks) {
+    return tasks.locator('tr').filter({hasText: 'A new version of a submission was created'});
 }
 
 /** A submission's "was published" rows in a Tasks grid. */
@@ -249,7 +263,7 @@ test.describe('publish, schedule & versions', () => {
         await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
 
         // The confirmation window: requirements met, the back-issue
-        // sentence, and the version to be assigned.
+        // sentence, and the whole sentence naming the version (Rule 4).
         const confirmation = pub.confirmationDialog(
             'All publication requirements have been met.'
         );
@@ -257,7 +271,7 @@ test.describe('publish, schedule & versions', () => {
             confirmation.getByText(/This will be published immediately in .*Vol\. 1 No\. 1 \(2020\)/)
         ).toBeVisible({timeout: 30_000});
         await expect(
-            confirmation.getByText('Version of Record 1.0').first()
+            confirmation.getByText('The publication version is "Version of Record 1.0"')
         ).toBeVisible();
         await pub.confirmPublish(confirmation, 'Publish');
 
@@ -531,6 +545,7 @@ test.describe('publish, schedule & versions', () => {
         const tag = makeTag('s4', testInfo);
         const seEmail = `${tag}se@mail.test`;
         const reviewerEmail = `${tag}rv@mail.test`;
+        const managerEmail = `${tag}mg@mail.test`;
         const {manager, author} = await seedJournal(ojsApi, tag, [
             {
                 username: `${tag}se`,
@@ -541,11 +556,11 @@ test.describe('publish, schedule & versions', () => {
             },
             reviewerUser(tag),
         ], {issues: [{...BACK_ISSUE, published: true}]});
-        // A published submission in the journal's published issue, with an
-        // accepted reviewer left on it and a participating Section Editor
-        // (fn-s4), through the review round and on to Production so the
-        // draft's Preview is offered (Actors row 4); and a second published
-        // submission on the same journal.
+        // A submission published before today in the journal's published
+        // issue, with an accepted reviewer left on it and a participating
+        // Section Editor (fn-s4), through the review round and on to
+        // Production so the draft's Preview is offered (Actors row 4); and
+        // a second published submission on the same journal.
         const [{submissionId}, other] = await Promise.all([
             seedThroughReview(ojsApi, {
                 tag: `${tag}s`,
@@ -555,6 +570,7 @@ test.describe('publish, schedule & versions', () => {
                 participants: [{username: `${tag}se`, role: 'sectionEditor'}],
                 published: true,
                 issue: BACK_ISSUE,
+                datePublished: '2024-03-05',
             }),
             ojsApi.createSubmission({
                 tag: `${tag}o`,
@@ -596,6 +612,15 @@ test.describe('publish, schedule & versions', () => {
             `Submission ${tag}s`
         );
 
+        // The draft's title gains " (revised)" on its own "Title & Abstract"
+        // page, saved ("Saved"), so the reader page below can be told apart
+        // from the draft (fn-s4).
+        await pub.setRichText('titleAbstract-title-control-en', `Submission ${tag}s (revised)`);
+        await pub.save();
+        expect(await pub.richTextContent('titleAbstract-title-control-en')).toBe(
+            `Submission ${tag}s (revised)`
+        );
+
         // The new version's publish button reads "Publish" (the submission
         // counts as published, Rule 2) and opens "Review Publishing
         // Details" with the copied stage, "Minor Revision" and "Assign To
@@ -616,9 +641,14 @@ test.describe('publish, schedule & versions', () => {
         await expect(pub.publishPanel()).toBeHidden({timeout: 30_000});
         await pub.expectStatus('Unpublished');
 
-        // Readers still get the old version: the page is live and its
-        // Versions list shows nothing new (one entry).
+        // Readers still get the old version: the page is live, its title
+        // without the draft's " (revised)", and its Versions list shows
+        // nothing new (one entry). (Its date line is A6's, unasserted.)
         expect(await readerStatus(page, tag, submissionId)).toBe(200);
+        await expect(
+            page.getByRole('heading', {name: `Submission ${tag}s`, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect(page.getByText('(revised)')).toHaveCount(0);
         await expect(page.locator('.sub_item.versions li')).toHaveCount(1);
 
         // The draft by address: the address the draft's "Preview" opens is
@@ -648,7 +678,11 @@ test.describe('publish, schedule & versions', () => {
         }
 
         // The participating editor gets the email and the task notice; the
-        // assigned reviewer gets neither (bounded by the editor's receipt).
+        // assigned reviewer and the manager, who holds no stage assignment,
+        // get neither: no such email (bounded by the editor's receipt) and
+        // no such row in their Tasks (each read once the grid has drawn its
+        // rows, the editor's own row being the positive control taken the
+        // same way).
         const mail = await pkpMail.find({to: seEmail, contains: tag});
         expect(mail.Subject).toContain('A new version was created');
         await pkpMail.expectNone({
@@ -656,15 +690,24 @@ test.describe('publish, schedule & versions', () => {
             contains: tag,
             afterControl: {to: seEmail, contains: tag},
         });
+        await pkpMail.expectNone({
+            to: managerEmail,
+            subject: 'A new version was created',
+            afterControl: {to: seEmail, contains: tag},
+        });
         const sePage = await (await asUser(`${tag}se`)).newPage();
         await sePage.goto(`/index.php/${tag}/dashboard/editorial`);
         const seTasks = await openTasks(sePage);
-        await expect(
-            seTasks
-                .locator('tr')
-                .filter({hasText: 'A new version of a submission was created'})
-                .first()
-        ).toBeVisible({timeout: 30_000});
+        await expect(newVersionNoticeRows(seTasks).first()).toBeVisible({timeout: 30_000});
+        const reviewerPage = await (await asUser(`${tag}rv`)).newPage();
+        await reviewerPage.goto(`/index.php/${tag}/dashboard/reviewAssignments`);
+        const reviewerTasks = await openTasks(reviewerPage);
+        await expect(reviewerTasks.locator('tbody tr').first()).toBeVisible({timeout: 30_000});
+        await expect(newVersionNoticeRows(reviewerTasks)).toHaveCount(0);
+        await managerPage.goto(`/index.php/${tag}/dashboard/editorial`);
+        const managerTasks = await openTasks(managerPage);
+        await expect(managerTasks.locator('tbody tr').first()).toBeVisible({timeout: 30_000});
+        await expect(newVersionNoticeRows(managerTasks)).toHaveCount(0);
 
         // The Activity Log adds "A new version was created."
         await pub.gotoWorkflow(submissionId);
@@ -1059,13 +1102,22 @@ test.describe('publish, schedule & versions', () => {
             authorPage.getByRole('link', {name: 'Create New Version', exact: true})
         ).toHaveCount(0);
 
+        // Control: the Journal Manager, opening the unpublished "Version of
+        // Record 1.1" the Author read without controls, is offered the
+        // publish button there ("Publish": the submission counts as
+        // published, Rule 2), and "Create New Version"; the published 1.0
+        // offers "Unpublish".
+        await managerPub.gotoWorkflow(submissionId);
+        await managerPub.openVersionEntry('Version of Record 1.1', 'Title & Abstract');
+        await managerPub.expectStatus('Unpublished');
+        await expect(managerPub.publishButton()).toHaveText('Publish', {timeout: 30_000});
+        await expect(
+            managerPage.getByRole('link', {name: 'Create New Version', exact: true})
+        ).toBeVisible();
         await managerPub.openVersionEntry('Version of Record 1.0', 'Title & Abstract');
         await expect(
             managerPub.rightControls().getByRole('button', {name: 'Unpublish', exact: true})
         ).toBeVisible({timeout: 30_000});
-        await expect(
-            managerPage.getByRole('link', {name: 'Create New Version', exact: true})
-        ).toBeVisible();
     });
 
     test('S8: roles without the controls', async ({asUser, ojsApi}, testInfo) => {
@@ -1210,12 +1262,23 @@ test.describe('publish, schedule & versions', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s10', testInfo);
         const {manager, author} = await seedJournal(ojsApi, tag);
-        const {submissionId} = await ojsApi.createSubmission({
-            tag: `${tag}s`,
-            context: tag,
-            submitter: author,
-            title: `Submission ${tag}s`,
-        });
+        // The article to publish, and a second one in Production for the
+        // control's first panel (fn-s10).
+        const [{submissionId}, second] = await Promise.all([
+            ojsApi.createSubmission({
+                tag: `${tag}s`,
+                context: tag,
+                submitter: author,
+                title: `Submission ${tag}s`,
+            }),
+            ojsApi.createSubmission({
+                tag: `${tag}c`,
+                context: tag,
+                submitter: author,
+                title: `Submission ${tag}c`,
+                decisions: ['skipExternalReview', 'sendToProduction'],
+            }),
+        ]);
 
         const managerPage = await (await asUser(manager)).newPage();
         const pub = new PublishScreen(managerPage, tag);
@@ -1226,11 +1289,24 @@ test.describe('publish, schedule & versions', () => {
             title: 'Future issue 2099',
         });
 
-        // Publish as continuous publication into the future issue. (With
-        // only a future issue and nothing saved, no assignment arrives
-        // preselected — the panel open is bounded by its status fetch.)
-        // Control: this first publish opens the panel (Rule 3) and stamps
-        // today (Rule 8), read below on Publication Settings.
+        // Control: on the journal whose only issue is a future one, the
+        // second article's "Schedule For Publication" opens "Review
+        // Publishing Details" with no Publication Stage chosen and no
+        // "Issue Assignment" checked, read before any pick (Rule 3;
+        // Fields; the panel open is bounded by its status fetch, the
+        // radios' presence being the positive control); "Cancel" closes it.
+        await pub.gotoWorkflow(second.submissionId);
+        await pub.openEntry('Title & Abstract');
+        const firstPanel = await pub.openPublishPanelExpectingIssueFields();
+        await expect(firstPanel.locator('select[name="versionStage"]')).toHaveValue('');
+        await expect(firstPanel.locator('input[name="assignment"]').first()).toBeVisible();
+        await expect(firstPanel.locator('input[name="assignment"]:checked')).toHaveCount(0);
+        await pub.cancelPanel(firstPanel);
+        await expect(pub.publishPanel()).toBeHidden({timeout: 30_000});
+
+        // Publish as continuous publication into the future issue with
+        // "Version of Record (VoR)". This first publish stamps today
+        // (Rule 8), read below on Publication Settings.
         await pub.gotoWorkflow(submissionId);
         await pub.openEntry('Title & Abstract');
         const panel = await pub.openPublishPanelExpectingIssueFields();
@@ -1276,13 +1352,18 @@ test.describe('publish, schedule & versions', () => {
         await pub.openEntry('Publication Settings');
         await expect(pub.datePublishedInput()).toHaveValue(stamped, {timeout: 30_000});
 
-        // Reopening the flow: the panel reopens (the unpublished status is
-        // outside Rule 3's ready pair; what the scenario says is returned
-        // as a finding) with the kept issue choice pre-checked, and the
-        // choice decides again — straight back to "Published" through the
-        // same continuous-publication window.
+        // The publish button again: "Review Publishing Details" reopens with
+        // "Version of Record (VoR)" still in Publication Stage and the kept
+        // choice, "Assign To Future Issue and Publish Immediately" with its
+        // issue, pre-checked; confirmed untouched, the window names the
+        // kept issue outcome, and the choice decides again — straight back
+        // to "Published".
         await pub.openEntry('Title & Abstract');
         const panel2 = await pub.openPublishPanelExpectingIssueFields();
+        await expect(panel2.locator('select[name="versionStage"]')).toHaveValue('VoR');
+        await expect(
+            panel2.locator('select[name="versionStage"] option:checked')
+        ).toHaveText('Version of Record (VoR)');
         await expect(
             panel2.getByRole('radio', {
                 name: 'Assign To Future Issue and Publish Immediately',
@@ -1295,11 +1376,27 @@ test.describe('publish, schedule & versions', () => {
         const confirmation2 = pub.confirmationDialog(
             'published immediately as continuous publication'
         );
+        await expect(
+            confirmation2.getByText(
+                /published immediately as continuous publication even though it is assigned to .*Vol\. 9 No\. 9 \(2099\).* which is not published yet/
+            )
+        ).toBeVisible({timeout: 30_000});
         await pub.confirmPublish(confirmation2, 'Publish');
         await pub.expectStatus('Published');
         expect(await readerStatus(page, tag, submissionId)).toBe(200);
         await pub.openEntry('Publication Settings');
         await expect(pub.datePublishedInput()).toHaveValue(stamped, {timeout: 30_000});
+
+        // The issue is still listed under Issues › Future Issues,
+        // unpublished, and not under Back Issues (whose empty grid is read
+        // once drawn).
+        const future = await openIssuesTab(managerPage, tag, 'Future Issues');
+        await expect(
+            future.locator('tr.gridRow').filter({hasText: 'Vol. 9 No. 9 (2099)'})
+        ).toHaveCount(1, {timeout: 30_000});
+        const back = await openIssuesTab(managerPage, tag, 'Back Issues');
+        await expect(back.getByText('No Items')).toBeVisible({timeout: 30_000});
+        await expect(back.locator('tr.gridRow').filter({hasText: 'Vol. 9 No. 9 (2099)'})).toHaveCount(0);
     });
 
     test('S11: schedule into a future issue', async ({asUser, ojsApi, page, pkpMail}, testInfo) => {
@@ -1384,6 +1481,11 @@ test.describe('publish, schedule & versions', () => {
             // "Schedule Only" choice commits (IssueAssignment enum).
             expect(publication.status).toBe(7);
             expect(publication.issueId).toBeTruthy();
+            // The page shows "Saved" (Fields; the form's footer note lasts
+            // five seconds, so it is read with the save it follows).
+            await expect(
+                managerPage.locator('[role="status"]').filter({hasText: 'Saved'}).first()
+            ).toBeVisible({timeout: 5_000});
         }).toPass({intervals: [1_000, 2_000], timeout: 90_000});
 
         // "Schedule For Publication": the panel opens (no Publication
@@ -1769,7 +1871,10 @@ test.describe('publish, schedule & versions', () => {
         // existing version, none selected as it opens; "Cancel" leaves the
         // file where it is.
         const docxItems = await pub.openProductionReadyFileMenu('article.docx');
-        await expect(docxItems.filter({hasText: 'Send to Text Editor'})).toHaveCount(1);
+        await expect(docxItems).toHaveCount(4);
+        for (const item of ['Send to Text Editor', 'Update File Details', 'More Information', 'Delete']) {
+            await expect(menuItem(managerPage, item), item).toHaveCount(1);
+        }
         await managerPage.getByRole('menuitem', {name: 'Send to Text Editor', exact: true}).click();
         const dialog = pub.sendToTextEditorDialog();
         await expect(
@@ -1789,12 +1894,16 @@ test.describe('publish, schedule & versions', () => {
             pub.productionReadyFiles().getByRole('row').filter({hasText: /article\.docx|notes\.md/})
         ).toHaveCount(2);
 
-        // Control: the Markdown row's "More Actions" offers no "Send to Text
-        // Editor", only a Word file is offered it (its other items are the
-        // positive control of the read).
+        // Control: the Markdown row's "More Actions" offers "Update File
+        // Details", "More Information" and "Delete" (the positive control
+        // of the read) and no "Send to Text Editor": only a Word file is
+        // offered it.
         const mdItems = await pub.openProductionReadyFileMenu('notes.md');
-        await expect(mdItems.filter({hasText: 'Update File Details'})).toHaveCount(1);
-        await expect(mdItems.filter({hasText: 'Send to Text Editor'})).toHaveCount(0);
+        for (const item of ['Update File Details', 'More Information', 'Delete']) {
+            await expect(menuItem(managerPage, item), item).toHaveCount(1);
+        }
+        await expect(mdItems).toHaveCount(3);
+        await expect(menuItem(managerPage, 'Send to Text Editor')).toHaveCount(0);
         await pub.closeMenu();
     });
 

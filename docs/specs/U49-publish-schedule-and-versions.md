@@ -548,12 +548,13 @@ In French most of its headings and descriptions are raw codes
 
 ## Canonical scenarios
 
-Scenarios 1–4, 6–10 and 16–18 run on the seeded journal with ready
-accounts and scratch submissions; scenarios 5, 11–15 and 19 run on a
-scratch journal with throwaway accounts: scenario 5 because a journal
-must have no issues for it, its Author changes an email setting and the
-journal is renamed, the others because each needs its own issues, a
-future-dated item or a setting of its own. A press and preprint server
+Scenarios 1–4, 6–9 and 16–18, and scenario 10 on a press and preprint
+server, run on the seeded journal with ready accounts and scratch
+submissions; scenarios 5, 11–15 and 19, and scenario 10 on a journal,
+run on a scratch journal with throwaway accounts: scenario 5 because a
+journal must have no issues for it, its Author changes an email setting
+and the journal is renamed, the others because each needs its own
+issues, a future-dated item or a setting of its own. A press and preprint server
 have no issues; their scheduling is the date route of scenarios 14 and
 15. The publish button and window are labelled per Rule 2; the mail
 catcher and each scenario's seeding are in its footnote.
@@ -572,8 +573,8 @@ catcher and each scenario's seeding are in its footnote.
    - **"Review Publishing Details"** {OJS}: press "Schedule For
      Publication": the panel opens with "Assign To Current/Back Issue"
      preselected (Fields); keep it, pick the published issue in
-     "Issue", choose "Version of Record" as Publication Stage and "Major
-     Revision" as Revision Significance, and Confirm (Rule 3).
+     "Issue", choose "Version of Record (VoR)" as Publication Stage and
+     "Major Revision" as Revision Significance, and Confirm (Rule 3).
    - **The confirmation window**: on a press or preprint server the
      publish button opens it directly (Rule 2). It states "All
      publication requirements have been met." ("All requirements have
@@ -586,8 +587,10 @@ catcher and each scenario's seeding are in its footnote.
    - **Published**: the window closes and, with no page reload, the head
      reads "Status: Published" ("Posted") with "Unpublish" ("Unpost") in
      place of the publish button; the reader page is live (Rules 4, 8).
-   - **The notices** {OMP}: the Production stage's banner is replaced by
-     "Status / Submission published." and the catalog notice (Rule 17).
+   - **The notices** {OMP}: the Production stage view no longer shows
+     "Awaiting approval."; in its place stand two stacked notices,
+     "Status / Submission published." and, below it, the catalog notice,
+     whose wording belongs to *Catalog management* (Rule 17).
    - **The "Identity" group** {OJS OPS}: the version's Publication
      Settings page (Preprint entry) now ends with the group "Identity",
      headed "Journal Identity" ("Server Identity"); it reads "This
@@ -596,9 +599,9 @@ catcher and each scenario's seeding are in its footnote.
      the CLI batch tool." and a list opening "Journal Title:" ("Server
      Title:") with the journal's name (Fields).
    - **The Activity Log**: the workflow's Activity Log & Notes → History
-     shows "The submission was published." and "{user} moved this
-     submission to the Done stage.", and on a journal also "Submission
-     metadata updated" (Side effects).
+     shows "The submission was published." ("…posted." on a preprint
+     server) and "{user} moved this submission to the Done stage.", and
+     on a journal also "Submission metadata updated" (Side effects).
    - **The Author's side**: the Author finds the "Publication Published"
      email in the mail catcher, its sender the journal's name at the
      principal contact's address, not the Journal Manager (a preprint
@@ -617,8 +620,8 @@ catcher and each scenario's seeding are in its footnote.
 
    - **The journal's panel** {OJS}: press "Schedule For Publication":
      "Review Publishing Details" opens first and insists on a Publication
-     Stage and a Revision Significance; choose "Version of Record" and
-     "Major Revision", leave the issue fields exactly as they arrive, and
+     Stage and a Revision Significance; choose "Version of Record (VoR)"
+     and "Major Revision", leave the issue fields exactly as they arrive, and
      Confirm: it goes through, and the choices are saved onto the
      declined submission (Rule 7).
    - **The window**: a press or preprint server opens it directly
@@ -662,8 +665,8 @@ catcher and each scenario's seeding are in its footnote.
 
 4. **Create a new version**
 
-   Given: Journal Manager, on the seeded journal, with a published scratch
-   submission (on a journal, in the journal's published issue) that has,
+   Given: Journal Manager, on the seeded journal, with a scratch submission
+   published before today (on a journal, in the published issue) that has,
    besides its submitting Author, a stage-assigned participant and an
    assigned reviewer {OJS OMP}, the manager holding no stage assignment
    on it; a second published scratch submission; and a Reader.
@@ -675,10 +678,12 @@ catcher and each scenario's seeding are in its footnote.
      gains "Version of Record 1.1" ("Author's Original 1.1" on a preprint
      server), and its pages open with "Status: Unpublished" and the
      copied content (Rules 11, 11a).
-   - **The reader page**: Reader: the page still serves the OLD version
-     and its "Versions" list shows nothing new, though its date line
-     already reads "Published {date} — Updated on {date}", with the
-     draft's creation day as the published date ⚠ [A6](#a6) (Rule 11).
+   - **The reader page**: Journal Manager: on the new version's "Title &
+     Abstract" page (side menu) type " (revised)" at the end of "Title"
+     and save. Reader: the page still serves the OLD version, its title
+     without " (revised)", and its "Versions" list shows nothing new,
+     though its date line already reads "Published {today} — Updated on
+     {the original's publish date}" ⚠ [A6](#a6) (Rule 11).
    - **The draft by address** {OJS}: Reader: the address "Preview" on
      the draft opens (Actors row 4), the reader page's address with
      "/version/" and the draft's own number, answers the plain "404 Not
@@ -691,15 +696,16 @@ catcher and each scenario's seeding are in its footnote.
    - **The new version's publish button** {OJS}: open "Version of Record
      1.1" from the side menu and press "Publish" (the submission counting
      as published, Rule 2): "Review Publishing Details" opens with
-     "Version of Record" as Publication Stage, "Minor Revision" as
+     "Version of Record (VoR)" as Publication Stage, "Minor Revision" as
      Revision Significance and "Assign To Current/Back Issue" with the
      published issue chosen (Rule 3b); press "Cancel": the panel closes.
    - **The emails and notices**: the submitting Author and the
      stage-assigned participant get the email "A new version was created
      for "{title}"" and the task notice "A new version of a submission
      was created" ⚠ [A1](#a1); the assigned reviewer {OJS OMP} and the
-     manager, acting without a stage assignment, get neither (Side
-     effects).
+     manager, acting without a stage assignment, get neither: no such
+     email reaches them in the mail catcher, and their Tasks hold no such
+     notice (Side effects).
    - **The Activity Log**: adds "A new version was created." (Side
      effects), and an upload line for each galley file (a press: each
      format's file), which nobody uploaded ⚠ [A18](#a18).
@@ -735,8 +741,8 @@ catcher and each scenario's seeding are in its footnote.
      send me an email for these types of notifications." box arrives
      unticked; tick it and save (Side effects).
    - **Publish**: Journal Manager: press the publish button (a journal
-     opens "Review Publishing Details" with "Version of Record" and the
-     saved "Correction" in place and no issue fields; Confirm); the window
+     opens "Review Publishing Details" with "Version of Record (VoR)" and
+     the saved "Correction" in place and no issue fields; Confirm); the window
      names "Version of Record 1.1" ("Author's Original 1.1"); Confirm: the
      head reads "Status: Published" ("Posted"); the reader
      page now serves the new version and its "Versions" list
@@ -773,16 +779,16 @@ catcher and each scenario's seeding are in its footnote.
      selectable and preselected; Confirm: the menu gains "Version of
      Record 1.1" ("Author's Original 1.1") (Rule 12).
    - **A first version in another stage** {OJS OMP}: create another,
-     choosing "Author's Original" as Publication Stage: "Minor Revision" is
-     greyed, and Confirm yields "Author's Original 1.0" (Rule 12). While
+     choosing "Author's Original (AO)" as Publication Stage: "Minor
+     Revision" is greyed, and Confirm yields "Author's Original 1.0" (Rule 12). While
      switching stages, watch the Revision Significance re-select itself
      ⚠ [A4](#a4).
    - **A major version in a stage that has versions**: create another,
-     keeping "Version of Record" ("Author's Original" on a preprint server)
-     and choosing "Major Revision": Confirm yields "Version of Record
+     keeping "Version of Record (VoR)" ("Author's Original (AO)" on a
+     preprint server) and choosing "Major Revision": Confirm yields "Version of Record
      2.0" ("Author's Original 2.0") (Rule 12).
    - **The review round cleared** {OJS}: create another, choosing
-     "Published Manuscript Under Review": Confirm yields "Published
+     "Published Manuscript Under Review (PMUR)": Confirm yields "Published
      Manuscript Under Review 1.0"; on it press the publish button
      (reading "Publish" here, the submission counting as published,
      Rule 2): "Review Publishing Details" opens with "Associated review
@@ -796,8 +802,9 @@ catcher and each scenario's seeding are in its footnote.
      the first "Create New Version" (Actors row 7); on a journal, on the
      second submission's original version, the one its round was opened
      for, press "Schedule For Publication": the panel's "Associated
-     review round" arrives pre-filled "Round 1 — opened {date}"; choose "Published Manuscript
-     Under Review" and "Major Revision", leave the round as it arrives,
+     review round" arrives pre-filled "Round 1 — opened {date}"; choose
+     "Published Manuscript Under Review (PMUR)" and "Major Revision",
+     leave the round as it arrives,
      and Confirm: the window reads "All publication requirements have
      been met." with a "Publish" button; close it without confirming
      (Fields; Rule 7). <sup>s6</sup>
@@ -812,9 +819,10 @@ catcher and each scenario's seeding are in its footnote.
      page heads with "Status: {state}" (Actors row 7; Rule 1).
    - **The controls**: no publish, unpublish or "Create New Version"
      control appears anywhere (Actors).
-   - **Control**: the Journal Manager, on the same submission's
-     unpublished version, is offered the publish button and "Create New
-     Version" (Actors rows 1, 5). <sup>s7</sup>
+   - **Control**: the Journal Manager, opening the same submission's
+     unpublished version, the one the Author reads without controls, is
+     offered the publish button there, and "Create New Version" (Actors
+     rows 1, 5). <sup>s7</sup>
 
 8. **Roles without the controls**
 
@@ -853,10 +861,12 @@ catcher and each scenario's seeding are in its footnote.
 
 10. **Republish with what was kept**
 
-    Given: Journal Manager, on a published item: on a journal scenario
-    12's continuous-publication article, its issue still unpublished; on
-    a press or preprint server an item published with the date left
-    empty, whose stamped date has since passed.
+    Given: Journal Manager, on a published item: on a journal whose only
+    issue is a future one, an article published with "Assign
+    To Future Issue and Publish Immediately" and "Version of Record
+    (VoR)", plus a second article in Production; on a press or preprint
+    server an item published with the date left empty, whose stamped date
+    has since passed.
 
     - **Unpublish**: press "Unpublish" ("Unpost" on a preprint server)
       and confirm (Rule 9).
@@ -868,19 +878,25 @@ catcher and each scenario's seeding are in its footnote.
       the format YYYY-MM-DD, such as 2019-01-01." and the kept date
       stands (Fields).
     - **The publish button again**: press it: on a journal "Review
-      Publishing Details" opens again, the kept choice ("Assign To
-      Future Issue and Publish Immediately" and its issue) pre-checked
-      and the stage in place; Confirm it untouched (Rules 3, 9). The
-      confirmation window follows (a press or preprint server opens it
-      directly); on a journal its text names the kept issue outcome;
-      Confirm: on a
-      press or preprint server the item returns to "Published"/"Posted"
-      carrying its ORIGINAL date; on a journal the kept issue choice
-      decides again: the article goes straight back to "Published", its
-      issue still unpublished (Rule 10).
-    - **Control**: scenario 1's first publish stamped today, and its
-      panel on a journal arrived with no stage chosen and no issue
-      picked (Rules 3, 8). <sup>s10</sup>
+      Publishing Details" opens again, "Version of Record (VoR)" still
+      in Publication Stage and the kept choice, "Assign To Future Issue
+      and Publish Immediately" with its issue, pre-checked; Confirm it
+      untouched (Rules 3, 9, 10). The confirmation window follows (a
+      press or preprint server opens it directly); on a journal its text
+      names the kept issue outcome, "…published immediately as
+      continuous publication even though it is assigned to {issue} which
+      is not published yet…" (Rule 5). Confirm: on a journal the kept
+      issue choice decides again: the head reads "Status: Published" at
+      once, and the issue is still listed under Issues › Future Issues,
+      unpublished; on a press or preprint server the head reads "Status:
+      Published" ("Posted"), and the entry page's "Date Published" ("Date
+      Posted") still reads the date stamped at the first publish
+      (Rule 10).
+    - **Control**: scenario 1's first publish stamped today (Rule 8);
+      on a journal, the second article's "Schedule For Publication"
+      opens "Review Publishing Details" with no Publication Stage chosen
+      and no "Issue Assignment" checked (Rule 3; Fields).
+      <sup>s10</sup>
 
 11. **Schedule into a future issue** {OJS}
 
@@ -892,15 +908,15 @@ catcher and each scenario's seeding are in its footnote.
       Current/Back Issue" with "Issue" empty; type "11-22" in "Pages" and
       save: refused with "Please correct one error." and "This field is
       required." (Fields). Choose "Assign To Future Issue and Schedule
-      Only", pick the future issue in "Issue", and save: "Saved"
-      (Fields).
+      Only", pick the future issue in "Issue", and save: the page shows
+      "Saved" (Fields).
     - **"Schedule For Publication"**: press it: "Review Publishing
       Details" opens with the saved choice pre-checked; choose "Version
-      of Record" and "Major Revision" and Confirm: the window promises "…published when {issue} is
-      published…" with a "Schedule For Publication" button; Confirm: the
+      of Record (VoR)" and "Major Revision" and Confirm: the window
+      promises "…published when {issue} is published…" with a "Schedule For Publication" button; Confirm: the
       head reads "Status: Scheduled", the reader page stays down, and the
-      dashboards list the article under "Scheduled for publication"
-      (Rules 3, 5).
+      Journal Manager's Dashboard view "Scheduled for publication" lists
+      it (Rules 3, 5).
     - **Nothing stamped**: Publication Settings' "Publication Date" is
       still empty (Rule 8).
     - **Nothing sent**: no "Publication Published" email arrives for the
@@ -925,7 +941,7 @@ catcher and each scenario's seeding are in its footnote.
 
     - **"Assign To Future Issue and Publish Immediately"**: on the first,
       press "Schedule For Publication", pick that choice and the future
-      issue, choose "Version of Record" and "Major Revision", and
+      issue, choose "Version of Record (VoR)" and "Major Revision", and
       Confirm: the window spells out "…published immediately as
       continuous publication even though it is assigned to {issue} which
       is not published yet…"; Confirm: the reader page is live at once,
@@ -953,8 +969,8 @@ catcher and each scenario's seeding are in its footnote.
     submission in Production that has no such summary.
 
     - **"Schedule For Publication"**: the panel shows no "Issue
-      Assignment" at all; choose "Version of Record" and "Major Revision"
-      and Confirm: the window offers immediate publication; Confirm: the
+      Assignment" at all; choose "Version of Record (VoR)" and "Major
+      Revision" and Confirm: the window offers immediate publication; Confirm: the
       article is published without an issue (Rule 15).
     - **The required summary**: nothing on the way checked the summary
       the journal requires: the panel's Confirm above reached the window
@@ -1037,8 +1053,9 @@ catcher and each scenario's seeding are in its footnote.
     - **The Publication area in Review**: open the review-stage
       submission's workflow, then its Publication area: the top right
       already offers "Schedule For Publication" ("Publish" on a press),
-      and no "Preview" sits among the publishing controls or in the
-      workflow window's header (Rule 2; Actors row 4). Leave the publish
+      and no "Preview" sits among the publishing controls, nor, on a
+      journal and a press alike, in the workflow window's header (Rule 2;
+      Actors row 4). Leave the publish
       button unpressed.
     - **Control**: the Production-stage submission's Publication area
       offers the same publish button and "Preview" beside it, and the
@@ -1062,9 +1079,9 @@ catcher and each scenario's seeding are in its footnote.
     - **The Word row on a press** {OMP}: on the workflow's Production
       stage, the Press Manager opens the Word row's "More Actions": it
       offers no "Send to Text Editor" (Rule 16).
-    - **Control**: the Markdown row's "More Actions" offers "Update File
-      Details", "More Information" and "Delete", and no "Send to Text
-      Editor" (Rule 16). A preprint server's workflow shows no
+    - **Control**: on a journal and a press alike, the Markdown row's
+      "More Actions" offers "Update File Details", "More Information" and
+      "Delete", and no "Send to Text Editor" (Rule 16). A preprint server's workflow shows no
       "Production Ready Files" list, so it has no such action.
       <sup>s18</sup>
 
@@ -1077,8 +1094,8 @@ catcher and each scenario's seeding are in its footnote.
 
     - **"Review Publishing Details"** {OJS}: on the first submission
       press "Schedule For Publication": the panel shows no "Issue
-      Assignment"; choose "Version of Record" and "Major Revision" and
-      Confirm (Rules 3, 15).
+      Assignment"; choose "Version of Record (VoR)" and "Major Revision"
+      and Confirm (Rules 3, 15).
     - **The warning**: the confirmation window ("Post the preprint" on a
       preprint server; a press or preprint server opens it directly from
       "Publish" / "Post") lists "Unauthenticated ORCiDs for contributors
@@ -1126,40 +1143,6 @@ Left out of the scenarios above, by reason:
     preprint's first post emailing its contributors "Preprint Posted
     Acknowledgement", a later version "New Version Posted Acknowledgement",
     each ending in the server's signature rather than a raw "{$signature}" [report 2026-10-02]
-  - scenario 1's confirmation window on a journal reading the whole
-    sentence "The publication version is "Version of Record 1.0"" (Rule 4),
-    where the journal's test reads only the version name [sweep 2026-12-01]
-  - scenario 1's notices on a press: the catalog notice under "Status /
-    Submission published." (Rule 17), which the press's test does not read [sweep 2026-12-01]
-  - scenario 4's reader page on a journal still serving the old
-    version's content after the draft is edited (Rule 11), where the
-    journal's test reads an unedited copy [sweep 2026-12-01]
-  - scenario 4's emails and notices on a journal and press: the assigned
-    reviewer's and the manager's Tasks holding no "A new version of a
-    submission was created", and on a journal the manager's mailbox no
-    email (Side effects) [sweep 2026-12-01]
-  - scenario 5's Profile › Notifications row on a press and preprint
-    server reading exactly "A new version of your submission, "Title",
-    was published." (Side effects) [sweep 2026-12-01]
-  - scenario 7's control on a journal: the Journal Manager offered the
-    publish button on the unpublished version the Author reads (Actors
-    row 1), where the journal's test reads "Unpublish" on the published
-    one [sweep 2026-12-01]
-  - scenario 10's republish: on a journal the reopened panel with the
-    kept stage and the issue still unpublished afterwards; on a press the
-    item published with the date left empty coming back with its stamped
-    date (Rules 3, 10) [sweep 2026-12-01]
-  - scenario 10's control on a journal: the first panel arriving with no
-    stage chosen and no issue picked (Rule 3) [sweep 2026-12-01]
-  - scenario 11's "Saved" after saving "Assign To Future Issue and
-    Schedule Only" on Publication Settings (Fields) [sweep 2026-12-01]
-  - scenario 17's press window in review carrying no Preview in its
-    header (Actors row 4), where the press's test reads the publishing
-    controls only [sweep 2026-12-01]
-  - scenario 18's Word row on a journal also offering "Update File
-    Details", "More Information" and "Delete" (Rule 16) [sweep 2026-12-01]
-  - scenario 18's control: the Markdown row's "More Information" and
-    "Delete" on a journal, and all three of its items on a press (Rule 16) [sweep 2026-12-01]
 - **Rarely met**:
   - two contributors holding the same verified iD, warned about with
     "Duplicate ORCiDs for contributors detected.", and two sharing one
@@ -3250,7 +3233,7 @@ a DOI prefix, so no DOI line joins them). The
 email's sender (the context's name, the principal contact's address) is
 fn-x's; a scratch context's principal contact is the `contactEmail` it
 was created with. The "Identity" group (OJS, OPS) is read on the shown
-version's Publication Settings / Preprint Entry page before the publish
+version's Publication Settings / Preprint entry page before the publish
 (absent) and after it (fn-j); its "Journal Title:" / "Server Title:"
 line carries the context's name in its primary language.
 
@@ -3274,7 +3257,8 @@ page, and the reader page is fetched signed out after it (fn-q).
 <a id="fn-s4"></a>
 **s4 — scenario 4 seeding.** A published scratch submission with an
 assigned reviewer left on it (for A1's recipient check) on OJS/OMP; on
-OPS any posted preprint. The participant and reviewer come from the
+OPS any posted preprint, seeded with a `datePublished` before today so
+A6's two dates differ (fn-a6). The participant and reviewer come from the
 submission scenario's `participants[]` and `reviewRounds[].reviewers[]`;
 the acting manager is a roster manager holding no stage assignment on
 it. On OJS the published seed carries the submission scenario's `issue`
@@ -3283,7 +3267,9 @@ a scratch journal's own published issue), so the untouched new
 version's panel arrives with that issue chosen (fn-h); the panel is
 opened and cancelled, never confirmed. The second published submission
 is a plain `published: true` seed on the same journal. The draft's
-address is the one its "Preview" opens, the reader page's version
+title is edited on its own Title & Abstract page before the reader page
+is read, so the old version and the draft can be told apart there
+(fn-r). The draft's address is the one its "Preview" opens, the reader page's version
 address with the new version's number; it and the three addresses
 naming no version (the article's with `999999` and with `abc`, the
 second submission's with the draft's number) are fetched by a
@@ -3339,14 +3325,19 @@ only — fn-a2). Cross-app control for the exclusivity claim in Actors.
 Press/preprint server: scenario 14/15's future-dated item.
 
 <a id="fn-s10"></a>
-**s10 — scenario 10 seeding.** OMP/OPS: publish/post normally, wait for
-the stamped date to be in the past (immediate), unpublish, republish.
-OJS: scenario 12's continuous-publication article — unpublish it while
-its issue is still unpublished, then republish (live-probed 2026-08-29
+**s10 — scenario 10 seeding.** OMP/OPS: publish/post normally with the
+date field left empty, wait for the stamped date to be in the past
+(immediate), unpublish, republish, and read the date on the entry page.
+OJS: a scratch journal with a future issue only, the article published
+through the panel as scenario 12's first one; the control's panel is a
+second scratch article's, in Production on the same journal, read
+before any pick (no stage; with only future issues no assignment is
+preselected, fn-h). Unpublish it while its issue is still
+unpublished, then republish (live-probed 2026-08-29
 and driven 2026-09-16: the panel reopens pre-checked, fn-h, then back to
 "Published" at once through the same continuous-publication
 confirmation). The malformed date is typed on Publication Settings (OJS)
-and Preprint Entry (OPS); the press's "Date Published" is *Catalog
+and Preprint entry (OPS); the press's "Date Published" is *Catalog
 management*'s field, so the refusal is read on the journal and preprint
 server only (fn-j).
 
@@ -3393,7 +3384,7 @@ unchanged date is fn-p's no-fill.
 <a id="fn-s15"></a>
 **s15 — scenario 15 seeding.** Scratch preprint server (default
 settings — "Preprint Posted" on); a submitted preprint. The future-date
-leg uses a second preprint with the date saved on Preprint Entry before
+leg uses a second preprint with the date saved on Preprint entry before
 posting. The contributor without an account is added on the workflow's
 Publication › Contributors screen (*Contributors & affiliations*; no
 `contributors[]` seed key exists yet) with a throwaway address to scope
