@@ -4,11 +4,15 @@
   broken or wrong in what it already does. What Eidos lacks against the
   Default and ORE themes is in the companion report,
   `2026-10-14-eidos-theme-gap-analysis.md`. The first report,
-  `2026-10-08-pkp-lib-13260.md`, covered what the same PRs break on
-  installs that never switch to Eidos.
+  `2026-10-08-pkp-lib-13260.md` (deleted at the merge, in git history),
+  covered what the same PRs break on installs that never switch to Eidos.
 - **PRs** `pkp-lib#13260`, `ojs#5784`, `ui-library#972` and `crossref-ojs#107`,
   for `pkp-lib#13242`. Their heads are listed in Evidence and have not
   changed since the first report.
+- **Status** the PRs merged on 2026-12-01 (pkp-lib `7c9ea6c85a`, ojs
+  `7e31b4ebe5`, ui-library `b2cc4e3c`, crossref-ojs `2eacd68`). The items
+  below stay open for the team to go through; they are not re-checked at
+  the merged code and are not `main`'s regressions.
 - **Checked** 2026-10-14, OJS only (Eidos is an OJS theme). Eidos was built
   from its own `package.json` and driven live in Chromium at 1280 px and
   390 px, on the Default theme as well for comparison. The code was read
