@@ -270,6 +270,17 @@ function cmdFile() {
     if (!r.issue && r.repo === SEC) throw new Error(`${r.file}: a security report is never filed from here (REPORT.md "The header")`);
     const bodyFile = path.join(os.tmpdir(), `hk-issue-body-${process.pid}.md`);
     const say = (k, v) => console.log(`${k.padEnd(8)}${v}`);
+    // A kept script stays self-contained: a require of another report's folder
+    // breaks when that report closes and its folder is deleted.
+    for (const slug of new Set([...read(`docs/issues/${r.file}`).matchAll(/checks\/issues\/([\w.-]+)\//g)].map((m) => m[1]))) {
+        const dir = path.join(root, 'shared/playwright/checks/issues', slug);
+        if (!fs.existsSync(dir)) continue;
+        for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+            for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/require\(['"]\.\.\/([\w.-]+)\//g)) {
+                if (m[1] !== '..') say('warning', `${slug}/${f} requires ../${m[1]}/: copy what it uses into ${slug}/lib.js (briefs/issue-report.md step 2)`);
+            }
+        }
+    }
     if (!r.issue) {
         const labels = [...r.labels].sort();
         console.log(`${post ? 'create' : 'would create'} on ${REPO}`);
