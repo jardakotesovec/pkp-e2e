@@ -1326,7 +1326,7 @@ be reached or answers "too many requests". The way round is to remove
 the entry and add the name as typed text, with no ROR link. This is the
 same failure family as the Funding list's registry picks
 (*[Funding](U43-funding.md)*).
-Basis: probe, 2026-10-03. <sup>f-a5</sup>
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a5</sup>
 
 <a id="a6"></a>
 **A6 — Read-only viewers cannot see who the primary contact is** · ❓ · minor.

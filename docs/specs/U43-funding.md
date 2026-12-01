@@ -610,8 +610,8 @@ Basis: probe. <sup>f-a2</sup>
 When the journal's server cannot reach the ROR registry, picking a registry
 match the install's copy lacks raises "An unexpected error has occurred.
 Please reload the page and try again." The window sits over the open
-panel and blocks it: a press on "Save" does not reach the panel until the
-window's "OK" is pressed. The funder still saves, with its ROR ID and no
+panel: a press on "Save" while it is open saves nothing and only closes
+the window. The funder still saves, with its ROR ID and no
 name: the workflow row, the wizard and the published page show a bare ROR
 logo with no text, and its "Edit Funder" panel shows only the field's
 guidance text, the registry address as a link, and "Delete". The name the
@@ -621,8 +621,7 @@ and the list and the published page show it once that copy gains the
 funder. On a server that never reaches the registry nothing recovers it;
 the way round is to delete the funder and add its name as typed text,
 with no ROR link.
-Basis: probe, 2026-10-03. <sup>f-a3</sup>
-Report: refresh owed — drift sweep 2026-11-23: the error window blocks the panel until its "OK" (a press on "Save" does not reach it); the nameless funder's "Edit Funder" panel shows the guidance text, the registry address and "Delete"; the name coming back once the copy gains the record, which the report reads in the code, was seen on the Funders list and the published page; no code changed, so no class or method the report names is touched (2026-11-23)
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a3</sup>
 
 <a id="a4"></a>
 **A4 — The wizard does not refresh after a funder save on a press or preprint server** · 🐞 · medium.

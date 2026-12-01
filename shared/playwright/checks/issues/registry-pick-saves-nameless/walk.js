@@ -9,6 +9,9 @@
 // The dataset fleet's config already points `[proxy]` at a dead port (127.0.0.1:9), so the
 // server cannot reach api.ror.org; the browser still can. The walk's first part is the Steps'
 // SQL precondition: the two organisations it picks are taken out of the ROR cache.
+// After the last step, an Evidence part (not a step): the copy gains the two records again (the
+// dataset's own rows, kept in scratch tables before the precondition), and the Funders list, the
+// contributor's form and the public page are read once more.
 //
 // Run (reset the dataset fleet first):
 //   PROBE_FEATURE=<dataset fleet feature> PROBE_AGENT=<id> node bin/probe.js all \
@@ -16,6 +19,8 @@
 // MODE=neighbour runs, alone, the path a fix must leave alone, on the unchanged dataset: the same
 // picks of organisations the cache holds (server still offline) save with the registry's name
 // and store no name of their own; the stored rows are read from the database.
+// COVERED_PRESS=1 repeats the 2026-12-01 walk, which closed the funder's error window by a mouse
+// press at the panel's "Save" instead of its "OK" (no request went out; the same result).
 // Records the screens; asserts nothing.
 const {forEachApp, launch, signIn, record, shot, screen, serverLog, sql, idle} = require('../../../probe');
 const L = require('./lib');
@@ -76,7 +81,7 @@ forEachApp(async (app) => {
         await L.closeForm(page, dlg);
     };
 
-    /** Steps 9-10 (and the neighbour's twin): "Funding", "Add Funder", pick, "Save". */
+    /** Steps 9-11 (and the neighbour's twin): "Funding", "Add Funder", pick, "Save", "Edit". */
     const funder = async (key, sub, org) => {
         if (!(await L.openPage(wf, page, sub.id, 'Funding'))) return fact(`${key} Funding page`, 'absent');
         await wf.dialog().getByRole('table', {name: 'Funders', exact: true}).waitFor({timeout: L.T});
@@ -86,6 +91,10 @@ forEachApp(async (app) => {
         record(name(`${key}-funders`), await screen(page));
         await shot(page, name(`${key}-funders`));
         fact(`${key} stored funders`, L.storedFunders(app, sub.id));
+        const edit = await L.readFunderEdit(page, wf, org.ror);
+        if (edit.screen) record(name(`${key}-edit-funder`), edit.screen);
+        delete edit.screen;
+        fact(`${key} Edit Funder panel`, edit);
     };
 
     try {
@@ -94,6 +103,7 @@ forEachApp(async (app) => {
         if (MODE === 'walk') {
             const sub = L.SUBMISSION[app.name];
             // Precondition: the two organisations out of the install's ROR cache.
+            fact('P keep (evidence)', L.keepCache(app, [L.ORG.affiliation, L.ORG.funder]));
             fact('P uncache', L.uncache(app, [L.ORG.affiliation, L.ORG.funder]));
 
             // Steps 2-3: open the submission, create a new version.
@@ -109,17 +119,16 @@ forEachApp(async (app) => {
                     await w.getByRole('button', {name: 'Yes', exact: true}).click();
                     fact('S3 create version (3.5)', (await created).status());
                 } else {
-                    const {createVersion} = require('../minor-version-new-galley-dois/lib');
-                    fact('S3 create version', await createVersion(page, wf, 'Minor Revision'));
+                    fact('S3 create version', await L.createVersion(page, wf, 'Minor Revision'));
                 }
                 await idle(page);
             });
 
             await part('S4-8', () => affiliation('S', sub, L.ORG.affiliation));
-            await part('S9-10', () => funder('F', sub, L.ORG.funder));
+            await part('S9-11', () => funder('F', sub, L.ORG.funder));
 
-            // Step 11: publish the new version.
-            await part('S11', async () => {
+            // Step 12: publish the new version.
+            await part('S12', async () => {
                 await wf.gotoEditorial(sub.id);
                 await idle(page);
                 if (v35) {
@@ -127,27 +136,44 @@ forEachApp(async (app) => {
                     await btn.click();
                     const confirm = page.getByRole('dialog').filter({has: page.getByRole('button', {name: sub.post, exact: true})}).last();
                     await confirm.waitFor({timeout: L.T});
-                    fact('S11 confirm (3.5)', L.flat(await confirm.innerText(), 400));
+                    fact('S12 confirm (3.5)', L.flat(await confirm.innerText(), 400));
                     const published = page.waitForResponse((r) => /\/publications\/\d+\/publish/.test(r.url()) && r.request().method() !== 'GET', {timeout: L.T});
                     await confirm.getByRole('button', {name: sub.post, exact: true}).last().click();
-                    fact('S11 publish (3.5)', (await published).status());
+                    fact('S12 publish (3.5)', (await published).status());
                 } else {
-                    const {publishLatest} = require('../minor-version-new-galley-dois/lib');
                     const ojsScreen =
                         app.name === 'ojs' ? new (require('../../../../../apps/ojs/playwright/pages/PublishSchedulePages.js').PublishScreen)(page, app.contextPath) : null;
-                    fact('S11 publish', await publishLatest(page, wf, sub.post, ojsScreen));
+                    fact('S12 publish', await L.publishLatest(page, wf, sub.post, ojsScreen));
                 }
             });
 
-            // Step 12: the public page.
-            await part('S12', async () => {
-                const path = {ojs: `article/view/${sub.id}`, omp: `catalog/book/${sub.id}`, ops: `preprint/view/${sub.id}`}[app.name];
+            // Step 13: the public page.
+            const path = {ojs: `article/view/${sub.id}`, omp: `catalog/book/${sub.id}`, ops: `preprint/view/${sub.id}`}[app.name];
+            await part('S13', async () => {
                 const pub = await L.readPublicPage(page, app.url(`/index.php/${app.contextPath}/en/${path}`));
-                fact('S12 public page', pub);
-                await shot(page, name('S12-public'));
-                record(name('S12-public'), await screen(page));
+                fact('S13 public page', pub);
+                await shot(page, name('S13-public'));
+                record(name('S13-public'), await screen(page));
             });
             fact('cache after (affiliation, funder)', [L.cached(app, L.ORG.affiliation.ror), L.cached(app, L.ORG.funder.ror)]);
+
+            // Evidence, not a step: the copy gains the two records; the same screens read again.
+            await part('R', async () => {
+                fact('R restore', L.restoreCache(app));
+                fact('R public page', await L.readPublicPage(page, app.url(`/index.php/${app.contextPath}/en/${path}`)));
+                await shot(page, name('R-public'));
+                if (await L.openPage(wf, page, sub.id, 'Funding')) {
+                    await wf.dialog().getByRole('table', {name: 'Funders', exact: true}).waitFor({timeout: L.T});
+                    fact('R funders', await L.funderRows(wf));
+                    await shot(page, name('R-funders'));
+                } else fact('R funders', 'no Funding page');
+                if (await L.openPage(wf, page, sub.id, 'Contributors')) {
+                    fact('R contributor row', await L.contributorRow(wf, sub.contributor));
+                    const dlg = await L.openContributorEdit(page, wf, sub.contributor);
+                    fact('R affiliations', await L.affiliationRows(dlg));
+                    await L.closeForm(page, dlg);
+                }
+            });
         } else {
             const sub = L.NEIGHBOUR[app.name];
             fact('N cache holds both', [L.cached(app, L.ORG.cachedAffiliation.ror), L.cached(app, L.ORG.cachedFunder.ror)]);

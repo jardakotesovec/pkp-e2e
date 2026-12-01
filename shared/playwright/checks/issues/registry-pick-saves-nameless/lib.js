@@ -1,4 +1,5 @@
 // Helpers for walk.js (U41 A5, U43 A3). Requiring this file runs nothing.
+const {expect} = require('@playwright/test');
 const {idle, screen, sql} = require('../../../probe');
 
 const T = 30_000;
@@ -182,7 +183,34 @@ async function funderRows(wf) {
     return out;
 }
 
-/** "Add Funder", pick the organisation from the registry, close any error, "Save". */
+/**
+ * Press a control the way a person does, by its place on the screen, while a window covers it:
+ * whether a funder request went out, and whether the window and the panel are still open.
+ */
+async function pressCovered(page, control, window, panel) {
+    await control.scrollIntoViewIfNeeded().catch(() => {});
+    const box = await control.boundingBox().catch(() => null);
+    if (!box) return {pressed: false, reason: 'no box'};
+    let sent = null;
+    const watch = (r) => {
+        if (/\/funders(\/\d+)?(\?|$)/.test(r.url()) && r.method() === 'POST') sent = r.url();
+    };
+    page.on('request', watch);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await sleep(1500);
+    page.off('request', watch);
+    return {
+        pressed: true,
+        requestSent: sent,
+        windowOpen: await window.isVisible().catch(() => false),
+        panelOpen: await panel.isVisible().catch(() => false),
+    };
+}
+
+/**
+ * "Add Funder", pick the organisation from the registry, the error window's "OK", "Save"
+ * (with COVERED_PRESS=1, a press at "Save"'s place first, as the 2026-12-01 walk did).
+ */
 async function addFunder(page, wf, org) {
     await wf.dialog().getByRole('button', {name: 'Add Funder', exact: true}).first().click();
     const panel = page.getByRole('dialog', {name: 'Add Funder'});
@@ -190,14 +218,20 @@ async function addFunder(page, wf, org) {
     const post = rorPost(page);
     const picked = await pickRegistry(page, panel, org);
     const cache = await post;
-    const error = await errorWindow(page);
+    const w = page.locator('[role="dialog"], [role="alertdialog"]').filter({hasText: /unexpected error|Error/}).last();
+    const shown = await w.waitFor({state: 'visible', timeout: 4000}).then(() => true).catch(() => false);
+    // COVERED_PRESS=1 (the 2026-12-01 walk): close the window by a mouse press at "Save"'s place
+    // instead of its "OK"; the Steps press "OK".
+    const covered = process.env.COVERED_PRESS === '1';
+    const saveUnderWindow = shown && covered ? await pressCovered(page, panel.getByRole('button', {name: 'Save', exact: true}), w, panel) : null;
+    const error = shown ? await errorWindow(page) : null;
     const panelText = flat(await panel.innerText().catch(() => ''), 600);
     const answer = page
         .waitForResponse((r) => /\/funders(\/\d+)?(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: T})
         .catch(() => null);
     await panel.getByRole('button', {name: 'Save', exact: true}).click();
     const r = await answer;
-    const out = {picked, cache, error, panelText, saveStatus: r ? r.status() : null};
+    const out = {picked, cache, saveUnderWindow, error, panelText, saveStatus: r ? r.status() : null};
     if (r) {
         try {
             const sent = r.request().postDataJSON() || {};
@@ -212,6 +246,105 @@ async function addFunder(page, wf, org) {
     await idle(page);
     await sleep(800);
     return out;
+}
+
+/**
+ * Step 11: the funder row (found by its registry link, the one thing a nameless row shows),
+ * "More Actions" › "Edit": the "Edit Funder" panel's text, links and boxes; then its "Close".
+ */
+async function readFunderEdit(page, wf, ror) {
+    const row = wf.dialog().getByRole('table', {name: 'Funders', exact: true}).locator('tbody tr').filter({has: page.locator(`a[href="${ror}"]`)}).first();
+    if (!(await row.count())) {
+        const typed = wf.dialog().getByRole('table', {name: 'Funders', exact: true}).locator('tbody tr').first();
+        if (!(await typed.count())) return {row: 'absent'};
+        await typed.getByRole('button', {name: 'More Actions'}).click();
+    } else {
+        await row.getByRole('button', {name: 'More Actions'}).click();
+    }
+    await page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
+    const panel = page.getByRole('dialog', {name: 'Edit Funder'});
+    await panel.waitFor({timeout: T});
+    await idle(page);
+    await sleep(500);
+    const out = {
+        text: flat(await panel.innerText().catch(() => ''), 800),
+        links: await panel.locator('a').evaluateAll((as) => as.map((a) => `${a.innerText.trim()} -> ${a.getAttribute('href')}`)).catch(() => []),
+        textboxes: await panel.getByRole('textbox').evaluateAll((es) => es.map((e) => e.getAttribute('aria-label') || e.id || e.name)).catch(() => []),
+        buttons: (await panel.getByRole('button').allInnerTexts().catch(() => [])).map((t) => flat(t, 60)),
+    };
+    out.screen = await screen(page);
+    await panel.getByRole('button', {name: 'Close'}).first().click().catch(() => {});
+    await panel.waitFor({state: 'detached', timeout: T}).catch(() => {});
+    await idle(page);
+    return out;
+}
+
+/** Evidence, not a step: keep the dataset's own copy rows of the organisations in scratch tables. */
+function keepCache(app, orgs) {
+    const list = orgs.map((o) => `'${o.ror}'`).join(', ');
+    sql(app, `drop table if exists ir_keep_rors; drop table if exists ir_keep_ror_settings`);
+    sql(app, `create table ir_keep_rors as select * from rors where ror in (${list})`);
+    sql(app, `create table ir_keep_ror_settings as select s.* from ror_settings s join rors r on r.ror_id = s.ror_id where r.ror in (${list})`);
+    return {rors: Number(sql(app, 'select count(*) from ir_keep_rors')), settings: Number(sql(app, 'select count(*) from ir_keep_ror_settings'))};
+}
+
+/** Evidence, not a step: the copy gains the organisations again (the rows the registry update wrote). */
+function restoreCache(app) {
+    sql(app, 'insert into rors select * from ir_keep_rors');
+    sql(app, 'insert into ror_settings select * from ir_keep_ror_settings');
+    return {rors: Number(sql(app, 'select count(*) from rors r join ir_keep_rors k on k.ror = r.ror'))};
+}
+
+/**
+ * "Create New Version" on the open workflow, "Revision Significance" chosen by label; returns
+ * {status, id, version} from the version request's answer.
+ */
+async function createVersion(page, frame, significance) {
+    const item = await frame.revealPublicationEntry('Create New Version');
+    await frame.expectVersionLoaded().catch(() => {});
+    await item.click();
+    const dialog = page.getByRole('dialog').filter({has: page.locator('select[name="versionIsMinor"]')}).last();
+    await expect(dialog.locator('select[name="versionIsMinor"]')).toBeVisible({timeout: T});
+    await dialog.getByLabel('Revision Significance').selectOption({label: significance});
+    const created = page.waitForResponse((r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
+    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+    const r = await created;
+    const out = {status: r.status()};
+    if (r.ok()) {
+        const j = await r.json();
+        out.id = j.id;
+        out.version = `${j.versionStage} ${j.versionMajor}.${j.versionMinor}`;
+    }
+    await expect(dialog).toHaveCount(0, {timeout: T});
+    return out;
+}
+
+/**
+ * Open the newest version's "Title & Abstract" page, press the header's "Post" / "Publish" and
+ * confirm it (through "Review Publishing Details" when one comes first). Returns the status.
+ */
+async function publishLatest(page, frame, label, ojsScreen = null) {
+    const pages = frame.menuLink('Title & Abstract');
+    await expect(frame.latestVersionNode()).toBeVisible({timeout: T});
+    if (!(await pages.last().isVisible().catch(() => false))) await frame.latestVersionNode().click();
+    await expect(pages.last()).toBeVisible({timeout: T});
+    await pages.last().click();
+    await frame.expectVersionLoaded().catch(() => {});
+    const confirm = page.getByRole('dialog').filter({hasText: /Are you sure you want to (post this|publish this|schedule this|make this catalog entry public)/}).last();
+    if (ojsScreen) {
+        const panel = await ojsScreen.pressPublish({or: confirm});
+        if (panel) await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
+    } else {
+        const button = page.getByRole('button', {name: label, exact: true}).first();
+        await expect(button).toBeVisible({timeout: T});
+        await button.click();
+    }
+    await expect(confirm).toBeVisible({timeout: T});
+    const published = page.waitForResponse((r) => /\/publications\/\d+\/publish/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
+    await confirm.getByRole('button', {name: label, exact: true}).last().click();
+    const r = await published;
+    await expect(page.getByRole('button', {name: label === 'Post' ? 'Unpost' : 'Unpublish', exact: true}).first()).toBeVisible({timeout: T});
+    return r.status();
 }
 
 /** The stored affiliation rows and name settings of an author (a read, not a step). */
@@ -273,7 +406,13 @@ module.exports = {
     saveContributor,
     closeForm,
     funderRows,
+    pressCovered,
     addFunder,
+    readFunderEdit,
+    keepCache,
+    restoreCache,
+    createVersion,
+    publishLatest,
     storedAffiliations,
     storedFunders,
     authorId,
