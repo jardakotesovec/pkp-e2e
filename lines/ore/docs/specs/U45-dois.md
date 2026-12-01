@@ -81,7 +81,7 @@ Rule 5). <sup>c</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **DOIs** | No | One box: "Allow Digital Object Identifiers (DOIs) to be assigned to work published in this journal." (a press "…to work published by this press.", a preprint server "…to assigned to works published on this server." ⚠ [OPS1](#ops1)). Ticked on a new journal (Rule 2). <sup>c</sup> <sup>y</sup> |
-| **Items with DOIs** | No | Help: "Select which items will be assigned a DOI. Most journals assign DOIs to articles, but you may wish to assign DOIs to all of the published items." (a press and a preprint server word it for their own items). Boxes: journal "Articles", "Issues", "Article galleys, such as a published PDF", "Peer Review"; press "Monographs", "Chapters", "Publication Formats", "Files"; preprint server "Preprints", "Preprint galleys, such as a published PDF". The first box is ticked on a new journal, the others not. While a registration agency is chosen, only the kinds that agency accepts are listed (Rule 35). Effect: Rule 4. The settings also accept author responses, which no box offers ⚠ [OJS9](#ojs9). <sup>c</sup> |
+| **Items with DOIs** | No | Help: "Select which items will be assigned a DOI. Most journals assign DOIs to articles, but you may wish to assign DOIs to all of the published items." (a press and a preprint server word it for their own items). Boxes: journal "Articles", "Issues", "Article galleys, such as a published PDF", "Peer Review"; press "Monographs", "Chapters", "Publication Formats", "Files"; preprint server "Preprints", "Preprint galleys, such as a published PDF". The first box is ticked on a new journal, the others not. While a registration agency is chosen, only the kinds that agency accepts are listed (Rule 35). Effect: Rule 4. A journal's settings take only the kinds a box offers: the request "Save" sends, with author responses (`authorResponse`, a kind pkp/pkp-lib#13530 removed) added, answers "The selected enabledDoiTypes.1 is invalid." and stores nothing {OJS}. <sup>c</sup> |
 | **DOI Prefix** | Yes, while "DOIs" is ticked | Help: "The DOI Prefix is assigned by a registration agency, such as Crossref or DataCite. Example: 10.xxxx" (both names are links). Empty on a new journal. "10." followed by four to seven digits and nothing else ("10.1234", "10.1234567"); anything else ("10.123", "11.1234", "10.1234/") is refused under the box with "This is not formatted correctly.". Empty while "DOIs" is ticked, it is refused with "A DOI prefix is required" (Rule 3). On a journal upgraded from 3.3 the box can show an old leftover prefix instead of the one the journal used there ⚠ [A29](#a29). <sup>c</sup> <sup>q3</sup> |
 | **Automatic DOI Assignment** | Yes, one choice | Help: "When should a submission be assigned a DOI?". A list: "Immediately, when an item is created (only with the default DOI suffix)", "Upon reaching the copyediting stage" (a preprint server "Upon reaching the production stage"), "Upon publication", "Never". The second is selected on a new journal. "Immediately…" saves only with "DOI Format" "Default": with "None" or "Custom pattern" chosen, "Save" is refused with "Immediate DOI assignment is only possible with the default DOI suffix. Please choose the default suffix or a different time for automatic DOI assignment." under this list, whichever of the two was changed last. After that refusal "Save" stays greyed out until a choice is made again in this list; choosing "Default" alone leaves it greyed. Effect: Rule 5. <sup>c</sup> <sup>q39</sup> |
 | **DOI Format** | Yes, one choice | Help: "Select the format to use when the application generates a DOI." Radios: "Default - Automatically generates a unique eight-character suffix" (selected on a new journal), "None - Suffixes must be entered manually on the DOI management page and will not be generated automatically" (the words "DOI management page" link to the DOIs page), "Custom pattern - (not recommended)". "None" and "Custom pattern" cannot be saved with "Immediately…" (the row above). Effect: Rule 6. <sup>c</sup> |
@@ -712,11 +712,14 @@ links under the list. <sup>g</sup>
     deposited. Validation errors:" over the check's list; a work deposited
     in the same action whose file passes is sent as usual. When the
     install cannot fetch Crossref's format, the file is sent unchecked
-    and Crossref checks it. A deposit that cannot reach the agency never
-    gets there: its background job fails, is tried twice more and is
-    dropped, and the DOI stays "Submitted" with nothing on the DOIs page
-    to show it ⚠ [A18](#a18). The test installs reach no agency, so
-    every deposit there stays "Submitted".
+    and Crossref checks it. When the install cannot reach Crossref, the
+    DOI reads "Error" once the background deposit has run, and "View
+    Error" shows the connection error. A DataCite deposit that cannot
+    reach the agency never gets there: its background job fails, is
+    tried twice more and is dropped, and the DOI stays "Submitted" with
+    nothing on the DOIs page to show it ⚠ [A18](#a18). The test
+    installs reach no agency, so a deposit there reads "Submitted" until
+    its background deposit has run.
     <sup>r</sup> <sup>q22</sup> <sup>f-a13</sup>
 
 <a id="agencies"></a>
@@ -1256,6 +1259,11 @@ throwaway accounts. <sup>sc</sup>
    - **Saved**: replace it with "10.1234" and press "Save": "Saved"
      shows beside the button; reload: "DOI Prefix" holds "10.1234" and
      "Automatic DOI Assignment" "Upon publication" (Fields; Rule 3).
+   - **A kind no box offers** {OJS}: the journal settings request that
+     "Save" sends, sent again with author responses (`authorResponse`)
+     added to "Items with DOIs", answers "The selected
+     enabledDoiTypes.1 is invalid."; reload: "Articles" alone is ticked
+     (Fields).
    - **The DOIs page**: open the side menu's "DOIs": the prefix warning
      is gone, and "Bulk Actions" offers "Assign DOIs" (Rules 2, 25).
    - **The Editor without Settings** (journal, press): sign in as the
@@ -2066,7 +2074,7 @@ Left out of the scenarios above, by reason:
   - OJS8 ("Deposit All" and "Deposit DOIs" on a DataCite journal under "DOI Versioning" "Yes" marking an earlier major version's DOIs "Submitted"; Rules 29, 29a)
   - A24 (a formatted title's codes in a row's name; Rule 16)
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
-  - A18 (a deposit that cannot reach the agency staying "Submitted"; Rule 33)
+  - A18 (a DataCite deposit that cannot reach the agency staying "Submitted"; Rule 33)
   - A4 (a deposited item's agency panel; Rule 30; scenario 13 passes it)
   - A16 (a "Needs Sync" item's agency panel; Rule 30)
   - OPS2 ("Automatic Deposit" on a preprint server; Rule 41)
@@ -2101,7 +2109,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A14](#a14) | The "Mark DOIs Needs Sync" window on the DOIs page asks to mark the records "as stale" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | "Deposit DOIs" on a published work with no DOI reports success, and nothing is deposited | 🐞 | medium · crash: server | issues (claude), 2026-10-12 — re-verified |
 | [A17](#a17) | With "DOI Versioning" "Yes", publishing a new major version leaves the earlier version's DOI "Registered" instead of "Needs Sync" | 🐞 | low | issues (claude), 2026-10-12 — re-verified |
-| [A18](#a18) | A DOI deposit that cannot connect to Crossref or DataCite reads "Submitted" for good, with no error | 🐞 | high · crash: server | issues (claude), 2026-10-01 — re-verified |
+| [A18](#a18) | A DOI deposit that cannot connect to DataCite reads "Submitted" for good, with no error | 🐞 | high · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank | 🐞 | high · crash: script | issues (claude), 2026-10-01 — re-verified |
 | [A20](#a20) | The Crossref and DataCite pages under Tools open with an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A21](#a21) | "Save" on the DOI "Registration" tab with no agency plugin enabled logs a PHP "Undefined array key" warning | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -2113,7 +2121,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-10-12 — re-verified |
 | [OJS8](#ojs8) | With DataCite and "DOI Versioning" "Yes", a deposit is given only the current version, yet "Deposit All" and "Deposit DOIs" mark every published major version's DOIs "Submitted" | 🐞 | user-visible | @bozana 2026-10-08 · tracked upstream |
-| [OJS9](#ojs9) | With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
 | [OMP2](#omp2) | A DOI typed into a book's file row on a press's DOIs page is saved, but "Save" reports a failure | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OPS1](#ops1) | A preprint server's "DOIs" settings box is labelled "Allow … (DOIs) to assigned to works …" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -2349,10 +2356,10 @@ has nothing new to name.
 Basis: probe, 2026-10-12. <sup>f-a17</sup>
 
 <a id="a18"></a>
-**A18 — A DOI deposit that cannot connect to Crossref or DataCite reads "Submitted" for good, with no error** · 🐞 · high · crash: server.
+**A18 — A DOI deposit that cannot connect to DataCite reads "Submitted" for good, with no error** · 🐞 · high · crash: server.
 After "Deposit DOIs" or "Deposit All" the DOI reads "Submitted". When
-the background deposit cannot connect to the registration agency
-(Crossref or DataCite), it fails on the server. It is tried twice more,
+the background deposit cannot connect to DataCite, it fails on the
+server. It is tried twice more,
 about five seconds apart, and then given up and recorded as a failed
 job, all within seconds. The DOI stays "Submitted": no "Error" badge or
 "View Error" appears. Nothing on the DOIs page tells the manager that
@@ -2367,10 +2374,10 @@ connection, a failed name lookup, a failed TLS handshake, a timeout or
 an empty reply. This covers an outage at the agency and a server whose
 outbound connections are blocked, where every deposit is lost this way.
 An agency that answers with an HTTP error is recorded as "Error", as it
-should be. With Crossref, a transfer error of another kind that brings
-no answer leaves "Submitted" too; that case was read in the code and not
-reproduced.
-Basis: probe, 2026-10-01. <sup>f-a18</sup>
+should be. A Crossref deposit that cannot connect reads "Error" on this
+branch since pkp/crossref-ojs#117 reached it (pkp/ojs#6135); DataCite's
+half of the fix, pkp/ojs#5977, has not.
+Basis: probe, 2026-10-01; code, 2026-12-01. <sup>f-a18</sup>
 
 <a id="a19"></a>
 **A19 — Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank** · 🐞 · high · crash: script.
@@ -2635,22 +2642,6 @@ Report: none — DataCite with a DOI per version is not implemented yet and is t
 > pkp/pkp-lib#11591 (open, milestone 3.6; pkp/ojs#5866). No fix comes
 > before it, and the statuses above stand until then.
 
-<a id="ojs9"></a>
-**OJS9 — With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI** · 🐞 · low.
-"Items with DOIs" offers no box for author responses, but a journal's
-settings accept the kind when sent through the API. Once it is on, each
-time an article's DOIs are assigned ("Assign DOIs", or the automatic
-assignment), every author response on its review rounds gets a fresh
-DOI, even one that already has a DOI, and the earlier DOI is left
-pointing at nothing. No screen turns the kind on, so no journal meets
-this through the app's own controls.
-
-The DOIs page shows the response's new DOI after each "Assign DOIs",
-with nothing to say that the earlier one was dropped. The dropped DOIs
-were never sent to Crossref or DataCite, whose deposits carry no author
-responses.
-Since: 2026-01-27 (pkp/pkp-lib#11332) · Basis: probe, 2026-10-13. <sup>f-ojs9</sup>
-
 ### OMP
 
 <a id="omp1"></a>
@@ -2776,6 +2767,9 @@ Basis: probe, 2026-09-26. <sup>f-ops5</sup>
 
 <a id="omp5"></a>
 **OMP5 — "Mark DOIs Registered" on a press marks the file DOIs of a version not yet published** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13447).
+
+<a id="ojs9"></a>
+**OJS9 — With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13824, pkp/ojs#6091, pkp/ui-library#1059, for pkp/pkp-lib#13530: the kind is gone).
 
 <a id="ops4"></a>
 **OPS4 — On a preprint server, a minor version's galleys get new DOIs instead of keeping their source's** · ✅ · retired. Fixed upstream (pkp/ops#1435, pkp/pkp-lib#13460).
@@ -4796,6 +4790,16 @@ Issue report: [pkp-e2e#229](https://github.com/jardakotesovec/pkp-e2e/issues/229
 failed with `GuzzleHttp\Exception\ConnectException` (three attempts),
 every deposit, OJS and OPS; the DOI status stayed 2 (submitted) and no
 error message was stored. Nothing on the DOIs page lists failed jobs.
+Narrowed to DataCite 2026-12-01: OJS `ore` `2562119865` (pkp/ojs#6135)
+moved `plugins/generic/crossref` to `4557b97b71`, the commit OJS
+`main` points at, which carries pkp/crossref-ojs#117:
+`CrossrefExportPlugin::depositXML()` catches `TransferException` and
+records the error (read in the `ore` checkout; walked on `main`
+2026-11-20, `checks/issues/deposit-unreachable-agency-stays-submitted/walk.js`,
+which needs PKP's dataset, and no `ore` dataset exists). OJS's own
+`plugins/generic/datacite/DataciteExportPlugin.php` on `ore` still
+catches `RequestException` alone (`:307`, `:326`): pkp/ojs#5977, the
+DataCite half, is on `main` only.
 Issue report: [pkp-e2e#210](https://github.com/jardakotesovec/pkp-e2e/issues/210) (docs/issues/U45-A18-deposit-unreachable-agency-stays-submitted.md).
 
 <a id="fn-f-a19"></a>
@@ -5254,10 +5258,6 @@ review's Mattermost thread): "DataCite and DOI Versioning is still to be
 implemented, see https://github.com/pkp/pkp-lib/issues/11591"; that
 issue, "[Implementation] Consider different DOIs for different versions
 in DataCite", was open with milestone 3.6 that day.
-
-<a id="fn-f-ojs9"></a>
-**f-ojs9** — Note c: OJS `classes/publication/Repository.php` `createDois()`, the author-response block (`:392-404` at ojs `7c6fba2064`), tests `empty($authorResponses->doiId)`, the collection from `getReviewAuthorResponses()`, not the loop's `$authorResponse`. A Laravel collection has no `__isset`, so `empty()` is always true and `Repo::doi()->mintDoi()` runs for every response on every call, replacing its `doiId`. The peer-review block above it tests the item (`$reviewAssignment->getData('doiId')`). The kind is reachable only through the API: `schemas/context.json` `enabledDoiTypes` allows `authorResponse`, while `DoiSetupSettingsForm` and `Repository::getAllDepositableTypes()` comment it out. From `30e82d3876` (Erik Hanson, 2026-01-27, `pkp/pkp-lib#11332`); `stable-3_5_0` has no author responses. Reported by the maintainer from a code read, 2026-10-13; walked the same day on the default dataset (three assignments, three DOIs, two left with no item; the fix keeps the first). Upstream `pkp/pkp-lib#13530` removes the kind on `ore` too (`pkp/pkp-lib#13824` `dcf20f2548`, `pkp/ojs#6091` `b5e5250efd`, `pkp/ui-library#1059` `cd2f545cb7`): the OJS, ui-library and pkp-lib code changes are line for line those of the `main` PRs, whose heads the same walk leaves without a response DOI; at the `ore` heads, before the merge, 2026-11-24, `createDois()` has no author-response block and the journal settings API refuses `authorResponse` (400). OJS9 retires at the merge.
-Issue report: [pkp-e2e#965](https://github.com/jardakotesovec/pkp-e2e/issues/965) ([docs/issues/U45-OJS9-author-response-doi-reminted.md](../../../../docs/issues/U45-OJS9-author-response-doi-reminted.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `omp/classes/submission/Collector.php`

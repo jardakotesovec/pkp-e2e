@@ -303,6 +303,27 @@ class DoiSettings extends BasePage {
         return answered;
     }
 
+    /**
+     * Send the request a form's "Save" sends to `url` (the address its
+     * answer came from), with `body` as its fields, from the signed-in page
+     * and with the session's token, as the form does: for what no screen
+     * sends (a DOI kind no box offers). Returns the status and the answer.
+     *
+     * @param {string} url
+     * @param {Record<string, unknown>} body
+     */
+    async sendSettings(url, body) {
+        await this.page.waitForFunction(() => Boolean(/** @type {any} */ (window).pkp?.currentUser?.csrfToken), null, {timeout: T});
+        return this.page.evaluate(async ({url, body}) => {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-Csrf-Token': /** @type {any} */ (window).pkp.currentUser.csrfToken, 'X-Http-Method-Override': 'PUT'},
+                body: JSON.stringify(body),
+            });
+            return {status: response.status, body: await response.json().catch(() => null)};
+        }, {url, body});
+    }
+
     /** Press "Save", expect it accepted: the request answers 200 and "Saved" shows. */
     async save(panel) {
         const response = await this.pressSave(panel);

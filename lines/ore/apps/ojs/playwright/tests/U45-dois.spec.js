@@ -424,11 +424,20 @@ test.describe('DOIs', () => {
         // Saved: "10.1234"; after a reload the prefix and "Upon publication"
         // are there (Fields; Rule 3).
         await settings.prefixBox().fill(PREFIX);
-        await settings.save(settings.setup);
+        const saved = await settings.save(settings.setup);
         await expect(settings.fieldError(settings.prefixBox())).toHaveCount(0);
         await settings.goto('Setup');
         await expect(settings.prefixBox()).toHaveValue(PREFIX);
         expect(await settings.creationTimeShown()).toBe(PUBLICATION);
+
+        // A kind no box offers: the request "Save" sends, sent again with
+        // author responses added, is refused; after a reload "Articles"
+        // alone is ticked (Fields).
+        const refused = await settings.sendSettings(saved.url(), {enabledDoiTypes: ['publication', 'authorResponse']});
+        expect(refused.status).toBe(400);
+        expect(refused.body).toEqual({enabledDoiTypes: {1: ['The selected enabledDoiTypes.1 is invalid.']}});
+        await settings.goto('Setup');
+        expect(await settings.kinds()).toEqual(KINDS.map((label, i) => ({label, checked: i === 0})));
 
         // The DOIs page: no prefix warning, "Assign DOIs" offered (Rules 2, 25).
         await dois.goto();
