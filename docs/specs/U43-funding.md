@@ -744,8 +744,7 @@ The reopened panel shows the grants before the save, so a user who
 notices can type the deleted grant again. The same fault keeps an
 abandoned author row in "Edit citation" ([Citations & references
 A13](U42-citations-and-references.md#a13)).
-Basis: probe, 2026-10-04. <sup>f-a15</sup>
-Report: refresh owed — drift sweep 2026-11-23: the wizard's Funders section keeps an added grant row the same way, now walked on the three apps where the report reads it in the code; a number typed into an existing grant cell is dropped by "Close"; no code changed, so no class or method the report names is touched (2026-11-23)
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a15</sup>
 
 <a id="a16"></a>
 **A16 — A failed funder search makes the half-typed text the chosen funder** · ❓ · minor.

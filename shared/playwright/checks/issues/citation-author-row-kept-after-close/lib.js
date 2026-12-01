@@ -180,12 +180,15 @@ async function openFunding(page, app) {
     return wf;
 }
 
+/** Where the funders list sits: the workflow frame's dialog, or (wf null) the wizard's page. */
+const scopeOf = (page, wf) => (wf ? wf.dialog() : page.locator('.submissionWizard'));
+
 /**
  * "Add Funder": type a funder's name and choose the typed text (the registry search is answered
  * with no match by the caller's route), add one grant row per number, "Save".
  */
 async function addFunder(page, wf, name, grantNumbers) {
-    await wf.dialog().getByRole('button', {name: 'Add Funder', exact: true}).first().click();
+    await scopeOf(page, wf).getByRole('button', {name: 'Add Funder', exact: true}).first().click();
     const panel = page.getByRole('dialog', {name: 'Add Funder'});
     await panel.getByRole('button', {name: 'Save', exact: true}).waitFor({timeout: T});
     const search = panel.locator('input.pkpAutosuggest__input').first();
@@ -208,7 +211,7 @@ async function addFunder(page, wf, name, grantNumbers) {
 
 /** The Funders table row of `name`: "More Actions" › "Edit"; returns the open "Edit Funder" panel. */
 async function editFunder(page, wf, name) {
-    const row = wf.dialog().getByRole('table', {name: 'Funders', exact: true}).locator('tbody tr').filter({hasText: name}).first();
+    const row = scopeOf(page, wf).getByRole('table', {name: 'Funders', exact: true}).locator('tbody tr').filter({hasText: name}).first();
     await row.getByRole('button', {name: 'More Actions'}).click();
     await page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
     const panel = page.getByRole('dialog', {name: 'Edit Funder'});
@@ -238,7 +241,85 @@ function storedGrants(app) {
     return sql(app, `select f.funder_id, coalesce((select setting_value from funder_settings s where s.funder_id = f.funder_id and s.setting_name = 'grants'), '-') from funders f where f.submission_id = ${sub} order by 1`).split('\n');
 }
 
+// ------------------------------------------------------------ the submission wizard
+// Copied from ../plain-summary-required-refuses-other-saves/lib.js (U21 A20), so this folder stays self-contained.
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const endAnchored = (name) => new RegExp(`${esc(name)}\\s*$`);
+const currentStep = (page) => page.locator('.pkpSteps__step__label--current');
+const curText = async (page) => flat(await currentStep(page).innerText().catch(() => ''), 80);
+const footer = (page) => page.locator('.submissionWizard__footer');
+
+/** The author who starts a new submission, per app (an author account of the dataset). */
+const WIZARD_AUTHOR = {ojs: 'ccorino', omp: 'afinkel', ops: 'ccorino'};
+
+/** "New Submission": the title, the required boxes, the first choice of any unanswered radio group, "Begin Submission". Returns the id. */
+async function startSubmission(app, page, title) {
+    await page.goto(app.url(`/index.php/${app.contextPath}/submission`));
+    await page.getByRole('heading', {name: /Make a Submission/}).first().waitFor({timeout: T});
+    await idle(page);
+    const body = page.frameLocator('iframe.tox-edit-area__iframe').first().locator('body');
+    await body.click();
+    await body.fill(title);
+    for (const box of [page.getByRole('checkbox', {name: /meets all of these requirements/}), page.getByRole('checkbox', {name: /agree to have my data collected/})]) {
+        if (await box.count()) await box.check();
+    }
+    const radios = await page.getByRole('radio').evaluateAll((els) => els.map((e) => ({name: e.name, checked: e.checked})));
+    const groups = {};
+    for (const r of radios) (groups[r.name] ||= []).push(r);
+    for (const [g, list] of Object.entries(groups)) if (!list.some((r) => r.checked)) await page.locator(`input[type=radio][name="${g}"]`).first().check();
+    await page.getByRole('button', {name: 'Begin Submission'}).click();
+    await page.waitForURL(/[?&]id=\d+/, {waitUntil: 'commit', timeout: 45_000});
+    await currentStep(page).filter({hasText: 'Upload Files'}).waitFor({timeout: T});
+    await idle(page);
+    return Number(new URL(page.url()).searchParams.get('id'));
+}
+
+/** "Continue" in the footer; waits (bounded) for the next step to be current. */
+async function pressContinue(page) {
+    const labels = (await page.locator('.pkpSteps__step__label').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+    const c = await curText(page);
+    const k = labels.findIndex((l) => l === c);
+    const next = k >= 0 && labels[k + 1] ? labels[k + 1].replace(/^\d+\s*/, '') : null;
+    await footer(page).getByRole('button', {name: 'Continue', exact: true}).click({timeout: 10_000});
+    if (next) await currentStep(page).filter({hasText: endAnchored(next)}).waitFor({timeout: 10_000}).catch(() => {});
+    await idle(page).catch(() => {});
+    return curText(page);
+}
+
+/** "Continue" until the named step is current. */
+async function continueUntil(page, label) {
+    for (let i = 0; i < 8 && !endAnchored(label).test(await curText(page)); i++) await pressContinue(page);
+    return curText(page);
+}
+
+/** Reload the wizard; answer "Unsaved Changes" with "No, discard unsaved changes" when it asks. */
+async function reloadWizard(page) {
+    await page.reload();
+    await page.locator('.pkpSteps').waitFor({timeout: T});
+    await idle(page).catch(() => {});
+    await sleep(1500);
+    const unsaved = page.getByRole('dialog').filter({hasText: /Unsaved Changes/});
+    let asked = null;
+    if (await unsaved.isVisible().catch(() => false)) {
+        asked = flat(await unsaved.innerText().catch(() => null), 300);
+        await unsaved.getByRole('button', {name: 'No, discard unsaved changes', exact: true}).click().catch(() => {});
+        await idle(page).catch(() => {});
+    }
+    return asked;
+}
+
+/** Read: the stored grants of a submission's funders (any submission id). */
+function storedGrantsOf(app, submissionId) {
+    return sql(app, `select f.funder_id, coalesce((select setting_value from funder_settings s where s.funder_id = f.funder_id and s.setting_name = 'grants'), '-') from funders f where f.submission_id = ${Number(submissionId)} order by 1`).split('\n');
+}
+
 module.exports = {
+    WIZARD_AUTHOR,
+    startSubmission,
+    continueUntil,
+    curText,
+    reloadWizard,
+    storedGrantsOf,
     T,
     flat,
     sleep,

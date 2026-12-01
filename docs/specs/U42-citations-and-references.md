@@ -1239,7 +1239,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A8](#a8) | A data citation added after the Data Citations table was ordered appears first, not last | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | An author can submit with no data citations when the journal requires them | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A10](#a10) | On a press or preprint server, the submission wizard's data citations and funders still read empty after a save | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
-| [A13](#a13) | "Edit citation" keeps an author row added or deleted before "Close", and the next "Save" stores it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
+| [A13](#a13) | "Edit citation" keeps an author row added or deleted before "Close", and the next "Save" stores it | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A14](#a14) | A screen reader hears no name for the author boxes in "Edit citation" and the data citation panel | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A15](#a15) | Editing a data citation, its identifier cannot be removed and a cleared Repository, Year or URL is kept | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A16](#a16) | The row expander is always named "Collapse" and ignores the keyboard; rows with nothing to expand carry an invisible one | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1368,19 +1368,21 @@ editor presses "Add" under "Author Information", types a name, and
 leaves with "Close", expecting nothing kept, as happens to every other
 box of the panel. On the next "Edit" the panel shows an author row with
 empty boxes, and "Save" for any other change stores an author with no
-name. A reference with an identifier and a title then counts as
-structured: its row shows the title and an expander, and its menu loses
-"Reprocess", so the lookup can no longer be rerun for that reference
-alone. Deleting a row and leaving with "Close" works the same way: the
-row is missing from the next "Edit" and is deleted for good by the next
-"Save". The same happens to a data citation's "Creators" in "Edit Data
-Citation" and to a funder's grants in "Edit Funder" on the Funding page.
-The reference case needs metadata lookup on, and the creators case needs
-data citations on; both are off in a new install. The grants case needs
-only the Funding page, which a new install shows. In every case the
-change comes back only if the item is edited again before the page
-reloads or saves anything else.
-Basis: probe, 2026-10-04. <sup>f-a13</sup>
+name. A reference with an identifier and a title then counts as already
+looked up: its row shows the title in place of its text, and its menu
+no longer offers "Reprocess".
+Deleting a row and leaving with "Close" works the same way: the row is
+missing from the next "Edit", and the next "Save" deletes it for good.
+The same happens to a data citation's "Creators" in "Edit Data
+Citation" and to a funder's grants in "Edit Funder", on the Funding
+page and in the submission wizard's Funding section.
+It happens only when the same item is opened and saved again before
+the page loads its list afresh; a reload, and on most pages any other
+save, throws the abandoned change away. The reference case needs
+metadata lookup on and the creators case data citations on, both off in
+a new install; the grants case needs no setting changed, since a new
+install shows the Funding page and asks for funders in the wizard.
+Basis: probe, 2026-12-01. <sup>f-a13</sup>
 
 <a id="a14"></a>
 **A14 — A screen reader hears no name for the author boxes in "Edit citation" and the data citation panel** · 🐞 · low.
