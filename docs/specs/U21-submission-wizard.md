@@ -1310,8 +1310,8 @@ are the source; badges, Impact and Basis:
 | [A23](#a23) | Once a manager edits the Author role, a user with no role who starts a submission is made "Translator" on a journal, "Chapter Author" on a press | 🐞 | minor | — |
 | [A24](#a24) | Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
-| [A27](#a27) | After signing in afresh in another tab, the submission wizard resends a refused save that cannot succeed and shows only "An unexpected error" | 🐞 | minor | — |
-| [A29](#a29) | On the open submission wizard, the sidebar's "Start A New Submission" does nothing | 🐞 | minor | — |
+| [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
+| [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1759,17 +1759,20 @@ listed there.
 Basis: probe + code inspection, 2026-11-23. <sup>[fn-a26](#fn-a26)</sup>
 
 <a id="a27"></a>
-**A27 — After signing in afresh in another tab, the submission wizard resends a refused save that cannot succeed and shows only "An unexpected error"** · 🐞 · minor.
-An author whose browser has signed out and back in in another tab
-presses "Continue" in a wizard opened before. The save is refused, and
-the wizard opens "An unexpected error has occurred. Please reload the
-page and try again." It then shows "Reconnecting" and resends the same
-save, each time refused, reopening the dialog, with both "Save for
-Later" buttons and "Submit" disabled (Rule 9d). The wizard should say
-the author may have been logged out, as the server's answer does, and
-stop resending it. Nothing is lost: a reload offers the change in
-"Unsaved Changes", and "Yes" saves it. Unlike a refused field ([A19](#a19)), the wizard does not hang.
-Basis: probe, 2026-11-27. <sup>[fn-a27](#fn-a27)</sup>
+**A27 — After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error"** · 🐞 · low.
+An author has the submission wizard open in one tab. In a second tab of
+the same browser they sign out and sign in again. Back in the wizard,
+"Continue" still moves on a step, but the server refuses the step's
+save. The wizard opens "An unexpected error has occurred. Please reload
+the page and try again." and its footer reads "Reconnecting".
+It then resends the same save every 4 to 32 seconds for as long as the
+tab stays open. Each resend is refused and opens the dialog again. Until
+the page is reloaded, nothing typed in it is saved, and both "Save for
+Later" buttons stay disabled. The wizard should give the server's
+reason ("You may have been logged out") and stop resending.
+A reload offers the refused change in "Unsaved Changes", and "Yes" saves
+it, so nothing is lost.
+Basis: probe, 2026-12-01. <sup>[fn-a27](#fn-a27)</sup>
 
 <a id="a28"></a>
 **A28 — A reload that lands while the wizard is resending a save may lose that change** · ❓ · minor.
@@ -1785,15 +1788,16 @@ resend fails, which a reload cuts short.
 Basis: probe, 2026-11-27 (seen once); code. <sup>[fn-a28](#fn-a28)</sup>
 
 <a id="a29"></a>
-**A29 — On the open submission wizard, the sidebar's "Start A New Submission" does nothing** · 🐞 · minor.
-An Author on any step of the wizard ("Make a Submission: Upload Files",
-for example) who presses the sidebar's "Start A New Submission" stays
-where they are: the address, the heading and the step rail do not
-change, nothing is asked and the start form does not open. Expected: the
-"Make a Submission" start form, as the entry opens from any other
-screen (Rule 1). The draft is untouched. Opening My Submissions first and
-pressing the entry there opens the start form.
-Basis: test run, 2026-11-27 (OJS, OMP); code (OPS). <sup>[fn-a29](#fn-a29)</sup>
+**A29 — On the open submission wizard, the side menu's "Start A New Submission" does nothing** · 🐞 · low.
+An author on any step of the submission wizard ("Make a Submission:
+Upload Files", for example) who clicks the side menu's "Start A New
+Submission" stays where they are: the address, the heading and the step
+rail do not change, no dialog appears and the start form does not open.
+They expect the "Make a Submission" start form, as the entry opens from
+any other screen.
+The draft stays as it was. Clicking "My Submissions" first and the entry
+there opens the start form, but the page gives no hint of that.
+Basis: test run, 2026-12-01 (OJS, OMP); code (OPS). <sup>[fn-a29](#fn-a29)</sup>
 
 ### OMP
 
@@ -3276,6 +3280,7 @@ closed with "OK" at about 3 s, was open again at 36 s. A reload opened
 "Yes" sent the save, 200, and a second reload showed the comment and
 "Category A" kept (but one OMP run: A28). No server error and no page
 error in any run.
+Issue report: [docs/issues/U21-A27-wizard-signed-in-again-resends-refused-save.md](../issues/U21-A27-wizard-signed-in-again-resends-refused-save.md).
 
 <a id="fn-a28"></a>
 **fn-a28** — A28. The autosave mixin's `_getNextAutosave()` removes the
@@ -3308,6 +3313,7 @@ and 3 s after the press, no dialog and no browser dialog, the step rail
 still shown; a wait of 30 s for the start form timed out. OPS not driven;
 its suite, like the other two, reaches the start form through My
 Submissions. The run logs record no server error and no page error.
+Issue report: [docs/issues/U21-A29-wizard-sidebar-start-does-nothing.md](../issues/U21-A29-wizard-sidebar-start-does-nothing.md).
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds

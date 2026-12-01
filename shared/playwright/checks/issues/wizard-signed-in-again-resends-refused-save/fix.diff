@@ -1,0 +1,58 @@
+--- a/lib/ui-library/src/mixins/autosave.js
++++ b/lib/ui-library/src/mixins/autosave.js
+@@ -50,6 +50,13 @@
+ 			isDisconnected: false,
+ 
+ 			/**
++			 * Has the server refused an autosave in a way that sending it
++			 * again cannot change (see autosaveErrored)? Then no autosave
++			 * is resent: they are only stored, to be offered after a reload.
++			 */
++			isAutosaveRefused: false,
++
++			/**
+ 			 * A timestamp when the last autosave occured
+ 			 */
+ 			lastSavedTimestamp: Date.now(),
+@@ -213,7 +220,7 @@
+ 		 * is never longer than 30 seconds
+ 		 */
+ 		_runReconnect() {
+-			if (!this.isDisconnected) {
++			if (!this.isDisconnected || this.isAutosaveRefused) {
+ 				return;
+ 			}
+ 			setTimeout(() => {
+--- a/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
++++ b/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
+@@ -359,14 +359,22 @@
+ 				return;
+ 			}
+ 
+-			if (xhr.status !== 403) {
+-				let autosaves = this.getLocalStorage(this.autosavesKey);
+-				if (autosaves.length) {
+-					this.setLocalStorage(
+-						this.autosavesKey,
+-						autosaves.filter((payload) => payload.id !== autosave.id),
+-					);
+-				}
++			if (xhr.status === 403) {
++				// Usually this page's login or CSRF token is no longer
++				// accepted. A resend from this page would be refused again,
++				// so stop resending, keep the save to be offered after a
++				// reload, and show the server's message.
++				this.isAutosaveRefused = true;
++				this.ajaxErrorCallback(xhr);
++				return;
++			}
++
++			let autosaves = this.getLocalStorage(this.autosavesKey);
++			if (autosaves.length) {
++				this.setLocalStorage(
++					this.autosavesKey,
++					autosaves.filter((payload) => payload.id !== autosave.id),
++				);
+ 			}
+ 
+ 			this.isDisconnected = true;
