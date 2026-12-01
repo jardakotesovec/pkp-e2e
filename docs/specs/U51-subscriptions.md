@@ -1581,7 +1581,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A17](#a17) | "Delayed Open Access" shows an empty box instead of "Disabled" until a manager saves a choice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A restricted article's additional file shows a plain file icon instead of a padlock, then refuses the reader | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | A journal with payments turned off still shows readers a price on its locked galley links | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A20](#a20) | A reader pressing a locked "Full Issue" is asked to pay an issue fee of no amount when only a membership fee is set | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
+| [A20](#a20) | A reader pressing a locked "Full Issue" is asked to pay an issue fee of no amount when only a membership fee is set | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A21](#a21) | A subscription whose end date is before its start date is saved as active and grants no access | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A22](#a22) | Searching the subscription lists by reference number, membership, notes or institution lists every subscription | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A23](#a23) | "Subscriptions" offers "Purchase New Subscription" on an open-access journal, and it leads to the home page | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1828,16 +1828,17 @@ works with payments off, and emptying the fees. Basis: probe,
 <a id="a20"></a>
 **A20 — A reader pressing a locked "Full Issue" is asked to pay an issue fee of no amount when only a membership fee is set** · 🐞 · low.
 On a subscription journal with an "Association Membership" fee and no
-"Purchase Issue" fee, a signed-in reader without a subscription or
-membership who presses a locked "Full Issue" galley gets the payment
-method's page for a "Purchase Issue Fee" with no amount (with the manual
-method: its payment instructions and "Send notification of payment"). An
-article galley in the same case leads to the "Subscriptions" page. The
-reader is invited to pay for something the journal does not sell, and
-"Send notification of payment" tells the journal's contact that a
-"Purchase Issue Fee" costing 0 is to be processed. Basis: probe,
-2026-10-01. <sup>f-a20</sup>
-Report: refresh owed — its "Proposed fix" says the issue handler's branch keeps "a paid issue or a current membership" opening the galley; live-probed 2026-11-23, a paid or stored membership opens no galley at all (A33), so the membership half of that remark goes; it touches `IssueHandler::userCanViewGalley()` and `dateEndMembership` (2026-11-23)
+"Purchase Issue" fee, a signed-in reader without a subscription who
+presses a locked "Full Issue" galley expects the "Subscriptions" page,
+where an article galley in the same case leads. Instead they get the
+payment method's page for a "Purchase Issue Fee" with no amount (with
+the manual method: its payment instructions and "Send notification of
+payment").
+Pressing "Send notification of payment" tells the journal's contact
+that a "Purchase Issue Fee" costing 0 is to be processed. Nothing is
+charged or granted, and an article's galley still leads to
+"Subscriptions".
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a20</sup>
 
 <a id="a21"></a>
 **A21 — A subscription whose end date is before its start date is saved as active and grants no access** · 🐞 · medium.

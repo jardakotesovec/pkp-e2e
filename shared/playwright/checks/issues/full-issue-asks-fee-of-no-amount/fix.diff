@@ -1,6 +1,6 @@
 --- a/pages/issue/IssueHandler.php
 +++ b/pages/issue/IssueHandler.php
-@@ -298,7 +298,7 @@
+@@ -302,7 +302,7 @@
                          $dateEndMembership = $user->getData('dateEndMembership', 0);
                          if ($completedPaymentDao->hasPaidPurchaseIssue($userId, $issue->getId()) || (!is_null($dateEndMembership) && $dateEndMembership > time())) {
                              return true;
