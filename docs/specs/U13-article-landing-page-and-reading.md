@@ -441,8 +441,9 @@ Top to bottom: <sup>j</sup>
       ("Oct 2026"). The chart runs from January of the year the
       article's first version was published to the current month, the
       months before publication at 0: an article first published this
-      March shows January to the current month. When that span is longer
-      than twelve months, the chart shows the last twelve, with a button
+      March shows January to the current month. An article first
+      published on the 1st of a month shows no bars and no month labels
+      that day ⚠ [A18](#a18). When that span is longer than twelve months, the chart shows the last twelve, with a button
       "All time" under it. "All time" widens it to every month from that
       January and then reads "Last 12 months", which narrows it back.
       <sup>l</sup>
@@ -1077,7 +1078,8 @@ footnote. <sup>s</sup>
    - **The months of an article published this year**: on "Tidal
      Patterns" the chart's bars are labelled with month and year ("Oct
      2026"), from January of this year to the current month, and no "All
-     time" button shows under it (Rule 17a).
+     time" button shows under it (Rule 17a; on the 1st of a month the
+     chart is empty instead, [A18](#a18)).
    - **An article first published in 2024**: open "Harbour Currents":
      its chart shows the last twelve months, the current month last,
      with the button "All time" under it. Press "All time": the bars run
@@ -1391,6 +1393,8 @@ Left out of the scenarios above, by reason:
     available."; Rule 17)
   - A17 (the two "Downloads" headings a screen reader meets with a
     chart chosen, the chart giving no text; Rules 10, 17)
+  - A18 (the chart of an article first published on the 1st of a month,
+    on that day; Rule 17a)
   - OJS5 ("Publication Facts Label plugin" on, and a section marked
     "Will not be peer-reviewed", with no panel either way {OJS};
     Rule 19; Settings bullet 7)
@@ -1446,7 +1450,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-24; additions
-2026-09-28, 2026-10-02, 2026-10-05 and 2026-10-27), unreviewed unless an entry notes otherwise; the team settles them on spec review.
+2026-09-28, 2026-10-02, 2026-10-05, 2026-10-27 and 2026-12-01), unreviewed unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -1460,6 +1464,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [A10](#a10) | A reference's web address written in parentheses becomes a link that includes the closing ")" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | Keywords on an article, book or preprint page can appear in another order than the editor typed | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A13](#a13) | The PDF or HTML reader opened from a new version's preview calls that version outdated | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A18](#a18) | On the 1st of a month, an article or preprint published that day shows a "Downloads" chart with no bars and no month labels | 🐞 | minor | — |
 | [OJS2](#ojs2) | Publication Facts Label settings always warn "Funding Plugin Not Present", for a plugin that no longer exists | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS3](#ojs3) | In French (Canada) and every other language without its own labels, article pages show no "Publication Facts" panel | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | With "Recommend Articles by Author" on, article pages never show "Most read articles by the same author(s)" | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -1718,6 +1723,22 @@ should the chart give its figures as text? Lean: yes (🐞); a
 screen-reader user gets none of the figures the chart shows, and two
 headings of one name leave them to guess which one lists the files.
 Basis: probe, 2026-10-27. <sup>[f-a17](#fn-f-a17)</sup>
+
+<a id="a18"></a>
+**A18 — On the 1st of a month, an article or preprint published that day shows a "Downloads" chart with no bars and no month labels** · 🐞 · minor.
+With a chart chosen (Settings bullet 6), an article or preprint whose
+first version was published on the 1st of a month shows, on that day,
+the "Downloads" heading over an empty chart frame: no bars and no month
+labels, where Rule 17a promises January to the current month at 0. On
+any other day an article published that day shows those months. The
+chart keeps what it read at the page's first opening (Rule 17c), so a
+page first opened on the 1st stays empty for up to a day after that
+opening, into the 2nd, unless a Site Administrator presses "Delete
+Data Caches". Downloads are still counted; only the chart is blank.
+A press's book page has the same chart and the same gap
+([Monograph landing page](U69-monograph-landing-page.md), its Rule
+20a and [A29](U69-monograph-landing-page.md#a29)).
+Basis: test run, 2026-12-01. <sup>[f-a18](#fn-f-a18)</sup>
 
 ### OJS
 
@@ -3300,6 +3321,26 @@ role, label or fallback content. Live-probed 2026-10-27, OJS `main` and
 `stable-3_5_0` and OPS `main`, PKP's default test data with the theme
 set to bar: the page's accessibility tree read two consecutive level-2
 headings "Downloads" before the galley links, and no node for the chart.
+
+<a id="fn-f-a18"></a>
+**f-a18** — Note l: `ThemePlugin::downloadStatsCacheMiss()` passes the
+first version's `datePublished` as `dateStart` to
+`PKPStatsPublicationService::getTimeline('month', …)`, whose `dateEnd`
+defaults to yesterday (`getDefaultArgs()`,
+`date('Y-m-d', strtotime('yesterday'))`). On the 1st,
+`getEmptyTimelineIntervals()` from the 1st to the last day of the month
+before yields no month, the data holds no year, and
+`lib/pkp/js/usage-stats-chart.js`, which builds its months from
+January of each year in the data, draws none. On any other day the
+start and the end share a month, so that month (and with it the year)
+is present. The result is kept by
+`Cache::remember("downloadStats-{id}", 86400)`. Code read at lib/pkp
+`3e56836292` (`main`). Test run 2026-12-01: CI push runs 46569799270
+(`main` `caec7f9a`, 03:36 UTC) and 46575045146 failed OJS and OPS
+scenario 7's months check at both tries, the chart's month labels empty
+where "Jan 2026" to "Dec 2026" were expected; every run of 2026-11-30
+passed it. The same day on a freshly reset OPS install, the preprint
+published that day showed the same empty chart (no labels).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `CitationStyleLanguagePlugin::getTemplateData()` passes

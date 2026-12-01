@@ -551,7 +551,10 @@ link, not a button. A journal's page puts the instructions under
       month and year ("Oct 2026"). The chart runs from January of the
       year the book was first published to the current month, the months
       before publication at 0: a book first published this year shows
-      January to the current month. When that span is longer than twelve
+      January to the current month. On the first day of a month, a book
+      first published that day shows the "Downloads" heading over an
+      empty chart instead, with no bars and no month labels
+      ⚠ [A29](#a29). When that span is longer than twelve
       months, the chart shows the last twelve, with a button "All time"
       under it, even on a book with no downloads. "All time" widens it
       to every month from that January and then reads "Last 12 months",
@@ -890,7 +893,7 @@ tooling recipe are in the footnote. <sup>s</sup>
      "Downloads" chart runs from January of the current year to the
      current month, each month labelled with its name and the year, the
      first "Jan" and the current year, and no "All time" button shows
-     under it (Rule 20a).
+     under it (Rule 20a; on the first day of a month, [A29](#a29)).
    - **A new chapter order**: Press manager: on "Reef Notes"' published
      version's Chapters page (the workflow's "Publication" › the version
      › "Chapters", [Chapters & work type](U72-chapters-work-type.md)),
@@ -1281,6 +1284,9 @@ Left out of the scenarios above, by reason:
     Rule 22; Settings bullet 16)
   - A28 (the two "Downloads" headings and the chart's missing text;
     Rule 20; scenario 2 passes it)
+  - A29 (the empty chart of a book first published on the first day
+    of a month, that day; Rule 20a; scenario 2 meets it when run on
+    the first of a month)
 - **No seed**:
   - a purchase completed through PayPal (Rule 14)
   - the "Downloads" chart keeping the figures of the page's first
@@ -1349,6 +1355,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A25](#a25) | A book's HTML file that links another book shows with every "omp://" link dead | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A26](#a26) | A review made public never shows on the published book's page | 🐞 | medium | issues (claude), 2026-11-10 — re-verified |
 | [A24](#a24) | On a press, every file link on a book's preview opens "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
+| [A29](#a29) | On the first day of a month, a book published that day shows an empty "Downloads" chart | 🐞 | minor | — |
 | [A11](#a11) | A buyer who pays by hand never gets the file | ❓ | user-visible | — |
 | [A2](#a2) | A book published only as an Author's Original has no page | ❓ | minor | — |
 | [A21](#a21) | On a preview, "How to Cite" works only for the roles assigned to the book | ❓ | minor | — |
@@ -1737,6 +1744,21 @@ screen-reader user gets none of the figures the chart shows, and two
 headings of one name leave them to guess which one lists the files.
 Basis: probe, 2026-10-27. <sup>f-a28</sup>
 
+<a id="a29"></a>
+**A29 — On the first day of a month, a book published that day shows an empty "Downloads" chart** · 🐞 · minor.
+With a chart chosen (Settings bullet 5), a book first published on the
+first day of a month is opened that same day. Its page shows the
+heading "Downloads" over an empty chart: no bars and no month labels,
+where Rule 20a promises January to the current month, each at 0.
+Because the page keeps the figures of its first opening (Rule 20b),
+the empty chart stays for up to a day after that opening. On any
+other day the same book shows the months as Rule 20a says. Article
+and preprint pages show the same empty chart on the first of a month
+([Article landing page &
+reading](U13-article-landing-page-and-reading.md), its Rule 17a and
+[A18](U13-article-landing-page-and-reading.md#a18)).
+Basis: test run, 2026-12-01. <sup>f-a29</sup>
+
 ### Retired
 
 <a id="a3"></a>
@@ -2083,6 +2105,9 @@ Issue report: [pkp-e2e#962](https://github.com/jardakotesovec/pkp-e2e/issues/962
 
 <a id="fn-f-a28"></a>
 **f-a28** — `monograph_full.tpl`: `.item.downloads_chart` with `h2.label` (`plugins.themes.default.displayStats.downloads`) and `<canvas class="usageStatsGraph">`, with no `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, `title` or fallback content; `.item.files` with `h2.pkp_screen_reader` (`submission.downloads`). Live-probed 2026-10-27 (td27; OMP `main` and `stable-3_5_0`, two runs each, signed out): book 14, with chapter files and two supplementary files ("Table", "Other") in its side column, read in heading order "Chapters" (screen reader), "Downloads" (the chart's), the button "All time" (`main` only), "Downloads" (screen reader, over the files), "Published"; the accessibility tree had no node for the chart. Book 5, whose only file belongs to a chapter, had one "Downloads". The article page's twin: Article landing page & reading, its A17.
+
+<a id="fn-f-a29"></a>
+**f-a29** — `ThemePlugin::downloadStatsCacheMiss()` passes the first version's `datePublished` as `dateStart` to `getTimeline()`, whose `dateEnd` defaults to yesterday (`PKPStatsPublicationService::getDefaultArgs()`, `date('Y-m-d', strtotime('yesterday'))`); on the 1st, `getEmptyTimelineIntervals()` from that day to the last day of the previous month gives no month, so the server returns no months and `lib/pkp/js/usage-stats-chart.js`, which builds its months from January of the years in the data, builds none. The result is kept by `Cache::remember("downloadStats-{id}", 86400)` (note n). On any other day the start and the end share a month. Code read on OMP `main` (lib/pkp 3e56836292). Test runs 2026-12-01: pkp-e2e CI push runs 46569799270 (main caec7f9a) and 46575045146, OMP scenario 2 red at both tries on "Tidepools", published that day, its chart's month labels empty where "Jan 2026" … "Dec 2026" was expected; green on every run of 2026-11-30. The same day on a reset local OMP install: the same empty labels, the page showing the "Downloads" heading and "Published" "December 1, 2026". The article and preprint pages run the same code (Article landing page & reading, its Rule 17a).
 
 ## Reference — entry points & surfaces
 
