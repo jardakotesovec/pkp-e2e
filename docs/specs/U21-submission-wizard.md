@@ -1320,7 +1320,7 @@ are the source; badges, Impact and Basis:
 | [OPS8](#ops8) | A further galley on a reloaded draft gets stuck in its upload window and shows no file until a reload | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
 | [OPS9](#ops9) | The Review step's "Files" panel says "No files have been uploaded" for galleys the draft already had when the page loaded | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
 | [OPS11](#ops11) | After "Order" on a preprint's "Upload Files", the Review step's "Files" panel lists the galleys in their old order | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
-| [OPS12](#ops12) | "Begin Submission" with a section closed meanwhile reads "##api.submission.400.inactiveSection##" on a preprint server | 🐞 | minor | — |
+| [OPS12](#ops12) | An author whose section closes while the start form is open reads a raw code on a preprint server | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A1](#a1) | Closing submissions does not stop drafts already started; they can still be filled and submitted | ❓ | latent | — |
 | [A2](#a2) | The save-for-later confirmation email goes to whoever pressed the button, not to the submitting author | ❓ | latent | — |
 | [A3](#a3) | The submissions-closed notice shown to would-be authors ends with an instruction meant for managers | ❓ | minor | — |
@@ -2002,17 +2002,20 @@ chapters go stale on "Review" the same way
 Basis: probe, 2026-10-21. <sup>[fn-ops11](#fn-ops11)</sup>
 
 <a id="ops12"></a>
-**OPS12 — "Begin Submission" with a section closed meanwhile reads "##api.submission.400.inactiveSection##"** · 🐞 · minor.
-On a preprint server, an author whose picked section was closed while
-the start form was open presses "Begin Submission" and reads
-"##api.submission.400.inactiveSection##" under "Section" and in the
-form's foot ("Go to Section: ##api.submission.400.inactiveSection##"),
-where a journal reads "This section is no longer receiving
-submissions." (Rule 5a). No draft is made, and a reload no longer
-offers the section, so the author can go on; only the reason is
-missing. The preprint server lacks this text, which the journal has;
-the same gap as [OPS7](#ops7).
-Basis: probe, 2026-11-27. <sup>[fn-ops12](#fn-ops12)</sup>
+**OPS12 — An author whose section closes while the start form is open reads a raw code on a preprint server** · 🐞 · low.
+On a preprint server, when a manager closes the section an author has
+chosen while the author's start form is open, "Begin Submission" is
+refused with "##api.submission.400.inactiveSection##" under "Section"
+and in the form's foot ("Go to Section:
+##api.submission.400.inactiveSection##"). A journal reads "This section
+is no longer receiving submissions." in both places. A press's start
+form offers no series to choose, so a press is not affected.
+When the manager restricts the chosen section to Managers and Moderators
+instead, the refusal reads "##submission.sectionRestrictedToEditors##"
+in the same places.
+No draft is made, and after a reload the form no longer offers the
+section, so the author can choose another; only the reason is missing.
+Basis: probe, 2026-12-01. <sup>[fn-ops12](#fn-ops12)</sup>
 
 ### Retired
 
@@ -3513,6 +3516,7 @@ drive): the 400 body read
 start form showed the raw key under "Section" and as "Go to Section:
 ##api.submission.400.inactiveSection##" at its foot; OJS's runs read
 "This section is no longer receiving submissions." in both places.
+Issue report: [docs/issues/U21-OPS12-start-form-closed-section-raw-key.md](../issues/U21-OPS12-start-form-closed-section-raw-key.md).
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Use the seeded context (`publicknowledge`) and

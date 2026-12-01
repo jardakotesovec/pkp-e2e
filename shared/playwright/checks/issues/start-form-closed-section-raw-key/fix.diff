@@ -1,0 +1,24 @@
+--- a/locale/en/api.po
++++ b/locale/en/api.po
+@@ -63,3 +63,6 @@
+ 
+ msgid "api.submissionFiles.400.badRepresentationAssocType"
+ msgstr "You can not associated a file from this file stage with a galley."
++
++msgid "api.submission.400.inactiveSection"
++msgstr "This section is no longer receiving submissions."
+--- a/locale/en/submission.po
++++ b/locale/en/submission.po
+@@ -55,6 +55,12 @@
+ msgid "submission.sectionOptions"
+ msgstr "Section Options"
+ 
++msgid "submission.sectionNotFound"
++msgstr "The section for this submission could not be found."
++
++msgid "submission.sectionRestrictedToEditors"
++msgstr "Only editorial staff are allowed to submit to this section."
++
+ msgid "catalog.browseTitles"
+ msgstr "{$numTitles} Items"
+ 
