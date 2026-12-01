@@ -1066,10 +1066,10 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A11](#a11) | A recommendation title abandoned in "Edit Recommendation" stays on the row and is stored by the next "Save" | 🐞 | medium | — |
 | [A12](#a12) | On "Reviewer Recommendations", a screen reader announces the "Activate" tick boxes and the status dropdown without a name | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A15](#a15) | A Journal Manager editing or deleting a reviewer recommendation a reviewer has just used gets an error that does not say why | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
-| [A16](#a16) | A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted | 🐞 | user-visible | — |
-| [A17](#a17) | "Response Options" rows added before a save refused for an empty "Item" are lost: the next save says "Your changes have been saved." and stores none | 🐞 | user-visible | — |
+| [A16](#a16) | A review form's choice question saves with no answer options: reviewers get nothing to pick, and a required one blocks the review | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
+| [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A18](#a18) | On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing | 🐞 | minor | — |
-| [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | minor | — |
+| [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1279,43 +1279,37 @@ the entry is now in use.
 Basis: probe, 2026-11-16. <sup>f-a15</sup>
 
 <a id="a16"></a>
-**A16 — A choice question saved with no "Response Options" leaves the reviewer nothing to answer, and a required one stops the review from ever being submitted** · 🐞 · user-visible.
-A Journal Manager can save a "Drop-down box", "Radio buttons" or
-"Checkboxes" question with no "Response Options": the window says "Your
-changes have been saved." with no warning. On the wizard's step 3 the
-reviewer sees the question with an empty drop-down (one blank entry) or
-with no radio button or tick box. Not required, it cannot be answered
-and the review submits without it; the reviews an editor copies into a
-decision email list the drop-down question unanswered and leave the
-other two out. Required ("Reviewers required to complete item"), it can
-never be answered: "Submit Review" asks "Are you sure you want to submit
-this review?", then step 3 stays, the review unsubmitted. A drop-down
-question shows "This field is required." under it; a radio or
-checkboxes question shows no mark under any question, only the box
-"Errors occurred processing this form" with "Please fill in required
-fields." (on a press
-"##reviewer.submission.reviewFormResponse.form.responseRequired##"
-instead of that line,
-[→ reviewer's review OMP3](U28-reviewers-review.md#omp3)). A form in use
-cannot be edited; the way round is a copy with the options added
-(Rule 12b). For a drop-down or radio question, "Download Review Form" ›
-either XML entry in the editor's "Review Details" opens an "Error"
-window, no file
-([→ reviewer assignment & management A58](U27-reviewer-assignment-and-management.md#a58)).
-Basis: probe, 2026-11-30. <sup>f-a16</sup>
+**A16 — A review form's choice question saves with no answer options: reviewers get nothing to pick, and a required one blocks the review** · 🐞 · medium.
+A journal or press manager can save a "Radio buttons", "Drop-down box"
+or "Checkboxes" question on a review form with no "Response Options":
+the window says "Your changes have been saved." and nothing warns. A
+reviewer given the form finds the question with no radio button, no
+tick box, or a drop-down holding one blank entry.
+Left optional, the question cannot be answered and the review is
+submitted without it. Marked "Reviewers required to complete item", it
+can never be answered: every "Submit Review" is refused, and the
+reviewer has no way to complete the review.
+Basis: probe, 2026-12-01. <sup>f-a16</sup>
 
 <a id="a17"></a>
-**A17 — "Response Options" rows added before a save refused for an empty "Item" are lost: the next save says "Your changes have been saved." and stores none** · 🐞 · user-visible.
-In the item window, a Journal Manager picks a choice type, adds
-"Response Options" rows and presses "Save" before typing the "Item". The
-save is refused with "A question is required for the form item.
-(English)", and the rows stay listed. Once the question is typed, "Save"
-closes the window with "Your changes have been saved.", but the item
-reopens with "No Items" under "Response Options": every row has to be
-added again, and until then reviewers get the question with nothing to
-pick ([A16](#a16)). Rows added before any type is chosen, with no
-refused save in between, are kept.
-Basis: probe, 2026-11-30. <sup>f-a17</sup>
+**A17 — A review form question's answer options are lost after a "Save" refused for an empty question** · 🐞 · medium.
+A journal or press manager adds "Response Options" to a review form
+question of a choice type ("Radio buttons", "Checkboxes" or "Drop-down
+box") and presses "Save" with the "Item" box empty. The save is refused
+with "A question is required for the form item. (English)", and the
+options stay listed. Once the question is typed, "Save" closes the
+window with "Your changes have been saved.", but the options added
+before the refusal are gone.
+On a new question, it is stored with no options and reopens with "No
+Items". On an existing question, its stored options are kept and only
+the options added or changed before the refusal are lost. Options
+added after the last refusal are kept, and so are options saved with
+no refusal in between, whatever the order in which the type, the
+options and the question were filled in.
+The manager's way round is to add the options again once the loss is
+noticed. Until then reviewers meet the question with nothing to pick,
+and if it is required they cannot submit the review.
+Basis: probe, 2026-12-01. <sup>f-a17</sup>
 
 <a id="a18"></a>
 **A18 — On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing** · 🐞 · minor.
@@ -1329,14 +1323,14 @@ Basis: test run, 2026-11-30 (every try on a journal, once on a press).
 <sup>f-a18</sup>
 
 <a id="a19"></a>
-**A19 — A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close"** · 🐞 · minor.
+**A19 — A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close"** · 🐞 · low.
 A Journal Manager changes a form's "Title" on "Review Form", presses
 "Form Items" without saving and goes on at "The data on this form has
 changed. Do you wish to continue without saving?". The window's "Close"
 then asks the same question again, although nothing is left to save:
 pressing "Review Form" would show the saved title. Going on closes the
 window, and the list and the reopened form keep the saved title.
-Basis: test run, 2026-11-30. <sup>f-a19</sup>
+Basis: test run, 2026-11-30; probe, 2026-12-01 (issue report walk). <sup>f-a19</sup>
 
 <a id="a20"></a>
 **A20 — An item window left by "Close" with only "Item" typed drops the text without asking** · ❓ · minor.
@@ -2457,6 +2451,7 @@ stayed at step 3, not completed. The decision was left by "Cancel" ›
 "Cancel Decision". No response of 500 or more, page error or console error
 in any run. Kept script `shared/playwright/checks/U29/I30A/i30a.js`
 (parts `forms`, `review`, `editor`, `qradio`).
+Issue report: [docs/issues/U29-A16-review-form-choice-question-no-options-saved.md](../issues/U29-A16-review-form-choice-question-no-options-saved.md).
 
 <a id="fn-f-a17"></a>
 **f-a17** — Footnote f: the "Response Options" listbuilder sends its rows
@@ -2471,6 +2466,7 @@ reopened "No Items", no `possibleResponses` row stored; the control, a
 row added before any type was chosen and saved in one go, was kept. No
 response of 500 or more and no page error. Kept script
 `shared/playwright/checks/U29/I30A/i30a.js` (part `isolate`).
+Issue report: [docs/issues/U29-A17-review-form-options-lost-after-refused-save.md](../issues/U29-A17-review-form-options-lost-after-refused-save.md).
 
 <a id="fn-f-a18"></a>
 **f-a18** — Footnote f: the row's "Edit" is `ReviewFormGridRow`'s link
@@ -2500,6 +2496,7 @@ received two at "Close" where one was expected, and a probe saw "Form
 Items" › "Close" ask twice, "Form Items" › "Review Form" › "Close" ask
 once, and "Close" alone ask once. The list and the reopened form read
 the saved title every time.
+Issue report: [pkp-e2e#892](https://github.com/jardakotesovec/pkp-e2e/issues/892) ([docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md](../issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md)).
 
 <a id="fn-f-a20"></a>
 **f-a20** — Footnote f: change tracking is a jQuery `change` on the

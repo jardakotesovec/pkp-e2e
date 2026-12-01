@@ -1,0 +1,27 @@
+--- a/lib/pkp/js/controllers/form/AjaxFormHandler.js
++++ b/lib/pkp/js/controllers/form/AjaxFormHandler.js
+@@ -141,6 +141,11 @@
+ 		} else {
+ 			// data was false -- assume errors, re-enable form controls.
+ 			this.enableFormControls();
++
++			// Notify any nested formWidgets that the submission was refused,
++			// so that they can undo what they did for it.
++			$(this.getHtmlElement()).find('.formWidget')
++					.trigger(new $.Event('formSubmitRefused'));
+ 		}
+ 
+ 		// Trigger the notify user event, passing this
+--- a/lib/pkp/js/controllers/listbuilder/ListbuilderHandler.js
++++ b/lib/pkp/js/controllers/listbuilder/ListbuilderHandler.js
+@@ -131,6 +131,10 @@
+ 
+ 		// Sign up for notification of form submitted.
+ 		this.bind('formSubmitted', this.formSubmittedHandler_);
++
++		// A refused submission keeps the form open: make the rows usable
++		// again, so that they are read and sent on the next submission.
++		this.bind('formSubmitRefused', this.formSubmittedHandler_);
+ 	};
+ 
+ 

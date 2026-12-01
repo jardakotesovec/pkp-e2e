@@ -1,0 +1,69 @@
+--- a/lib/pkp/controllers/grid/settings/reviewForms/form/ReviewFormElementForm.php
++++ b/lib/pkp/controllers/grid/settings/reviewForms/form/ReviewFormElementForm.php
+@@ -53,6 +53,18 @@
+         // Validation checks for this form
+         $this->addCheck(new \PKP\form\validation\FormValidatorLocale($this, 'question', 'required', 'manager.reviewFormElements.form.questionRequired'));
+         $this->addCheck(new \PKP\form\validation\FormValidator($this, 'elementType', 'required', 'manager.reviewFormElements.form.elementTypeRequired'));
++        $this->addCheck(new \PKP\form\validation\FormValidatorCustom($this, 'possibleResponses', 'required', 'manager.reviewFormElements.form.possibleResponsesRequired', function () {
++            if (!in_array($this->getData('elementType'), (new ReviewFormElement())->getMultipleResponsesElementTypes())) {
++                return true;
++            }
++            $primaryLocale = Application::get()->getRequest()->getContext()->getPrimaryLocale();
++            foreach ((array) ($this->getProcessedPossibleResponses()[$primaryLocale] ?? []) as $response) {
++                if (trim((string) $response) !== '') {
++                    return true;
++                }
++            }
++            return false;
++        }));
+         $this->addCheck(new \PKP\form\validation\FormValidatorPost($this));
+         $this->addCheck(new \PKP\form\validation\FormValidatorCSRF($this));
+     }
+@@ -150,9 +162,7 @@
+         $reviewFormElement->setElementType($this->getData('elementType'));
+ 
+         if (in_array($this->getData('elementType'), $reviewFormElement->getMultipleResponsesElementTypes())) {
+-            $this->setData('possibleResponsesProcessed', $reviewFormElement->getPossibleResponses(null));
+-            ListbuilderHandler::unpack($request, $this->getData('possibleResponses'), $this->deleteEntry(...), $this->insertEntry(...), $this->updateEntry(...));
+-            $reviewFormElement->setPossibleResponses($this->getData('possibleResponsesProcessed'), null);
++            $reviewFormElement->setPossibleResponses($this->getProcessedPossibleResponses(), null);
+         } else {
+             $reviewFormElement->setPossibleResponses(null, null);
+         }
+@@ -168,6 +178,24 @@
+     }
+ 
+     /**
++     * The response options the item will hold once saved: the stored ones
++     * (none for a new item) with the posted "Response Options" changes applied.
++     * Rebuilt from the database on every call, so validate() and execute()
++     * may both call it and get the same result.
++     *
++     * @return array Response options, keyed by locale
++     */
++    protected function getProcessedPossibleResponses(): array
++    {
++        $request = Application::get()->getRequest();
++        $reviewFormElementDao = DAORegistry::getDAO('ReviewFormElementDAO'); /** @var ReviewFormElementDAO $reviewFormElementDao */
++        $reviewFormElement = $this->reviewFormElementId ? $reviewFormElementDao->getById($this->reviewFormElementId, $this->reviewFormId) : null;
++        $this->setData('possibleResponsesProcessed', $reviewFormElement?->getPossibleResponses(null));
++        ListbuilderHandler::unpack($request, $this->getData('possibleResponses'), $this->deleteEntry(...), $this->insertEntry(...), $this->updateEntry(...));
++        return (array) $this->getData('possibleResponsesProcessed');
++    }
++
++    /**
+      * @copydoc ListbuilderHandler::insertEntry()
+      */
+     public function insertEntry($request, $newRowId)
+--- a/lib/pkp/locale/en/manager.po
++++ b/lib/pkp/locale/en/manager.po
+@@ -2176,6 +2176,9 @@
+ msgid "manager.reviewFormElements.form.questionRequired"
+ msgstr "A question is required for the form item."
+ 
++msgid "manager.reviewFormElements.form.possibleResponsesRequired"
++msgstr "At least one response option in the primary language is required for this item type."
++
+ msgid "manager.reviewFormElements.noneCreated"
+ msgstr "No form items have been created."
+ 
