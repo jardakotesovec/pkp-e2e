@@ -1104,9 +1104,11 @@ class PublicContent extends BasePage {
 
     /**
      * Whether a heading is hidden for screen readers only (the theme's
-     * `pkp_screen_reader`: clipped, still in the accessibility tree).
+     * `pkp_screen_reader`: clipped, still in the accessibility tree), read
+     * once the theme's stylesheet is in (patterns.md parallel lesson 16).
      */
     async screenReaderOnly(heading) {
+        await this.stylesApplied();
         return heading.evaluate((h) => {
             const cs = getComputedStyle(h);
             return h.classList.contains('pkp_screen_reader') && (cs.clip !== 'auto' || parseFloat(cs.left) < -1000);

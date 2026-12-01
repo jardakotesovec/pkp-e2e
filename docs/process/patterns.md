@@ -418,7 +418,10 @@ over.
     `toHaveURL` do not. A page-object reader of styles or geometry, and a
     scroll helper (`scrollIntoViewIfNeeded()`, `toBeInViewport()`), calls
     `BasePage.stylesApplied()` first, inside the helper and in all three
-    apps' twins of it.
+    apps' twins of it; a reader that is a plain function waits with
+    `page.waitForLoadState('load')`, and a poll covers the sheet only
+    when it stops on the styled value. A layout red whose positions are
+    all too large is this lesson until the trace shows otherwise.
 17. **A request that installs a language holds `withLocaleInstall()`**
     (`support/locale-install.js`): two installs of one locale at once
     collide on the site-wide email data. The seed and `LanguagesPages`

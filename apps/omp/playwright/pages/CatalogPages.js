@@ -860,9 +860,11 @@ class PublicCatalog extends BasePage {
     /**
      * A summary's parts in the order they stand on screen, top to bottom
      * (`cover`, `seriesPosition`, `title`, `author`, `date`), read once its
-     * pictures have loaded.
+     * pictures have loaded and the theme's stylesheet is in (patterns.md
+     * parallel lesson 16).
      */
     async summaryPartsTopToBottom(title) {
+        await this.stylesApplied();
         const summary = this.summary(title).first();
         let parts = null;
         await expect
@@ -892,9 +894,11 @@ class PublicCatalog extends BasePage {
      * A list's summaries grouped into the rows they stand in, top to bottom:
      * each row a list of `{title, whole}`, `whole` when the summary is at
      * least nine tenths of the list's width. Read once every picture in the
-     * list has loaded (a late picture moves the rows).
+     * list has loaded (a late picture moves the rows) and the theme's
+     * stylesheet is in (patterns.md parallel lesson 16).
      */
     async layoutRows(list) {
+        await this.stylesApplied();
         let rows = null;
         await expect
             .poll(

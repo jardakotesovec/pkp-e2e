@@ -846,6 +846,12 @@ class SettingsWizard extends BasePage {
 // The visitor's side
 // ---------------------------------------------------------------------------
 
+/**
+ * The visitor's pages. Every reader of a colour, font, size or position
+ * waits for the theme's stylesheet first (`stylesApplied()`, patterns.md
+ * parallel lesson 16): a page reached by a menu link is laid out with the
+ * browser's own styles until that request lands.
+ */
 class PublicLook extends PublicChrome {
     /**
      * @param {import('@playwright/test').Page} page
@@ -944,6 +950,7 @@ class PublicLook extends PublicChrome {
     /** The header's look: its background colour and picture, and the colour of its name link and menu links. */
     async headerLook() {
         await expect(this.header).toBeVisible({timeout: T});
+        await this.stylesApplied();
         return this.page.evaluate(() => {
             const head = document.querySelector('.pkp_structure_head');
             const cs = (el) => (el ? getComputedStyle(el) : null);
@@ -965,6 +972,7 @@ class PublicLook extends PublicChrome {
      */
     async fonts() {
         await expect(this.header).toBeVisible({timeout: T});
+        await this.stylesApplied();
         await this.page.evaluate(() => document.fonts && document.fonts.ready);
         return this.page.evaluate(() => {
             const heading = [...document.querySelectorAll('.pkp_structure_main h1, .pkp_structure_main h2, .pkp_structure_main h3')].find((h) => h.offsetParent !== null);
@@ -981,12 +989,14 @@ class PublicLook extends PublicChrome {
     /** An element's text colour. */
     async colourOf(locator) {
         await expect(locator).toBeVisible({timeout: T});
+        await this.stylesApplied();
         return locator.evaluate((el) => getComputedStyle(el).color);
     }
 
     /** The logo's shown size and its description. */
     async logoShown() {
         await expect(this.logo).toBeVisible({timeout: T});
+        await this.stylesApplied();
         await expect.poll(() => this.logo.evaluate((i) => i.complete && i.naturalWidth > 0), {timeout: T}).toBe(true);
         return this.logo.evaluate((i) => {
             const box = i.getBoundingClientRect();
@@ -996,6 +1006,7 @@ class PublicLook extends PublicChrome {
 
     /** Whether the footer's text stands above the application's logo. */
     async footerAboveBrand() {
+        await this.stylesApplied();
         const text = await this.footerContent.boundingBox();
         const brand = await this.footerBrand.boundingBox();
         return !!(text && brand && text.y + text.height <= brand.y + 1);
@@ -1020,6 +1031,7 @@ class PublicLook extends PublicChrome {
 
     /** The content column and the page's content area: left edges and widths. */
     async layout() {
+        await this.stylesApplied();
         return this.page.evaluate(() => {
             const box = (sel) => {
                 const el = document.querySelector(sel);
@@ -1034,6 +1046,7 @@ class PublicLook extends PublicChrome {
     /** The homepage image's shown and own size, the main column's width, and its description. */
     async homepageImageShown() {
         await expect(this.homepageImage).toBeVisible({timeout: T});
+        await this.stylesApplied();
         await expect.poll(() => this.homepageImage.evaluate((i) => i.complete && i.naturalWidth > 0), {timeout: T}).toBe(true);
         return this.homepageImage.evaluate((i) => {
             const main = document.querySelector('.pkp_structure_main');

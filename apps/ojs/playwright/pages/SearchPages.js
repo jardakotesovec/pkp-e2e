@@ -116,9 +116,14 @@ exports.SearchPage = class SearchPage extends BasePage {
 
     /**
      * The label sits above the box: its bottom edge at or above the box's
-     * top edge (a layout read on a settled page, never a click target).
+     * top edge (a layout read on a settled page, never a click target),
+     * read once the theme's stylesheet is in (patterns.md parallel lesson
+     * 16): the page is usually reached by the header's link, and before
+     * the sheet lands the label and the box share one line, the label's
+     * bottom a text line below the box's top.
      */
     async expectLabelAboveBox() {
+        await this.stylesApplied();
         await expect(this.queryLabel()).toBeVisible();
         await expect(this.queryBox()).toBeVisible();
         const label = await this.queryLabel().boundingBox();

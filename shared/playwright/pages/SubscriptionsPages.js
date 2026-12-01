@@ -207,8 +207,12 @@ function galleyLink(scope, label) {
 }
 exports.galleyLink = galleyLink;
 
-/** The link's icon: its `::before` glyph without the quotes ('' when none). */
+/**
+ * The link's icon: its `::before` glyph without the quotes ('' when none),
+ * read once the theme's stylesheet is in (patterns.md parallel lesson 16).
+ */
 async function galleyIcon(link) {
+    await link.page().waitForLoadState('load', {timeout: 30_000});
     return link.evaluate((a) => {
         const content = getComputedStyle(a, '::before').content;
         return !content || content === 'none' || content === 'normal' ? '' : content.replace(/^["']|["']$/g, '');

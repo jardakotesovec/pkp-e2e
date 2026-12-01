@@ -5,7 +5,7 @@
 {{other_apps}}    where the same change stands in the other apps: "omp and ops carry it too" or "omp and ops not yet (their lib/pkp pointer is at `7ab247a737`)" or "app-only change"
 {{line}}          "main", or for the stable line (MAINTENANCE "The stable line") "stable-3_5_0: the checkout is `checkouts/stable-3_5_0/{{app}}`, every `npm run` and `node bin/…` command below takes `PKP_E2E_LINE=stable-3_5_0` in front, the fleet file is `.reports/sync-3_5/fleet.json`; the `main` twin is `<sha>` (same patch | adapted: read `git range-diff <main sha>^! <stable sha>^!` first) or none"
 {{fleet_json}}    .reports/sync/fleet.json, or "no fleet: read only, return the written suspicions for the session to reproduce"
-{{agent}}         PROBE_AGENT, e.g. rr1 (scripts and outputs under .reports/sync/{{agent}}/)
+{{agent}}         PROBE_AGENT, an id no earlier read in this slot used, so `.reports/sync/{{agent}}/` does not exist yet, e.g. rr1201a (scripts and outputs go there)
 {{pr_review}}     "none", or the PR review of this PR (MAINTENANCE "PR review"): its report folder, its kept checks and the branch they live on (the companion until it merges), and each check's fleet kind; a check on a dataset fleet names the `--feature` and `PROBE_FEATURE` it takes, never `sync`
 {{date}}          today's date, YYYY-MM-DD
 -->

@@ -237,12 +237,14 @@ function linksOf(source, rel) {
  * The head as the browser built it (the element inspector's view): how
  * many style sheets and language links sit in the head and in the body,
  * the body's first lines of text, and where a text node of the body that
- * holds `text` sits against the page header.
+ * holds `text` sits against the page header, read once the page's style
+ * sheets are in (patterns.md parallel lesson 16).
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} [text]
  */
 async function headAsBuilt(page, text = '') {
+    await page.waitForLoadState('load', {timeout: 30_000});
     return page.evaluate((needle) => {
         const head = document.head;
         const body = document.body;

@@ -427,8 +427,13 @@ exports.ArticleCommentsPage = class ArticleCommentsPage extends BasePage {
         await expect(this.allCommentsLink()).toHaveText(`All Comments (${count})`, {timeout: 30_000});
     }
 
-    /** The main block's top edge and the window's scroll offset, in CSS pixels. */
+    /**
+     * The main block's top edge and the window's scroll offset, in CSS
+     * pixels, read once the theme's stylesheet is in (patterns.md parallel
+     * lesson 16).
+     */
     async mainBlockPosition() {
+        await this.stylesApplied();
         return this.page.evaluate(() => {
             const el = document.getElementById('public-comments');
             const rect = el ? el.getBoundingClientRect() : null;
