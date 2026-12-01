@@ -1,29 +1,40 @@
 // Issue report docs/issues/U41-A31-api-contributor-edit-without-type-empties-contributor.md (U41 A31): on `main`,
-// a program that edits a contributor through the REST API without naming "contributorType" gets 200 and the
-// contributor's names (preferred public name included), email, country, biography, homepage URL and affiliations
-// erased, even when it resends the affiliations.
+// a program that edits a contributor through the REST API without naming "contributorType": an organization is
+// emptied and the edit answers 500, after which the submission's workflow does not open; an anonymous contributor
+// is emptied with 200; a person's edit is refused with 400 on the email (pkp-lib#11972's check reads the stored
+// type while the request's email has already been nulled). Rewritten 2026-12-01 for that change (the person part
+// was the whole walk before).
 //
-// On a dataset fleet freshly reset to PKP's default test dataset, as `dbarnes` on `publicknowledge`, the
-// contributor of lib.js CASES (OJS 7 Domatilia Sokoloff, OMP 1 Arthur Clark, OPS 1 Carlo Corino):
+// On a dataset fleet freshly reset to PKP's default test dataset, as `dbarnes` on `publicknowledge`:
 //   steps (default)
 //     S0  `api_key_secret` set in the fleet's config; Profile > "API Key" > "Create API Key"; the key.
-//     S1  screens: "Contributors", "Edit" on the contributor; "Preferred Public Name" "h29e Public Name",
-//         "Homepage URL" https://example.org/h29e, "Bio Statement" "h29e biography"; "Save". Then the form read
-//         again, and the GET of the contributor.
-//     S2  PUT {givenName "<given> Test", affiliations as the GET gave them} with the key (no contributorType).
-//     S3  screens: reload, "Contributors" (the row), "Edit" on it.
-//     C1  the control, on lib.js CONTROLS (OJS 6 Dana Phillips, OMP 2 Alvin Finkel, OPS 4 Diaga Diouf): S1's
-//         fill and S2's PUT with contributorType as read added; screens as S3. (3.5 has no contributor types:
-//         S2 there is the same request, and C1 is skipped.)
+//     O1  submission A (lib.js CASES: OJS 7, OMP 1, OPS 1), "Contributors", "Add Contributor": "Organization or
+//         group" "ir1201c Research Group", email, "Canada", homepage URL, "Bio Statement", institution
+//         "ir1201c Institute", role "Author", "Save".
+//     O2  GET of the list, the organization's id; GET of it.
+//     O3  PUT {email: new, affiliations as read} (no contributorType); stored row; GET again.
+//     O4  the workflow reloaded, "Contributors".
+//     OC  control (recovery): PUT {contributorType: ORGANIZATION, organizationName}; the workflow again.
+//     A5  submission B (lib.js CONTROLS: OJS 6, OMP 2, OPS 4): "Add Contributor": "Anonymous", email, "Canada",
+//         role "Author", "Save".
+//     A6  PUT {country: "DE"} (no contributorType); stored row.
+//     A7  reload, "Contributors", "Edit" on the Anonymous row.
+//     AC  control: a second Anonymous added the same way, PUT {contributorType: ANONYMOUS, country: "DE"}.
+//     P8  B's person (Dana Phillips, Alvin Finkel, Diaga Diouf): GET, PUT {givenName "<given> Test", affiliations
+//         as read} (no contributorType); stored row.
+//     P9  reload, "Contributors", "Edit" on the person.
+//     PC  control: the same PUT with contributorType as read.
+//     (3.5 has no contributor types: O and A are skipped at "Add Contributor"; P8 is the same request.)
 //   neighbour (runs alone; what the fix must leave alone):
 //     N1  on CASES: screens: "Edit", given name changed, "Save" (the form's own edit); reload, "Edit".
 //     N2  on CONTROLS: PUT {contributorType: "ORGANIZATION", organizationName} (a type change must still clear
 //         the person's names), then GET.
 //     N3  on CASES (main only): PUT {contributorType: null, email} (a type sent empty must stay refused with 400
 //         and change nothing; the fix fills in only a type left out), then the stored rows.
-//   published (runs alone): on lib.js PUBLISHED (OJS 17, OMP 5, OPS 2, each published): the item's public page
-//         (P1), the same edit as S2 with the given name "<given> Test" (P2), the public page again (P3).
-// Each outcome is read in the answer, in the stored rows and on the "Edit" form. The kit builds nothing.
+//   published (runs alone): lib.js PUBLISHED (OJS 17, OMP 5, OPS 2): the public page (U1); a program adds an
+//         organization to the published version (POST with its type, name, email, country and the Author role,
+//         U2); the public page (U3); PUT {email} without the type (U4); the public page (U5).
+// Each outcome is read in the answer, in the stored rows and on the screens.
 //
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run:          PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js <app|all> shared/playwright/checks/issues/api-contributor-edit-without-type-empties-contributor/walk.js [steps|neighbour|published]
@@ -73,32 +84,96 @@ forEachApp(async (app) => {
         if (!token) return;
 
         if (mode === 'steps') {
-            await part('S1', async () => {
-                fact('S1 Save', await K.fillAndSave(page, wf, c, FILL));
-                fact('S1 stored', K.stored(app, c.id));
-                fact('S1 form', await K.readForm(page, wf, c, 'a31-S1', run));
+            const ORG = {type: 'Organization or group', organizationName: 'ir1201c Research Group', email: 'ir1201c-org@example.org', country: 'Canada', url: 'https://example.org/ir1201c', biography: 'ir1201c biography', institution: 'ir1201c Institute'};
+            // An organization, on submission A
+            const subA = c.sub;
+            const pubA = K.latestPub(app, subA);
+            let orgId = null;
+            await part('O1', async () => {
+                await K.openContributors(wf, page, subA);
+                const r = await K.addOnScreen(page, ORG);
+                fact('O1 Save', r);
+                if (r.skipped) return;
+                fact('O1 rows', await K.listRows(page));
             });
-            const g = K.curl('GET', c.url, token);
-            const typed = !!(g.json && 'contributorType' in g.json);
-            fact('S1 GET', {status: g.status, contributorType: g.json && g.json.contributorType, givenName: g.json && g.json.givenName, affiliations: g.json && g.json.affiliations});
-            await part('S2', async () => {
-                const body = {givenName: {...g.json.givenName, en: `${c.given} Test`}, affiliations: g.json.affiliations};
-                fact('S2 body', body);
-                fact('S2 PUT', K.answer(K.curl('PUT', c.url, token, body)));
-                fact('S2 stored', K.stored(app, c.id));
+            await part('O2', async () => {
+                const list = K.curl('GET', K.contribUrl(app, subA, pubA), token);
+                const items = (list.json && (list.json.items || list.json)) || [];
+                const o = Array.isArray(items) ? items.find((x) => x.email === ORG.email) : null;
+                orgId = o ? o.id : K.idByEmail(app, pubA, ORG.email);
+                if (!orgId) return fact('O2', 'no organization (skipped at O1)');
+                const g = K.curl('GET', K.contribUrl(app, subA, pubA, orgId), token);
+                fact('O2 GET', {status: g.status, id: orgId, contributorType: g.json && g.json.contributorType, organizationName: g.json && g.json.organizationName, email: g.json && g.json.email, affiliations: g.json && g.json.affiliations});
+                fact('O2 stored', K.storedAny(app, orgId));
+                const body = {email: 'ir1201c-new@example.org', affiliations: g.json.affiliations};
+                fact('O3 body', body);
+                const r = K.curl('PUT', K.contribUrl(app, subA, pubA, orgId), token, body);
+                fact('O3 PUT', {status: r.status, body: r.status >= 300 ? r.json || r.text : {email: r.json.email, organizationName: r.json.organizationName, country: r.json.country, url: r.json.url, affiliations: (r.json.affiliations || []).map((a) => a.name)}});
+                fact('O3 stored', K.storedAny(app, orgId));
+                const g2 = K.curl('GET', K.contribUrl(app, subA, pubA, orgId), token);
+                fact('O3 GET after', {status: g2.status, body: g2.status >= 300 ? g2.json || g2.text : '(the record)'});
             });
-            await part('S3', async () => fact('S3 form', await K.readForm(page, wf, c, 'a31-S3', run)));
-            if (typed) {
-                await part('C1', async () => {
-                    fact('C1 Save', await K.fillAndSave(page, wf, y, FILL));
-                    const gy = K.curl('GET', y.url, token);
-                    const body = {contributorType: gy.json.contributorType, givenName: {...gy.json.givenName, en: `${y.given} Test`}, affiliations: gy.json.affiliations};
-                    fact('C1 body', body);
-                    fact('C1 PUT', K.answer(K.curl('PUT', y.url, token, body)));
-                    fact('C1 stored', K.stored(app, y.id));
-                    fact('C1 form', await K.readForm(page, wf, y, 'a31-C1', run));
+            if (orgId) {
+                await part('O4', async () => fact('O4 workflow', await K.openWorkflow(page, wf, subA, 'a31-O4-workflow', run)));
+                await part('OC', async () => {
+                    const r = K.curl('PUT', K.contribUrl(app, subA, pubA, orgId), token, {contributorType: 'ORGANIZATION', organizationName: {en: ORG.organizationName}});
+                    fact('OC PUT', {status: r.status, body: r.status >= 300 ? r.json || r.text : '(the record)'});
+                    fact('OC workflow', await K.openWorkflow(page, wf, subA, 'a31-OC-workflow', run));
                 });
             }
+            // An anonymous contributor, on submission B
+            const subB = y.sub;
+            const pubB = K.latestPub(app, subB);
+            const anon = async (key, email, body) => {
+                await K.openContributors(wf, page, subB);
+                const r = await K.addOnScreen(page, {type: 'Anonymous', email, country: 'Canada'});
+                fact(`${key} Save`, r);
+                if (r.skipped) return null;
+                const id = K.idByEmail(app, pubB, email);
+                fact(`${key} stored before`, K.storedAny(app, id));
+                fact(`${key} body`, body);
+                const p = K.curl('PUT', K.contribUrl(app, subB, pubB, id), token, body);
+                fact(`${key} PUT`, {status: p.status, body: p.status >= 300 ? p.json || p.text : {email: p.json.email, country: p.json.country, contributorType: p.json.contributorType}});
+                fact(`${key} stored`, K.storedAny(app, id));
+                return id;
+            };
+            let anonId = null;
+            await part('A5', async () => {
+                anonId = await anon('A6', 'ir1201c-anon@example.org', {country: 'DE'});
+            });
+            if (anonId) {
+                await part('A7', async () => {
+                    await page.reload().catch(() => {});
+                    await K.openContributors(wf, page, subB);
+                    fact('A7 rows', await K.listRows(page));
+                    record(`a31-A7-list${run}`, await screen(page));
+                    fact('A7 edit', await K.readRow(page, 'Anonymous'));
+                });
+                await part('AC', async () => {
+                    await page.reload().catch(() => {});
+                    await anon('AC', 'ir1201c-anon2@example.org', {contributorType: 'ANONYMOUS', country: 'DE'});
+                });
+            }
+            // A person, on submission B
+            await part('P8', async () => {
+                const g = K.curl('GET', y.url, token);
+                const typed = !!(g.json && 'contributorType' in g.json);
+                fact('P8 GET', {status: g.status, contributorType: g.json && g.json.contributorType, givenName: g.json && g.json.givenName, email: g.json && g.json.email, affiliations: g.json && g.json.affiliations});
+                fact('P8 stored before', K.stored(app, y.id));
+                const body = {givenName: {...g.json.givenName, en: `${y.given} Test`}, affiliations: g.json.affiliations};
+                fact('P8 body', body);
+                fact('P8 PUT', K.answer(K.curl('PUT', y.url, token, body)));
+                fact('P8 stored', K.stored(app, y.id));
+                await part('P9', async () => fact('P9 form', await K.readForm(page, wf, y, 'a31-P9', run)));
+                if (typed) {
+                    await part('PC', async () => {
+                        const b2 = {contributorType: g.json.contributorType, givenName: {...g.json.givenName, en: `${y.given} Typed`}, affiliations: g.json.affiliations};
+                        fact('PC body', b2);
+                        fact('PC PUT', K.answer(K.curl('PUT', y.url, token, b2)));
+                        fact('PC stored', K.stored(app, y.id));
+                    });
+                }
+            });
         } else if (mode === 'neighbour') {
             await part('N1', async () => {
                 await page.reload();
@@ -128,29 +203,40 @@ forEachApp(async (app) => {
                 fact('N3 unchanged', JSON.stringify(before) === JSON.stringify(after));
             });
         } else if (mode === 'published') {
-            // the same edit on a published item's contributor (an editor may edit a published version), and the
-            // item's public page before and after
+            // A program adds an organization to a published version, then edits it without the type; the
+            // item's public page before and after.
             const pc = K.resolve(app, 'published');
-            fact('P0 contributor', pc);
-            const pub = app.url(`/index.php/${app.contextPath}/${pc.page}`);
+            fact('U0 published item', {sub: pc.sub, pub: pc.pub, page: pc.page});
+            const pubUrl = app.url(`/index.php/${app.contextPath}/${pc.page}`);
+            const NAME = 'ir1201c Published Group';
             const readPage = async (key) => {
-                await page.goto(pub);
-                await page.waitForLoadState('domcontentloaded');
-                const text = await page.locator('body').innerText();
+                const resp = await page.goto(pubUrl).catch((e) => ({status: () => `error ${K.flat(e.message)}`}));
+                await page.waitForLoadState('domcontentloaded').catch(() => {});
+                const text = await page.locator('body').innerText().catch(() => '');
                 record(`a31-${key}-page${run}`, await screen(page));
                 await shot(page, `a31-${key}-page${run}`);
-                return {url: pub, family: text.includes(pc.family), given: text.includes(pc.given), institution: text.includes(pc.institution)};
+                return {url: pubUrl, status: resp && resp.status(), title: await page.title(), org: text.includes(NAME), family: text.includes(pc.family), start: K.flat(text, 300)};
             };
-            await part('P1', async () => fact('P1 public page', await readPage('P1')));
-            await part('P2', async () => {
+            await part('U1', async () => fact('U1 public page', await readPage('U1')));
+            let id = null;
+            await part('U2', async () => {
                 const g = K.curl('GET', pc.url, token);
-                const typed = !!(g.json && 'contributorType' in g.json);
-                const body = {givenName: {...g.json.givenName, en: `${pc.given} Test`}};
-                fact('P2 body', body);
-                fact('P2 PUT', K.answer(K.curl('PUT', pc.url, token, body)));
-                fact('P2 stored', K.stored(app, pc.id));
+                const roles = ((g.json && g.json.contributorRoles) || []).map((r) => r.id);
+                const body = {contributorType: 'ORGANIZATION', organizationName: {en: NAME}, email: 'ir1201c-pub@example.org', country: 'CA', contributorRoles: roles};
+                fact('U2 body', body);
+                const r = K.curl('POST', K.contribUrl(app, pc.sub, pc.pub), token, body);
+                id = r.json && r.json.id;
+                fact('U2 POST', {status: r.status, id, body: r.status >= 300 ? r.json || r.text : '(the record)'});
             });
-            await part('P3', async () => fact('P3 public page', await readPage('P3')));
+            if (id) {
+                await part('U3', async () => fact('U3 public page', await readPage('U3')));
+                await part('U4', async () => {
+                    const r = K.curl('PUT', K.contribUrl(app, pc.sub, pc.pub, id), token, {email: 'ir1201c-pub-new@example.org'});
+                    fact('U4 PUT', {status: r.status, body: r.status >= 300 ? r.json || r.text : '(the record)'});
+                    fact('U4 stored', K.storedAny(app, id));
+                });
+                await part('U5', async () => fact('U5 public page', await readPage('U5')));
+            }
         }
     } finally {
         fact('server log', log.since(from).slice(-12).map((l) => K.flat(l, 300)));

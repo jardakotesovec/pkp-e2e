@@ -1,6 +1,6 @@
 --- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
 +++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
-@@ -1883,6 +1883,11 @@
+@@ -1906,6 +1906,11 @@
          }
  
          $params = $this->convertStringsToSchema(PKPSchemaService::SCHEMA_AUTHOR, $illuminateRequest->input());

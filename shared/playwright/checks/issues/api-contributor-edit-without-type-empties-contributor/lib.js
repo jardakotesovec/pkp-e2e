@@ -263,3 +263,152 @@ module.exports = {
     T, sleep, flat, CASES, CONTROLS, PUBLISHED, resolve, stored, setApiKeySecret, createApiKey, curl, answer,
     openContributors, openEdit, closeEdit, affRows, readForm, rowAction, confirmYes, pressSave, bioField, fillAndSave,
 };
+
+// ---- added for the 2026-12-01 refresh (pkp-lib#11972 on every app's main): an organization and an anonymous
+// contributor added on screen, and their API reads.
+
+/** The latest publication of submission `sub`. */
+const latestPub = (app, sub) => Number(sql(app, `select max(publication_id) from publications where submission_id = ${sub}`));
+
+/** The API path of one contributor (or of the list, without `id`). */
+const contribUrl = (app, sub, pub, id) => app.url(`/index.php/${app.contextPath}/api/v1/submissions/${sub}/publications/${pub}/contributors${id ? `/${id}` : ''}`);
+
+/** The contributor of `pub` whose stored email is `email` (an id), or null. */
+const idByEmail = (app, pub, email) => Number(sql(app, `select author_id from authors where publication_id = ${pub} and email = '${email}' order by author_id desc limit 1`)) || null;
+
+/** The stored row of any contributor: type, organization name, email, country, URL, biography, affiliations. */
+function storedAny(app, id) {
+    const setting = (n, loc = "and locale = 'en'") => sql(app, `select coalesce(setting_value, '') from author_settings where author_id = ${id} and setting_name = '${n}' ${loc}`);
+    return {
+        type: sql(app, `select coalesce(contributor_type, '-') from authors where author_id = ${id}`),
+        organizationName: setting('organizationName'),
+        givenName: setting('givenName'),
+        familyName: setting('familyName'),
+        email: sql(app, `select coalesce(email, '(null)') from authors where author_id = ${id}`),
+        country: setting('country', ''),
+        url: setting('url', ''),
+        biography: setting('biography'),
+        affiliations: sql(app, `select a.author_affiliation_id || ' ' || coalesce((select setting_value from author_affiliation_settings s where s.author_affiliation_id = a.author_affiliation_id and s.setting_name = 'name' and s.locale = 'en'), coalesce(a.ror, '-')) from author_affiliations a where a.author_id = ${id} order by 1`).split('\n').filter(Boolean),
+    };
+}
+
+/** The workflow's "Contributors" panel. */
+const panel = (page) => page.locator('.listPanel--contributor, .contributorsListPanel, [data-cy="contributor-manager"]').first();
+
+/** The panel's rows, as read. */
+const listRows = (page) => panel(page).locator('.listPanel__item').allInnerTexts().then((r) => r.map((t) => flat(t, 200))).catch(() => null);
+
+/**
+ * "Add Contributor" on the open "Contributors" panel: `v.type` ("Organization or group" | "Anonymous"),
+ * `organizationName`, `email`, `country` (label), `url`, `biography`, `institution` (typed, "Add"), the role
+ * "Author"; "Save". Returns the save's answer and whether the form closed. On a line without contributor
+ * types (3.5) returns {skipped} without saving.
+ */
+async function addOnScreen(page, v) {
+    await panel(page).getByRole('button', {name: 'Add Contributor', exact: true}).click();
+    const d = page.getByRole('dialog', {name: 'Add Contributor'});
+    await d.locator('input[name="email"]').waitFor({timeout: T});
+    await idle(page);
+    const radio = d.getByRole('radio', {name: v.type, exact: true});
+    if (!(await radio.count())) {
+        await d.getByRole('button', {name: 'Close', exact: true}).first().click().catch(() => {});
+        return {skipped: `no "${v.type}" on the form (no contributor types)`};
+    }
+    await radio.check();
+    await sleep(500);
+    if (v.organizationName) await d.locator('input[name="organizationName-en"]').fill(v.organizationName);
+    if (v.email) await d.locator('input[name="email"]').fill(v.email);
+    if (v.country) await d.locator('select[name="country"]').selectOption({label: v.country});
+    if (v.url) await d.locator('input[name="url"]').fill(v.url);
+    if (v.biography) {
+        const body = bioField(d).frameLocator('iframe').first().locator('body');
+        await body.click();
+        await body.pressSequentially(v.biography);
+    }
+    if (v.institution) {
+        const f = d.locator('#contributor-affiliations');
+        const s = f.locator('input.pkpAutosuggest__input');
+        await s.click();
+        await s.pressSequentially(v.institution, {delay: 20});
+        await sleep(900);
+        await idle(page);
+        await f.locator('li.autosuggest__results-item').filter({hasText: v.institution}).first().click();
+        await sleep(300);
+        await f.getByRole('button', {name: 'Add', exact: true}).click();
+        await sleep(500);
+    }
+    await d.getByRole('checkbox', {name: 'Author', exact: true}).check();
+    const res = page.waitForResponse((r) => /\/contributors(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: T}).catch(() => null);
+    await d.getByRole('button', {name: 'Save', exact: true}).click();
+    const r = await res;
+    await d.waitFor({state: 'hidden', timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(800);
+    return {status: r ? r.status() : null, closed: (await d.count()) === 0};
+}
+
+/**
+ * Reload the workflow and open "Contributors": what the page shows (an "Error" window's text, the panel's
+ * rows) and the status of every GET …/submissions/{sub} it made. Recorded under `key`.
+ */
+async function openWorkflow(page, wf, sub, key, run = '') {
+    const gets = [];
+    const on = (r) => {
+        if (r.request().method() === 'GET' && new RegExp(`/api/v1/submissions/${sub}(\\?|$)`).test(r.url())) gets.push(r.status());
+    };
+    page.on('response', on);
+    let opened = false;
+    try {
+        await wf.gotoEditorial(sub);
+        await idle(page);
+        await sleep(1500);
+        await wf.expandLatestVersionNode().catch(() => {});
+        const links = wf.menuLink('Contributors');
+        for (let i = (await links.count().catch(() => 0)) - 1; i >= 0 && !opened; i--) {
+            if (await links.nth(i).isVisible().catch(() => false)) {
+                await links.nth(i).click({timeout: 5000}).catch(() => {});
+                opened = true;
+            }
+        }
+        await idle(page);
+        await sleep(1000);
+    } catch (e) {
+        gets.push(`error: ${flat(e.message, 200)}`);
+    }
+    page.off('response', on);
+    const s = await screen(page);
+    record(`${key}${run}`, s);
+    await shot(page, `${key}${run}`);
+    const errorWindow = await page
+        .getByRole('dialog')
+        .filter({hasText: /error/i})
+        .allInnerTexts()
+        .then((t) => t.map((x) => flat(x, 300)))
+        .catch(() => []);
+    return {submissionGets: gets, contributorsOpened: opened, errorWindow, rows: opened ? await listRows(page) : null};
+}
+
+/** "Edit" on the panel row holding `text`: what it shows (type, names, email, country, URL, institutions); closed unsaved. */
+async function readRow(page, text) {
+    const row = panel(page).locator('.listPanel__item').filter({hasText: text}).first();
+    await row.getByRole('button', {name: 'Edit', exact: true}).click();
+    const d = page.getByRole('dialog', {name: 'Edit', exact: true});
+    await d.locator('input[name="email"]').waitFor({timeout: T});
+    await idle(page);
+    await sleep(500);
+    const v = async (sel) => d.locator(sel).first().inputValue({timeout: 2000}).catch(() => '(absent)');
+    const out = {
+        type: await d.locator('input[name="contributorType"]:checked').getAttribute('value', {timeout: 2000}).catch(() => '(absent)'),
+        organizationName: await v('input[name="organizationName-en"]'),
+        givenName: await v('input[name="givenName-en"]'),
+        familyName: await v('input[name="familyName-en"]'),
+        email: await v('input[name="email"]'),
+        country: await d.locator('select[name="country"]').evaluate((s) => (s.options[s.selectedIndex] || {}).text || '').catch(() => '(absent)'),
+        url: await v('input[name="url"]'),
+        affiliationRows: await affRows(d),
+    };
+    await closeEdit(page, d);
+    return out;
+}
+
+module.exports = Object.assign(module.exports, {latestPub, contribUrl, idByEmail, storedAny, panel, listRows, addOnScreen, openWorkflow, readRow});

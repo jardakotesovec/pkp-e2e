@@ -1220,7 +1220,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A27](#a27) | A contributor's affiliations on an article, book or preprint page read "First Univ , Second Univ" | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
 | [A29](#a29) | A program saving a contributor with an unknown CRediT degree gets a server error, and part of the change is kept | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A30](#a30) | A program that changes one field of a contributor through the REST API silently removes all their affiliations | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
-| [A31](#a31) | A program that edits a contributor through the REST API without the contributor type empties it; an organization's edit fails and the submission's workflow no longer opens, and a journal refuses a person's edit on the email | 🐞 | medium · crash: server | issues (claude), 2026-10-29 — re-verified |
+| [A31](#a31) | A script's REST API edit of a contributor without its type empties an organization and breaks its submission and public pages | 🐞 | medium · crash: server | issues (claude), 2026-12-01 — re-verified |
 | [A32](#a32) | A program that sends a contributor back as it read it gets a server error on `main`, a refusal in 3.5, and nothing is saved | 🐞 | low · crash: server | issues (claude), 2026-10-21 — re-verified |
 | [A33](#a33) | A program that names a contributor type the install does not have gets a server error, and the contributor's affiliations are deleted | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A2](#a2) | Deleting the primary contact silently leaves the publication with none | ❓ | user-visible | — |
@@ -1692,46 +1692,21 @@ Basis: probe, 2026-10-21. <sup>f-a30</sup>
 Upstream: `pkp/pkp-lib#13877` (open; filed by the maintainer 2026-11-25), fix in PRs `pkp/pkp-lib#13878` (`stable-3_5_0`), walked fixed at its head `2448d0c37a` on 3.5 with `checks/sync/pkp-lib-13877/put-without-affiliations.js` (daily sync, 2026-11-25), and `pkp/pkp-lib#13879` (`main`, with A31), walked fixed at its head `ebbc7ea9b5` with `checks/sync/pkp-lib-13879/edit-without-type.js` (PR review, 2026-11-25; companion `13877-main` retires A30 and A31 at the merge).
 
 <a id="a31"></a>
-**A31 — A program that edits a contributor through the REST API without the contributor type empties it; an organization's edit fails and the submission's workflow no longer opens, and a journal refuses a person's edit on the email** · 🐞 · medium · crash: server.
-The REST API's contributor edit (`PUT …/contributors/{id}`) does not
-save an edit that leaves out the contributor type ("Person",
-"Organization or group" or "Anonymous"). A program that changes one
-field, a new email for one, expects that field saved and the rest kept.
-What it gets depends on the type:
-
-- **An organization** is emptied and the edit fails with a server
-  error. Its organization name, email, country, "Homepage URL", "Bio
-  Statement" and every affiliation are gone, and the value sent is not
-  saved. From then on the submission's workflow does not open for
-  anyone: an "Error" window with a raw programming error ("… Return
-  value must be of type string, null returned") and "OK" shows in its
-  place, and a program's read of the contributor fails too. This lasts
-  until a program sends the contributor again with its type and its
-  organization name.
-- **An anonymous contributor** is emptied and the edit answers
-  success: its email and country are removed, a new country sent is
-  not kept, and the row still reads "Anonymous".
-- **A person**, on an install with pkp-lib#11972 (Fields "Email"),
-  is left unchanged: the edit is refused with "This field is
-  required." for the email, whatever it sends, an email included.
-  Without it, the edit answers success and empties the person: the
-  given, family and preferred public names, the email, the country,
-  the "Bio Statement", the "Homepage URL" and every affiliation are
-  blanked, even when the request resends the affiliations, and the
-  value sent is not saved. The Contributors list then shows a row with
-  no name, and on a published item the public page lists an author
-  without a name.
-
-Every script written for 3.5, which has no contributor types (read from
-the code), sends exactly such edits, so on 3.6 (the release `main`
-becomes) it empties each contributor it touches on a press or a
-preprint server, and on a journal has every edit refused on the email;
-no screen sends such an edit.
-An emptied contributor's values are gone from the edited version: they
-can be copied back by hand from an earlier version of the submission
-where one exists, and otherwise only typed in again.
-Basis: probe, 2026-10-21; issue report refresh walk, 2026-10-29; probe, 2026-11-24. <sup>f-a31</sup>
-Report: refresh owed — pkp-lib#11972 (merged 2026-11-23; OJS `main` has it, OMP and OPS once their pointers move) narrows the reach: on OJS a person's edit without the type is refused with 400 `email: This field is required.` instead of emptied (the new "Persons require an email" check in `Repo::author()->validate()` reads the stored type while `removeIrrelevantContributorTypeData()` has already nulled the email); probed 2026-11-24, an organization's edit without the type empties it with a 500 from `Author::getFullName()` and every later `GET …/submissions/{id}` fails the same way (the workflow unopenable), and an anonymous contributor's empties it with 200, on OJS, OMP and OPS; the title, Summary, Affects, Steps and Impact change, the proposed fix (fill the stored type when the key is missing) also covers the refusal and the crash; touches `PKPSubmissionController::editContributor()` and `PKP\author\Repository::validate()` (2026-11-24)
+**A31 — A script's REST API edit of a contributor without its type empties an organization and breaks its submission and public pages** · 🐞 · medium · crash: server.
+A script or integration that edits a contributor through the REST API
+without naming the contributor type ("Person", "Organization or group"
+or "Anonymous") gets the contributor emptied or the edit refused,
+depending on the stored type. An organization is emptied and the edit
+fails with a server error. From then on the submission's workflow shows
+only an "Error" window, and on a published item the item's page fails
+for every reader.
+An anonymous contributor loses its email and country, and the API
+answers success. A person's edit is refused with "This field is
+required." for the email, even when the edit sends an email.
+No screen sends such an edit, but every script written for 3.5, which
+has no contributor types, does. Naming the type in the edit avoids all
+three.
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a31</sup>
 
 <a id="a32"></a>
 **A32 — A program that sends a contributor back as it read it gets a server error on `main`, a refusal in 3.5, and nothing is saved** · 🐞 · low · crash: server.
