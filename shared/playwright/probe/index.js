@@ -514,7 +514,7 @@ function watchNotices() {
 /**
  * A headless Chromium at 1280×900 with animations off, baseURL on the probe
  * server, and a response listener that records URL, method, status and size
- * (never a body) for `/api/` and `$$$call$$$` calls and every status ≥ 400 into the run
+ * (never a body) for `/api/` and `$$$call$$$` calls, page-route POSTs and every status ≥ 400 into the run
  * record. A status ≥ 500 from the install (not another host), an uncaught page error and a console error
  * opening with a JavaScript error's name (a failure Vue caught and logged)
  * also go into the record's `crashes` list (kind `server` | `script`), counted on the
@@ -569,7 +569,8 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
         const url = response.url();
         const status = response.status();
         const outside = isOutside(url);
-        if (!outside && !url.includes('/api/') && !LEGACY_CALL.test(url) && status < 400) {
+        // A page-route form POST (reviewer/saveStep and the other legacy page forms) is kept too.
+        if (!outside && !url.includes('/api/') && !LEGACY_CALL.test(url) && status < 400 && response.request().method() === 'GET') {
             return;
         }
         const entry = {
