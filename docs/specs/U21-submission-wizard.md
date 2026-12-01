@@ -3516,7 +3516,7 @@ drive): the 400 body read
 start form showed the raw key under "Section" and as "Go to Section:
 ##api.submission.400.inactiveSection##" at its foot; OJS's runs read
 "This section is no longer receiving submissions." in both places.
-Issue report: [docs/issues/U21-OPS12-start-form-closed-section-raw-key.md](../issues/U21-OPS12-start-form-closed-section-raw-key.md).
+Issue report: [pkp-e2e#1129](https://github.com/jardakotesovec/pkp-e2e/issues/1129) ([docs/issues/U21-OPS12-start-form-closed-section-raw-key.md](../issues/U21-OPS12-start-form-closed-section-raw-key.md)).
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Use the seeded context (`publicknowledge`) and
