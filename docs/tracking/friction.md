@@ -13,3 +13,4 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
+2026-12-01 · sync · regression reader rr1201ore · the brief said the OJS `ore` pointer did not carry the port (`fa9821b6e2` -> `f64539171a`), corrected mid-task: `f64539171a` sits on top of `25ad6cda86`; a merge-base check cost two calls · the brief's pointer line computed with `git merge-base --is-ancestor <port> <pointer>` rather than a SHA comparison

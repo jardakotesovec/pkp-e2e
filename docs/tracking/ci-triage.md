@@ -55,6 +55,7 @@ line's fleet.
 | Commit / PR | Surface | Apps | Reproduction | Reported | Note (one line) |
 |-------------|---------|------|--------------|----------|-----------------|
 | pkp/ojs#6013 for pkp/pkp-lib#13530 (OJS `265efabb2a`, with pkp/pkp-lib#13672 `cfceb678bf` and pkp/ui-library#1038 `9d1430bf`, taslangraham, merged 2026-11-30; `ore` pkp/ojs#6091 `bcdf983c3f`) | Settings › Distribution › DOIs › "Setup": a journal whose stored `enabledDoiTypes` holds `authorResponse` (the settings API took it before the change) gets 400 "The selected enabledDoiTypes.2 is invalid." on every "Save" and stores nothing, since `DoiSetupSettingsForm` sends the stored list back and `schemas/context.json` now refuses the kind | OJS (walked at the merged tip) · ore too (walked on OJS `ore` `fa9821b6e2`) · 3.5, 3.4, 3.3 not affected (code; no such kind) | `checks/sync/pkp-lib-13672/stored-kind.js` (dataset fleet; fixed when its three saves answer 200) + `way-round.js` (the Registration tab clears the kind) | 2026-12-01 (thread, @beaug, @taslan) | Report: `docs/reports/2026-12-01-pkp-lib-13672.md` (item 2 of the PR review, unanswered at the merge); U45 OJS14. Medium, small. Fix tried in the review: `fix-ojs-stored-kind.diff` (`main` and `ore`). |
+| pkp/pkp-lib#13910 for pkp/pkp-lib#13593 (`25ad6cda86`, the `ore` port, taslangraham, merged 2026-11-30; in OJS `ore` by pkp/ojs#6131 `650c7453c9`; `main` twin `2f2c07fea7` not affected) | A 3.5 site upgraded to `ore` with `tools/upgrade.php` lacks `date_confirmed` and `date_reverted` (OJS `ore`'s `upgrade.xml` has no `I13593_…` line): every author response leaves the open review record (`authorResponse: null`) and the editor's `PUT …/authorResponse/{id}/confirmation` answers 500; the by-hand migration has no `hasColumn` guard, so on a fresh install or a second run it stops with `42701` | ore (OJS) only · `main` not (walked, its upgrade adds the columns) · 3.5, 3.4, 3.3 have no author responses | `checks/sync/ore/pkp-lib-13910/walk.js` (phase `upgraded` on an `ore` dataset fleet of PKP's 3.5 dataset; `migrated` after the by-hand run) and `s2-fresh.sh`; fixed when `upgraded` lists the response after the confirm PUT answers 200 and `s2-fresh.sh` exits 0 | 2026-12-01, [report](../reports/ore/2026-12-01-pkp-lib-13910.md), posted in the daily thread (@beaug, @taslan) | Medium. Reader rr1201ore (`.reports/sync/rr1201ore/`), reproduced on two fresh reloads; ORE production is fine when the by-hand migration runs before the new code serves traffic |
 | pkp/pkp-lib#10847 for pkp/pkp-lib#10076 (`65b60df696`, merged `c79e50f68a` 2025-02-24; on the Vue workflow page made the default by pkp/ojs#4457 and OMP `4367c015a6`, pkp/pkp-lib#7495; in every release from 3.5.0) | Workflow "Reviewers" table and the dashboard's review activity cell: `Schema::canSeeAllReviewAssignments()` lets only manager, sub-editor and site admin see declined and cancelled assignments, so an assistant assigned to the review stage (Funding coordinator) gets "No Items" where the editor sees "Request Cancelled" and "Request Declined"; 3.4's grid listed every row to assistants | OJS OMP · stable-3_5_0 too (walked on both) · 3.4, 3.3 not affected (code) · OPS no review stage | `checks/sync/pkp-lib-10076/walk.js` on a dataset fleet (OJS, OMP); fixed when its header's "Fixed when" holds; fix `fix.diff` in the same folder | 2026-11-25, [report](../reports/2026-11-25-pkp-lib-10076.md), posted in the requesting thread | Medium. Asked for by the maintainer; U27 A6 and U23 A7 (were ❓) |
 | pkp/pkp-lib#11699 (`aff80d393e`, 2025-08-21, `I11702_ExtendTasks`; on `ore` too) | The 3.6 upgrade keeps `edit_tasks.status` (smallint, not null, default 1) that a fresh install lacks: `Blueprint::removeColumn('status')` drops nothing. No screen differs; upgraded and fresh schemas part | OJS OMP OPS · ore (code) | `checks/sync/pkp-lib-11699/check.sh <app> <n>` after a 3.5-dataset upgrade on a dataset fleet | 2026-11-09, [report](../reports/2026-11-09-pkp-lib-11699.md), posted in the daily thread | From the housekeeping Lead of 2026-11-09 (U12 sweep NOTE); fixed when both DBs print "absent" |
 | pkp/pkp-lib#13545 for pkp/pkp-lib#13543 (pkp-lib `85e618b07f` lock removed and `d830a2a01b` map without context, Vitaliy-1, 2026-10-20; merged 2026-11-07 as `b793c1688b`, tree `6035a6fed8`; OJS `9cab42ec39` pkp/ojs#5946; `main` only) | Body Text "Export" (`PKP\bodyText\Repository::createGalleyFile()`): (1) exports of one version sent at the same moment each add a galley (four at once: 3 "HTML", 2 "PDF"); (2) `createHtmlFile()` without a journal in the request (CLI, job) throws `TypeError … Schema::__construct(): Argument #4 ($context) … null given` at `classes/bodyText/Repository.php:407`, the PDF export works | OJS (walked at the merged tip) · OMP, OPS: no Body Text API (code) · not ore, 3.5, 3.4, 3.3 (code) | `checks/sync/pkp-lib-13545/race.js` (dataset fleet; fixed when R1 and R2 each list one galley) + `cli.php` (`PKP_CONFIG_FILE=<ojs>/config.test.ds1.inc.php php …/cli.php <ojs root>`; fixed when H1, H2, N3 store an "HTML" galley) | 2026-11-09 (thread, @beaug) | Report: `docs/reports/2026-10-16-pkp-lib-13545.md` (moved up from pr-review at the merge); U48 A23, A24. Low, low. Fixes tried during the review: `lock-fix.diff`, `context-fix.diff` (both apply to `main`). |
@@ -664,7 +665,7 @@ trips.
   within 30 s naming the stuck editor; the U09 file `--repeat-each 5` at
   eight workers green 35/35 per app. **Watch condition**: a red naming a
   stuck editor is this defect (rerun); delete the entry when the handler
-  is guarded upstream: CI loads the apps' committed `js/pkp.min.js`, so that is the app's bundle rebuild after pkp/pkp-lib#13490 (`main`) / #13491 (3.5) merge, not the pkp-lib merge itself (PR review 2026-10-14). The pkp-lib side merged 2026-10-14 (`689e7ec1a5`; 3.5 `4045d9241e`); app PRs with the rebuilt bundle were asked of @blesildaramirez by @asmecher on pkp/pkp-lib#13489. **Owed at each app's rebuild** (the sync that reads it): `checks/sync/pkp-lib-13490/stuck-editors.js` at the tip with `enable_minified = On` (`sides.sh` `head-min` side) reads the English box ready; then delete this row (U09 A20 retired 2026-11-13 on `main`'s source scripts). 3.5 took its rebuild on 2026-10-14 (ojs `71d1fe2046`, omp `a9ef737b7`, ops `c8824b4088`, each bundle differing from the last only by the guard): `stuck-editors.js` at the 3.5 OJS tip, `enable_minified = On`, dataset fleet, read both boxes ready, no stuck round in 8 (daily sync 2026-10-15, `.reports/r13489-3_5/tip1015/`); `main`'s bundles are not rebuilt yet. Sighted 2026-11-20, each green on the retry: the nightly [44667578790](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44667578790) (OJS, shard 3/3, the English "content" box) and the configurations run [44649028265](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44649028265) (OMP, PHP 8.2 MySQL, the English "blockContent" box); `main`'s bundles still not rebuilt. Sighted 2026-11-25, green on the retry: dispatch run [45625945435](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45625945435) (companion `13877-main`, the PR review of pkp/pkp-lib#13877 round 3), OMP U09 S6, the English "content" box.
+  is guarded upstream: CI loads the apps' committed `js/pkp.min.js`, so that is the app's bundle rebuild after pkp/pkp-lib#13490 (`main`) / #13491 (3.5) merge, not the pkp-lib merge itself (PR review 2026-10-14). The pkp-lib side merged 2026-10-14 (`689e7ec1a5`; 3.5 `4045d9241e`); app PRs with the rebuilt bundle were asked of @blesildaramirez by @asmecher on pkp/pkp-lib#13489. **Owed at each app's rebuild** (the sync that reads it): `checks/sync/pkp-lib-13490/stuck-editors.js` at the tip with `enable_minified = On` (`sides.sh` `head-min` side) reads the English box ready; then delete this row (U09 A20 retired 2026-11-13 on `main`'s source scripts). 3.5 took its rebuild on 2026-10-14 (ojs `71d1fe2046`, omp `a9ef737b7`, ops `c8824b4088`, each bundle differing from the last only by the guard): `stuck-editors.js` at the 3.5 OJS tip, `enable_minified = On`, dataset fleet, read both boxes ready, no stuck round in 8 (daily sync 2026-10-15, `.reports/r13489-3_5/tip1015/`); `main`'s bundles are not rebuilt yet. Sighted 2026-11-20, green on the retry: the configurations run [44649028265](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44649028265) (OMP, PHP 8.2 MySQL, the English "blockContent" box); `main`'s bundles still not rebuilt. Sighted 2026-11-25, green on the retry: dispatch run [45625945435](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45625945435) (companion `13877-main`, the PR review of pkp/pkp-lib#13877 round 3), OMP U09 S6, the English "content" box. Sighted 2026-12-01, green on the retry: the configurations run [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846) (OPS U09 S6 "a server in two languages", `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MariaDB, shard 2/3, the English "blockContent" box, `RichTextBox` named it stuck).
 - **Two contexts adding French at the same moment: one save answers 500**
   (found 2026-09-26 by the C fixer, 5 of 42 concurrent French
   scratch-context seedings on OJS and OPS, `.reports/flake-s26/fixC/diagnosis.md`
@@ -1083,20 +1084,11 @@ trips.
   configurations run). `POST …/_test/scenarios/context` answered 500
   with `SQLSTATE[40001] … 1213 Deadlock found when trying to get lock`
   in the first try of a serial file's seed, green on the retry: OJS U04
-  S8 and OMP U04 S11 (PHP 8.2 MariaDB) and OPS U12 S4 (PHP 8.2
-  MariaDB), run [43340246182](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43340246182)
-  (2026-11-13); again in the configurations run
-  [44432262811](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44432262811)
-  (2026-11-19, PHP 8.2 MariaDB, all green on the retry): OJS U04 S11
-  and OMP U04 S12 (serial), OPS U12 S4 (serial) and, outside a serial
-  file, OJS U65 S1 (`U65-editorial-statistics.spec.js:236`), each the
-  same 1213 deadlock; again in the configurations run
-  [44649028265](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44649028265)
-  (2026-11-20, all green on the retry): OJS U04 S11 and OMP U04 S12
-  (serial, PHP 8.2 MariaDB, `DELETE FROM journal_settings` /
-  `press_settings`) and, outside a serial file and now on MySQL too, OJS
-  U64 S11 (`seedJournal`, PHP 8.2 MySQL) and OJS U65 S1 (PHP 8.3 MySQL),
-  both on `UPDATE journals SET seq`; again in the configurations run
+  S8, OMP U04 S11 and OPS U12 S4 (PHP 8.2 MariaDB, first sighted
+  2026-11-13, run 43340246182; again on 2026-11-19 and 2026-11-20, runs
+  44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
+  serial file and on MySQL: the same 1213 deadlock, all green on the
+  retry); the last three sightings: in the configurations run
   [45731670607](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45731670607)
   (2026-11-26, PHP 8.2 MariaDB, both green on the retry): OJS U04 S11
   (serial, `DELETE FROM journal_settings`) and OPS U16 S5 (serial,
@@ -1105,7 +1097,13 @@ trips.
   (2026-11-30, PHP 8.2 MariaDB, all green on the retry): OJS U04 S8
   (serial, `DELETE FROM journal_settings`), OPS U16 S5 (serial,
   `DELETE FROM server_settings`) and, outside a serial file, OJS U51 S1
-  (`seedJournal`, `UPDATE journals SET seq`). The run's "Database log" step holds both sides of each
+  (`seedJournal`, `UPDATE journals SET seq`); again in the configurations run
+  [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
+  (2026-12-01, all green on the retry): OJS U04 S11 (serial, PHP 8.2
+  MariaDB, `DELETE FROM journal_settings`), OMP U04 S12 (serial, PHP 8.2
+  MariaDB, `DELETE FROM press_settings`) and, outside a serial file, OMP
+  U65 S4 (`U65-editorial-statistics.spec.js:685`, PHP 8.2 MySQL,
+  `UPDATE presses SET seq`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1249,7 +1247,14 @@ trips.
   [45919172681](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45919172681)
   (2026-11-27, PHP 8.2 MariaDB, logged then without a line here, its cause not read) and
   [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007)
-  (2026-11-30, PHP 8.2 MySQL 8.0, omp 3/3). **Watch condition**: tripped
+  (2026-11-30, PHP 8.2 MySQL 8.0, omp 3/3) and
+  [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
+  (2026-12-01, PHP 8.2 MariaDB, omp 3/3: S1, "A chapter list built on the
+  Chapters page", `U72-chapters-work-type.spec.js:196`, the same
+  `update-chapter answered 500` at `ChapterPages.js:659`; the "Database
+  log" shows the `submission_file_settings` `chapterId` delete in a
+  deadlock at 01:23:17, the first try's end, green on the retry).
+  **Watch condition**: tripped
   on the second sighting; a diagnostician (housekeeping) reads both
   sides of the deadlock and says whether two editors saving chapters at
   once on MySQL is an app fault (MAINTENANCE "The configurations run",
@@ -1286,6 +1291,31 @@ trips.
   average above 20 that morning). No CI sighting. **Watch condition**: a
   CI sighting, or a second local one; then a diagnostician (the PHP
   built-in server's handling of a large static file under load).
+
+- **OJS U48 S6's "Confirm" of a new version not answered in 30 s** (OJS,
+  PHP 8.2 MariaDB, the configurations run). `PublishScreen.confirmVersionDialog()`
+  (`apps/ojs/playwright/pages/PublishSchedulePages.js:83`, from
+  `U48-jats-and-body-text.spec.js:846`, "S6: a new version keeps the JATS
+  file") waited for the `POST …/version` answer and got
+  `TimeoutError: page.waitForResponse: Timeout 30000ms exceeded` (the try
+  ran 38.6 s), green on the retry (29.8 s). The log shows no deadlock
+  near it. Sighted once: configurations run
+  [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
+  (2026-12-01, ojs 3/3). Not diagnosed. **Watch condition**: a second
+  sighting on CI; then a diagnostician (whether the "Confirm" press
+  landed, or the version POST was slow or never sent).
+
+- **OMP U32 S6's upload wizard "3. Confirm" tab still shown after
+  "Complete"** (OMP, PHP 8.3 MySQL, the configurations run).
+  `uploadInSelectWindow()` (`apps/omp/playwright/pages/CopyeditingStagePages.js:421`,
+  from `U32-copyediting-stage.spec.js:490`, "S6: Send To Production")
+  expected the wizard's `3. Confirm` tab hidden within 20 s of the "Complete"
+  press and received it visible (selected, 43 polls), green on the retry
+  (22.6 s). Sighted once: configurations run
+  [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
+  (2026-12-01, omp 2/3). Not diagnosed. **Watch condition**: a second
+  sighting on CI; then a diagnostician (whether the press landed, or the
+  wizard's last request was slow to answer).
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
