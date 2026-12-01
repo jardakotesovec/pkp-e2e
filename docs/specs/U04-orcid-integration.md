@@ -901,7 +901,7 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A8](#a8) | A press's or preprint server's ORCID verification failure page says to contact "the journal manager" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | In 32 interface languages, both ORCID settings tabs carry the name of the retired ORCID Profile plugin | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | A contributor following the "Requesting updated ORCID record access" link gets a blank page and can never allow deposits | 🐞 | medium · crash: server | issues (claude), 2026-10-07 — re-verified |
-| [A15](#a15) | The "What is ORCID?" and "ORCID Authorization" pages' browser tab shows only "\| {journal name}" | 🐞 | low | issues (claude), 2026-10-07 — re-verified |
+| [A15](#a15) | The "What is ORCID?" and "ORCID Authorization" pages' browser tab shows only "| {journal name}" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A16](#a16) | "All" under "ORCID request log" writes the feature's informational entries in place of its errors | 🐞 | invisible | — |
 | [A17](#a17) | Saving a journal's locked ORCID tab leaves ORCID on, with no Client ID, after the site-wide ORCID switch is turned off | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
 | [A18](#a18) | The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails | 🐞 | medium · crash: both | issues (claude), 2026-10-19 — re-verified |
@@ -912,7 +912,7 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A26](#a26) | Adding a contributor fails when ORCID verification was requested and the type then changed from Person | 🐞 | low | issues (claude), 2026-11-27 — re-verified |
 | [A28](#a28) | A visitor typing the site-level "What is ORCID?" address gets a blank page | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | The "What is ORCID?" page loads its ORCID iD icon from ORCID's web site, and shows a broken image where that site cannot be reached | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
-| [A31](#a31) | Anyone typing the site-level "ORCID Authorization" address gets a blank page | 🐞 | low · crash: server | — |
+| [A31](#a31) | Anyone typing the site-level "ORCID Authorization" address gets a blank page | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
 | [OJS1](#ojs1) | A review sent to ORCID by a journal with no country fails in the background instead of being skipped | 🐞 | low · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OJS2](#ojs2) | Verifying from the email for an article published without an issue ends on a blank page, though the iD is stored | 🐞 | medium · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OPS2](#ops2) | The ORCID request emails have no rows on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1089,19 +1089,19 @@ A journal's public pages name themselves in the browser tab before the
 journal's name: "About the Journal | Journal of Public Knowledge". Two
 ORCID pages do not, signed in or out. On the "What is ORCID?" page and
 the "ORCID Authorization" page the tab reads "| Journal of Public
-Knowledge" ("| Public Knowledge Press" on a press, "| Public Knowledge
-Preprint Server" on a preprint server), though each page's heading shows
-its name. The site-level "What is ORCID?" page, which shows only while
-"Enable ORCID functionality site-wide" is ticked ([A28](#a28)), has an
-empty tab: no page name, and no journal name to follow it. Contributors reach these pages through ORCID. Every ORCID
-email links to "What is ORCID?". ORCID sends the contributor back to
-"ORCID Authorization" after they answer an authorization request. Both
-pages open by their address on every install, whether or not ORCID is
-turned on, but nothing links to them until it is. The fix is one
-attribute in each of the two page templates, the way the other public
-pages already pass their title. (Rules 9, 10)
-Basis: probe, 2026-10-07. <sup>[f-a15](#fn-a15)</sup>
-Report: refresh owed — incidental fold 2026-12-01: the reach gains the site-level "What is ORCID?" page, shown only with "Enable ORCID functionality site-wide" ticked, whose tab is empty (OJS, OMP, OPS on `main` and `stable-3_5_0`); the steps gain that page with the box ticked; it rests on `orcidAbout.tpl`, `headerHead.tpl` and `OrcidHandler::about()` as the report names them, and no code changed (2026-12-01)
+Knowledge", though each page's heading shows its name. The site-level
+"What is ORCID?" page, which shows only while "Enable ORCID
+functionality site-wide" is ticked, has an empty tab: no page name, and
+no journal name to follow it.
+Every ORCID email links to "What is ORCID?". ORCID sends the
+contributor back to "ORCID Authorization" after they answer an
+authorization request. Both journal pages open by their address on
+every install, whether or not the journal has ORCID turned on, but
+nothing links to them until it does.
+The fix is one attribute in each of the two page templates (the
+site-level page uses the journal's), the way the other public pages
+already pass their title.
+Basis: probe, 2026-12-01. <sup>[f-a15](#fn-a15)</sup>
 
 <a id="a16"></a>
 **A16 — "All" under "ORCID request log" writes the feature's informational entries in place of its errors** · 🐞 · invisible.
@@ -1344,16 +1344,21 @@ Basis: probe, 2026-11-30. <sup>[f-a30](#fn-a30)</sup>
 
 <a id="a31"></a>
 **A31 — Anyone typing the site-level "ORCID Authorization" address gets a blank page** · 🐞 · low · crash: server.
-A visitor or a signed-in user who opens the site-level "ORCID
-Authorization" address, `/index.php/index/en/orcid/verify` (`index` in
-place of a journal's path), gets a blank page with no header, footer or
-message, because the app fails on the server. The same happens with a
-verification link's parameters added, and whether or not "Enable ORCID
-functionality site-wide" is ticked in Administration; unlike
-[A28](#a28), ticking it does not bring the page back.
-Only someone who types or edits the address meets it: every
-verification link the journal sends carries the journal's path, and
-that address shows the explanation. (Rule 9)
+An author whom a journal emails to connect or verify their ORCID iD
+signs in at ORCID and is sent back to the journal's "ORCID
+Authorization" page (`/index.php/publicknowledge/en/orcid/verify`),
+which says whether the iD was verified. The site-level form of that
+address, `/index.php/index/en/orcid/verify` (`index` in place of the
+journal's path), shows a blank page with no header, footer or message,
+because the app fails on the server: the page reads the journal's name,
+and at the site level there is no journal.
+The same happens with a verification link's parameters added, whether
+or not "Enable ORCID functionality site-wide" is ticked in
+Administration, and at the site-level form of the scope-update address
+(`orcid/updateScope`), where ORCID sends an author back after the
+journal asks for wider access to their record.
+No link leads to the site-level addresses; only someone who types or
+edits one meets the fault.
 Basis: probe, 2026-12-01. <sup>[f-a31](#fn-a31)</sup>
 
 ### OJS
@@ -2791,6 +2796,7 @@ screen, link or email leads to its site-level address). Both came with
 pkp/pkp-lib#10319 (48d38e0a9a, 2024-08-28), on `main` and
 `stable-3_5_0`. Unlike A28 (`OrcidHandler::about()` failing in
 `OrcidManager::getApiType()`), the site-wide switch does not bypass it.
+Issue report: [docs/issues/U04-A31-orcid-verify-site-level-blank-page.md](../issues/U04-A31-orcid-verify-site-level-blank-page.md).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — Live-probed 2026-10-16 (OJS on `main`, two runs): Member

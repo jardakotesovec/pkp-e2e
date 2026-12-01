@@ -1,0 +1,54 @@
+--- a/lib/pkp/pages/orcid/OrcidHandler.php
++++ b/lib/pkp/pages/orcid/OrcidHandler.php
+@@ -34,6 +34,7 @@
+ use PKP\security\authorization\PKPSiteAccessPolicy;
+ use PKP\security\authorization\UserRequiredPolicy;
+ use PKP\user\User;
++use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+ 
+ class OrcidHandler extends Handler
+ {
+@@ -70,6 +71,12 @@
+      */
+     public function verify(array $args, Request $request): void
+     {
++        // An ORCID authorization belongs to a context's author; the site level has none
++        $context = $request->getContext();
++        if (!$context) {
++            throw new NotFoundHttpException();
++        }
++
+         // If the application is set to sandbox mode, it will not reach out to external services
+         if (Config::getVar('general', 'sandbox', false)) {
+             error_log('Application is set to sandbox mode and will not interact with the ORCID service');
+@@ -87,7 +94,7 @@
+             'sendSubmission' => false,
+             'sendSubmissionSuccess' => false,
+             'denied' => false,
+-            'contextName' => $request->getContext()->getName($request->getContext()->getPrimaryLocale()),
++            'contextName' => $context->getName($context->getPrimaryLocale()),
+         ]);
+ 
+         // Get the author
+@@ -142,6 +149,12 @@
+      */
+     public function updateScope(array $args, Request $request): void
+     {
++        // An ORCID authorization belongs to a context's author or reviewer; the site level has none
++        $context = $request->getContext();
++        if (!$context) {
++            throw new NotFoundHttpException();
++        }
++
+         // If the application is set to sandbox mode, it will not reach out to external services
+         if (Config::getVar('general', 'sandbox', false)) {
+             error_log('Application is set to sandbox mode and will not interact with the ORCID service');
+@@ -159,7 +172,7 @@
+             'sendSubmission' => false,
+             'sendSubmissionSuccess' => false,
+             'denied' => false,
+-            'contextName' => $request->getContext()->getName($request->getContext()->getPrimaryLocale()),
++            'contextName' => $context->getName($context->getPrimaryLocale()),
+         ]);
+ 
+         $identity = $this->getIdentityToVerify($request);
