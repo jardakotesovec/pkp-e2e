@@ -258,8 +258,11 @@ and the mail catcher's address are in its footnote.
      "Add Funder" above it (Rule 3).
    - **An empty save**: press "Add Funder", then Save with nothing
      filled: "Search and select a Funder or enter a Funder name" appears
-     under the Funder field, the panel shows "Please correct one error."
-     and Save stays disabled until the field is corrected (Fields).
+     under the Funder field, the panel shows "Please correct one error.",
+     the top of the page shows for a moment the notice "The form was not
+     saved because 1 error(s) were encountered. Please correct these
+     errors and try again." and Save stays disabled until the field is
+     corrected (Fields).
    - **The typed-name funder**: type "Test Foundation" in "Search for a
      funder by name" and pick the typed text itself from the top of the
      suggestions: the name box marked "* Required" arrives pre-filled
@@ -280,16 +283,17 @@ and the mail catcher's address are in its footnote.
      a country and the ROR mark: the panel shows the name and its
      registry link; Save: the row shows the name with the ROR mark beside
      it. This is the *registry funder*. Two exceptions, neither failing
-     this scenario. The search must answer in the browser: a window
-     "Error" or "ROR API Error" over the panel means the registry did not
-     answer (the bullet "A registry search that fails" below walks that
-     case), and Ordering and Delete below run only with the registry funder
-     recorded. If the pick instead pops up "An unexpected error has
+     this scenario. If typing raises a window "Error" or "ROR API Error",
+     the registry did not answer in the browser ("A registry search that
+     fails" below): press "OK", then "Close" at the panel's top without
+     saving (Rule 5), and skip Ordering and Delete, which need the
+     registry funder. If the pick instead pops up "An unexpected error has
      occurred. Please reload the page and try again.", the journal's
      server cannot reach the registry and the install's copy lacks the
-     funder ⚠ [A3](#a3): dismiss it ("OK") and Save: the row shows the
-     ROR mark and serves as the registry funder below; what the row shows
-     beside the mark is A3's and is not judged here (Fields; Rule 4).
+     funder ⚠ [A3](#a3): press Escape: the window closes; Save: the row
+     shows the ROR mark and serves as the registry funder below; what the
+     row shows beside the mark is A3's and is not judged here (Fields;
+     Rule 4).
    - **Ordering**: press "Order", move the registry funder up with its
      arrow, and press "Save Order"; reload the page: the registry funder
      is still listed first (Rule 7).
@@ -309,20 +313,23 @@ and the mail catcher's address are in its footnote.
      unreachable, press "Add Funder" and type "Natural Sciences" in
      "Search for a funder by name": a window titled "Error" opens over the
      panel, reading "An unexpected error has occurred. Please reload the
-     page and try again."; press "OK", then "Delete" under the chosen
-     funder: the search box is back. Behind the window the typed text
-     already stood in a name box as if picked ⚠ [A16](#a16); this
-     scenario only clears it with "Delete". With the registry out of
-     service, type it again: the window is titled "ROR API Error" and
-     reads "The ROR API service is currently unavailable. Please refresh
-     the page or try again later."; press "OK", then "Delete". With the
-     registry refusing too many searches, type it again: the window is
-     titled "ROR API Error" and reads "Too many requests have been sent
-     to the ROR API. Please wait a moment before continuing to search.";
-     press "OK", then "Delete". With the registry answering again, type
-     "Natural Sciences and Engineering Research Council of Canada": the
-     suggestion of that name shows, with a country and the ROR mark
-     (Fields).
+     page and try again."; press "OK": the window closes; press "Delete"
+     under the chosen funder: the search box is back. Behind the window
+     the typed text already stood in a name box as if picked
+     ⚠ [A16](#a16); this scenario only clears it with "Delete". With the
+     registry out of service, type it again: the window is titled "ROR
+     API Error" and reads "The ROR API service is currently unavailable.
+     Please refresh the page or try again later."; press Escape: the
+     window closes; press "Delete". With the registry refusing too many
+     searches, type it again: the window is titled "ROR API Error" and
+     reads "Too many requests have been sent to the ROR API. Please wait
+     a moment before continuing to search."; press, outside the window,
+     the spot where the panel's "Save" sits: the window closes and the
+     press does nothing else, so nothing is saved (the list read in the
+     next bullet still shows "Test Foundation" alone); press "Delete".
+     With the registry answering again, type "Natural Sciences and
+     Engineering Research Council of Canada": the suggestion of that name
+     shows, with a country and the ROR mark (Fields).
    - **An unsaved funder dropped**: pick that suggestion: the panel shows
      the name and its registry link; press "Close" at the panel's top
      without saving: nothing is asked, the panel closes and the list
@@ -517,13 +524,6 @@ Left out of the scenarios above, by reason:
     hand-entered funder's name boxes, each named for its own language
     alone [report 2026-10-03]
   - the guard for A4 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a funder added in the submission wizard shows in its table and on "Review" at once, without a reload [report 2026-10-04]
-  - a registry error window, a failed search's and a pick's, closed with
-    Escape and with a press outside it, and a press where the panel's
-    "Save" sits closing the window and saving nothing (Fields)
-    [incidental 2026-12-01]
-  - an empty save's notice at the top of the page, "The form was not
-    saved because 1 error(s) were encountered. Please correct these
-    errors and try again." (Fields) [incidental 2026-12-01]
 - **Nothing new to test**:
   - grant validation on while the registry service is unreachable, the
     check skipped and the save going through (Settings): the save
@@ -1119,8 +1119,8 @@ live from the public registry) and server-side (the record cache) — the
 campaign's test installs block server-side egress, so there the pick of
 "National Institutes of Health" (`https://ror.org/01cwqze88`, which the
 install's copy lacks) deterministically raises A3's window. The suites
-answer the browser's search for it with NIH's ROR API v2 record, dismiss
-the window, save, and run "Ordering" and "Delete" on that row, found by
+answer the browser's search for it with NIH's ROR API v2 record, close
+the window with Escape, save, and run "Ordering" and "Delete" on that row, found by
 its ROR mark; nothing reads what the row shows beside the mark (A3,
 PRINCIPLES M3). The failed-search leg makes its registry states on the
 browser's own registry query (`https://api.ror.org/v2/organizations`,
@@ -1128,13 +1128,18 @@ fn d), answering it: unreachable, with a dropped connection; out of
 service, with a 503; refusing too many searches, with a 429 (the three
 windows fn d records); answering again, with NSERC's record; the kept
 check `shared/playwright/checks/U43/SW23/sw23.js` drives the same three
-failures. The unsaved-funder leg's "Close" and reload with the panel open
+failures. The windows' three closes ("OK", Escape, and a press where the
+panel's "Save" sits, landing on the window's backdrop) are fn d's
+2026-12-01 probe, which drove each on every failed-search window and on
+the pick's window (f-a3). The unsaved-funder leg's "Close" and reload with the panel open
 are fn d's 2026-11-23 probe (Rule 5). The grant DOI needs
 only the right shape, not a real DOI (validation is format-only unless the
 grant-validation setting is on). There is no funder seed key: funders
 are always recorded through the panel, here and in every scenario whose
 given holds one. The empty save, the DOI-format refusal and the dropped
-blank grant row are the panel validations fn d records. Mail is read in
+blank grant row are the panel validations fn d records; the empty save's
+page notice is its 2026-12-01 probe, read at once after the save since
+it shows only for a moment. Mail is read in
 the mail catcher (Mailpit, `http://127.0.0.1:8025`), scoped by the
 submitter's address, so the submitter is a throwaway account (created on
 a scratch context, the only place users are created, and submitting to

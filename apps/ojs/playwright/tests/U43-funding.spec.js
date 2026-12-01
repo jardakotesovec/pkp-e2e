@@ -10,8 +10,8 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A3 🐞: S1's registry funder (NIH, which the install's copy lacks) has
- *   its pick's error window dismissed and its row found by the ROR mark;
- *   nothing reads what the row shows beside the mark.
+ *   its pick's error window closed with Escape and its row found by the
+ *   ROR mark; nothing reads what the row shows beside the mark.
  * - A4 🐞: a press and preprint-server matter; S2 reads the table at once.
  * - A5 🐞: the ordering arrows are reached positionally; nothing reads
  *   their names, nor the name boxes' labels.
@@ -25,6 +25,8 @@
  *   change, with no grant row added or deleted.
  * - A16 ❓: S1's failed searches are cleared with "Delete"; what stood in
  *   the name box behind the window is never read.
+ * - A17 ❓: nothing reads where the keyboard focus lands after a failed
+ *   search's window closes.
  * - A2, A6: not on these scenarios' paths; OPS1 is the preprint
  *   server's, in that tree.
  *
@@ -36,7 +38,9 @@
  * install's copy), and S1 a query NIH's names match with NIH's
  * (../fixtures/ror-nih-v2.json, never seeded into the copy). S1's failed
  * searches switch the same stub to a dropped connection, a 503 and a 429
- * (footnote s1). No test depends on api.ror.org — the typed-name path
+ * (footnote s1), and closes their windows with "OK", Escape and a mouse
+ * press where the panel's "Save" sits (FundingPages
+ * closeErrorWindowByPressAt). No test depends on api.ror.org — the typed-name path
  * renders its typed-text option independently of the suggestions payload.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -74,6 +78,9 @@ const JOURNAL = 'publicknowledge';
 const NOTIFY_SUBJECT = 'Discussion (Submission)';
 const EMPTY_LIST = 'No funders have been added.';
 const FUNDER_REQUIRED = 'Search and select a Funder or enter a Funder name';
+/** The empty save's page notice, shown for a moment (Fields; footnote s1). */
+const FORM_NOT_SAVED =
+    'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 const DOI_FORMAT = 'This is not formatted correctly.';
 const FUNDERS_REQUIRED = 'Funders are required.';
 /**
@@ -343,6 +350,17 @@ test.describe('funding', () => {
             asked.push(`${dialog.type()}: ${dialog.message()}`);
             await dialog.accept().catch(() => {});
         });
+        // Every funders save the page sends (a POST to …/funders or
+        // …/funders/<id>; the ordering's …/funders/order and the deletes'
+        // …/funders/<id> with a tunnelled DELETE are other requests, but
+        // none falls between the reads below): "nothing is saved" by a
+        // press is a count that stays, and the next save moves it (M6).
+        const funderSaves = [];
+        page.on('request', (r) => {
+            if (r.method() === 'POST' && /\/funders(\/\d+)?$/.test(new URL(r.url()).pathname)) {
+                funderSaves.push(r.url());
+            }
+        });
         const pub = new PublicationScreen(page, JOURNAL);
         let funding = await openFunding(page, JOURNAL, submissionId);
 
@@ -366,12 +384,16 @@ test.describe('funding', () => {
         await expect(funding.table()).toContainText(EMPTY_LIST);
         const logBefore = await activityLogRowCount(pub);
 
-        // An empty save: refused in place — the field's message, "Please
-        // correct one error." and Save disabled (Fields).
+        // An empty save: refused in place — the page notice "The form was
+        // not saved because 1 error(s)…", read at once since it shows only
+        // for a moment, the field's message, "Please correct one error."
+        // and Save disabled (Fields).
         await funding.addFunderButton().click();
         const addPanel = funding.dialog('Add Funder');
         await expect(addPanel).toBeVisible({timeout: 30_000});
-        await funding.saveRefused(addPanel, addPanel.getByText(FUNDER_REQUIRED));
+        await funding.saveRefused(addPanel, addPanel.getByText(FUNDER_REQUIRED), {
+            notice: FORM_NOT_SAVED,
+        });
         await expect(funding.funderFieldError(addPanel)).toContainText(FUNDER_REQUIRED);
 
         // The typed-name funder: pick the typed text itself; the required
@@ -409,8 +431,8 @@ test.describe('funding', () => {
         // ROR mark; picked, the panel shows the name and its registry link.
         // The install's copy lacks NIH and the test server cannot reach the
         // registry, so the pick's lookup is refused and the window "An
-        // unexpected error has occurred…" opens (A3 🐞, footnote s1): it is
-        // dismissed with "OK" and the funder saved; its row is the one with
+        // unexpected error has occurred…" opens (A3 🐞, footnote s1): Escape
+        // closes it, the panel stays, and the funder is saved; its row is the one with
         // the ROR mark, and nothing reads what it shows beside the mark
         // (M3). A copy that held NIH would answer the lookup and the row
         // would read its name (Fields; Rule 4).
@@ -423,7 +445,10 @@ test.describe('funding', () => {
         await expect(nihSuggestion.locator(`a[href="${NIH_ROR}"]`)).toBeVisible();
         const nihLookup = await funding.pickRegistrySuggestion(nihSuggestion);
         if (!nihLookup.ok()) {
-            await funding.dismissErrorWindow(funding.errorWindow(SEARCH_FAILED.unreachable.message));
+            await funding.closeErrorWindowWithEscape(
+                funding.errorWindow(SEARCH_FAILED.unreachable.message)
+            );
+            await expect(nihPanel).toBeVisible();
         }
         await expect(funding.funderField(nihPanel)).toContainText(NIH_NAME, {timeout: 30_000});
         await expect(funding.funderField(nihPanel).locator(`a[href="${NIH_ROR}"]`).first()).toBeVisible();
@@ -522,9 +547,16 @@ test.describe('funding', () => {
 
         // A registry search that fails (footnote s1): for each failing
         // state, "Natural Sciences" typed in a fresh search opens its
-        // window over the panel; "OK", then "Delete" under the chosen
-        // funder brings the search box back. What stood in the name box
-        // behind the window is A16 ❓ and is not read (Fields).
+        // window over the panel; the window is closed — "OK" when the
+        // registry is unreachable, Escape when it is out of service, and a
+        // mouse press where the panel's "Save" sits when it refuses too
+        // many searches — and the panel stays; then "Delete" under the
+        // chosen funder brings the search box back. The press does
+        // nothing else: no funders save is sent (the count stays; the
+        // NSERC save below moves it by one, the control) and the list read
+        // after "Close" below still shows the typed-name funder alone.
+        // What stood in the name box behind the window is A16 ❓ and is
+        // not read (Fields).
         const dialogs = page.getByRole('dialog');
         const dialogsBefore = await dialogs.count();
         await funding.addFunderButton().click();
@@ -537,7 +569,17 @@ test.describe('funding', () => {
             await expect(failed).toBeVisible({timeout: 30_000});
             await expect(failed).toContainText(SEARCH_FAILED[state].title);
             await expect(searchPanel).toBeVisible();
-            await funding.dismissErrorWindow(failed);
+            if (state === 'unreachable') {
+                await funding.dismissErrorWindow(failed);
+            } else if (state === 'unavailable') {
+                await funding.closeErrorWindowWithEscape(failed);
+            } else {
+                const savesBefore = funderSaves.length;
+                await funding.closeErrorWindowByPressAt(failed, funding.saveButton(searchPanel));
+                await expect(funding.saveButton(searchPanel)).toBeVisible();
+                expect(funderSaves).toHaveLength(savesBefore);
+            }
+            await expect(searchPanel).toBeVisible();
             await funding.deleteChosenFunderButton(searchPanel).click();
             await expect(funding.funderSearchInput(searchPanel)).toBeVisible({timeout: 30_000});
         }
@@ -572,6 +614,7 @@ test.describe('funding', () => {
         await expect(funding.row(nameA)).toBeVisible();
         await expect(funding.row(NSERC_NAME)).toHaveCount(0);
         expect(asked).toEqual([]);
+        const savesAfterPress = funderSaves.length;
 
         // "Add Funder" opens empty: the search box blank, no name box, no
         // registry link, no grant row (the same reads held a value above).
@@ -617,6 +660,8 @@ test.describe('funding', () => {
         await expect(funding.funderNameBoxes(registryPanel)).toHaveCount(0);
         await expect(page.getByRole('dialog', {name: 'Error', exact: true})).toHaveCount(0);
         await funding.savePanel(registryPanel);
+        // Control of the press's silence: this save is counted the same way.
+        expect(funderSaves).toHaveLength(savesAfterPress + 1);
         await expect(funding.row(NSERC_NAME)).toBeVisible({timeout: 30_000});
         await expect(funding.rorMark(NSERC_NAME)).toHaveCount(1);
         // Control: the typed-name row beside it carries no ROR mark.

@@ -33,10 +33,13 @@
  * grant rows, the row menu, the wizard's sections and its require warning;
  * 2026-11-12: the held registry record's pick, the ROR mark, the French
  * list; 2026-11-23: the failed-search windows, the nameless registry row
- * found by its mark, the wizard's "Funding" heading).
+ * found by its mark, the wizard's "Funding" heading; 2026-12-01: the error
+ * window closed with Escape and by a press outside it, the empty save's
+ * page notice).
  */
 const {expect} = require('@playwright/test');
 const {closeMenu} = require('../../../../shared/playwright/support/menus.js');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
 
 /**
  * Answer the Funder field's browser-side registry query — hermetic
@@ -370,11 +373,20 @@ exports.FundingScreen = class FundingScreen {
      * message and the foot's "Please correct one error." appear, the
      * panel stays open and Save is disabled (Fields & validation).
      *
+     * With `notice`, the page notice of that text (top of the page,
+     * outside every dialog) is read at once after the press.
+     *
      * @param {import('@playwright/test').Locator} panel
      * @param {import('@playwright/test').Locator} fieldMessage
+     * @param {{notice?: string}} [options]
      */
-    async saveRefused(panel, fieldMessage) {
+    async saveRefused(panel, fieldMessage, {notice} = {}) {
         await this.saveButton(panel).click();
+        if (notice !== undefined) {
+            // The page notice shows for about five seconds only (patterns.md
+            // Locator pitfalls 14c, 19): read at once, before anything else.
+            await expect(this.pageNotice(notice)).toBeVisible({timeout: 10_000});
+        }
         await expect(fieldMessage.first()).toBeVisible({timeout: 30_000});
         await expect(this.errorSummary(panel)).toBeVisible({timeout: 30_000});
         await expect(panel).toBeVisible();
@@ -511,6 +523,52 @@ exports.FundingScreen = class FundingScreen {
     async dismissErrorWindow(window) {
         await window.getByRole('button', {name: 'OK', exact: true}).click();
         await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Close a shown error window with Escape, as a keyboard user does
+     * (Fields: the window, not the panel under it, takes the key), and
+     * wait for it to go.
+     *
+     * @param {import('@playwright/test').Locator} window from errorWindow()
+     */
+    async closeErrorWindowWithEscape(window) {
+        await expect(window).toBeVisible({timeout: 30_000});
+        await this.page.keyboard.press('Escape'); // lint-ok: escape the error window's own close (Fields), the move under test
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Close a shown error window by a mouse press at the spot where a
+     * control it covers sits (the panel's "Save", say), as a person's
+     * press does: a mouse button pressed at the control's box centre.
+     * A locator click() there would wait on the covered control and never
+     * press (screen-notes cc1201); what takes the press is the window's
+     * backdrop. Waits for the window to go.
+     *
+     * @param {import('@playwright/test').Locator} window from errorWindow()
+     * @param {import('@playwright/test').Locator} covered the control under the press
+     */
+    async closeErrorWindowByPressAt(window, covered) {
+        await expect(window).toBeVisible({timeout: 30_000});
+        await motionEnded(window);
+        await motionEnded(covered);
+        const box = await covered.boundingBox();
+        if (!box) {
+            throw new Error('closeErrorWindowByPressAt: the covered control has no box');
+        }
+        await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * A page notice (`.pkpNotification`, top of the page, outside every
+     * dialog) carrying the given text.
+     *
+     * @param {string|RegExp} text
+     */
+    pageNotice(text) {
+        return this.page.locator('.pkpNotification').filter({hasText: text});
     }
 
     // --- Locale-neutral reads (Rule 14). In another interface language

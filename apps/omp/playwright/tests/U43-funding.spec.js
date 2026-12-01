@@ -17,7 +17,7 @@
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of
  * everything else left out): A2, A3, A4, A5, A6, A7, A8, A10, A11, A12,
- * A15, A16, OPS1.
+ * A15, A16, A17, OPS1.
  *
  * Seeding: scenario endpoints only. S2, S3 and S5 run on the seeded press
  * with the ready accounts and only add their own tagged submissions and
@@ -38,7 +38,11 @@
  * copy lacks, so its pick raises A3's window on the test install's blocked
  * egress, and S1 finds its saved row by the ROR mark, never reading what
  * the row shows beside it (A3, footnote s1). S1's failed-search leg sets
- * the same stub to a dropped connection, a 503 and a 429. S1's scratch
+ * the same stub to a dropped connection, a 503 and a 429, and closes the
+ * three windows with "OK", Escape and a mouse press where the panel's
+ * covered "Save" sits (FundingScreen.pressOutsideRegistryError; the
+ * press's silence is bounded by the funders POSTs the page sends, the
+ * later held funder's save being the positive control). S1's scratch
  * press carries French (Canada) as a second interface language for its
  * French leg.
  * Every absence is a settled read paired with a positive control taken
@@ -85,6 +89,8 @@ const UNSAVED_FOUNDATION = 'Unsaved Foundation';
 const SEARCH_FAILED = 'An unexpected error has occurred. Please reload the page and try again.';
 const ROR_UNAVAILABLE = 'The ROR API service is currently unavailable. Please refresh the page or try again later.';
 const ROR_RATE_LIMITED = 'Too many requests have been sent to the ROR API. Please wait a moment before continuing to search.';
+const FORM_NOT_SAVED =
+    'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 const FR_FOUNDATION = 'Fondation Exemple';
 const LEVEL_OFF = 'Do not request funder metadata from the author during submission.';
 const LEVEL_ASK = 'Ask the author for funder metadata during submission.';
@@ -382,12 +388,17 @@ test.describe('Funding (U43)', () => {
 
         // An empty save: "Add Funder", then Save with nothing filled:
         // "Search and select a Funder or enter a Funder name" under the
-        // Funder field, "Please correct one error." and Save disabled until
-        // the field is corrected (Fields).
+        // Funder field, "Please correct one error.", the page notice "The
+        // form was not saved because 1 error(s) were encountered. Please
+        // correct these errors and try again." at the top of the page, and
+        // Save disabled until the field is corrected (Fields).
         await funding.addFunderButton().click();
         const addPanel = funding.dialog('Add Funder');
         await expect(addPanel).toBeVisible({timeout: 30_000});
         await funding.saveButton(addPanel).click();
+        // The page notice shows only for a moment: read at once (patterns.md
+        // Locator pitfall 19).
+        await expect(funding.pageNotice(FORM_NOT_SAVED)).toBeVisible();
         await expect(funding.errorSummary(addPanel)).toBeVisible({timeout: 30_000});
         await expect(funding.funderFieldError(addPanel)).toBeVisible();
         await expect(funding.saveButton(addPanel)).toBeDisabled();
@@ -437,8 +448,8 @@ test.describe('Funding (U43)', () => {
         // (the browser-side search answered with NIH's record, footnote
         // s1): the install's copy lacks it and the server cannot reach the
         // registry, so the pick's own POST rors answers 404 and the window
-        // of the spec's second exception opens over the panel (A3); "OK",
-        // and the panel shows the name and its registry link; Save: the row
+        // of the spec's second exception opens over the panel (A3); Escape
+        // closes it, and the panel shows the name and its registry link; Save: the row
         // shows the ROR mark. What the row shows beside the mark is A3's and
         // is never read: the row is found by its mark (Fields; Rule 4).
         await funding.addFunderButton().click();
@@ -451,7 +462,8 @@ test.describe('Funding (U43)', () => {
         expect(await funding.pickRegistrySuggestion(nihSuggestion), "the pick's POST rors").toBe(404);
         const pickFailed = funding.registryErrorWindow(SEARCH_FAILED);
         await expect(pickFailed).toBeVisible({timeout: 30_000});
-        await funding.dismissRegistryError(pickFailed);
+        await funding.escapeRegistryError(pickFailed);
+        await expect(nihPanel).toBeVisible();
         await expect(funding.chosenRegistryLink(nihPanel, NIH_ROR)).toBeVisible({timeout: 30_000});
         await expect(nihPanel.locator('.pkpFormField--funder')).toContainText(NIH_NAME);
         await funding.savePanel(nihPanel);
@@ -527,22 +539,36 @@ test.describe('Funding (U43)', () => {
         // A registry search that fails (footnote s1: each state made on the
         // browser's own registry query). Unreachable (a dropped
         // connection): "Add Funder", "Natural Sciences" typed: the window
-        // titled "Error" over the panel with its message; "OK", then
-        // "Delete" under the chosen funder: the search box is back. What
-        // stood in the name box behind the window is A16's and is not read
-        // (Fields).
+        // titled "Error" over the panel with its message; "OK": the window
+        // closes; "Delete" under the chosen funder: the search box is back.
+        // What stood in the name box behind the window is A16's and is not
+        // read (Fields).
         await funding.addFunderButton().click();
         const failPanel = funding.dialog('Add Funder');
         await expect(failPanel).toBeVisible({timeout: 30_000});
+        // The funders POSTs the page sends from here on: the press outside
+        // the rate-limit window must send none (read after the unsaved
+        // funder's "Close"), and the held funder's save below must show up
+        // here (the positive control of the same record).
+        const funderPosts = [];
+        page.on('request', (request) => {
+            if (request.method() === 'POST' && /\/funders\b/.test(new URL(request.url()).pathname)) {
+                funderPosts.push(request.url());
+            }
+        });
+        let postsAtPress = -1;
         const failures = [
-            {state: 'unreachable', title: 'Error', message: SEARCH_FAILED},
-            {state: 'unavailable', title: 'ROR API Error', message: ROR_UNAVAILABLE},
-            {state: 'rateLimited', title: 'ROR API Error', message: ROR_RATE_LIMITED},
+            {state: 'unreachable', title: 'Error', message: SEARCH_FAILED, close: 'ok'},
+            {state: 'unavailable', title: 'ROR API Error', message: ROR_UNAVAILABLE, close: 'escape'},
+            {state: 'rateLimited', title: 'ROR API Error', message: ROR_RATE_LIMITED, close: 'press'},
         ];
-        for (const {state, title, message} of failures) {
-            // Out of service (503), then refusing too many searches (429):
-            // typed again, each window's own title and message; "OK", then
-            // "Delete": the search box is back.
+        for (const {state, title, message, close} of failures) {
+            // Out of service (503): typed again, its title and message;
+            // Escape: the window closes; "Delete". Refusing too many searches
+            // (429): typed again, its title and message; a press outside the
+            // window where the panel's "Save" sits: the window closes and the
+            // press does nothing else (the panel still open, no funders
+            // request; the list read after the next bullet's "Close"); "Delete".
             registry.answer(state);
             const search = funding.searchInput(failPanel);
             await expect(search).toBeVisible({timeout: 30_000});
@@ -552,8 +578,16 @@ test.describe('Funding (U43)', () => {
             const window = funding.registryErrorWindow(message);
             await expect(window, `the ${state} registry's window`).toBeVisible({timeout: 30_000});
             await expect(window.getByText(title, {exact: true})).toBeVisible();
-            await funding.dismissRegistryError(window);
+            if (close === 'ok') {
+                await funding.dismissRegistryError(window);
+            } else if (close === 'escape') {
+                await funding.escapeRegistryError(window);
+            } else {
+                postsAtPress = funderPosts.length;
+                await funding.pressOutsideRegistryError(window, funding.saveButton(failPanel));
+            }
             await expect(failPanel).toBeVisible();
+            await expect(funding.saveButton(failPanel)).toBeVisible();
             await funding.funderDeleteButton(failPanel).click();
             await expect(funding.searchInput(failPanel)).toBeVisible({timeout: 30_000});
             await expect(funding.nameBoxes(failPanel)).toHaveCount(0);
@@ -584,6 +618,10 @@ test.describe('Funding (U43)', () => {
         await expect(funding.rows()).toHaveCount(1);
         await expect(funding.row(TEST_FOUNDATION)).toBeVisible();
         expect(browserDialogs).toEqual([]);
+        // The press outside the rate-limit window sent no funders request
+        // (its control: the held funder's save below, read on this record).
+        expect(postsAtPress).toBeGreaterThanOrEqual(0);
+        expect(funderPosts.slice(postsAtPress), 'funders POSTs since the press outside the window').toEqual([]);
 
         // "Add Funder": the panel opens empty (the search box blank, no
         // chosen funder, no grant row); "Unsaved Foundation" typed and the
@@ -630,6 +668,9 @@ test.describe('Funding (U43)', () => {
         await expect(rorPanel.locator('.pkpFormField--funder')).toContainText(NSERC_NAME);
         await expect(funding.registryErrorWindow('An unexpected error has occurred.')).toHaveCount(0);
         await funding.savePanel(rorPanel);
+        // The positive control of the press's silence: this save's POST is
+        // on the same record.
+        expect(funderPosts.slice(postsAtPress)).toHaveLength(1);
         await expect(funding.row(NSERC_NAME)).toBeVisible({timeout: 30_000});
         await expect(funding.rowRorMark(NSERC_NAME)).toBeVisible();
         await expect(funding.rows()).toHaveCount(2);

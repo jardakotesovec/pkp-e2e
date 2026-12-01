@@ -14,8 +14,10 @@
  *   same FunderManager as mounted on the wizard's Details step: the funders
  *   table (aria-label "Funders"), the Order / Save Order and Add Funder top
  *   buttons, the row "…" (More Actions) menus, the Add/Edit Funder side
- *   panel (typed-name path + grants sub-table, its refusals) and the
- *   delete confirmation.
+ *   panel (typed-name path + grants sub-table, its refusals), the
+ *   registry error window over the panel (closed with "OK", Escape or a
+ *   mouse press outside it), the page notice strip and the delete
+ *   confirmation.
  * - stubRegistrySearch — routes the browser-side ROR registry query
  *   (api.ror.org, fired straight from the Funder field) to an empty result
  *   set, or to given registry records the query names, so no test depends
@@ -36,9 +38,10 @@
  * from lib/ui-library src/managers/FunderManager/* and
  * src/components/Form/fields/FieldFunder*.vue, confirmed against the
  * running OMP app while this suite was built (2026-08-28) and revised
- * (2026-09-16, 2026-11-23).
+ * (2026-09-16, 2026-11-23, 2026-12-01).
  */
 const {expect} = require('@playwright/test');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
 
 /**
  * Answer the Funder field's browser-side registry query (api.ror.org, its
@@ -498,6 +501,45 @@ exports.FundingScreen = class FundingScreen {
     async dismissRegistryError(window) {
         await window.getByRole('button', {name: 'OK', exact: true}).click();
         await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /** Close a registry error window with Escape and wait for it to close (the panel behind stays). */
+    async escapeRegistryError(window) {
+        // lint-ok: escape the Fields row claims the key; the error window is the top layer and holds the focus on its "OK"
+        await this.page.keyboard.press('Escape');
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Close a registry error window with a person's mouse press outside it,
+     * at the centre of a panel control the window's backdrop covers (the
+     * panel's "Save"), and wait for the window to close. A locator click
+     * on the covered control waits on the backdrop and never presses, so
+     * the press is a mouse press at the control's box (screen-notes cc1201);
+     * what the press sets off beyond the close is the caller's to read.
+     *
+     * @param {import('@playwright/test').Locator} window from registryErrorWindow()
+     * @param {import('@playwright/test').Locator} covered the control whose spot is pressed
+     */
+    async pressOutsideRegistryError(window, covered) {
+        await motionEnded(covered);
+        const box = await covered.boundingBox();
+        if (!box) {
+            throw new Error('pressOutsideRegistryError: the covered control has no box');
+        }
+        await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * A page notice at the top of the page (the app's notifications strip),
+     * found by its text. It shows for a moment only, so it is read at once
+     * after the action that raises it (patterns.md Locator pitfall 19).
+     *
+     * @param {string} text
+     */
+    pageNotice(text) {
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
     }
 
     /**

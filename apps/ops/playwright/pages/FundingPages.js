@@ -30,6 +30,15 @@
  * bounded by the funders API response and the panel closing; nothing is
  * asserted about the (stale) table either way.
  *
+ * Added 2026-12-01 (the incidental revision): the registry window closed
+ * by Escape (`closeWindowWithEscape`) and by a person's press where the
+ * covered panel "Save" sits (`pressWhereSaveSits`: `page.mouse.click` at
+ * the button's box, which the window's backdrop takes; a locator click
+ * would wait on the covered button and never press), and the empty
+ * save's page notice (`pageNotice`). Live 2026-12-01 (`tops1201`): the
+ * panel stays a named dialog under the window, the press closes the
+ * window and sends no funders request, Escape closes the window alone.
+ *
  * Added 2026-11-23 (the drift sweep's revision): stubRegistrySearch
  * answers a record only to a query its names match, and takes `fail`
  * (the failed-search registry states of footnote s1); `typeSearch`,
@@ -62,6 +71,7 @@
  * the revision (2026-09-16, `.reports/U43/tops/`).
  */
 const {expect} = require('@playwright/test');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
 
 /**
  * Answer the Funder field's browser-side registry query
@@ -597,6 +607,57 @@ exports.FundingScreen = class FundingScreen {
     async pressWindowOk(window) {
         await window.getByRole('button', {name: 'OK', exact: true}).click();
         await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Close a registry window with Escape and wait for it to leave; the
+     * panel under it stays open (Fields).
+     *
+     * @param {import('@playwright/test').Locator} window from registryWindow()
+     */
+    async closeWindowWithEscape(window) {
+        await expect(window).toBeVisible({timeout: 30_000});
+        await this.page.keyboard.press('Escape'); // lint-ok: escape the scenario's own close of the registry window (Fields)
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * A person's mouse press, outside the open registry window, at the
+     * spot where the panel's "Save" sits under the window's backdrop
+     * (Fields: the press closes the window and does nothing else). The
+     * press goes to the button's box through `page.mouse`: a locator
+     * click would wait on the covered button and never press. Waits for
+     * the window to leave.
+     *
+     * @param {import('@playwright/test').Locator} panel from dialog()
+     * @param {import('@playwright/test').Locator} window from registryWindow()
+     */
+    async pressWhereSaveSits(panel, window) {
+        await expect(window).toBeVisible({timeout: 30_000});
+        const save = this.saveButton(panel);
+        await motionEnded(window);
+        await motionEnded(save);
+        const box = await save.boundingBox();
+        if (!box) {
+            throw new Error('pressWhereSaveSits: the panel\'s "Save" has no box');
+        }
+        await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(window).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * A page notice at the top of the page (`.app__notifications
+     * .pkpNotification`) carrying `text`: the empty save's "The form was
+     * not saved because 1 error(s) were encountered. …" (Fields). It shows
+     * only for a moment, so it is read at once after the press (patterns.md
+     * pitfall 19). Raised in the page itself, not fetched, so the
+     * notification drain of a shared persona does not take it (parallel
+     * lesson 2).
+     *
+     * @param {string} text
+     */
+    pageNotice(text) {
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
     }
 
     /** The list rows whose name cell carries the ROR mark: how a registry

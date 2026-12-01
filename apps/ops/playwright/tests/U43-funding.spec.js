@@ -30,10 +30,11 @@
  * `POST site` `rors` (scenarios.md "`rors`": a parallel test seeds only
  * the record its own pick reads), and NIH (`fixtures/ror-nih-v2.json`),
  * S1's registry funder, which the copy lacks: its pick may raise A3's
- * window, which S1 dismisses without reading, and its row is found by its
- * ROR mark, never by what stands beside it (footnote s1). S1's
- * failed-search leg answers the same query with a dropped connection, a
- * 503 and a 429 (footnote s1).
+ * window, which S1 closes with Escape without reading, and its row is
+ * found by its ROR mark, never by what stands beside it (footnote s1).
+ * S1's failed-search leg answers the same query with a dropped connection,
+ * a 503 and a 429 (footnote s1), closing their windows with "OK", Escape
+ * and a mouse press where the panel's covered "Save" sits.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only at the server level — S1, S2, S3 and S5 mutate only their
@@ -91,6 +92,8 @@ const LEVELS = {
     require: 'Require the author to add funder metadata before accepting their submission.',
 };
 const NO_FUNDERS = 'No funders have been added.';
+const NOT_SAVED_ONE =
+    'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 // The registry funder the install's registry copy holds (footnote s1): its
 // ROR API v2 record, seeded into the copy and answering the browser-side
 // search.
@@ -110,16 +113,19 @@ const REGISTRY_RECORDS = [NSERC_RECORD, NIH_RECORD];
 const REGISTRY_FAILURES = [
     {
         fail: 'unreachable',
+        close: 'ok',
         title: 'Error',
         message: 'An unexpected error has occurred. Please reload the page and try again.',
     },
     {
         fail: 503,
+        close: 'escape',
         title: 'ROR API Error',
         message: 'The ROR API service is currently unavailable. Please refresh the page or try again later.',
     },
     {
         fail: 429,
+        close: 'pressWhereSaveSits',
         title: 'ROR API Error',
         message: 'Too many requests have been sent to the ROR API. Please wait a moment before continuing to search.',
     },
@@ -263,13 +269,27 @@ test.describe('Funding (U43)', () => {
         // submit lines), for "no new entry" and the control's one line.
         const logBefore = await activityLogCounts(page);
 
-        // "An empty save": Save with nothing filled: the Funder field's
-        // message, "Please correct one error." and Save disabled until the
-        // field is corrected (Fields).
+        // Every funders request the page sends, from here on: the
+        // failed-search leg's press where "Save" sits reads that it adds
+        // none; the saves, the order and the delete before it are its
+        // positive control (Fields).
+        const funderPosts = [];
+        page.on('request', (r) => {
+            if (/\/funders\b/.test(r.url()) && r.method() === 'POST') {
+                funderPosts.push(r.url());
+            }
+        });
+
+        // "An empty save": Save with nothing filled: the page notice "The
+        // form was not saved because 1 error(s) were encountered. …", read
+        // at once since it shows only for a moment (patterns.md pitfall
+        // 19), the Funder field's message, "Please correct one error." and
+        // Save disabled until the field is corrected (Fields).
         await funding.addFunderButton().click();
         const addPanel = funding.dialog('Add Funder');
         await expect(addPanel).toBeVisible({timeout: 30_000});
         await funding.saveButton(addPanel).click();
+        await expect(funding.pageNotice(NOT_SAVED_ONE)).toBeVisible({timeout: 5_000});
         await expect(funding.errorSummary(addPanel)).toContainText('Please correct one error.', {
             timeout: 30_000,
         });
@@ -317,8 +337,9 @@ test.describe('Funding (U43)', () => {
         // country and the ROR mark; the panel shows the name and its
         // registry link. The install's copy lacks NIH and the server cannot
         // reach the registry, so the pick may raise A3's window (footnote
-        // s1): it is dismissed with "OK" when the pick's own `POST rors`
-        // was refused, and nothing is read from it. Save: the row carries
+        // s1): when the pick's own `POST rors` was refused, Escape closes
+        // it and the panel stays open; nothing is read from it. Save: the
+        // row carries
         // the ROR mark; what stands beside it is A3's and is not read — the
         // row is found by its mark (Rule 4).
         await funding.addFunderButton().click();
@@ -332,7 +353,8 @@ test.describe('Funding (U43)', () => {
         ).toHaveAttribute('href', NIH_ROR);
         const nihAnswer = await funding.pickRegistryOption(nihOption);
         if (!nihAnswer.ok()) {
-            await funding.pressWindowOk(funding.registryWindow('Error'));
+            await funding.closeWindowWithEscape(funding.registryWindow('Error'));
+            await expect(nihPanel).toBeVisible();
         }
         await expect(funding.funderField(nihPanel)).toContainText(NIH, {timeout: 30_000});
         await expect(nihPanel.getByRole('link', {name: NIH_ROR})).toBeVisible();
@@ -427,23 +449,40 @@ test.describe('Funding (U43)', () => {
         // Sciences" typed: the window "Error" over the panel with its
         // message; "OK", then "Delete" under the chosen funder: the search
         // box is back. What stood behind the window is A16's and is not
-        // read. Out of service: "ROR API Error" with its message; refusing
-        // too many searches: "ROR API Error" with its own; each "OK" then
-        // "Delete". Answering again: the full name brings its suggestion,
-        // with a country and the ROR mark (Fields).
+        // read. Out of service: "ROR API Error" with its message, closed
+        // with Escape, then "Delete". Refusing too many searches: "ROR API
+        // Error" with its own, closed by a mouse press outside the window
+        // where the panel's "Save" sits: the window closes, the panel
+        // stays open and no funders request is sent (the list read in the
+        // next bullet shows "Test Foundation" alone), then "Delete".
+        // Answering again: the full name brings its suggestion, with a
+        // country and the ROR mark (Fields).
+        expect(funderPosts.length).toBeGreaterThan(0);
         await funding.addFunderButton().click();
         const searchPanel = funding.dialog('Add Funder');
         await expect(searchPanel).toBeVisible({timeout: 30_000});
-        for (const {fail, title, message} of REGISTRY_FAILURES) {
+        for (const {fail, close, title, message} of REGISTRY_FAILURES) {
             await stubRegistrySearch(page, {fail});
             await funding.typeSearch(searchPanel, 'Natural Sciences');
             const failWindow = funding.registryWindow(title);
             await expect(failWindow).toBeVisible({timeout: 30_000});
             await expect(failWindow.getByRole('heading', {name: title})).toBeVisible();
             await expect(failWindow).toContainText(message);
-            await funding.pressWindowOk(failWindow);
+            const postsBefore = funderPosts.length;
+            if (close === 'ok') {
+                await funding.pressWindowOk(failWindow);
+            } else if (close === 'escape') {
+                await funding.closeWindowWithEscape(failWindow);
+            } else {
+                await funding.pressWhereSaveSits(searchPanel, failWindow);
+            }
+            // The close did nothing else: the panel is still open and no
+            // funders request left the page (read after the field's
+            // "Delete" has had its own turn).
+            await expect(searchPanel).toBeVisible();
             await funding.deleteFunderButton(searchPanel).click();
             await expect(funding.searchInput(searchPanel)).toBeVisible({timeout: 10_000});
+            expect(funderPosts.length).toBe(postsBefore);
         }
         await stubRegistrySearch(page, {records: REGISTRY_RECORDS});
         const nsercAgain = await funding.searchRegistry(searchPanel, NSERC);
