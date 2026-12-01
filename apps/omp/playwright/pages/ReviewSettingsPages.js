@@ -36,7 +36,7 @@
  */
 const {expect} = require('@playwright/test');
 const shared = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
-const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
+const {waitForJQueryIdle, pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 
 /** The access-denied page's sentence. */
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
@@ -117,6 +117,64 @@ class PressReviewFormsList extends shared.ReviewFormsList {
         await this.formSaveButton.click();
         await saved;
         await waitForJQueryIdle(this.page);
+    }
+
+    /**
+     * Close the form window through its "Close" and wait out the legacy
+     * window's 300 ms clean-up, so the row's "Edit" takes the next press
+     * (patterns.md pitfall 4g; the harness cuts the animations that cover
+     * the row for that time on a person's screen).
+     */
+    async closeWindow() {
+        await super.closeWindow();
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /**
+     * Leave the form window by "Cancel" (a link beside "Save" on "Review
+     * Form"), wait for it to go and for its clean-up (pitfall 4g).
+     */
+    async cancelFormWindow() {
+        const window = this.formWindow();
+        await window.getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(window).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /**
+     * Press Escape on the form window with the focus on its heading, out
+     * of every box (Rule 13a: in the second language's "Title" box the
+     * key does nothing), then wait for the window to go and for its
+     * clean-up (pitfall 4g). A question the key raises is the caller's to
+     * answer (a `page.on('dialog')` handler).
+     */
+    async escapeFormWindow() {
+        const window = this.formWindow();
+        await this.windowHeading().click();
+        await this.page.keyboard.press('Escape'); // lint-ok: escape Rule 13a claims the key; the focus is on the form window's heading
+        await expect(window).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /**
+     * Press the form window's "Save", wait for the answer, the window gone
+     * and its clean-up (pitfall 4g); returns the answer's HTTP status.
+     */
+    async saveAndCloseFormWindow() {
+        const saved = this.page.waitForResponse((r) => r.url().includes('/update-review-form') && !r.url().includes('-element') && r.request().method() === 'POST');
+        await this.formSaveButton.click();
+        const response = await saved;
+        await expect(this.formFields).toBeHidden({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+        await pastLegacyModalCleanup(this.page);
+        return response.status();
+    }
+
+    /** Press a form row's "Edit" once and wait for the window headed "Edit". */
+    async openFormEdit(title) {
+        const controls = await this.rowControls(this.row(title).first());
+        await this.control(controls, 'Edit').click();
+        await expect(this.windowHeading()).toHaveText('Edit', {timeout: 30_000});
     }
 
     /** The item window (the dialog holding `form#reviewFormElementForm`). */

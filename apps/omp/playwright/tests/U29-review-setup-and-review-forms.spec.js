@@ -16,7 +16,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞, A2 ❓, A3 ❓, A4 ❓, A5 🐞, A8 ❓, A9 🐞, A10 ❓, A18 🐞, A19 🐞, A20 ❓, OMP3 🐞.
+ * - A1 🐞, A2 ❓, A3 ❓, A4 ❓, A5 🐞, A8 ❓, A9 🐞, A10 ❓, A16 🐞, A17 🐞, A19 🐞,
+ *   A20 ❓, A21 🐞, OMP3 🐞.
  * - A6, A7, A11, A12, A14, A15: all on a journal's "Reviewer
  *   Recommendations", which a press does not have.
  * - OMP4 ✅ retired.
@@ -683,10 +684,11 @@ test.describe('review setup & review forms', () => {
         // The "Review Form" tab's "Title" changed to "Method check, draft",
         // unsaved, left by "Form Items": the same question; going on, then
         // the window's "Close" (its question answered to go on as the
-        // scenario says; how many times it asks, A19, is not asserted),
-        // the list still reads "Method check" and nothing was posted. The
-        // page opened again (A18: the row's first "Edit" after a close),
-        // the row's "Edit" › "Review Form" reads "Method check".
+        // scenario says; how many times it asks, A19, is not asserted):
+        // the window closes, the list still reads "Method check" and
+        // nothing was posted. The row's "Edit" pressed once (after the
+        // legacy window's clean-up, pitfall 4g) opens the window headed
+        // "Edit", whose "Review Form" reads "Method check".
         const formSaves = countSaves(page, (url) => url.includes('/update-review-form') && !url.includes('-element'));
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
@@ -697,18 +699,66 @@ test.describe('review setup & review forms', () => {
         expect(asked.types).toEqual(['confirm', 'confirm']);
         await expect(forms.itemRows()).toHaveCount(2);
         await forms.closeWindow();
+        await expect(forms.formWindow()).toBeHidden();
         await waitForJQueryIdle(page);
         await expect(forms.row(title)).toHaveCount(1);
         await expect(forms.row(`${title}, draft`)).toHaveCount(0);
         expect(formSaves.count).toBe(0);
-        asked.stop();
-        await settings.goto('Review Forms');
-        await forms.control(await forms.rowControls(forms.row(title).first()), 'Edit').click();
-        await expect(forms.windowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await forms.openFormEdit(title);
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
 
-        // "Preview Form": the title, the starred question with two radios, the text box.
+        // "Cancel" and Escape on the form (Rules 13, 13a). A changed
+        // "Title" left by "Cancel": the window closes with no question
+        // (settled: a question is raised by the press itself, before the
+        // window goes; the Escape below, read the same way, is the
+        // control), nothing posted, the list still "Method check"; "Edit"
+        // once reopens it with the saved title. A changed "Title" left by
+        // Escape: the question; going on closes the window, nothing
+        // posted, the list still "Method check"; "Edit" once reopens it
+        // with the saved title.
+        await forms.titleInput.fill(`${title}, draft`);
+        const askedBeforeCancel = asked.messages.length;
+        await forms.cancelFormWindow();
+        await waitForJQueryIdle(page);
+        expect(asked.messages.slice(askedBeforeCancel)).toEqual([]);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(formSaves.count).toBe(0);
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+
+        await forms.titleInput.fill(`${title}, draft`);
+        const askedBeforeEscape = asked.messages.length;
+        await forms.escapeFormWindow();
+        await waitForJQueryIdle(page);
+        expect(asked.messages.slice(askedBeforeEscape)).toEqual([UNSAVED_QUESTION]);
+        expect(asked.types.slice(askedBeforeEscape)).toEqual(['confirm']);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(formSaves.count).toBe(0);
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+
+        // "Save" on the form (Rule 13): the title unchanged, "Save" closes
+        // the window with "Your changes have been saved." (read from the
+        // notices shown since the press, since an earlier notice can
+        // outlive it, pitfall 19), one save posted, the list still "Method
+        // check"; "Edit" once opens the window again.
+        const saveAt = await pageNow(page);
+        expect(await forms.saveAndCloseFormWindow()).toBe(200);
+        await expect.poll(async () => (await noticesShownSince(page, saveAt)).texts, {timeout: 30_000}).toContain(SAVED);
+        expect(formSaves.count).toBe(1);
+        await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(asked.messages.slice(askedBeforeEscape)).toEqual([UNSAVED_QUESTION]);
+        asked.stop();
+        await forms.openFormEdit(title);
+
+        // "Preview Form": the tab pressed, the title, the starred question
+        // with two radios, the text box; the window's "Close".
         await forms.openWindowTab('Preview Form');
         await expect(forms.previewForm).toBeVisible({timeout: 30_000});
         await expect(forms.previewForm.getByRole('heading', {name: title})).toBeVisible();

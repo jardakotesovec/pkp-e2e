@@ -9,7 +9,7 @@
  *
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap): A1, A2, A3, A4, A5, A6, A7, A8, A9,
- * A10, A11, A12, A14, A15, A16, A17, A18, A19, A20; OMP1–OMP3 are the OMP
+ * A10, A11, A12, A14, A15, A16, A17, A19, A20, A21; OMP1–OMP3 are the OMP
  * tree's.
  * The spec's Coverage section is the record of the rest.
  *
@@ -51,7 +51,7 @@ const {
     legacyModal,
     openReviewDetailsFromMenu,
 } = require('../pages/ReviewStagePages.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, pastLegacyModalCleanup} = require('../support/legacy.js');
 const {
     ReviewSettingsPage,
     REQUIRED_ERROR,
@@ -235,6 +235,22 @@ async function thankReviewer(page, row) {
     await expect(form).toBeVisible({timeout: 30_000});
     await form.getByRole('button', {name: 'Thank Reviewer', exact: true}).click();
     await expect(form).toBeHidden({timeout: 30_000});
+    await waitForJQueryIdle(page);
+}
+
+/**
+ * The "Review Forms" row's "Edit", pressed once, after a closed form window:
+ * the closed legacy window's 300 ms clean-up is waited out first (the
+ * harness cuts the page's animations, which a person's press never beats;
+ * patterns.md pitfall 4g), then the one press, and the window headed
+ * "Edit" opens.
+ */
+async function reopenForm(page, forms, title) {
+    await pastLegacyModalCleanup(page);
+    await waitForJQueryIdle(page);
+    const controls = await forms.rowControls(forms.row(title).first());
+    await forms.control(controls, 'Edit').click();
+    await expect(forms.windowHeading()).toHaveText('Edit', {timeout: 30_000});
     await waitForJQueryIdle(page);
 }
 
@@ -594,9 +610,9 @@ test.describe('review setup & review forms', () => {
         // changed on "Review Form", then "Form Items": the same question,
         // "OK" goes on. The window's "Close", the recorder going on at any
         // question it raises (the repeat is register A19's, not asserted):
-        // the list still reads the saved title. Settings › Workflow ›
-        // "Review" › "Review Forms" again (the first "Edit" after a close
-        // opens nothing, A18), the row's "Edit" › "Review Form": the saved title.
+        // the window closes and the list still reads the saved title. The
+        // row's "Edit" once: the window headed "Edit", its "Review Form"
+        // tab: the saved title.
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title);
         await forms.titleInput.fill(`${title}, draft`);
@@ -607,14 +623,63 @@ test.describe('review setup & review forms', () => {
         await forms.closeWindow();
         await expect(forms.row(title)).toHaveCount(1);
         await expect(forms.row(`${title}, draft`)).toHaveCount(0);
-        await settings.goto('Review Forms');
-        const reopenControls = await forms.rowControls(forms.row(title).first());
-        await forms.control(reopenControls, 'Edit').click();
-        await expect(forms.windowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await reopenForm(page, forms, title);
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title);
 
-        // "Preview Form": the title, the starred question with two radios, the text box.
+        // "Cancel" and Escape on the form (Rules 13, 13a): "Title" changed
+        // and "Cancel" (a link beside "Save"): the window closes with no
+        // question (the recorder read once the window is gone; control: the
+        // Escape below asks, read the same way), the list still reads the
+        // saved title, and "Edit" once reopens it with the saved "Title".
+        let asked = dialogs.messages.length;
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.blur();
+        await forms.formWindow().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(forms.formFields).toBeHidden({timeout: 30_000});
+        expect(dialogs.messages.slice(asked)).toEqual([]);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await reopenForm(page, forms, title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+        // "Title" changed again, the focus on the window's heading (Escape
+        // in a "Title" box does nothing, screen-notes), then Escape: the
+        // browser asks, "OK" goes on, the window closes, the list still
+        // reads the saved title, and "Edit" once reopens it with it.
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.windowHeading().click();
+        asked = dialogs.messages.length;
+        // lint-ok: escape Rule 13a claims the key; the form window is the top layer and its heading holds the focus
+        await page.keyboard.press('Escape');
+        await expect(forms.formFields).toBeHidden({timeout: 30_000});
+        expect(dialogs.messages.slice(asked)).toEqual([UNSAVED_QUESTION]);
+        expect(dialogs.types.slice(asked)).toEqual(['confirm']);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await reopenForm(page, forms, title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+
+        // "Save" on the form (Rule 13): "Title" unchanged, "Save": the
+        // window closes, the page shows the notice (its fetch carries it;
+        // no notice is on screen before it, read gone above, so the one on
+        // screen is this save's: pitfall 19), the list still reads the
+        // saved title, and "Edit" once opens the window again.
+        await expect(forms.pageNotices()).toHaveCount(0);
+        const formNotices = forms.nextNoticeFetch();
+        const formSaved = page.waitForResponse((r) => /\/update-review-form(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: 30_000});
+        await forms.formSaveButton.click();
+        expect((await formSaved).ok()).toBe(true);
+        await expect(forms.formFields).toBeHidden({timeout: 30_000});
+        expect((await formNotices).join(' ')).toContain(SAVED_NOTICE);
+        await expect(forms.pageNotices().filter({hasText: SAVED_NOTICE}).first()).toBeVisible({timeout: 30_000});
+        await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await reopenForm(page, forms, title);
+
+        // "Preview Form": the title, the starred question with two radios,
+        // the text box; then the window's "Close".
         await forms.openWindowTab('Preview Form');
         await expect(forms.previewForm).toBeVisible({timeout: 30_000});
         await expect(forms.previewForm.getByRole('heading', {name: title})).toBeVisible();

@@ -706,13 +706,28 @@ recipe are in the footnote. <sup>s0</sup>
      the two items (Rule 14a). Press the "Review Form" tab, change "Title"
      to "Method check, draft" without saving and press "Form Items": the
      browser asks the same question; go on, press the window's "Close" and
-     go on at the same question once more [A19](#a19): the list still
-     reads "Method check". Go to Settings › Workflow › "Review" › "Review
-     Forms" again, press the row's "Edit" and its "Review Form" tab:
-     "Title" reads "Method check" (Rules 13, 13a).
-   - **"Preview Form"**: shows the title, "Is the method sound?" followed by
-     "*" with two radio buttons and "Other remarks" with a text box; close
-     the window (Rule 13).
+     go on at the same question once more [A19](#a19): the window closes
+     and the list still reads "Method check". Press the row's "Edit" once:
+     the window headed "Edit" opens; press its "Review Form" tab: "Title"
+     reads "Method check" (Rules 13, 13a).
+   - **"Cancel" and Escape on the form**: change "Title" to "Method check,
+     draft" and press "Cancel" beside "Save": the window closes with no
+     question and the list still reads "Method check". Press the row's
+     "Edit" once: the window opens; press its "Review Form" tab: "Title"
+     reads "Method check". Change "Title" to "Method check, draft" again
+     and press Escape: the browser asks "The data on this form has
+     changed. Do you wish to continue without saving?"; go on: the window
+     closes and the list still reads "Method check". Press the row's
+     "Edit" once: the window opens; press its "Review Form" tab: "Title"
+     reads "Method check" (Rules 13, 13a).
+   - **"Save" on the form**: with "Title" reading "Method check", press
+     "Save": the window closes, the page shows "Your changes have been
+     saved." and the list still reads "Method check". Press the row's
+     "Edit" once: the window opens (Rule 13).
+   - **"Preview Form"**: press the window's "Preview Form" tab: it shows
+     the title, "Is the method sound?" followed by "*" with two radio
+     buttons and "Other remarks" with a text box; press the window's
+     "Close" (Rule 13).
    - **Activate**: after the Control, tick "Active" on the row, read "Are
      you sure you wish to activate this review form? Once it's assigned to
      a review you will no longer be able to deactivate it." and press "OK"
@@ -940,14 +955,6 @@ Left out of the scenarios above, by reason:
     request carries deactivated, then "OK" in the reviewer row's "Edit"
     window with nothing changed: the window lists the carried form selected,
     and the request and the reviewer's step 3 keep it. [report 2026-10-04]
-  - the row's "Edit" opening the form's window again at the first press
-    after the window was closed by "Close", by Escape and by "Save"
-    (Rule 13; the retired A18) [report 2026-12-01]
-  - the form window's "Cancel" closing it without asking after a changed
-    "Title", the list and the reopened form keeping the saved title, and
-    Escape after a changed "Title" asking "The data on this form has
-    changed. Do you wish to continue without saving?" before it closes
-    (Rule 13a) [incidental 2026-12-01]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -980,8 +987,6 @@ Left out of the scenarios above, by reason:
     (Rule 10): the text scenario 4 reads on step 2
   - "Cancel" on the activate or deactivate "Confirm" window leaving the
     tick as it was (Rule 12a)
-  - saving on the "Edit" window's "Review Form" tab closing it with the
-    notice (Rule 13): the notice scenario 6 reads on the create
   - the "Single word text box", "Checkboxes (you can choose one or more)"
     and "Drop-down box" item types (Rule 14): scenario 6's radio buttons
     keep "Response Options" as the other two choice types do, and the
@@ -2072,7 +2077,14 @@ item window with "Draft question" typed and left by "Cancel" raised no
 `confirm()` and added nothing, with or without "Single line text box"
 chosen (on OMP no `update-review-form-element` was posted); the window's "Close" after the type was
 chosen raised one (footnote f-a20); the form window's "Close" after going
-on at "Form Items" raised a second (footnote f-a19).
+on at "Form Items" raised a second (footnote f-a19). The row's "Edit"
+pressed once after each close: with the harness's cut animations the
+suites wait out the legacy window's 300 ms clean-up before the press
+(patterns.md pitfall 4g, `pastLegacyModalCleanup`), which a person never
+meets (footnote f, 2026-12-01: every first press opened the window with
+the page's own animations, after "Close", Escape and "Save"). The
+"Cancel" and Escape steps: footnote f, 2026-12-01 (Escape asked the
+question with the focus on the window's heading).
 
 <a id="fn-s7"></a>
 **s7** — Scenario 7: `reviewForms: [{title: 'Method check', elements: […]}]`
