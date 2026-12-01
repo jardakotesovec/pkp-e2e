@@ -455,8 +455,9 @@ same model: a false positive's piece goes to a narrow rerun
    walks too; a fix trial takes it `exclusive` as one command (apply,
    walks, revert, then the neighbour walk with the fix out), naming only
    the apps it patches. A run that changes a site-wide setting (Site
-   Settings, the site record) also takes it `exclusive`, as one command
-   that puts the setting back. Requests are served in the order asked,
+   Settings, the site record) or the checkout's files (a plugin
+   installed or upgraded through the screens) also takes it
+   `exclusive`, as one command that puts them back. Requests are served in the order asked,
    app by app, and the lock goes when the command ends, so a locked run
    is kept to minutes and to one app per call: a trial waiting behind it
    holds every later request for its apps. The brief names the lock and

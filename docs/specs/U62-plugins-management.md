@@ -833,8 +833,8 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | Plugins: a plugin whose own database step fails is reported "Successfully installed" and kept as installed | 🐞 | medium | issues (claude), 2026-11-05 — re-verified |
 | [A13](#a13) | Plugins: a failed plugin installation's notice shows raw markup and database details, and the same package then fails with "already exists" | 🐞 | low | issues (claude), 2026-11-05 — re-verified |
 | [A14](#a14) | Plugins: "Upgrade" runs the replaced version's installation step, so the database change a new release adds is not made | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
-| [A16](#a16) | Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles | 🐞 | user-visible | — |
-| [A17](#a17) | Plugins: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the applications | 🐞 | minor · crash: server | — |
+| [A16](#a16) | Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
+| [A17](#a17) | Server administrator: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the application | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
 | [A4](#a4) | "Delete" is offered on plugins nobody can switch off, and on the theme in use | ❓ | minor | — |
 | [A6](#a6) | A Site Administrator with no manager role in a journal cannot switch its plugins | ❓ | minor | — |
 | [A8](#a8) | The theme a journal uses can be switched off | ❓ | user-visible | — |
@@ -1121,37 +1121,35 @@ has not been driven.
 Basis: probe, 2026-11-23. <sup>f-a15</sup>
 
 <a id="a16"></a>
-**A16 — Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles** · 🐞 · user-visible.
+**A16 — Plugins: after a theme's "Upgrade", the public pages keep the replaced version's styles** · 🐞 · medium.
 A Site Administrator upgrades a theme that a journal uses with its
-row's "Upgrade" and gets "Successfully upgraded to version {version}",
+row's "Upgrade" and gets "Successfully upgraded to version 1.0.1.0",
 so the journal's public pages should show the new version's styles at
 their next load. Instead every public page of the journal (the home
-page, About, search, an article and the rest) keeps the replaced
-version's styles for every reader, signed in or not, and nothing on
-screen says so, until Administration › "Delete Template Cache" or a
-"Save" on Settings › Website › "Appearance" › "Theme" (Rule 18a). A
-theme release that fixes the pages' look does not reach the readers.
-It concerns the styles the application builds from the theme's ".less"
-files, as for "Default Theme" and the themes built on it; the Plugin
-Gallery's "Upgrade" takes the same path (read from the code).
-Basis: probe, 2026-11-30. <sup>f-a16</sup>
+page, About, an article and the rest) keeps the replaced version's
+styles for every reader, and nothing on screen says so.
+It happens with styles a theme builds from ".less" files. "Default
+Theme" and PKP's own themes in the Plugin Gallery (Classic, Health
+Sciences, Immersion, Pragma, Bootstrap 3) build their main stylesheet
+that way.
+Basis: probe, 2026-12-01. <sup>f-a16</sup>
 
 <a id="a17"></a>
-**A17 — Plugins: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the applications** · 🐞 · minor · crash: server.
-A server administrator runs the command-line tool of Rule 18b on a
-plugin's "version.xml" to install a version put in place by hand. On a
-plugin whose "version.xml" names no class and whose folder has no
-"index.php" file, the tool records the version and then fails, before
-the plugin's installation step, printing
-`PHP Fatal error: Uncaught Error: Class "\APP\plugins\<category>\<plugin>\" not found`
-and ending with an error status. "Dublin Core 1.1 metadata" in every
-app and "Crossref Manager Plugin" on a journal and a preprint server
-fail this way; going by their files, so would a journal's "Usage
-event" and "Review Report" and a press's "Monograph Report" and
-"Review Report".
-The Plugins lists load these plugins without trouble; an administrator
-who updates one of them by hand cannot finish the update with the tool.
-Basis: probe, 2026-11-30. <sup>f-a17</sup>
+**A17 — Server administrator: the command-line plugin installer stops with a PHP fatal error on plugins that ship with the application** · 🐞 · low · crash: server.
+A server administrator runs the command-line tool
+`lib/pkp/tools/installPluginVersion.php` on a plugin's "version.xml"
+to install a version put in place by hand. On a plugin whose
+"version.xml" names no class and whose folder has no "index.php" file,
+the tool records the version and then fails before the plugin's
+installation step, printing a PHP fatal error ("Class … not found")
+and ending with an error status.
+"Dublin Core 1.1 metadata" fails this way in every app, and "Crossref
+Manager Plugin" on a journal and a preprint server. Read from their
+files, a journal's "Usage event" and "Review Report" and a press's
+"Monograph Report" and "Review Report" fail the same way. The Plugins
+lists load these plugins without trouble. An administrator who updates
+one of them by hand cannot finish the update with the tool.
+Basis: probe, 2026-12-01. <sup>f-a17</sup>
 
 ### OMP
 
@@ -2096,6 +2094,7 @@ templates?" accepted, no notice), 1.0.1.0; after "Upgrade" to 1.0.2.0,
 changed, 1.0.2.0. Kept script
 `shared/playwright/checks/U62/I30B/i30b.js` (part `theme`, with
 `theme.js`, the package builder).
+Issue report: docs/issues/U62-A16-upgraded-theme-keeps-old-styles.md
 
 <a id="fn-f-a17"></a>
 **f-a17** — fn-y. `InstallPluginVersionTool::execute()` calls
@@ -2117,6 +2116,7 @@ stable-3_5_0 OJS's Crossref names `CrossrefPlugin` (crossref-ojs
 `04eeef7`) and OPS's names none (read). The same lines of the tool on
 both lines. Kept script `shared/playwright/checks/U62/I30B/i30b.js`
 (part `cli`).
+Issue report: docs/issues/U62-A17-command-line-plugin-installer-fatal-error.md
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with

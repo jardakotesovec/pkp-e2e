@@ -1,0 +1,42 @@
+--- a/lib/pkp/tools/installPluginVersion.php
++++ b/lib/pkp/tools/installPluginVersion.php
+@@ -71,19 +71,22 @@
+         $versionDao = DAORegistry::getDAO('VersionDAO');
+         $versionDao->insertVersion($pluginVersion, true);
+ 
+-        $pluginPath = dirname($this->_descriptor);
+-        if (file_exists($wrapperName = "{$pluginPath}/index.php")) {
+-            // Old-style (non-FQCN) plugin class name
+-            $plugin = include($wrapperName);
+-        } else {
+-            // Expect a wrapper-less plugin in a namespace.
+-            $fqcn = '\\APP\\' . strtr($pluginVersion->getProductType(), '.', '\\') . '\\' . $pluginVersion->getProduct() . '\\' . $pluginVersion->getProductClassName();
+-            $plugin = new $fqcn();
++        // Load the plugin the way the application does (PluginRegistry: the namespaced
++        // <Product>Plugin class, else the folder's index.php), from the folder the application
++        // loads it from, so a plugin whose version.xml names no <class> loads here too.
++        $pluginName = $pluginVersion->getProduct();
++        try {
++            $plugin = PluginRegistry::loadPlugin($matches[1], $pluginName);
++        } catch (Throwable $e) {
++            error_log($e->getMessage());
++            $plugin = null;
+         }
+-        if ($plugin && is_object($plugin)) {
+-            PluginRegistry::register($matches[1], $plugin, $pluginPath);
++        // loadPlugin() also returns a plugin whose register() refused it: install only a registered one.
++        $plugin = $plugin ? PluginRegistry::getPlugin($matches[1], $plugin->getName()) : null;
++        if (!$plugin) {
++            error_log("Unable to load the plugin \"{$pluginName}\" from plugins/{$matches[1]}/{$pluginName}.");
++            return false;
+         }
+-        $plugin = PluginRegistry::getPlugin($matches[1], $plugin->getName());
+ 
+         $installer = new Upgrade([]);
+         $result = true;
+@@ -105,4 +108,4 @@
+ 
+ Application::upgrade();
+ $tool = new InstallPluginVersionTool($argv ?? []);
+-$tool->execute();
++exit($tool->execute() ? 0 : 1);

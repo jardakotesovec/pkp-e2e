@@ -1,0 +1,33 @@
+--- a/lib/pkp/classes/plugins/PluginHelper.php
++++ b/lib/pkp/classes/plugins/PluginHelper.php
+@@ -16,8 +16,10 @@
+ 
+ namespace PKP\plugins;
+ 
++use APP\core\Application;
+ use APP\install\Install;
+ use APP\install\Upgrade;
++use APP\template\TemplateManager;
+ use DirectoryIterator;
+ use Exception;
+ use Illuminate\Support\Arr;
+@@ -285,7 +287,7 @@
+             throw new Exception(__('manager.plugins.uploadDisabled'));
+         }
+ 
+-        return $this->extractPlugin($path, $originalFileName, function (string $pluginFolder) use ($category, $plugin): Version {
++        $pluginVersion = $this->extractPlugin($path, $originalFileName, function (string $pluginFolder) use ($category, $plugin): Version {
+             $fileManager = new FileManager();
+             $versionFile = $pluginFolder . static::PLUGIN_VERSION_FILE;
+             $pluginVersion = VersionCheck::getValidPluginVersionInfo($versionFile);
+@@ -354,6 +356,10 @@
+                 throw $e;
+             }
+         });
++
++        // Styles compiled from the replaced version's LESS files are served from cache/*.css until cleared
++        TemplateManager::getManager(Application::get()->getRequest())->clearCssCache();
++        return $pluginVersion;
+     }
+ 
+     /**
