@@ -48,9 +48,9 @@ post" preprints. <sup>a</sup>
 | **Publish** (journal: "Schedule For Publication"; press: "Publish"; preprint server: "Post") | • may-publish roles: while the shown version is not yet published or scheduled ⚠ [A2](#a2)<br>• the submitting Author on a preprint server: never by default. The confirmation window lists "You can not post your own preprint. It must be approved and posted by a moderator." as an unmet requirement. A screening plugin can lift this, but even then the author's workflow view offers no Post control ⚠ [OPS3](#ops3) <sup>b</sup> |
 | **Unschedule** | • may-publish roles: while the shown version's status is "Scheduled" <sup>c</sup> |
 | **Unpublish** ("Unpost") | • may-publish roles: while the shown version's status is "Published" <sup>c</sup> |
-| **Preview** | • may-publish roles: on a not-yet-published version once the submission has moved past the Review stage (journal, press), and always on a scheduled version. This row is about the Preview among the publishing controls. The workflow window's own header shows a separate Preview/View button to every role; on a journal that header button waits for the Review stage too, so the window of a submission still in review carries no Preview anywhere {OJS} <sup>d</sup> |
+| **Preview** | • may-publish roles: on a not-yet-published version once the submission has moved past the Review stage (journal, press), and always on a scheduled version. This row is about the Preview among the publishing controls. The workflow window's own header shows a separate button, "Preview" before publication and "View" after, to the editorial roles that open the window, those this row leaves out included; the Author's view of the same window has none. On a journal or press that header button waits for the Review stage too, so the window of a submission still in review carries no Preview anywhere <sup>d</sup> |
 | **Create New Version** | • may-publish roles: the side menu's "Create New Version" item, offered whatever the current version's state <sup>e</sup> |
-| **Fill the publishing details** (Publication Settings page {OJS} / Preprint Entry page {OPS}; the "Review Publishing Details" panel {OJS}) | • may-publish roles. The entry pages additionally save for whoever may edit the publication (see [Publication metadata](U40-publication-metadata.md)) <sup>f</sup> |
+| **Fill the publishing details** (Publication Settings page {OJS} / Preprint entry page {OPS}; the "Review Publishing Details" panel {OJS}) | • may-publish roles. The entry pages additionally save for whoever may edit the publication (see [Publication metadata](U40-publication-metadata.md)) <sup>f</sup> |
 | **Switch versions / read the status** | • every role the Publication area admits, the Author included. The side menu lists each version by name, and every version page heads with "Status: {state}" <sup>g</sup> |
 
 ## Fields & validation
@@ -64,7 +64,7 @@ on the way to publishing, when the version still needs its details
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| Publication Stage | Yes | Select: Author's Original · Published Manuscript Under Review · Version of Record. |
+| Publication Stage | Yes | Select: Author's Original (AO) · Published Manuscript Under Review (PMUR) · Version of Record (VoR). |
 | Revision Significance | Yes | Major Revision / Minor Revision. "Minor Revision" can be selected only when a version of the chosen stage already exists (Rule 12). |
 | Update Type | No | Select, "New Version" preselected. The other choices name the reason for the version (Correction, Erratum, Retraction, …). |
 | Summary of Changes (Amendment Notice) | No | Rich text, multilingual. The screen describes it as the public amendment notice, but no reader page shows it (Rule 13) ⚠ [A5](#a5). An "Insert Content" button on the submission-language box offers the change summaries authors saved with their review revisions (Rule 14). |
@@ -74,17 +74,23 @@ on the way to publishing, when the version still needs its details
 
 **Create New Version dialog** (all apps; Rule 11): "Which version should
 metadata be copied from?" (a select over the existing versions), Publication
-Stage (arrives preselected with the copied version's stage, and empty when
-that version has none), and Revision Significance (same minor rule; "Minor
+Stage (the panel's choices, a preprint server's only "Author's Original
+(AO)"; it arrives preselected with the copied version's stage, and empty
+when that version has none), and Revision Significance (same minor rule; "Minor
 Revision" preselected whenever the stage allows it, empty with the stage),
 with Confirm/Cancel. An untouched Confirm on a staged version therefore
 answers everything (Rule 11). In French only the dialog's title and
 buttons read French; its other texts are raw codes ⚠ [A10](#a10).
 <sup>i</sup>
 
-**Publication Settings page {OJS} / Preprint Entry page {OPS}**: the
-Publication area's entry page. A press's counterpart is the Catalog Entry
-page, described in *Catalog management*. It saves onto the shown version.
+**Publication Settings page {OJS} / Preprint entry page {OPS}**: the
+Publication area's entry page, opened by the side menu's "Publication
+Settings" ("Preprint entry" on a preprint server). A press's counterpart
+is the Catalog Entry page, described in *Catalog management*. It saves
+onto the shown version. As on every Publication page, leaving it by the
+side menu with an unsaved change asks nothing, and the change is gone on
+return and after a reload (see
+[Publication metadata](U40-publication-metadata.md), its Rule 10).
 In French most of its headings and descriptions are raw codes
 [A10](#a10). <sup>j</sup>
 
@@ -157,11 +163,13 @@ In French most of its headings and descriptions are raw codes
    the panel, with "This field is required." under the empty field
    (Fields). A Confirm refused with the passing notice "The form was
    not saved because 1 error(s) were encountered. Please correct these
-   errors and try again." (a server-side refusal of a field the panel
-   does not hold) marks nothing in the panel. On a version with no Publication Stage
-   yet it opens a second panel over the first, "Publication Stage" and
-   "Revision Significance" empty, and one "Cancel" closes both
-   ⚠ [OJS5](#ojs5). <sup>h</sup>
+   errors and try again." (the server refusing the version for a field
+   the panel does not hold, such as a title missing in the submission's
+   language) marks nothing in the panel. On a version with no
+   Publication Stage yet it opens a second panel over the first,
+   "Publication Stage" and "Revision Significance" empty, and one
+   "Cancel" closes both ⚠ [OJS5](#ojs5). Whether any screen still leads
+   an editor to such a refusal is not known ⚠ [OJS8](#ojs8). <sup>h</sup>
 4. **The confirmation window.** The final window is titled "Schedule For
    Publication" on a journal and press, and "Post the preprint" on a
    preprint server. It shows, in order: an optional warning list ("The
@@ -230,7 +238,7 @@ In French most of its headings and descriptions are raw codes
 6. **Scheduling on a press or preprint server is by date.** There is no
    issue step. Publish/Post with the entry page's date field empty ("Date
    Published" on the press's Catalog Entry page, "Date Posted" on Preprint
-   Entry) publishes now and stamps today. With a FUTURE date saved there,
+   entry) publishes now and stamps today. With a FUTURE date saved there,
    it sets status "Scheduled" instead. Neither window says so: the press's
    still promises to "make this catalog entry public" ⚠ [OMP1](#omp1),
    and the preprint server's still asks "…post this?" ⚠ [OPS1](#ops1). A
@@ -581,7 +589,7 @@ catcher and each scenario's seeding are in its footnote.
    - **The notices** {OMP}: the Production stage's banner is replaced by
      "Status / Submission published." and the catalog notice (Rule 17).
    - **The "Identity" group** {OJS OPS}: the version's Publication
-     Settings page (Preprint Entry) now ends with the group "Identity",
+     Settings page (Preprint entry) now ends with the group "Identity",
      headed "Journal Identity" ("Server Identity"); it reads "This
      metadata was recorded at the time of publication and will not change
      if the publisher updates its identity settings. To correct it, use
@@ -599,7 +607,7 @@ catcher and each scenario's seeding are in its footnote.
      under Tasks (Side effects).
    - **Control**: before the Confirm, the reader page was not there,
      the Author's Tasks held no such notice (Rule 8; Side effects), and
-     the Publication Settings page (Preprint Entry) had no "Identity"
+     the Publication Settings page (Preprint entry) had no "Identity"
      group {OJS OPS} (Fields). <sup>s1</sup>
 
 2. **A declined submission cannot be published**
@@ -717,7 +725,7 @@ catcher and each scenario's seeding are in its footnote.
      "Correction", type "Figure 2 corrected." in Summary of Changes, and
      save (Fields; Rule 13).
    - **The earlier version's identity** {OJS OPS}: on the same page (the
-     Preprint Entry page on a preprint server), the not yet published
+     Preprint entry page on a preprint server), the not yet published
      minor version shows the "Identity" group with the list of "Version
      of Record 1.0" ("Author's Original 1.0"), opening "Journal Title:"
      ("Server Title:") with the journal's name (Fields).
@@ -747,7 +755,7 @@ catcher and each scenario's seeding are in its footnote.
      Journal" in "Journal Title" ("Server Title") and save (a
      [Journal identity](U07-journal-identity-and-about-pages.md) act);
      then open "Version of Record 1.0" ("Author's Original 1.0") on
-     Publication Settings (Preprint Entry): its "Identity" list still
+     Publication Settings (Preprint entry): its "Identity" list still
      names the journal by its old name (Fields).
    - **Control**: scenario 1's Author, with the email left on, received
      both the email and the notice (Side effects). <sup>s5</sup>
@@ -853,7 +861,7 @@ catcher and each scenario's seeding are in its footnote.
     - **Unpublish**: press "Unpublish" ("Unpost" on a preprint server)
       and confirm (Rule 9).
     - **The entry page**: on the entry page (Publication Settings; the
-      press's Catalog Entry page; Preprint Entry) the issue choice {OJS}
+      press's Catalog Entry page; Preprint entry) the issue choice {OJS}
       and the publication date are still filled (Rule 9); type
       "2030/01/01" into "Publication Date" ("Date Posted" on a preprint
       server) {OJS OPS} and save: it is refused with "The date must be in
@@ -981,7 +989,7 @@ catcher and each scenario's seeding are in its footnote.
     "Send an email to all authors.", with a submitted preprint whose
     contributor list holds, besides the submitting Author, a contributor
     without an account, and a second submitted preprint with a future
-    date saved on Preprint Entry; and a second scratch server set to "Do
+    date saved on Preprint entry; and a second scratch server set to "Do
     not send an email.", with a submitted preprint.
 
     - **"Post"**: press it: the "Post the preprint" window shows the
@@ -1029,9 +1037,9 @@ catcher and each scenario's seeding are in its footnote.
     - **The Publication area in Review**: open the review-stage
       submission's workflow, then its Publication area: the top right
       already offers "Schedule For Publication" ("Publish" on a press),
-      and no "Preview" sits among the publishing controls; on a journal
-      the workflow window's header carries no Preview either {OJS}
-      (Rule 2; Actors row 4). Leave the publish button unpressed.
+      and no "Preview" sits among the publishing controls or in the
+      workflow window's header (Rule 2; Actors row 4). Leave the publish
+      button unpressed.
     - **Control**: the Production-stage submission's Publication area
       offers the same publish button and "Preview" beside it, and the
       workflow window's header its own, separate Preview (Actors row 4).
@@ -1118,6 +1126,40 @@ Left out of the scenarios above, by reason:
     preprint's first post emailing its contributors "Preprint Posted
     Acknowledgement", a later version "New Version Posted Acknowledgement",
     each ending in the server's signature rather than a raw "{$signature}" [report 2026-10-02]
+  - scenario 1's confirmation window on a journal reading the whole
+    sentence "The publication version is "Version of Record 1.0"" (Rule 4),
+    where the journal's test reads only the version name [sweep 2026-12-01]
+  - scenario 1's notices on a press: the catalog notice under "Status /
+    Submission published." (Rule 17), which the press's test does not read [sweep 2026-12-01]
+  - scenario 4's reader page on a journal still serving the old
+    version's content after the draft is edited (Rule 11), where the
+    journal's test reads an unedited copy [sweep 2026-12-01]
+  - scenario 4's emails and notices on a journal and press: the assigned
+    reviewer's and the manager's Tasks holding no "A new version of a
+    submission was created", and on a journal the manager's mailbox no
+    email (Side effects) [sweep 2026-12-01]
+  - scenario 5's Profile › Notifications row on a press and preprint
+    server reading exactly "A new version of your submission, "Title",
+    was published." (Side effects) [sweep 2026-12-01]
+  - scenario 7's control on a journal: the Journal Manager offered the
+    publish button on the unpublished version the Author reads (Actors
+    row 1), where the journal's test reads "Unpublish" on the published
+    one [sweep 2026-12-01]
+  - scenario 10's republish: on a journal the reopened panel with the
+    kept stage and the issue still unpublished afterwards; on a press the
+    item published with the date left empty coming back with its stamped
+    date (Rules 3, 10) [sweep 2026-12-01]
+  - scenario 10's control on a journal: the first panel arriving with no
+    stage chosen and no issue picked (Rule 3) [sweep 2026-12-01]
+  - scenario 11's "Saved" after saving "Assign To Future Issue and
+    Schedule Only" on Publication Settings (Fields) [sweep 2026-12-01]
+  - scenario 17's press window in review carrying no Preview in its
+    header (Actors row 4), where the press's test reads the publishing
+    controls only [sweep 2026-12-01]
+  - scenario 18's Word row on a journal also offering "Update File
+    Details", "More Information" and "Delete" (Rule 16) [sweep 2026-12-01]
+  - scenario 18's control: the Markdown row's "More Information" and
+    "Delete" on a journal, and all three of its items on a press (Rule 16) [sweep 2026-12-01]
 - **Rarely met**:
   - two contributors holding the same verified iD, warned about with
     "Duplicate ORCiDs for contributors detected.", and two sharing one
@@ -1130,9 +1172,6 @@ Left out of the scenarios above, by reason:
   - a version created from a stage-less source, named "Unassigned version
     ({date})" (Rule 11a): no scenario opens "Create New Version" before an
     item's first publish, the one time its shown version has no stage
-  - the workflow window's header Preview on a press submission still in
-    review (Actors row 4): scenario 17 reads the press's publishing
-    controls only, the header on the journal alone
 - **Nothing new to test**:
   - a Guest Editor and a recommending editor without the controls
     (Actors): the absence scenario 8's Section Editor and Assistant read
@@ -1188,6 +1227,7 @@ Left out of the scenarios above, by reason:
   - OJS5 (a refused Confirm opening a second, blank panel; Rule 3c)
   - OJS7 (a title typed with markup in Crossref's publish warning;
     Rule 4)
+  - OJS8 (no screen known to lead to the refusal behind OJS5; Rule 3c)
   - OPS1 (the scheduled preprint waiting forever; Rule 6; scenario 15
     marks it)
   - OPS3 (a screening plugin lifting the author block with no Post
@@ -1207,6 +1247,8 @@ Left out of the scenarios above, by reason:
 - **Owned by another feature**:
   - the entry page saving for whoever may edit the publication (Actors
     row 6; *Publication metadata*)
+  - an unsaved change on the entry page dropped without a prompt when
+    the editor leaves it (Fields; *Publication metadata*, its scenario 3)
   - the Crossref plugin's lines in a journal's warning list (Rule 4;
     *DOIs*, its scenario 14)
   - an unpaid publication fee refused once fees are fully in force
@@ -1256,7 +1298,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 |----|------------------------------|------|--------|--------|
 | [A5](#a5) | Readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint Entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created without the cover | 🐞 | minor | — |
 | [A14](#a14) | A program creating a version with a stage the app does not know gets a server error instead of a refusal | 🐞 | low · crash: server | issues (claude), 2026-10-23 — re-verified |
 | [A15](#a15) | A cover image sent by program with one uploaded picture under two languages fails with a server error and leaves a stray copy of the picture | 🐞 | latent · crash: server | — |
@@ -1278,6 +1320,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A13](#a13) | A real picture whose file name has the wrong ending (a PNG named "cover.jpg") is now refused as a cover image | ❓ | user-visible | — |
 | [OJS6](#ojs6) | With a summary required, a journal publishes a version without one | ❓ | latent | — |
 | [OJS7](#ojs7) | A title typed with markup may run as script in the editor's browser when Crossref's publish warning names it | ❓ | user-visible | — |
+| [OJS8](#ojs8) | No screen is known to lead to the refused "Confirm" behind OJS5 | ❓ | latent | — |
 | [OMP1](#omp1) | The press's publish confirmation promises to make the entry public while a future date schedules it instead | ❓ | minor | — |
 | [OPS2](#ops2) | The posted acknowledgement is sent even when the post only scheduled the preprint | ❓ | minor | — |
 | [OPS3](#ops3) | An author granted posting by a plugin still finds no Post control on the workflow | ❓ | latent | — |
@@ -1435,7 +1478,7 @@ codes where French words belong:
   server's "Author's Original 1.0" and "1.1") cannot be told apart;
   "Confirmer" still creates the version;
 - a journal's "Publication Settings" page and a preprint server's
-  "Preprint Entry" page: the group headings read
+  "Preprint entry" page: the group headings read
   "##publication.placement##", "##publication.publicationTiming##",
   "##publication.versionAndUpdates##", "##publication.display##" and
   "##publication.access##"; the Section and Cover Image descriptions
@@ -1631,9 +1674,12 @@ third panel.
 
 A journal met it when it required a plain language summary, which
 refused every save from this panel until pkp/pkp-lib#13585
-([OJS1](#ojs1), retired); any other server refusal of the panel's save
-opens the same copy (code).
-Basis: probe, 2026-10-15. <sup>[f-ojs5](#fn-ojs5)</sup>
+([OJS1](#ojs1), retired); that requirement no longer refuses it. The
+copy still opens on any other refusal of the panel's save, such as a
+version with no title in the submission's language. Whether any screen
+still leads an editor to such a refusal is not known ([OJS8](#ojs8)).
+Basis: probe, 2026-12-01. <sup>[f-ojs5](#fn-ojs5)</sup>
+Report: refresh owed — drift sweep 2026-12-01: the report's trigger is gone since pkp/pkp-lib#13585 (a required plain language summary no longer refuses the panel's save; its kept walk saves and returns at its Confirm), so its Summary, Impact's way round, Steps 2 and 7's refusal, the Reach's first bullet and `walk.js` need a current trigger: the copy, the passing notice and the two blank panels after "Cancel" were re-seen on a version whose English title was removed (`{"title":{"en":["This field is required."]}}`, still `Repo::publication()->validate()`, whose plain-language-summary rule pkp/pkp-lib#13585 changed); `useWorkflowVersionForm()` and the rest of the Cause are untouched (2026-12-01)
 
 <a id="ojs6"></a>
 **OJS6 — With a plain language summary required, a journal publishes a version without one** · ❓ · latent.
@@ -1663,6 +1709,18 @@ yes; nothing between the saved title and the window escapes it. A press
 and a preprint server show no Crossref warning.
 Security: unreleased.
 Since: 2026-05-12 · Basis: code, 2026-10-13. <sup>[f-ojs7](#fn-ojs7)</sup>
+
+<a id="ojs8"></a>
+**OJS8 — No screen is known to lead to the refused "Confirm" behind OJS5** · ❓ · latent.
+Since a required plain language summary stopped refusing the save of
+"Review Publishing Details", the one refusal seen there is a version
+with no title in the submission's language, and "Title & Abstract"
+requires that title. So an editor may never meet [OJS5](#ojs5)'s blank
+copy of the panel. Question: does any screen leave a version that the
+panel's save refuses (an import, a change of the submission's
+language)? Lean: no screen tried did, so OJS5 counts as latent until
+one is found.
+Basis: test run, 2026-12-01. <sup>[f-ojs8](#fn-ojs8)</sup>
 
 ### OMP
 
@@ -1819,18 +1877,23 @@ the workflow modal of an in-review OJS submission; present on
 Production (OJS), Copyediting (OMP), and pre-post and scheduled
 versions (OPS) — Preview navigates the same page to the public
 `…view/{id}/version/{v}` URL bannered "This is a preview and has not
-been published. View submission". The header twin live-probed
-2026-08-29: the workflow window's header chrome showed "Preview" to an
-assigned Section Editor, an Assistant and the author, and "View" to a
-Guest Editor on a published submission — roles the row excludes; that
-header button is separate from the publishing-controls Preview the row
-records. Test run 2026-09-16 (OJS, scenario 17): the manager's workflow
-window on a submission in External Review carried no "Preview" button
+been published. View submission". The header twin is separate from the
+publishing-controls Preview the row records. Test run 2026-12-01 (OJS,
+OMP, OPS, two runs, one account per role, every one assigned, on an
+unpublished Production item and a published one): the header showed
+"Preview" on the unpublished item and "View" on the published one to
+the recommend-only Journal/Press editor, the Section Editor (Moderator),
+the Guest Editor {OJS} and the Layout Editor {OJS OMP}, roles the row
+excludes; the Author's header held "Library" alone on both items, no
+Preview or View (the 2026-08-29 probe's author sighting does not hold).
+Test run 2026-09-16 (OJS, scenario 17): the manager's workflow window
+on a submission in External Review carried no "Preview" button
 anywhere (header buttons Close, Activity Log, Library; right controls
 "Schedule For Publication" alone), while the Production-stage
-submission's window carried two, the header's and the controls'. The
-OMP run read the press's controls only, so the header gate is claimed
-for the journal.
+submission's window carried two, the header's and the controls'. Test
+run 2026-12-01 (OJS and OMP, three runs each): the same on a press, the
+in-review window's header holding neither Preview nor View and its
+right controls "Publish" alone.
 
 <a id="fn-e"></a>
 **e** — Side menu item `publication_create_new_version`
@@ -1936,7 +1999,10 @@ No. 1 (2025)"; both had been retitled first, and a Title & Abstract
 save stores no issue choice.
 Rule 3c: the in-place refusals are fn-o's empty Confirm and this
 footnote's Confirm without an issue; the second panel was walked
-2026-10-02 (f-ojs5).
+2026-10-02 and again 2026-12-01 (f-ojs5). Test run 2026-12-01 (OJS, two
+runs): the panel's stage select offers "Author's Original (AO)",
+"Published Manuscript Under Review (PMUR)" and "Version of Record
+(VoR)".
 
 <a id="fn-i"></a>
 **i** — `useWorkflowVersionForm('createNewVersion')`: `versionSource`
@@ -1952,7 +2018,10 @@ never observed empty on a stage-assigned source. Live-probed 2026-09-28
 offered no blank option, so no stage-less version could be made from it;
 from a never-staged, unpublished item the dialog arrived with Stage and
 Significance empty and untouched Confirms yielded "Unassigned version
-({date})" versions (fn-a9).
+({date})" versions (fn-a9). Test run 2026-12-01 (OJS, OMP, OPS, two
+runs): the dialog's stage select offers the panel's three options (fn-h)
+on a journal and press, "Author's Original (AO)" alone on a preprint
+server.
 
 <a id="fn-j"></a>
 **j** — OJS `IssueEntryForm` groups: placement (`sectionId`,
@@ -1967,7 +2036,15 @@ is posted…". Labels live-probed 2026-08-29: OJS "Publication Date"
 (group "Publication Timing"); the press's Catalog Entry page "Date
 Published"; OPS "Date Posted" with description "The posted date will be
 set automatically when the preprint is posted. Do not enter a posted
-date unless you need to backdate it."
+date unless you need to backdate it." Menu label: OPS `preprint.entry`
+"Preprint entry" (side menu and heading, the heading shown in capitals);
+test run 2026-12-01 (OPS, two runs): a lookup of the side menu by
+"Preprint Entry" (exact) found nothing, "Preprint entry" opened the page.
+Leaving the page unsaved, test run 2026-12-01 (OJS, OMP's Catalog Entry,
+OPS, two runs each): a date typed into the date field and not saved,
+then "Title & Abstract" in the side menu: no browser or in-page prompt;
+back on the page, and after a reload, the field empty, nothing stored
+(U40's Rule 10 for every Publication page).
 Issue Assignment on the page live-probed 2026-09-28, two runs (scratch
 journal with a published back issue and a future issue; the Journal
 Manager and an assigned Section Editor alike): a Production article with
@@ -2446,8 +2523,11 @@ unpublish, version creation; full cycles on OMP and OPS): the lines
 appeared as listed, the OPS log worded posted/unposted. The OPS
 scheduled-line wordings are the locale's (`publication.event.scheduled`
 "The submission was scheduled to be posted.", `…versionScheduled` "A
-new version was scheduled to be posted.") — the scheduled log line
-itself was not driven live. Unscheduling
+new version was scheduled to be posted."); test run 2026-12-01 (OJS,
+OMP, OPS, two runs): a first version's schedule logged "The submission
+was scheduled for publication." ("The submission was scheduled to be
+posted." on OPS) and its unschedule "The submission was unpublished."
+("The submission was unposted."). Unscheduling
 live-probed 2026-08-29 (OJS, single-version submission): the log
 gained "The submission was unpublished." — no unschedule-specific
 line exists in the wording family. "Submission metadata updated"
@@ -3014,7 +3094,16 @@ client-side and send no request (fn-h, fn-o). Walked again 2026-10-15
 the first, and the next "Schedule For Publication" opens the copy again
 with a new one; its own report, linked from
 [pkp-e2e#323](https://github.com/jardakotesovec/pkp-e2e/issues/323)'s
-neighbour.
+neighbour. Test run 2026-12-01 (OJS `main`, scratch journal, two runs):
+the kept walk's required summary no longer refused, its Confirm saved
+(200) and the window opened, so the walk ended there. On a stage-less
+version whose stored English title had been deleted from the database
+(scratch data; no screen used), Confirm answered 400
+`{"title":{"en":["This field is required."]}}`; the "1 error(s)" notice
+showed, no field was marked, and a second panel opened over the first
+with Stage and Significance empty (two panel titles on screen); one
+"Cancel" left none shown, and "Schedule For Publication" again showed
+two blank panels.
 Issue report: [pkp-e2e#985](https://github.com/jardakotesovec/pkp-e2e/issues/985) ([docs/issues/U49-OJS5-refused-publish-confirm-opens-blank-panel.md](../issues/U49-OJS5-refused-publish-confirm-opens-blank-panel.md)).
 
 <a id="fn-ojs6"></a>
@@ -3031,7 +3120,7 @@ before accepting their submission."; pkp-e2e#323's Fix notes call a
 check at publishing a product decision.
 
 <a id="fn-ojs7"></a>
-**f-ojs7** — Code read 2026-10-13, OJS `main` (ojs `7c6fba2064`, lib/pkp
+**f-ojs7** — Read from the code 2026-10-13, OJS `main` (ojs `7c6fba2064`, lib/pkp
 `f4c2578c94`), not walked by anyone: `CrossrefPlugin` hooks
 `Publication::validatePublishWarnings` (crossref `377b9be`, taslangraham,
 2026-05-12, pkp/pkp-lib#12617 "Don't let crossref validation block
@@ -3053,6 +3142,19 @@ parameter. OMP has no Crossref plugin; OPS's registers no such hook.
 warnings are ORCID texts with no user content, so no release carries
 it. Security-shaped and unreleased: an issue report, once walked,
 carries "- **Security** unreleased" (REPORT.md).
+
+<a id="fn-ojs8"></a>
+**f-ojs8** — Test run 2026-12-01 (OJS `main`, scratch journal, two
+runs): the panel's save (`PUT …/publications/{id}`, publish mode of
+`useWorkflowVersionForm()`) was refused only after the version's
+English title was deleted in the database (f-ojs5); the plain language
+summary requirement saved (200) since pkp/pkp-lib#13585 (f-ojs1), and
+"Title & Abstract" refuses an empty title in the submission language
+(*Publication metadata*). Not tried: a submission language changed
+after the title was entered, an imported submission, a plugin rule on
+the `Publication::validate` hook. Settled by one screen path that
+leaves the submission-language title empty, or any other field the
+panel's save refuses, and then a refused Confirm.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `PublishForm` shows the single confirmation string for
@@ -3084,7 +3186,7 @@ acknowledgement while "Publication Published" correctly did not arrive
 for it.
 
 <a id="fn-ops3"></a>
-**f-ops3** — `workflowConfigAuthorOPS.js` builds
+**f-ops3** — Read from the code: `workflowConfigAuthorOPS.js` builds
 `getPrimaryControlsLeft` only (status readout + relation dropdown); no
 author config produces publish controls, and `canPublish` (fn-a)
 excludes authors regardless of the hook. The wizard-side texts are the
@@ -3312,7 +3414,7 @@ and OMP; a preprint server answers 400 on `reviewRounds[]` and has no
 review decision, scenarios.md), the Production one as scenario 1's. The
 button is recorded, not pressed: the in-review offer was live-probed
 2026-08-29 as an offer only (fn-k), and the Preview absence there, the
-header's included on OJS, is fn-d's.
+header's included, is fn-d's.
 
 <a id="fn-s18"></a>
 **s18 — scenario 18 seeding.** Seeded submissions carry no files

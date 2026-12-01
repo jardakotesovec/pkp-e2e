@@ -357,8 +357,9 @@ the repo root, which follow `main`, are swept. Its kept checks
 reset databases, under `PROBE_RUN` r1 and r2, since a fact one run
 shows is undetermined; a check whose header has a `RESEED` switch
 takes `RESEED=1` on both runs. Each run's summary is read for dead
-phases, because a kept check exits 0 when a phase dies, and a dead
-check is fixed first. The kept walks of the spec's filed reports
+phases, because a kept check exits 0 when a phase dies, and a walk
+that stops before its last step (its trigger no longer refused) is
+dead too; a dead check is fixed first. The kept walks of the spec's filed reports
 (`shared/playwright/checks/issues/<report>/`) run the same way,
 twice each on a dataset fleet reset before every run (a walk that
 starts a server of its own is left out). One fresh checker
