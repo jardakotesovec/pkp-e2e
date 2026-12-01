@@ -2796,7 +2796,7 @@ screen, link or email leads to its site-level address). Both came with
 pkp/pkp-lib#10319 (48d38e0a9a, 2024-08-28), on `main` and
 `stable-3_5_0`. Unlike A28 (`OrcidHandler::about()` failing in
 `OrcidManager::getApiType()`), the site-wide switch does not bypass it.
-Issue report: [docs/issues/U04-A31-orcid-verify-site-level-blank-page.md](../issues/U04-A31-orcid-verify-site-level-blank-page.md).
+Issue report: [pkp-e2e#1126](https://github.com/jardakotesovec/pkp-e2e/issues/1126) ([docs/issues/U04-A31-orcid-verify-site-level-blank-page.md](../issues/U04-A31-orcid-verify-site-level-blank-page.md)).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — Live-probed 2026-10-16 (OJS on `main`, two runs): Member
