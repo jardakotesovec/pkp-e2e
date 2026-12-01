@@ -13,3 +13,4 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
+2026-12-01 · U49 · test author OPS tops49 · a throwaway probe that went to `user/profile/notifications` read an empty page: the address redirects to `user/profile#notificationSettings` and the tab loads by AJAX, so one probe rerun through `ProfilePage.goto` · a line in patterns.md "Probe kit" (or the ProfilePage header) saying a Profile tab is reached only through `ProfilePage.goto`, never by its address

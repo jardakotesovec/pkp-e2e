@@ -331,10 +331,13 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     between that mark and the answer control, and the controls can be
     typed into, though nothing is sent). Saving on "Review Form" closes
     the window and shows the page notice "Your changes have been saved.",
-    with the list behind updated. Once the window is closed with its
-    "Close", the next press of the row's "Edit" opens nothing; a second
-    press opens the window, as does going to Settings › Workflow ›
-    "Review" › "Review Forms" again ⚠ [A18](#a18). Row "Preview" opens
+    with the list behind updated. When another manager has created a form
+    since "Review Forms" was opened, the save is stored but the page then
+    breaks without a message: the row's "Edit", "Copy", "Preview" and
+    "Delete" can no longer be opened until the page is reloaded ⚠
+    [A21](#a21). Once the window
+    has closed, by "Close", Escape or "Save", the row's "Edit" opens it
+    again. Row "Preview" opens
     the same window headed "Preview" on "Preview Form"; on a form in use
     the two other tabs are greyed out and pressing them does nothing
     (Rule 12). <sup>f</sup>
@@ -346,8 +349,13 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
       the window still counts the change: its "Close" then asks the same
       question a second time ⚠ [A19](#a19), unless "Review Form" was
       pressed first: it shows the saved title, and "Close" then asks
-      nothing. In every case nothing is saved: the list and the reopened form keep
-      the saved title.
+      nothing. "Cancel" (a link beside "Save") closes the window without
+      asking, changed or not. Escape closes it too, asking the same
+      question first when the "Title" was changed; pressed while the
+      cursor is in the second form language's "Title" box (Rule 16), it
+      does nothing: no question, and the window stays open. In every case
+      nothing is saved: the list and the reopened form keep the saved
+      title.
 
 <a id="items"></a>
 14. **Items.** "Form Items" lists the items in order under the column
@@ -700,8 +708,7 @@ recipe are in the footnote. <sup>s0</sup>
      browser asks the same question; go on, press the window's "Close" and
      go on at the same question once more [A19](#a19): the list still
      reads "Method check". Go to Settings › Workflow › "Review" › "Review
-     Forms" again (the row's first "Edit" after a close opens nothing
-     [A18](#a18)), press the row's "Edit" and its "Review Form" tab:
+     Forms" again, press the row's "Edit" and its "Review Form" tab:
      "Title" reads "Method check" (Rules 13, 13a).
    - **"Preview Form"**: shows the title, "Is the method sound?" followed by
      "*" with two radio buttons and "Other remarks" with a text box; close
@@ -933,6 +940,14 @@ Left out of the scenarios above, by reason:
     request carries deactivated, then "OK" in the reviewer row's "Edit"
     window with nothing changed: the window lists the carried form selected,
     and the request and the reviewer's step 3 keep it. [report 2026-10-04]
+  - the row's "Edit" opening the form's window again at the first press
+    after the window was closed by "Close", by Escape and by "Save"
+    (Rule 13; the retired A18) [report 2026-12-01]
+  - the form window's "Cancel" closing it without asking after a changed
+    "Title", the list and the reopened form keeping the saved title, and
+    Escape after a changed "Title" asking "The data on this form has
+    changed. Do you wish to continue without saving?" before it closes
+    (Rule 13a) [incidental 2026-12-01]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -1009,12 +1024,12 @@ Left out of the scenarios above, by reason:
     step 3 and, required, blocking "Submit Review"; Rules 14, 15)
   - A17 ("Response Options" rows added before a save refused for an empty
     "Item" not stored by the next save; Fields "Review Forms")
-  - A18 (the row's "Edit" opening nothing on its first press after the
-    form's window was closed; Rule 13; scenario 6 marks it)
   - A19 (the window's "Close" asking again about a "Title" change
     already dropped at "Form Items"; Rule 13a; scenario 6 marks it)
   - A20 (an item window left by "Close" with only "Item" typed dropping
     the text without asking; Rule 14a)
+  - A21 (a form's "Save" on a list opened before another manager created
+    a form leaving the row's controls unreachable until a reload; Rule 13)
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -1068,8 +1083,8 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | A Journal Manager editing or deleting a reviewer recommendation a reviewer has just used gets an error that does not say why | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A16](#a16) | A review form's choice question saves with no answer options: reviewers get nothing to pick, and a required one blocks the review | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
-| [A18](#a18) | On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing | 🐞 | minor | — |
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
+| [A21](#a21) | A form saved on a "Review Forms" page opened before another manager created a form fails in the page: the row's "Edit", "Copy", "Preview" and "Delete" stay out of reach until a reload | 🐞 | minor · crash: script | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1311,17 +1326,6 @@ noticed. Until then reviewers meet the question with nothing to pick,
 and if it is required they cannot submit the review.
 Basis: probe, 2026-12-01. <sup>f-a17</sup>
 
-<a id="a18"></a>
-**A18 — On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing** · 🐞 · minor.
-A Journal Manager closes a form's window with its "Close" and presses
-the row's "Edit" to open it again: nothing happens, with no window and
-no message. A second press opens the window, as does going to Settings ›
-Workflow › "Review" › "Review Forms" again. Pressed on after each close,
-"Edit" goes on opening the window only every other time, so a manager
-can take the form for one that will not open.
-Basis: test run, 2026-11-30 (every try on a journal, once on a press).
-<sup>f-a18</sup>
-
 <a id="a19"></a>
 **A19 — A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close"** · 🐞 · low.
 A Journal Manager changes a form's "Title" on "Review Form", presses
@@ -1344,6 +1348,19 @@ it does for a changed "Item type"? Lean: yes, a 🐞 (minor): "Item" is
 the window's main box and the question already guards the smaller
 change, while "Cancel" closing without asking is what its name says.
 Basis: test run, 2026-11-30 (a press); code (a journal). <sup>f-a20</sup>
+
+<a id="a21"></a>
+**A21 — A form saved on a "Review Forms" page opened before another manager created a form fails in the page** · 🐞 · minor · crash: script.
+A Journal Manager has Settings › Workflow › "Review" › "Review Forms"
+open while another manager, or the same one in another browser tab,
+creates a review form. Back on the first page, the manager opens a
+form's "Edit", changes its "Title" and presses "Save". The window
+closes, the change is stored and the row shows the new title, but the
+page breaks without a message: the link that shows the row's "Edit",
+"Copy", "Preview" and "Delete" no longer shows them, and the other
+manager's form is not listed. Reloading the page lists both forms and every control again.
+The same save on a page opened after the last form was created works.
+Basis: probe, 2026-12-01. <sup>f-a21</sup>
 
 ### OMP
 
@@ -1390,6 +1407,9 @@ pasting a list from another document works round it. Basis: probe,
 
 <a id="ojs1"></a>
 **OJS1 — Withdrawn from this register** · ✅ · retired. Kept outside this repo.
+
+<a id="a18"></a>
+**A18 — On "Review Forms", the row's first "Edit" after the form's window was closed opens nothing** · ✅ · retired. Overturned: a test artefact, seen only with the harness's cut animations, never by a person.
 
 ---
 
@@ -1767,7 +1787,28 @@ other answer was not tried; pressing "Review Form" again before "Close"
 showed the saved title and raised no second question); a saved radio
 switched to "Drop-down box" and
 then "Checkboxes" kept its rows; no response of 500 or more, page error
-or console error in any run.
+or console error in any run. Live-probed 2026-12-01 (Rules 13, 13a, the
+retired A18; OJS and OMP `main`, `rvaca` and `admin`, two runs each;
+`shared/playwright/checks/U29/I1201/u29-i1201.js`): with the page's own
+animations, the row's "Edit" pressed as soon as the window was gone
+opened it at every press, 54 of 54 (after "Close" three times in a row,
+after "Form Items" › "Close", after a changed "Title" › "Close", after
+Escape, after "Save"); the link is disabled (`href="#"`) from the
+window's opening until about 350 ms after "Close", and meanwhile the
+sliding window (gone after 435-476 ms) and its overlay cover the row, so
+no press reaches a disabled "Edit". With the harness's cut animations
+(the kit, the suites) the window is gone within 60 ms and "Edit" is on
+top while still disabled by `ModalHandler.modalClose`'s 300 ms clean-up,
+so a press then opens nothing and sends no `edit-review-form` request,
+and the second opens (12 of 12 per app; after "Save" the redrawn row
+opened at once): the former A18, a test artefact (patterns.md pitfall
+4g). "Cancel" (`cancelForm()`, which unregisters the form before closing)
+closed the window in 436-463 ms with no `confirm()`, unchanged and after
+a changed "Title", the title kept after a reload; Escape with the English
+"Title" changed and the focus moved by Tab into the `title-fr_CA` box
+left the window open for 10 seconds with no dialog, while Escape with the
+focus on the window's heading asked the question and closed after going
+on, and on an unchanged window closed it with no question.
 
 <a id="fn-g"></a>
 **g** — OJS only. `ojs pages/management/SettingsHandler::
@@ -2031,9 +2072,7 @@ item window with "Draft question" typed and left by "Cancel" raised no
 `confirm()` and added nothing, with or without "Single line text box"
 chosen (on OMP no `update-review-form-element` was posted); the window's "Close" after the type was
 chosen raised one (footnote f-a20); the form window's "Close" after going
-on at "Form Items" raised a second (footnote f-a19); the reopen after a
-close needs a fresh visit to "Review Forms" or a second press of "Edit"
-(footnote f-a18).
+on at "Form Items" raised a second (footnote f-a19).
 
 <a id="fn-s7"></a>
 **s7** — Scenario 7: `reviewForms: [{title: 'Method check', elements: […]}]`
@@ -2468,22 +2507,6 @@ response of 500 or more and no page error. Kept script
 `shared/playwright/checks/U29/I30A/i30a.js` (part `isolate`).
 Issue report: [pkp-e2e#1125](https://github.com/jardakotesovec/pkp-e2e/issues/1125) ([docs/issues/U29-A17-review-form-options-lost-after-refused-save.md](../issues/U29-A17-review-form-options-lost-after-refused-save.md)).
 
-<a id="fn-f-a18"></a>
-**f-a18** — Footnote f: the row's "Edit" is `ReviewFormGridRow`'s link
-action, an `AjaxModal` on `editReviewForm`; why the press after a close
-sends nothing was not traced. Test runs 2026-11-30 on OJS: the suite's
-press after closing the window never opened it within 30 seconds, the
-row's "Edit", "Copy", "Preview" and "Delete" on screen; two probes on a
-scratch journal opened, closed with "Close" and pressed again three ways
-(plainly, after "Form Items", after a changed "Title" and the question
-gone on), each second press opening nothing, and a fresh visit to
-"Review Forms" opening it; four presses in a row on one page, the window
-closed between, went opened, nothing (no `edit-review-form` request),
-opened, nothing. On OMP the suite's press after a close opened nothing
-once in one run; no probe there. No page error or console error in any
-drive. Both suites reopen the row through a fresh visit or a repeated
-press.
-
 <a id="fn-f-a19"></a>
 **f-a19** — Footnote f: the window's "Close" reaches `FormHandler`'s
 `containerCloseHandler`, which asks `form.dataHasChanged` while the
@@ -2517,6 +2540,27 @@ window closed; typed text alone left by "Close" was not driven there
 (read in the code, shared with OMP). The 2026-11-30 probe of footnote f
 pressed the window's "Close", not "Cancel", after typing and changing
 the type.
+
+<a id="fn-f-a21"></a>
+**f-a21** — Footnote f: `updateReviewForm` answers with a
+`DataChangedEvent` for the saved row, and the grid fetches it again
+through `fetch-row`; that answer carries the stored order of every form,
+and `GridHandler.resequenceRows()` throws on an id the page never
+listed (the same throw as
+[ONIX metadata export](U74-onix-metadata-export.md#a20) A20, there on
+another table). Live-probed 2026-12-01 on OJS and OMP `main` (two runs each,
+`rvaca` as the saving manager, `admin` creating the other form in a
+second browser; `shared/playwright/checks/U29/I1201/u29-i1201.js`, part
+`twotab`): first the same save before the other form existed, with no
+page error and the row's controls showing "Edit"; then, after the other
+form was created, the page error "Row with id N not found!" (N the other
+form's id) after `GET …/grid/settings/review-forms/review-form-grid/fetch-row?rowId=<own id>`
+answered 200, the row with the new title and no controls row after it,
+its controls link showing nothing, the other form not listed, and the
+page's jQuery request counter still up 30 seconds later. After a reload
+both forms were listed and "Edit" opened on the saved title. The same
+error came three more times by chance when two runs worked one list at
+once. No response of 500 or more.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
