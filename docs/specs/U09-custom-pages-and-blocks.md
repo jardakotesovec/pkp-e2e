@@ -858,6 +858,15 @@ the footnote. <sup>y</sup>
      item? This action cannot be undone." with "OK" and "Cancel"; press
      "OK": the row goes. The visitor opens {journal address}/fees: a bare
      "404 Not Found" page (Rule 14).
+   - **Unticked, the tab left open**: open the "Plugins" tab and untick
+     "Static Pages Plugin": a window asks "Are you sure you want to
+     disable this plugin?"; press "OK": "The plugin "Static Pages Plugin"
+     has been disabled." shows at the top right. Without a reload, open
+     the "Static Pages" tab, still there and still listing "About us",
+     and press "Add Static Page": its address answers "404 Not Found",
+     not a server error, and over the empty window a window "Error"
+     reads "An unexpected error has occurred. Please reload the page and
+     try again." with "OK" (Rule 15).
    - **Control**: before the plugin was ticked, Settings › Website had
      no "Static Pages" tab (Settings bullet 1).
 
@@ -883,7 +892,6 @@ Left out of the scenarios above, by reason:
   - a change made only in "Content" of the static page window and of the block window, then the back arrow: the question "The data on this form has changed. Do you wish to continue without saving?" (A19; the guard its issue report names) [report 2026-10-01]
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
   - with English and French as form languages and the French "Content" box slow to start, the English "Content" box taking the click and the text with no "Loading..." spinner left over it, in the block window, the "Custom Page" item window (from "Add item" and from "Edit") and the static page window {OJS OMP} (the guard of the retired [A20](#a20); Settings bullet 4): waits for each application to rebuild its minified scripts with the fix, since the suites serve those, and with them the box still stays under the spinner [report 2026-10-01]
-  - "Add Static Page" on the tab left open after "Static Pages Plugin" is unticked: the empty window under "Error", its address answering "404 Not Found" and no server error {OJS OMP} (the guard of the retired [A12](#a12); Rule 15): waits for OMP's lib/pkp to take pkp-lib `b3323b4aad`, since OMP's still answers with a server error; OJS's already carries it [report 2026-10-01]
   - a placed custom block's "Custom Block Manager" unticked, then a "Page Footer" saved on "Appearance" › "Setup" without a refusal (A15; the guard its issue report names) [report 2026-10-01]
   - a preview's address typed by a section editor, an author or a signed-out visitor: the access-denied page, or Login (A7; the guard its issue report names) [report 2026-10-01]
   - a picture over the server's file limit, and one over its request limit, chosen in "Insert/edit image": each refused with "Files larger than {size} can not be uploaded." and no server error (A18; the guard its two issue reports name) [report 2026-10-01]
@@ -1793,8 +1801,15 @@ comes from `PKPComponentRouter::route()`, which throws
 `NotFoundHttpException` when `getRpcServiceEndpoint()` returns null
 (pkp-lib `b3323b4aad`, merged to `main` 2026-11-30); before it the
 request answered status 500 with a PHP TypeError in the server log.
-OMP's own lib/pkp pointer `cfceb678bf` does not carry that commit yet,
-so OMP answers 500 there until its next lib/pkp bump.
+OMP's own pointer took it at OMP `627e18273` (lib/pkp `3e56836292`,
+2026-11-30). Scenario 7's "Unticked, the tab left open" ran 2026-12-01
+on OJS `36e281175d` and OMP `627e18273`, each with its own pointer, on
+reset fleets: the untick asked "Are you sure you want to disable this
+plugin?" and showed "The plugin "Static Pages Plugin" has been
+disabled."; the tab still listed "About us"; `add-static-page`
+answered status 404 with "404 Not Found" and the window "Error" read
+"An unexpected error has occurred. Please reload the page and try
+again." with "OK", on both apps.
 
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-24 (Rule 16, A6; OJS, OMP): a static page

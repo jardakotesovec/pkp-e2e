@@ -20,7 +20,7 @@
  *   it never asserts the blank page or the server's answer.
  * - A4, A10, A13, A15, A16, A17, A18, A19 🐞: no test reaches
  *   those states (no block named with "&" or outside the
- *   primary language, no plugin is unticked, no "." path, no refused
+ *   primary language, no block plugin is unticked, no "." path, no refused
  *   paste, no file over the upload limit, no "Content"-only change is
  *   left unsaved).
  * - A11 🐞: S7's refused saves come after its last successful one, and no
@@ -1007,5 +1007,30 @@ test.describe('custom pages & blocks', () => {
         await tab.deleteDialogButton('OK').click();
         await expectList(['About us']);
         await expectBare404(visitor, address(tag, '/fees'));
+
+        // Unticked, the tab left open: on the "Plugins" tab the untick asks
+        // and "OK" disables; without a reload the "Static Pages" tab stays
+        // and still lists "About us", and its "Add Static Page" answers
+        // "404 Not Found", not a server error, under the window "Error"
+        // (Rule 15; the guard of the retired A12).
+        await topTabs.filter({hasText: 'Plugins'}).click();
+        await expect(plugins.enabledBox('staticpagesplugin')).toBeChecked({timeout: T});
+        let asked = '';
+        await noticeDuring(page, 'The plugin "Static Pages Plugin" has been disabled.', async () => {
+            asked = await plugins.disable('staticpagesplugin');
+        });
+        expect(asked).toContain('Are you sure you want to disable this plugin?');
+        await expect(plugins.enabledBox('staticpagesplugin')).not.toBeChecked();
+        await expect(topTabs.filter({hasText: 'Static Pages'})).toHaveCount(1);
+        await tab.tabButton.click();
+        await tab.waitList();
+        await expectList(['About us']);
+        const added = await tab.pressAddFor();
+        expect(added.status()).toBe(404);
+        expect(flat(await added.text())).toContain('404 Not Found');
+        const error = tab.errorDialog();
+        await expect(error).toBeVisible({timeout: T});
+        await expect(error).toContainText('An unexpected error has occurred. Please reload the page and try again.');
+        await expect(error.getByRole('button', {name: 'OK', exact: true}).or(error.getByRole('link', {name: 'OK', exact: true})).first()).toBeVisible();
     });
 });

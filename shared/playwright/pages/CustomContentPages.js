@@ -543,6 +543,26 @@ class PluginsTab extends BasePage {
         return r.status();
     }
 
+    /**
+     * Untick a plugin's "Enabled" box, answer the window that asks with
+     * "OK", and wait for the grid's answer. Returns the window's text, read
+     * before "OK".
+     */
+    async disable(pluginId) {
+        const answer = this.page.waitForResponse((r) => /plugin-grid\/disable/.test(r.url()), {timeout: T});
+        await this.enabledBox(pluginId).click();
+        const ask = this.page
+            .locator('[role="dialog"]:visible, [role="alertdialog"]:visible, [data-cy="dialog"]:visible')
+            .filter({hasText: 'Are you sure you want to disable this plugin?'})
+            .last();
+        await expect(ask).toBeVisible({timeout: T});
+        const asked = (await ask.innerText()).replace(/\s+/g, ' ').trim();
+        await ask.getByRole('button', {name: 'OK', exact: true}).or(ask.getByRole('link', {name: 'OK', exact: true})).first().click();
+        await answer;
+        await waitForJQueryIdle(this.page);
+        return asked;
+    }
+
     /** The row's arrow ("Settings"): the controls under it. */
     async openControls(pluginId) {
         const row = this.row(pluginId);
@@ -956,6 +976,25 @@ class StaticPagesTab extends BasePage {
     /** The top tabs of Settings › Website. */
     topTabs() {
         return this.page.getByRole('main').getByRole('tablist').first().getByRole('tab');
+    }
+
+    /**
+     * Press "Add Static Page" without waiting for its window (Rule 15: once
+     * the plugin is unticked, the window's address answers "404 Not
+     * Found"). Returns the window request's answer.
+     */
+    async pressAddFor() {
+        const answered = this.page.waitForResponse((r) => /add-?static-?page/i.test(r.url()), {timeout: T});
+        await this.addLink.click();
+        return answered;
+    }
+
+    /** The window "Error" ("An unexpected error has occurred. …") over the page. */
+    errorDialog() {
+        return this.page
+            .locator('[role="dialog"]:visible, [role="alertdialog"]:visible, [data-cy="dialog"]:visible')
+            .filter({hasText: 'An unexpected error has occurred'})
+            .last();
     }
 }
 
