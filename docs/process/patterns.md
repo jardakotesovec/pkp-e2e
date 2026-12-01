@@ -236,6 +236,10 @@ instead).
     finds the panel alone, so a dialog count around a panel's "Close"
     reads 1 before and after. Read "nothing asked" as no "OK" or "Cancel"
     button in any dialog, plus a `page.on('dialog')` listener.
+19. **A page notice outlives the next save.** A notice (`.pkpNotification`)
+    stays about five seconds, so a read of "Your changes have been saved."
+    after a second save can find the first save's notice. Read the save's
+    response status first, or wait for the earlier notice to go.
 
 ## Fixture selection
 

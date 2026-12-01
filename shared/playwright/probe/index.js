@@ -515,7 +515,7 @@ function watchNotices() {
  * A headless Chromium at 1280×900 with animations off, baseURL on the probe
  * server, and a response listener that records URL, method, status and size
  * (never a body) for `/api/` and `$$$call$$$` calls and every status ≥ 400 into the run
- * record. A status ≥ 500, an uncaught page error and a console error
+ * record. A status ≥ 500 from the install (not another host), an uncaught page error and a console error
  * opening with a JavaScript error's name (a failure Vue caught and logged)
  * also go into the record's `crashes` list (kind `server` | `script`), counted on the
  * console when the process ends; every page notice goes into its
@@ -587,7 +587,7 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
             entry.override = override;
         }
         record.responses.push(entry);
-        if (status >= 500 && record.crashes.length < CONSOLE_CAP) {
+        if (status >= 500 && !outside && record.crashes.length < CONSOLE_CAP) { // another host's 5xx (often a script's own page.route stub) is not the install's crash
             const env = KNOWN_ENVIRONMENT.find((k) => k.url.test(url));
             record.crashes.push({at: entry.at, kind: 'server', status, method: entry.method, url, ...(env ? {known: env.known} : {})});
         }
