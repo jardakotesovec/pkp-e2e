@@ -1568,7 +1568,7 @@ entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A4](#a4) | A manager saving a subscription with its email is told to look in a "journal Setup" that has no such fields | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A7](#a7) | An issue's table of contents shows a padlock on galleys that editors, the article's author or a former subscriber under "Partial expiry" can open | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
+| [A7](#a7) | An issue's table of contents shows a padlock on galleys that editors, the article's author or a former subscriber under "Partial expiry" can open | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A8](#a8) | Most subscribers get no expiry reminder: the reminder task runs once a month and matches one end date | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A9](#a9) | A reader buying a subscription type that requires membership gets the same page back, unexplained, when "Membership" is empty | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A10](#a10) | A subscriber who presses "Purchase" beside an active subscription loses access before paying | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1655,20 +1655,14 @@ fee. Basis: probe, 2026-09-25. <sup>f-a6</sup>
 <a id="a7"></a>
 **A7 — An issue's table of contents shows a padlock on galleys that editors, the article's author or a former subscriber under "Partial expiry" can open** · 🐞 · low.
 On a journal that requires subscriptions, an issue's table of contents
-shows a padlock on galley links that some users can in fact open, and a
-screen reader announces "Requires Subscription" before them: - Editorial
-staff without a subscription (journal managers, editors, section
-editors, assistants such as copyeditors, and subscription managers) see
-every article's and the "Full Issue"'s links locked. - The author of an
-article sees that article's links locked. - On a journal set to "Partial
-expiry", a former subscriber keeps access to the issues published while
-the subscription ran. The table of contents still shows those issues'
-"Full Issue" locked. Each of them presses the link and the galley opens.
-The article's own page shows editors and authors the right state; for
-the former subscriber's "Full Issue" no page does. The editorial roles
-and "Partial expiry" both showed correctly on this page in OJS 2.x; the
-author never did. Basis: probe, 2026-10-01. <sup>f-a7</sup>
-Report: refresh owed — its reach says both download handlers open the galleys for a reader with a paid "Association Membership" (`dateEndMembership`), and "What goes with it" offers to add that check to this page; live-probed 2026-11-23, a paid or stored membership opens no galley at all (A33), so the member bullet and the member remark go; it touches `ArticleHandler::userCanViewGalley()`, `IssueHandler::userCanViewGalley()` and `dateEndMembership` (2026-11-23)
+shows a padlock, and a screen reader announces "Requires Subscription",
+on galley links that some users open when they press them: - Editorial staff without a subscription (journal managers, editors,
+section editors, assistants such as copyeditors, and subscription
+managers) see every article's and the "Full Issue"'s links locked. - The author of an article sees that article's links locked. - On a journal set to "Partial expiry", a former subscriber keeps access
+to the issues published while the subscription ran. The table of
+contents still shows those issues' "Full Issue" locked, and an
+article whose own date falls inside the subscription too.
+Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a7</sup>
 
 <a id="a8"></a>
 **A8 — Most subscribers get no expiry reminder: the reminder task runs once a month and matches one end date** · 🐞 · medium.

@@ -14,15 +14,16 @@
 //   P5 the issue › "Issue Data": "Date Published" 2025-06-01, "Save"
 // Steps (each of dbarnes, dbuskins, mfritz, amwandenga, ccorino):
 //   1 "Archives" › the issue: the links   2 press "Signalling Theory Dividends"'s "PDF", then the
-//   "Full Issue" "PDF"; dbarnes also reads the article's own page (control).
-// Neighbour (the fix must leave it): zwoods (Reader, no subscription) and the signed-out visitor:
-//   every link locked and refused.
+//   "Full Issue" "PDF"; dbarnes and amwandenga also read the article's own page (control).
+//   Then zwoods (Reader, no subscription) and the signed-out visitor, the control and the
+//   neighbour the fix must leave: every link locked and refused.
+// Fix trial: PROBE_RUN=fix with fix.diff applied (bin/try-fix.js); the run without it is nb-out.
 //
-// Reset first:  npm run fleet-prep -- --feature issues-sb5 --dataset 6 --reset
-// Run (main):   PROBE_FEATURE=issues-sb5 PROBE_AGENT=sb5 node bin/probe.js ojs shared/playwright/checks/issues/issue-contents-lock-galleys-reader-can-open/walk.js
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-sb5-3_5 --dataset 6 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-sb5-3_5 PROBE_AGENT=sb5 node bin/probe.js ojs shared/playwright/checks/issues/issue-contents-lock-galleys-reader-can-open/walk.js
-// Facts: .reports/<feature>/sb5/a7-facts[-<run>]-ojs.json (PROBE_NAME=<name> renames it)
+// Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset --apps ojs
+// Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<agent> node bin/probe.js ojs shared/playwright/checks/issues/issue-contents-lock-galleys-reader-can-open/walk.js
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <feature> --dataset <n> --reset --apps ojs
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=<feature> PROBE_AGENT=<agent> node bin/probe.js ojs shared/playwright/checks/issues/issue-contents-lock-galleys-reader-can-open/walk.js
+// Facts: .reports/<feature>/<agent>/a7-facts[-<run>]-ojs.json (PROBE_NAME=<name> renames it)
 const {forEachApp, launch, signIn, signOut, record, screen, sql} = require('../../../probe');
 const L = require('./lib');
 
@@ -72,6 +73,11 @@ forEachApp(async (app) => {
         for (const who of ['dbuskins', 'mfritz', 'amwandenga', 'ccorino']) {
             await signIn(page, who);
             await walkAs(who);
+            if (who === 'amwandenga') {
+                await L.openArticle(page, app, ARTICLE);
+                fact('amwandenga 3 article page links', brief(await L.readLinks(page)));
+                await L.snap(page, 'a7-article-amwandenga');
+            }
         }
 
         // Neighbour: a reader without a subscription and the visitor stay locked out.

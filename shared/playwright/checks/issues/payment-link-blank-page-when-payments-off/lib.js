@@ -42,6 +42,22 @@ function typeAddress(page, app, pathAfterContext) {
     return navigate(page, () => page.goto(app.url(`/index.php/${app.contextPath}/en/${pathAfterContext}`)).catch(() => null));
 }
 
+/** Settings › Distribution › "Payments": "Enable", a currency, "Manual Fee Payment", instructions, "Save". */
+async function setUpPayments(page, app, {currency, instructions}) {
+    const {PaymentSettingsTab} = require('../../../pages/PaymentsPages.js');
+    const tab = new PaymentSettingsTab(page, app.contextPath);
+    await tab.goto();
+    const before = {enabled: await tab.enableBox().isChecked()};
+    await tab.enableBox().check();
+    await tab.currencySelect().waitFor({state: 'visible', timeout: T});
+    await tab.currencySelect().selectOption(currency);
+    await tab.pluginSelect().selectOption({label: 'Manual Fee Payment'});
+    await tab.instructionsBox().fill(instructions);
+    const chosen = {currency: await tab.chosenOption(tab.currencySelect()), method: await tab.chosenOption(tab.pluginSelect())};
+    const response = await tab.save();
+    return {before, chosen, saveStatus: response.status(), saved: flat(await tab.savedStatus().innerText().catch(() => null), 60)};
+}
+
 /** The side menu's "Payments" › "Payment Types": type the "Article Processing Charge" and "Save". */
 async function setApc(page, app, amount) {
     await page.goto(app.url(`/index.php/${app.contextPath}/en/dashboard/editorial`));
@@ -179,4 +195,4 @@ async function changePayments(page, app, {enable, instructions}) {
     return out;
 }
 
-module.exports = {T, sleep, flat, rel, shown, navigate, typeAddress, setApc, acceptRequestingFee, pressFeeTask, mailFacts, mailCount, changePayments};
+module.exports = {T, sleep, flat, rel, shown, navigate, typeAddress, setUpPayments, setApc, acceptRequestingFee, pressFeeTask, mailFacts, mailCount, changePayments};

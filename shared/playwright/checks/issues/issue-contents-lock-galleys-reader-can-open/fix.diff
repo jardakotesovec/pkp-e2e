@@ -1,6 +1,6 @@
 --- a/pages/issue/IssueHandler.php
 +++ b/pages/issue/IssueHandler.php
-@@ -413,41 +413,34 @@
+@@ -417,41 +417,40 @@
          $user = $request->getUser();
          $issueAction = new IssueAction();
          $subscriptionRequired = $issueAction->subscriptionRequired($issue, $journal);
@@ -28,30 +28,37 @@
 -            }
 -            $templateMgr->assign('articleExpiryPartial', $articleExpiryPartial);
 -        }
- 
+-
          /** @var OJSCompletedPaymentDAO $completedPaymentDao */
          $completedPaymentDao = DAORegistry::getDAO('OJSCompletedPaymentDAO');
-+        $paidIssue = $user && $completedPaymentDao->hasPaidPurchaseIssue($user->getId(), $issue->getId());
 +
-+        // The "Full Issue" galleys: the rule of self::userCanViewGalley()
++        // Every galley of the issue: the editorial roles, a current individual or
++        // institutional subscription, or a paid issue
++        $fullAccess = $issueAction->allowedIssuePrePublicationAccess($journal, $user) ||
++            $issueAction->subscribedUser($user, $journal) ||
++            $issueAction->subscribedDomain($request, $journal) ||
++            ($user && $completedPaymentDao->hasPaidPurchaseIssue($user->getId(), $issue->getId()));
++
++        // The "Full Issue" galleys: the rule of self::userCanViewGalley(), which adds
++        // the issue's own date under partial expiry
          $templateMgr->assign([
              'hasAccess' => !$subscriptionRequired ||
                  $issue->getAccessStatus() == Issue::ISSUE_ACCESS_OPEN ||
 -                $subscribedUser ||
 -                $subscribedDomain ||
 -                ($user && $completedPaymentDao->hasPaidPurchaseIssue($user->getId(), $issue->getId()))
-+                $issueAction->allowedIssuePrePublicationAccess($journal, $user) ||
++                $fullAccess ||
 +                $issueAction->subscribedUser($user, $journal, $issue->getId()) ||
-+                $issueAction->subscribedDomain($request, $journal, $issue->getId()) ||
-+                $paidIssue
++                $issueAction->subscribedDomain($request, $journal, $issue->getId())
          ]);
  
-+        // Each article's galleys: the rule of ArticleHandler::view(), which passes the
-+        // submission (its editors and authors, its own date under partial expiry)
-+        if ($subscriptionRequired) {
++        // Each article's galleys, for a user without full access: the rule of
++        // ArticleHandler::view(), which passes the submission (its authors, its own
++        // date under partial expiry) and counts a paid article
++        if ($subscriptionRequired && !$fullAccess) {
 +            $articleAccess = [];
 +            foreach ($issueSubmissions as $issueSubmission) {
-+                $articleAccess[$issueSubmission->getId()] = $paidIssue ||
++                $articleAccess[$issueSubmission->getId()] =
 +                    $issueAction->subscribedUser($user, $journal, $issue->getId(), $issueSubmission) ||
 +                    $issueAction->subscribedDomain($request, $journal, $issue->getId(), $issueSubmission) ||
 +                    ($user && $completedPaymentDao->hasPaidPurchaseArticle($user->getId(), $issueSubmission->getId()));
@@ -64,22 +71,26 @@
              $templateMgr->assign('restrictOnlyPdf', true);
 --- a/templates/frontend/objects/article_summary.tpl
 +++ b/templates/frontend/objects/article_summary.tpl
-@@ -10,6 +10,8 @@
+@@ -10,6 +10,9 @@
   * @uses $article Article The article
   * @uses $hasAccess bool Can this user access galleys for this context? The
   *       context may be an issue or an article
-+ * @uses $articleAccess array Optional. Per article ID, can this user access
-+ *       that article's galleys? Overrides $hasAccess when set
++ * @uses $articleAccess array Optional. Per article ID, can this user access that
++ *       article's galleys? When set, it decides, and an article it does not list
++ *       (one from another issue) is locked
   * @uses $showDatePublished bool Show the date this article was published?
   * @uses $hideGalleys bool Hide the article galleys for this article?
   * @uses $primaryGenreIds array List of file genre ids for primary file types
-@@ -93,6 +95,10 @@
+@@ -93,6 +96,13 @@
  				{/if}
  				<li>
  					{assign var="hasArticleAccess" value=$hasAccess}
-+					{assign var="summaryArticleId" value=$article->getId()}
-+					{if isset($articleAccess.$summaryArticleId)}
-+						{assign var="hasArticleAccess" value=$articleAccess.$summaryArticleId}
++					{if isset($articleAccess)}
++						{assign var="summaryArticleId" value=$article->getId()}
++						{assign var="hasArticleAccess" value=0}
++						{if isset($articleAccess.$summaryArticleId) && $articleAccess.$summaryArticleId}
++							{assign var="hasArticleAccess" value=1}
++						{/if}
 +					{/if}
  					{if $currentContext->getSetting('publishingMode') == APP\journal\Journal::PUBLISHING_MODE_OPEN || $publication->getData('accessStatus') == APP\submission\Submission::ARTICLE_ACCESS_OPEN}
  						{assign var="hasArticleAccess" value=1}
