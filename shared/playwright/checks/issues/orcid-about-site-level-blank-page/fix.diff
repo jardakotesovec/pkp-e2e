@@ -1,0 +1,12 @@
+--- a/lib/pkp/classes/orcid/OrcidManager.php
++++ b/lib/pkp/classes/orcid/OrcidManager.php
+@@ -388,7 +388,8 @@
+             if ($context === null) {
+                 $context = Application::get()->getRequest()->getContext();
+             }
+-            $apiType = $context->getData(self::API_TYPE);
++            // A site-level request has no context, hence no API type
++            $apiType = $context?->getData(self::API_TYPE);
+         }
+ 
+         return $apiType ?? '';

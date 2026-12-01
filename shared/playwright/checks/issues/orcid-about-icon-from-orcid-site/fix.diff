@@ -1,0 +1,416 @@
+--- a/lib/pkp/locale/ar/user.po
++++ b/lib/pkp/locale/ar/user.po
+@@ -672,9 +672,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "للتعرف على أنك قمت مسبقاً باستعمال رمزك وأنه مفوض من قبلك، نقوم بعرض إيقونة "
+-"رمز ORCID <img src=\"https://info.orcid.org/sites/default/files/images/"
+-"orcid_16x16(1).gifwp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\""
+-"إيقونة الرمز\" width=\"16\" height=\"16\" border=\"0\"> بجوار اسمك على صفحة "
++"رمز ORCID {$orcidIcon} بجوار اسمك على صفحة "
+ "المقالة الخاصة بطلب تقديمك وعلى صفحة حسابك الشخصي.<br>\n"
+ "\tتعرف على المزيد في <a href=\"https://info.orcid.org/blog/2013/02/22/"
+ "how-should-an-orcid-id-be-displayed/\">كيف يجب عرض رمز ORCID.</a>"
+--- a/lib/pkp/locale/bg/user.po
++++ b/lib/pkp/locale/bg/user.po
+@@ -688,9 +688,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "За да се потвърди, че Вие използвате свой идентификатор и че той е "
+-"удостоверен, ние показваме икона ORCID iD <img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\"> срещу Вашето име на страницата на "
++"удостоверен, ние показваме икона ORCID iD {$orcidIcon} срещу Вашето име на страницата на "
+ "предложена от Вас статия и във Вашия обществено достъпен профил.<br>\n"
+ "\t\tНаучете повече на <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Как следва да бъде показван ORCID "
+--- a/lib/pkp/locale/ca/user.po
++++ b/lib/pkp/locale/ca/user.po
+@@ -739,9 +739,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Per reconèixer que heu utilitzat el vostre iD i que aquest ha estat "
+-"autenticat, mostrem la icona de iD d'ORCID <img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\"> al costat del vostre nom en la pàgina "
++"autenticat, mostrem la icona de iD d'ORCID {$orcidIcon} al costat del vostre nom en la pàgina "
+ "d'article de la tramesa i en el vostre perfil d'usuari/ària públic.<br>\n"
+ "\t\tMés informació a <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">How should an ORCID iD be "
+--- a/lib/pkp/locale/cs/user.po
++++ b/lib/pkp/locale/cs/user.po
+@@ -624,9 +624,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Abychom potvrdili, že jste použili svůj iD a že byl ověřen, zobrazujeme "
+-"ikonu ORCID iD <img src = \"https://info.orcid.org/wp-content/uploads/2020/"
+-"12/ORCIDiD_icon16x16.png\" alt=\"ikona iD\" width=\"16\" height=\"16\" "
+-"border=\"0\">vedle vašeho jména na stránce článku vašeho příspěvku a ve "
++"ikonu ORCID iD {$orcidIcon}vedle vašeho jména na stránce článku vašeho příspěvku a ve "
+ "vašem veřejném uživatelském profilu. <br>\n"
+ "Další informace naleznete v <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Jak by se měl zobrazit ORCID iD.</a>"
+--- a/lib/pkp/locale/da/user.po
++++ b/lib/pkp/locale/da/user.po
+@@ -610,9 +610,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "For at anerkende, at du har brugt dit iD, og at det er godkendt, viser vi "
+-"ORCID iD-ikonet <img src=\"https://info.orcid.org/wp-content/uploads/2020/12/"
+-"ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0"
+-"\"> ved siden af dit navn på din indsendelses artikelside og på din "
++"ORCID iD-ikonet {$orcidIcon} ved siden af dit navn på din indsendelses artikelside og på din "
+ "offentlige brugerprofil. <br>\n"
+ "\t\tLær mere i in <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\"> Hvordan skal en ORCID iD vises.</a>"
+--- a/lib/pkp/locale/de/user.po
++++ b/lib/pkp/locale/de/user.po
+@@ -724,9 +724,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Um zu bestätigen, dass Sie Ihre ORCID iD verwendet haben und dass sie "
+-"authentifiziert wurde, zeigen wir das ORCID iD-Icon <img src=\""
+-"https://info.orcid.org/wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" "
+-"alt=\"ORCID iD Icon\" width=\"16\" height=\"16\" border=\"0\"> neben Ihrem "
++"authentifiziert wurde, zeigen wir das ORCID iD-Icon {$orcidIcon} neben Ihrem "
+ "Namen auf der Artikelseite Ihrer Einreichung und in Ihrem öffentlichen "
+ "Benutzerprofil an.<br>\n"
+ "Erfahren Sie mehr unter <a href=\"https://info.orcid.org/"
+--- a/lib/pkp/locale/el/user.po
++++ b/lib/pkp/locale/el/user.po
+@@ -688,7 +688,7 @@
+ msgstr "Πού προβάλλονται τα ORCID id;"
+ 
+ msgid "orcid.about.display"
+-msgstr "Όταν χρησιμοποιείται και έχει πιστοποιηθεί το ORCID id, προβάλλουμε το εικονίδιο ORCID <img src=\"https://orcid.org/sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\"> μαζί με το όνομά σας στη σελίδα του άρθρου και στο δημόσιο προφίλ σας ως Χρήστης.<br>\n\t\t Μάθετε περισσότερα <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">εδώ.</a>"
++msgstr "Όταν χρησιμοποιείται και έχει πιστοποιηθεί το ORCID id, προβάλλουμε το εικονίδιο ORCID {$orcidIcon} μαζί με το όνομά σας στη σελίδα του άρθρου και στο δημόσιο προφίλ σας ως Χρήστης.<br>\n\t\t Μάθετε περισσότερα <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">εδώ.</a>"
+ 
+ msgid "orcid.manager.settings.sendMailToAuthorsOnPublication"
+ msgstr "Στείλτε e-mail για να ζητήσετε εξουσιοδότηση ORCID από τους συγγραφείς όταν ένα άρθρο γίνει αποδεκτό, π.χ. αποστέλλεται για copy editing"
+--- a/lib/pkp/locale/en/user.po
++++ b/lib/pkp/locale/en/user.po
+@@ -801,9 +801,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "To acknowledge that you have used your iD and that it has been "
+-"authenticated, we display the ORCID iD icon <img src=\"https://info.orcid."
+-"org/wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width="
+-"\"16\" height=\"16\" border=\"0\"> alongside your name on the article page "
++"authenticated, we display the ORCID iD icon {$orcidIcon} alongside your name on the article page "
+ "of your submission and on your public user profile.<br>\n"
+ "\t\tLearn more in <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">How should an ORCID iD be "
+--- a/lib/pkp/locale/es/user.po
++++ b/lib/pkp/locale/es/user.po
+@@ -761,9 +761,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Para reconocer que ha utilizado su iD y que este ha sido autenticado, "
+-"mostramos el ícono de iD de ORCID <img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\"> junto a su nombre en la página del artículo "
++"mostramos el ícono de iD de ORCID {$orcidIcon} junto a su nombre en la página del artículo "
+ "de su envío y en su perfil de usuario/a público.<br>\n"
+ "\t\tMás información en <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">How should an ORCID iD be "
+--- a/lib/pkp/locale/eu/user.po
++++ b/lib/pkp/locale/eu/user.po
+@@ -965,9 +965,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Zure iD erabili duzula eta kautotuta dagoela eskertzeko, ORCID iD ikonoa "
+-"<img src=\"https://info.orcid.org/wp-content/uploads/2020/12/"
+-"ORCIDiD_icon16x16.png\" alt=\"iD ikonoa\" width=\"16\" height=\"16\" border="
+-"\"0\"> zure izenaren ondoan erakutsiko dugu zure bidalketaren artikulu-"
++"{$orcidIcon} zure izenaren ondoan erakutsiko dugu zure bidalketaren artikulu-"
+ "orrian eta zure erabiltzaile-profil publikoan.<br>\n"
+ "\tInformazio gehiago hemen: <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">ORCID iD bat nola erakutsi behar "
+--- a/lib/pkp/locale/fi/user.po
++++ b/lib/pkp/locale/fi/user.po
+@@ -692,7 +692,7 @@
+ 
+ msgid "orcid.about.display"
+ msgstr ""
+-"Vahvistettujen ORCID-tunnisteiden yhteydessä näkyy ORCID-logo <img src=\"https://orcid.org/sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\">tekijän nimen vieressä ja julkisessa käyttäjäprofiilissa."
++"Vahvistettujen ORCID-tunnisteiden yhteydessä näkyy ORCID-logo {$orcidIcon}tekijän nimen vieressä ja julkisessa käyttäjäprofiilissa."
+ "Lue lisää siitä <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">miten ORCID-tunniste tulisi esittää.</a>"
+ 
+ msgid "orcid.manager.settings.orcidScope"
+--- a/lib/pkp/locale/fr/user.po
++++ b/lib/pkp/locale/fr/user.po
+@@ -633,9 +633,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Afin de signaler que vous avez saisi votre identifiant ORCID et qu'il a bien "
+-"été authentifié, nous afficherons l'icône ORCID <img src=\"https://orcid.org/"
+-"sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" "
+-"height=\"16\" border=\"0\"> à côté de votre nom sur la page de votre article "
++"été authentifié, nous afficherons l'icône ORCID {$orcidIcon} à côté de votre nom sur la page de votre article "
+ "ainsi que sur votre profil public.</br>\n"
+ "\t\tPour en savoir plus, consultez <a href=\"https://orcid.org/blog/2013/02/"
+ "22/how-should-orcid-id-be-displayed\">Comment un identifiant ORCID doit-il "
+--- a/lib/pkp/locale/fr_CA/user.po
++++ b/lib/pkp/locale/fr_CA/user.po
+@@ -672,9 +672,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Pour reconnaître que vous avez utilisé votre identifiant et qu'il a bien été "
+-"authentifié, nous affichons l'icône de l'identifiant ORCID <img src=\""
+-"https://info.orcid.org/wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" "
+-"alt =\"icône identifiant ORCID\" width=\"16\" height=\"16\" borde =\"0\"> à "
++"authentifié, nous affichons l'icône de l'identifiant ORCID {$orcidIcon} à "
+ "côté de votre nom sur la page d'article de votre soumission ainsi que sur "
+ "votre profil d'utilisateur public.</br>\n"
+ "Pour en apprendre davantage, consulter <a href=\"https://info.orcid.org/"
+--- a/lib/pkp/locale/hu/user.po
++++ b/lib/pkp/locale/hu/user.po
+@@ -600,7 +600,7 @@
+ 
+ msgid "orcid.about.display"
+ msgstr ""
+-"Megerősítve, hogy a személyi azonosítója hitelesítésre került, az ORCID azonosító ikonját <img src=\"https://orcid.org/sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\"> megjelenítjük neve mellett a beküldött cikk oldalán, valamint a nyilvános felhasználói profilon.   .<br>\r\n"
++"Megerősítve, hogy a személyi azonosítója hitelesítésre került, az ORCID azonosító ikonját {$orcidIcon} megjelenítjük neve mellett a beküldött cikk oldalán, valamint a nyilvános felhasználói profilon.   .<br>\r\n"
+ "\t\tTovábbi információk az alábbi hivatkozás alatt érhetők el: <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">How should an ORCID iD be displayed.</a>\r\n"
+ ""
+ 
+--- a/lib/pkp/locale/hy/user.po
++++ b/lib/pkp/locale/hy/user.po
+@@ -541,9 +541,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Որպեսզի հաստատենք, որ դուք օգտագործել եք ձեր ID-ն և որ այն վավերացված է, "
+-"մենք ցուցադրում ենք ORCID iD պատկերակը <img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\"> ձեր անվան հետ մեկտեղ ձեր ներկայացման "
++"մենք ցուցադրում ենք ORCID iD պատկերակը {$orcidIcon} ձեր անվան հետ մեկտեղ ձեր ներկայացման "
+ "հոդվածի էջում և ձեր հանրային օգտվողի պրոֆիլում:<br>\n"
+ "\t\tԱվելին <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Ինչպես պետք է ցուցադրվի ORCID "
+--- a/lib/pkp/locale/id/user.po
++++ b/lib/pkp/locale/id/user.po
+@@ -622,9 +622,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Untuk disetujui bahwa Anda sudah memiliki iD ORCID dan telah diotentikasi, "
+-"kami menampilkan icon iD ORCID <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> di samping nama Anda pada halaman artikel naskah dan "
++"kami menampilkan icon iD ORCID {$orcidIcon} di samping nama Anda pada halaman artikel naskah dan "
+ "pada profil umum pengguna Anda.<br>\n"
+ "\t\tPelajari lebih kanjut di <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Bagaimana tampilan iD ORCID yang "
+--- a/lib/pkp/locale/it/user.po
++++ b/lib/pkp/locale/it/user.po
+@@ -590,9 +590,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Per confermare che il tuo ORCID ID è stato confermato ed è stato utilizzato "
+-"noi visualizziamo l'icona ORCID <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> vicino al tuo nome nella pagina di dettaglio del "
++"noi visualizziamo l'icona ORCID {$orcidIcon} vicino al tuo nome nella pagina di dettaglio del "
+ "manoscritto e sul tuo profilo pubblico. <br>\n"
+ "Per maggiori informazioni visita <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Come deve essere visualizzato un iD "
+--- a/lib/pkp/locale/ja/user.po
++++ b/lib/pkp/locale/ja/user.po
+@@ -525,10 +525,7 @@
+ 
+ msgid "orcid.about.display"
+ msgstr ""
+-"あなたがiDを使用し、それが認証されたことを確認するために、ORCID iDアイコンが<img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\""
+-">あなたの名前と一緒に、あなたが投稿した記事のページと公開されたユーザープロフィールに表示されます。<br>\n"
++"あなたがiDを使用し、それが認証されたことを確認するために、ORCID iDアイコンが{$orcidIcon}あなたの名前と一緒に、あなたが投稿した記事のページと公開されたユーザープロフィールに表示されます。<br>\n"
+ "\t\t詳しくは次をご覧ください<a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">「ORCID iDはどのように表示されますか？」</a>"
+ 
+--- a/lib/pkp/locale/ka/user.po
++++ b/lib/pkp/locale/ka/user.po
+@@ -719,9 +719,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "იმის დასადასტურებლად, რომ თქვენ გამოიყენეთ თქვენი iD და რომ იგი "
+-"ავტორიზებულია, ჩვენ ვაჩვენებთ ORCID iD ხატულას <img src=\"https://orcid.org/"
+-"sites/default/files/images/orcid_16x16(1).gif\" alt=\"iD icon\" width=\"16\" "
+-"height=\"16\" border=\"0\"> თქვენს სახელთან ერთად თქვენს წარდგენის სტატიის "
++"ავტორიზებულია, ჩვენ ვაჩვენებთ ORCID iD ხატულას {$orcidIcon} თქვენს სახელთან ერთად თქვენს წარდგენის სტატიის "
+ "გვერდზე და თქვენს საჯარო მომხმარებლის პროფილზე.<br>\n"
+ "\t\tშეიტყვეთ მეტი <a href=\"https://orcid.org/blog/2013/02/22/how-should-"
+ "orcid-id-be-displayed\">როგორ უნდა გამოჩნდეს ORCID iD.</a>"
+--- a/lib/pkp/locale/ky/user.po
++++ b/lib/pkp/locale/ky/user.po
+@@ -858,9 +858,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Сиз iD’ни колдонгонуңузду жана анын ырасталганын көрсөтүү үчүн, биз ORCID iD "
+-"белгисин <img src=\"https://info.orcid.org/wp-content/uploads/2020/12/"
+-"ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0"
+-"\"> сиздин атыңыздын жанында материалдын барагында жана коомдук колдонуучу "
++"белгисин {$orcidIcon} сиздин атыңыздын жанында материалдын барагында жана коомдук колдонуучу "
+ "профилиңизде көрсөтөбүз.<br>\n"
+ "\t\tКөбүрөөк маалымат алуу үчүн <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">ORCID iD кантип көрсөтүлүшү керек</a>."
+--- a/lib/pkp/locale/mk/user.po
++++ b/lib/pkp/locale/mk/user.po
+@@ -542,9 +542,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Како благодарност што го користите вашиот иД и дека сте аутентифицирани, ние "
+-"прикажуваме ORCID iD ikona <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> покрај вашето име на страната на трудот од вашиот "
++"прикажуваме ORCID iD ikona {$orcidIcon} покрај вашето име на страната на трудот од вашиот "
+ "поднесок и во вашиот јавен кориснички профил.<br>\n"
+ "\t\tДознај повеќе на <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Како се прикажува ORCID iD.</a>"
+--- a/lib/pkp/locale/nb_NO/user.po
++++ b/lib/pkp/locale/nb_NO/user.po
+@@ -540,8 +540,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "For å bekrefte at du har brukt iD-en og at den er autentisert, viser vi "
+-"ORCID iD-ikonet <img src=\"https://orcid.org/sites/default/files/image/"
+-"orcid_16x16(1).gif\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\">"
++"ORCID iD-ikonet {$orcidIcon}"
+ " ved siden av navnet ditt på artikkelsiden for innleveringen din og på den "
+ "offentlige brukerprofilen din.<br>\n"
+ "\tLær mer på <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-"
+--- a/lib/pkp/locale/nl/user.po
++++ b/lib/pkp/locale/nl/user.po
+@@ -684,7 +684,7 @@
+ 
+ msgid "orcid.about.display"
+ msgstr ""
+-"Om aan te geven dat u uw ID heeft gebruikt en dat dit geauthenticeerd is, wordt het ORCID ID icoon <img src=\"https://orcid.org/sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\"/> getoond naast uw naam bij de weergave van uw inzending en op uw publieke gebruikersprofiel.<br/>\n"
++"Om aan te geven dat u uw ID heeft gebruikt en dat dit geauthenticeerd is, wordt het ORCID ID icoon {$orcidIcon} getoond naast uw naam bij de weergave van uw inzending en op uw publieke gebruikersprofiel.<br/>\n"
+ "\t\tMeer informatie op <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">How should an ORCID iD be displayed.</a>"
+ 
+ msgid "orcid.about.howAndWhyMemberAPI"
+--- a/lib/pkp/locale/pl/user.po
++++ b/lib/pkp/locale/pl/user.po
+@@ -686,7 +686,7 @@
+ msgstr "Gdzie wyświetlany jest ORCID ID?"
+ 
+ msgid "orcid.about.display"
+-msgstr "Powiadamianie o używaniu autoryzowanego ID na twoim koncie jest zaznaczone przez wyświetlanie ikony <img src=\"https://orcid.org/sites/default/files/images/orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\"> przy Twoim profilu użytkownika oraz na stronie artykułu. Dowiedz się więcej <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">Jak ORCID ID powinien być wyświetlany?</a>"
++msgstr "Powiadamianie o używaniu autoryzowanego ID na twoim koncie jest zaznaczone przez wyświetlanie ikony {$orcidIcon} przy Twoim profilu użytkownika oraz na stronie artykułu. Dowiedz się więcej <a href=\"https://orcid.org/blog/2013/02/22/how-should-orcid-id-be-displayed\">Jak ORCID ID powinien być wyświetlany?</a>"
+ 
+ msgid "orcid.about.howAndWhyMemberAPI"
+ msgstr ""
+--- a/lib/pkp/locale/pt/user.po
++++ b/lib/pkp/locale/pt/user.po
+@@ -701,9 +701,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Para confirmar que tem usado o seu iD e que se encontra autenticado, "
+-"disponibilizamos o ícon do ORCID iD <img src=\"https://info.orcid.org/"
+-"wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\""
+-"16\" height=\"16\" border=\"0\"> ao lado do seu nome na página do artigo da "
++"disponibilizamos o ícon do ORCID iD {$orcidIcon} ao lado do seu nome na página do artigo da "
+ "sua submissão e no seu perfil de utilizador público.<br>\n"
+ "\t\tSaiba mais em <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">Como deve ser disponibilizado o ORCID "
+--- a/lib/pkp/locale/pt_BR/user.po
++++ b/lib/pkp/locale/pt_BR/user.po
+@@ -749,8 +749,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Para reconhecer que você usou seu iD e que ele foi autenticado, exibimos o "
+-"ícone do ORCID iD <img src=\"https://orcid.org/sites/default/files/images/"
+-"orcid_16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\"0\"> "
++"ícone do ORCID iD {$orcidIcon} "
+ "ao lado do seu nome na página do artigo da sua submissão e no seu perfil de "
+ "usuário público.<br>\n"
+ "\t\tSaiba mais em <a href=\"https://orcid.org/blog/2013/02/22/how-should-"
+--- a/lib/pkp/locale/ru/user.po
++++ b/lib/pkp/locale/ru/user.po
+@@ -732,9 +732,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Чтобы подтвердить, что Вы воспользовались своим iD и Вы были авторизованы, "
+-"мы показываем значок ORCID iD <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> рядом с Вашим именем на странице с Вашим опубликованным "
++"мы показываем значок ORCID iD {$orcidIcon} рядом с Вашим именем на странице с Вашим опубликованным "
+ "материалом и на странице Вашего профиля пользователя.<br>\n"
+ "\t\tПодробности описаны в <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">«How should an ORCID iD be "
+--- a/lib/pkp/locale/sl/user.po
++++ b/lib/pkp/locale/sl/user.po
+@@ -678,9 +678,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Kot potrditev vaše uporabe vašega ORCID iDja in njegtovo avtorizacijo se "
+-"prkazuje ORCID id ikona <img src=\"https://info.orcid.org/wp-content/uploads/"
+-"2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" "
+-"border=\"0\"> poleg vašega imena na strani članka in na vašem javnem "
++"prkazuje ORCID id ikona {$orcidIcon} poleg vašega imena na strani članka in na vašem javnem "
+ "profilu.<br>\n"
+ " Več na <a href=\"https://info.orcid.org/blog/2013/02/22/"
+ "how-should-an-orcid-id-be-displayed/\" >How should an ORCID iD be "
+--- a/lib/pkp/locale/sr_Latn/user.po
++++ b/lib/pkp/locale/sr_Latn/user.po
+@@ -803,9 +803,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Kako bismo potvrdili da ste koristili svoj iD i da je on autentifikovan, "
+-"prikazujemo ikonu ORCID iD-a <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> pored vašeg imena na stranici članka vaše prijave i na "
++"prikazujemo ikonu ORCID iD-a {$orcidIcon} pored vašeg imena na stranici članka vaše prijave i na "
+ "vašem javnom korisničkom profilu.“<br>\n"
+ "„Saznajte više u tekstu <a href=\"https://info.orcid.org/how-should-an-orcid-"
+ "id-be-displayed/\">Kako bi ORCID iD trebalo da bude prikazan</a>"
+--- a/lib/pkp/locale/tr/user.po
++++ b/lib/pkp/locale/tr/user.po
+@@ -655,9 +655,7 @@
+ msgstr ""
+ "ID'nizi kullandığınızı ve doğrulandığını kabul etmek için, gönderinizin "
+ "makale sayfasında ve genel kullanıcı profilinizde adınızın yanında ORCID iD "
+-"simgesini <img src=\"https://info.orcid.org/wp-content/uploads/2020/12/"
+-"ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height=\"16\" border=\""
+-"0\"> gösteririz. <br />\n"
++"simgesini {$orcidIcon} gösteririz. <br />\n"
+ "       <a href=\"https://info.orcid.org/how-should-an-orcid-id-be-displayed/"
+ "\">Bir ORCID iD nasıl görüntülenmelidir</a> bölümünde daha fazla bilgi "
+ "edinebilirsiniz"
+--- a/lib/pkp/locale/uk/user.po
++++ b/lib/pkp/locale/uk/user.po
+@@ -657,9 +657,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Щоб підтвердити, що Ви використовували свій iD і він був автентифікований, "
+-"ми відображаємо значок ORCID iD <img src=\"https://info.orcid.org/wp-content/"
+-"uploads/2020/12/ORCIDiD_icon16x16.png\" alt=\"iD icon\" width=\"16\" height="
+-"\"16\" border=\"0\"> поряд із Вашим ім'ям на сторінці статті Вашого подання "
++"ми відображаємо значок ORCID iD {$orcidIcon} поряд із Вашим ім'ям на сторінці статті Вашого подання "
+ "і на вашому загальнодоступному профілі користувача.<br>\n"
+ "\t\tДізнайтеся більше в <a href=\"https://info.orcid.org/"
+ "how-should-an-orcid-id-be-displayed/\">How should an ORCID iD be "
+--- a/lib/pkp/locale/vi/user.po
++++ b/lib/pkp/locale/vi/user.po
+@@ -521,9 +521,7 @@
+ msgid "orcid.about.display"
+ msgstr ""
+ "Để xác nhận rằng bạn đã sử dụng iD của mình và nó đã được xác thực, chúng "
+-"tôi hiển thị biểu tượng ORCID iD <img src=\"https://orcid.org/sites/default/"
+-"files/images/orcid_16x16(1).gif\" alt=\"iD icon\" width=\"16\" height=\"16\" "
+-"border=\"0\"> cùng với tên của bạn trên trang bài viết của bạn và trên hồ sơ "
++"tôi hiển thị biểu tượng ORCID iD {$orcidIcon} cùng với tên của bạn trên trang bài viết của bạn và trên hồ sơ "
+ "người dùng công khai của bạn.<br>\n"
+ "\t\tTìm hiểu thêm trong <a href=\"https://orcid.org/blog/2013/02/22/how-"
+ "should-orcid-id-be-displayed\">Làm thế nào một ORCID iD sẽ được hiển thị.</a>"
+--- a/lib/pkp/templates/frontend/pages/orcidAbout.tpl
++++ b/lib/pkp/templates/frontend/pages/orcidAbout.tpl
+@@ -28,7 +28,7 @@
+ 	{/if}
+ 	<h3>{translate key="orcid.about.display.title"}</h3>
+ 	<div class="description">
+-		{translate key="orcid.about.display"}
++		{translate key="orcid.about.display" orcidIcon=$orcidIcon|replace:'<svg ':'<svg width="16" height="16" '}
+ 	</div>
+ </div>
+ 

@@ -899,8 +899,8 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A23](#a23) | An edit to a published article's or preprint's metadata no longer reaches its contributors' ORCID records | 🐞 | medium | — |
 | [A25](#a25) | "Request verification" for a contributor without an email sends nothing, and nobody is told | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A26](#a26) | Adding a contributor fails when ORCID verification was requested and the type then changed from Person | 🐞 | low | issues (claude), 2026-11-27 — re-verified |
-| [A28](#a28) | The "What is ORCID?" address typed at the site level shows a blank page | 🐞 | latent · crash: server | — |
-| [A29](#a29) | The "What is ORCID?" page loads its iD icon from ORCID's web site, and shows it broken where that site cannot be reached | 🐞 | minor | — |
+| [A28](#a28) | A visitor typing the site-level "What is ORCID?" address gets a blank page | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
+| [A29](#a29) | The "What is ORCID?" page loads its ORCID iD icon from ORCID's web site, and shows a broken image where that site cannot be reached | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [OJS1](#ojs1) | A review sent to ORCID by a journal with no country fails in the background instead of being skipped | 🐞 | low · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OJS2](#ojs2) | Verifying from the email for an article published without an issue ends on a blank page, though the iD is stored | 🐞 | medium · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OPS2](#ops2) | The ORCID request emails have no rows on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1287,25 +1287,31 @@ link outlives the person it was sent to.
 Basis: probe, 2026-11-24. <sup>[f-a27](#fn-a27)</sup>
 
 <a id="a28"></a>
-**A28 — The "What is ORCID?" address typed at the site level shows a blank page** · 🐞 · latent · crash: server.
-A visitor who types the "What is ORCID?" address at the site level,
-with `index` in place of a journal's path, gets a blank page with no
-header, footer or message, because the app fails on the server. The same
-address on a journal shows the page (Rule 10). Nothing on the screens
-links to the site-level address, so only someone who types or edits the
-address meets it. Seen while the site-wide ORCID switch is off (Rule 2).
-Basis: probe, 2026-11-30. <sup>[f-a28](#fn-a28)</sup>
+**A28 — A visitor typing the site-level "What is ORCID?" address gets a blank page** · 🐞 · low · crash: server.
+A visitor who opens the site-level "What is ORCID?" address,
+`/index.php/index/en/orcid/about` (`index` in place of a journal's
+path), gets a blank page with no header, footer or message, because the
+app fails on the server.
+Only someone who types or edits the address meets it, and the journal's
+own address shows the page.
+It happens only while "Enable ORCID functionality site-wide" is
+unticked in Administration, which is how an install starts; with it
+ticked, the site-level page shows.
+Basis: probe, 2026-12-01. <sup>[f-a28](#fn-a28)</sup>
 
 <a id="a29"></a>
-**A29 — The "What is ORCID?" page loads its iD icon from ORCID's web site, and shows it broken where that site cannot be reached** · 🐞 · minor.
-Under "Where are ORCID iDs displayed?", the sentence "…we display the
-ORCID iD icon alongside your name…" shows an image loaded from ORCID's
-web site (info.orcid.org), so every visitor's browser contacts that site
-when the page opens, signed in or out. Where that site cannot be
-reached, the sentence shows a broken image followed by the words "iD
-icon". The icon is the only part of the page that comes from outside
-the install, which carries its own ORCID icon. (Rule 10b)
-Basis: probe, 2026-11-30. <sup>[f-a29](#fn-a29)</sup>
+**A29 — The "What is ORCID?" page loads its ORCID iD icon from ORCID's web site, and shows a broken image where that site cannot be reached** · 🐞 · low.
+On a journal's, press's or preprint server's "What is ORCID?" page,
+the sentence under "Where are ORCID iDs displayed?" ("…we display the
+ORCID iD icon … alongside your name…") shows an image that every
+reader's browser fetches from ORCID's web site (info.orcid.org) when the
+page opens, signed in or out. The install has its own ORCID iD icon,
+which the page does not use.
+Where ORCID's web site cannot be reached, the sentence shows a broken
+image followed by the words "iD icon". In the Arabic, Georgian,
+Vietnamese and Norwegian Bokmål translations the image's address no
+longer exists, so those readers see the broken image every time.
+Basis: probe, 2026-12-01. <sup>[f-a29](#fn-a29)</sup>
 
 <a id="a30"></a>
 **A30 — A press's and a preprint server's "What is ORCID?" page says the iD icon shows "on the article page"** · ❓ · minor.
@@ -2691,6 +2697,7 @@ the site's setting and never reaches that call (code, not driven: the
 test installs keep the switch off). `stable-3_5_0` has the same path
 (code). The ORCID emails link the context's address, never the site's
 (note f).
+Issue report: [docs/issues/U04-A28-orcid-about-site-level-blank-page.md](../issues/U04-A28-orcid-about-site-level-blank-page.md).
 
 <a id="fn-a29"></a>
 **f-a29** — Live-probed 2026-11-30 (OJS, OMP, OPS on `main`, two runs
@@ -2708,6 +2715,7 @@ same, code). `OrcidHandler::about()` already assigns the install's own
 icon (`orcidIcon`, `OrcidManager::getIcon()`,
 `lib/pkp/templates/images/orcid.svg`) to `orcidAbout.tpl`, which does
 not use it.
+Issue report: [docs/issues/U04-A29-orcid-about-icon-from-orcid-site.md](../issues/U04-A29-orcid-about-icon-from-orcid-site.md).
 
 <a id="fn-a30"></a>
 **f-a30** — Live-probed 2026-11-30 (OMP, OPS on `main`, two runs each,
