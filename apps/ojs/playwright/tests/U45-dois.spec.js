@@ -18,7 +18,7 @@
  * contract, a ❓ is parked; the spec's Coverage section is the record of
  * everything else): A2, A3, A4, A7, A8, A9, A10, A11, A12, A14, A15, A16,
  * A17, A19, A20, A21, A22, A23, A24, A29, OJS1, OJS3, OJS4,
- * OJS5, OJS8, OJS9, OJS10, OJS11, OJS12, OJS13; OMP1–OMP3, OPS1–OPS3,
+ * OJS5, OJS8, OJS10, OJS11, OJS12, OJS13, OJS14; OMP1–OMP3, OPS1–OPS3,
  * OPS5, OPS6 are the press's and the preprint server's.
  *
  * Seeding: scenario endpoints only; publicknowledge is read, never
@@ -523,11 +523,20 @@ test.describe('DOIs', () => {
         // Saved: "10.1234"; after a reload the prefix and "Upon publication"
         // are there (Fields; Rule 3).
         await settings.prefixBox().fill(PREFIX);
-        await settings.save(settings.setup);
+        const saved = await settings.save(settings.setup);
         await expect(settings.fieldError(settings.prefixBox())).toHaveCount(0);
         await settings.goto('Setup');
         await expect(settings.prefixBox()).toHaveValue(PREFIX);
         expect(await settings.creationTimeShown()).toBe(PUBLICATION);
+
+        // A kind no box offers: the request "Save" sends, sent again with
+        // author responses added, is refused; after a reload "Articles"
+        // alone is ticked (Fields).
+        const refused = await settings.sendSettings(saved.url(), {enabledDoiTypes: ['publication', 'authorResponse']});
+        expect(refused.status).toBe(400);
+        expect(refused.body).toEqual({enabledDoiTypes: {1: ['The selected enabledDoiTypes.1 is invalid.']}});
+        await settings.goto('Setup');
+        expect(await settings.kinds()).toEqual(KINDS.map((label, i) => ({label, checked: i === 0})));
 
         // The DOIs page: no prefix warning, "Assign DOIs" offered (Rules 2, 25).
         await dois.goto();
