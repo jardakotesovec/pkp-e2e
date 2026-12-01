@@ -55,11 +55,14 @@ question.
 The add/edit panel ("Add Funder" / "Edit Funder") carries two fields. A save
 that fails validation is refused in place: the panel shows "Please correct
 one error." and the Save button stays disabled until the field is corrected.
+A save with nothing filled also shows a notice for a moment at the top of
+the page: "The form was not saved because 1 error(s) were encountered.
+Please correct these errors and try again."
 <sup>d</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Funder** | Yes | "Search for a funder by name" queries the public ROR registry as you type, from four characters on. The field's guidance reads 'Enter the full name of the institution below, avoiding any acronyms and select the name from the dropdown. (e.g. "Simon Fraser University")'. The first, pre-highlighted suggestion is always your typed text itself, styled like a registry match but without the country and the ROR mark ⚠ [A6](#a6). Registry matches follow. Each shows a name, a country, the ROR mark and its own registry-record link (read out by screen readers as "Open link in a new tab."). If the registry search fails, a window opens over the panel and must be closed with "OK" before anything else: "Error" / "An unexpected error has occurred. Please reload the page and try again." when the registry cannot be reached at all, "ROR API Error" / "The ROR API service is currently unavailable. Please refresh the page or try again later." when the registry is out of service, and "ROR API Error" / "Too many requests have been sent to the ROR API. Please wait a moment before continuing to search." when it refuses because too many searches were sent. Behind the window the search box is already gone: the text typed so far stands in a name box, as if the typed text had been picked ⚠ [A16](#a16). "Delete" under it brings the search box back, and the next search answers again. Picking a registry match fixes the funder's identity: its registry link appears, and its name, taken from the registry in every registry language available, cannot be edited by hand. That name is read from the install's own copy of the registry: a funder the copy already holds saves with its registry name, and the funders list, the wizard's table and its Review step, and the published page all show that name, even when the journal's server cannot reach the registry. If the pick instead pops up "An unexpected error has occurred. Please reload the page and try again.", the funder is missing from the copy and the journal's own server cannot reach the registry. The funder still saves, but with no name at all ⚠ [A3](#a3). Whether a funder the copy lacks gets its registry name on a journal whose server reaches the registry is unconfirmed ⚠ [A10](#a10). Or pick your typed text instead. The panel then switches to one name box per submission language ("Type the funder name in {language}"), and the primary-language box arrives pre-filled with your typed text. The primary language's box is marked required, but a save with any one language filled is accepted ⚠ [A12](#a12). Saving with neither a pick nor a name shows "Search and select a Funder or enter a Funder name". A "Delete" button under the chosen funder clears it so you can search again. |
+| **Funder** | Yes | "Search for a funder by name" queries the public ROR registry as you type, from four characters on. The field's guidance reads 'Enter the full name of the institution below, avoiding any acronyms and select the name from the dropdown. (e.g. "Simon Fraser University")'. The first, pre-highlighted suggestion is always your typed text itself, styled like a registry match but without the country and the ROR mark ⚠ [A6](#a6). Registry matches follow. Each shows a name, a country, the ROR mark and its own registry-record link (read out by screen readers as "Open link in a new tab."). If the registry search fails, a window opens over the panel: "Error" / "An unexpected error has occurred. Please reload the page and try again." when the registry cannot be reached at all, "ROR API Error" / "The ROR API service is currently unavailable. Please refresh the page or try again later." when the registry is out of service, and "ROR API Error" / "Too many requests have been sent to the ROR API. Please wait a moment before continuing to search." when it refuses because too many searches were sent. This window, like the one a registry pick can raise (below), stops everything behind it until it closes: its "OK", Escape, or a press anywhere outside it closes it, and that press does nothing else (a press where the panel's "Save" sits saves nothing). After a failed search's window closes, the keyboard focus is left on the page instead of back in the panel ⚠ [A17](#a17). Behind the window the search box is already gone: the text typed so far stands in a name box, as if the typed text had been picked ⚠ [A16](#a16). "Delete" under it brings the search box back, and the next search answers again. Picking a registry match fixes the funder's identity: its registry link appears, and its name, taken from the registry in every registry language available, cannot be edited by hand. That name is read from the install's own copy of the registry: a funder the copy already holds saves with its registry name, and the funders list, the wizard's table and its Review step, and the published page all show that name, even when the journal's server cannot reach the registry. If the pick instead pops up "An unexpected error has occurred. Please reload the page and try again.", the funder is missing from the copy and the journal's own server cannot reach the registry. The funder still saves, but with no name at all ⚠ [A3](#a3). Whether a funder the copy lacks gets its registry name on a journal whose server reaches the registry is unconfirmed ⚠ [A10](#a10). Or pick your typed text instead. The panel then switches to one name box per submission language ("Type the funder name in {language}"), and the primary-language box arrives pre-filled with your typed text. The primary language's box is marked required, but a save with any one language filled is accepted ⚠ [A12](#a12). Saving with neither a pick nor a name shows "Search and select a Funder or enter a Funder name". A "Delete" button under the chosen funder clears it so you can search again. |
 | **Funder Grants** | No | A sub-table of grants ("Add any grants associated with this funder (optional).") with the columns **Grant DOI**, **Grant Number** and **Grant Name**, an "Add" button for new rows and a per-row "Delete". All three cells are optional. A row left entirely blank is silently dropped on save. "Close" drops a number typed into an existing grant cell, but does not undo a grant row deleted or added in "Edit Funder": the next "Edit" of that funder, before a reload, shows the deleted grant missing or the added row back empty, and its "Save" stores what it shows ⚠ [A15](#a15). The wizard's Funders section keeps an added row the same way. Grant DOI must look like a DOI ("10.xxxx/…"); anything else is refused with "This is not formatted correctly." on the cell. Grant Number is checked against the funder's grant registry only when the journal's grant-validation setting is on AND the funder was picked from the registry AND it is one of the supported major funders (Settings that modify behavior). A hand-named funder's grants are never checked. A failed check is meant to refuse the save with "The given grant number could not be validated against the Funder's ROR ID." ⚠ [A11](#a11) |
 
 ## Rules & state
@@ -514,6 +517,13 @@ Left out of the scenarios above, by reason:
     hand-entered funder's name boxes, each named for its own language
     alone [report 2026-10-03]
   - the guard for A4 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a funder added in the submission wizard shows in its table and on "Review" at once, without a reload [report 2026-10-04]
+  - a registry error window, a failed search's and a pick's, closed with
+    Escape and with a press outside it, and a press where the panel's
+    "Save" sits closing the window and saving nothing (Fields)
+    [incidental 2026-12-01]
+  - an empty save's notice at the top of the page, "The form was not
+    saved because 1 error(s) were encountered. Please correct these
+    errors and try again." (Fields) [incidental 2026-12-01]
 - **Nothing new to test**:
   - grant validation on while the registry service is unreachable, the
     check skipped and the save going through (Settings): the save
@@ -535,6 +545,8 @@ Left out of the scenarios above, by reason:
     "Close" kept, and stored by the next "Save"; Fields)
   - A16 (a failed search leaving the half-typed text in the name box as
     the chosen funder; Fields; scenario 1 passes it)
+  - A17 (the keyboard focus left on the page after a failed search's
+    window closes; Fields; scenario 1 passes it)
 - **No seed**:
   - a hand-named funder's grants never checked against a grant registry
     (Fields): the checked case needs a server that reaches the registry,
@@ -570,7 +582,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-28; additions
-2026-08-29, 2026-09-30, 2026-10-05 and 2026-11-23), unreviewed unless an entry notes otherwise; the team settles
+2026-08-29, 2026-09-30, 2026-10-05, 2026-11-23 and 2026-12-01), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -589,6 +601,7 @@ are the source; badges, Impact and Basis:
 | [A11](#a11) | The grant-number rejection message has never been seen on screen | ❓ | latent | — |
 | [A12](#a12) | The primary-language funder name is marked required, yet a save with any one language filled is accepted | ❓ | minor | — |
 | [A16](#a16) | A failed funder search leaves the half-typed text in the name box as the chosen funder | ❓ | minor | — |
+| [A17](#a17) | After a failed funder search's window closes, the keyboard focus is left outside the "Add Funder" panel | ❓ | minor | — |
 | [OPS1](#ops1) | The submitting author edits their own unposted preprint's funders | ✅ | user-visible | — |
 
 ### All apps
@@ -612,8 +625,9 @@ match the install's copy lacks raises "An unexpected error has occurred.
 Please reload the page and try again." The window sits over the open
 panel: a press on "Save" while it is open saves nothing and only closes
 the window. The funder still saves, with its ROR ID and no
-name: the workflow row, the wizard and the published page show a bare ROR
-logo with no text, and its "Edit Funder" panel shows only the field's
+name: the workflow row, the wizard's Funders table and the published page
+show a bare ROR logo with no text, the wizard's Review step an empty line
+under "Funders", and its "Edit Funder" panel shows only the field's
 guidance text, the registry address as a link, and "Delete". The name the
 user just saw in the panel is not kept as a fallback. It is missing, not
 destroyed: the name is read from the install's own copy of the registry,
@@ -761,6 +775,19 @@ nothing chosen? Lean: defect-shaped. A half-typed name becomes the
 funder without a pick, the unlinked look-alike [A6](#a6) warns about,
 and the window says nothing of it.
 Basis: probe, 2026-11-23. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — A failed funder search's window leaves the keyboard focus outside the panel** · ❓ · minor.
+When the window a failed registry search opens ("Error" or "ROR API
+Error", Fields) is closed with "OK" or Escape, the "Add Funder" panel
+stays open, but nothing in it holds the keyboard focus: the focus is
+left on the page itself. The window a registry pick raises
+([A3](#a3)) does return the focus to the panel on "OK" or Escape.
+Question: should the focus go back into the panel when a failed search's
+window closes? Lean: defect-shaped, minor. A keyboard or screen-reader
+user is put outside the panel they were filling in and must find their
+way back to it, while the pick's window already returns the focus.
+Basis: probe, 2026-12-01. <sup>f-a17</sup>
 
 ### OPS
 
@@ -955,6 +982,19 @@ f-a16). Unsaved panel, the same runs (Rule 5): "Close" with a typed
 funder chosen, and leaving the workflow page or the wizard with the
 panel open, raised no browser dialog and stored nothing; the next "Add
 Funder" opened empty.
+Live-probed 2026-12-01 (Fields; main, OJS, OMP and OPS, two runs, a
+bilingual scratch context, in the workflow's "Add Funder" panel and the
+wizard's Details step), with each of the three failed-search windows
+and the pick's "Error" window (f-a3) open: Escape, and a mouse press
+where the panel's "Save" sits, on the panel's background or on the page
+left of the panel, each closed the window and nothing else (the element
+on top at each of those points was the window's backdrop,
+`div.DialogOverlay`; no funders request went out; the panel stayed open
+unchanged); a press on the window's own icon left it open; six Tab
+presses kept the focus on "OK". The same runs' empty save showed, beside
+"Please correct one error.", the page notice "The form was not saved
+because 1 error(s) were encountered. Please correct these errors and try
+again.", the only notice of each run.
 
 <a id="fn-e"></a>
 **e — delete, ordering, silence.** Delete:
@@ -1227,13 +1267,28 @@ outbound internet access.
 Live-probed 2026-11-23 on main, OJS, OMP and OPS, two runs, in the
 workflow and in the wizard, with a funder the copy lacked
 (`https://ror.org/05sw23x26`): `POST rors` answered 404 and the "Error"
-window opened; a press on the panel's "Save" while it was open did not
-reach the panel (panel and window still open, no request sent); after
+window opened; a mouse press where the panel's "Save" sits, while it was
+open, landed on the window's backdrop: it closed the window and sent no
+request (re-driven 2026-12-01, two runs per app, with Escape and presses
+elsewhere outside the window doing the same; the 2026-11-23 reading of
+the window and panel both staying open came from an automated click that
+waited on the covered button and never pressed); after
 "OK" and "Save" the funder saved (200) and its row showed the logo and
 no text; its "Edit Funder" panel showed the guidance text, the logo, the
 link "https://ror.org/05sw23x26" and "Delete", with no name box. With
 that record then put into the copy (`POST site` `rors`), the workflow
 row and the published page's Funders entry read its name.
+Live-probed 2026-12-01 on main, OJS, OMP and OPS, two runs, a bilingual
+scratch context, a funder the copy lacked made up per run: the same
+404 and "Error" window; the save answered 200 with the ROR ID and
+`"name": []`; the workflow row and the wizard's Funders table (after a
+reload, and at once on OJS, A4) showed the logo alone; on the published
+page `span.funder` held only the logo's link; the wizard's Review step
+listed, under "Funders", an empty
+`div.submissionWizard__reviewPanel__funder` with no logo and no text
+above the named funders. The panel had shown the record's name next to
+the mark and the save request carried it as `funder[name][en]`; the
+answer and the database held none.
 Issue report: [pkp-e2e#754](https://github.com/jardakotesovec/pkp-e2e/issues/754) ([docs/issues/U41-A5-registry-pick-saves-nameless.md](../issues/U41-A5-registry-pick-saves-nameless.md)), shared with [Contributors & affiliations A5](U41-contributors-and-affiliations.md#a5).
 
 <a id="fn-f-a4"></a>
@@ -1362,6 +1417,19 @@ retired A9: no suggestions and no error) was not reproduced as such;
 error handling with these windows is in `FieldAffiliationsRorAutoSuggest.vue`
 since pkp/pkp-lib#12154 (2026-03-27). What switches the panel to the
 typed text: not traced.
+
+<a id="fn-f-a17"></a>
+**f-a17 — A17 evidence.** Live-probed 2026-12-01 on main, OJS, OMP and
+OPS, two runs, a scratch context's manager in the workflow's "Add
+Funder" panel, the browser's registry query answered by the probe with a
+dropped connection, a 503 and a 429 in turn, and a pick of a funder the
+copy lacked (fn d, f-a3): after "OK" or Escape on each failed search's
+window the focused element was the page's `body`, inside no dialog;
+after "OK" or Escape on the pick's "Error" window it was the "Add Funder"
+panel. A press outside either window also left the focus on `body`. The
+same in both runs. The search box that held the focus while typing is
+gone from the panel by the time the window closes (A16); whether that
+is why: not traced.
 
 <a id="fn-f-ops1"></a>
 **f-ops1 — OPS1 evidence.** Live-probed 2026-08-28: the OPS submitting
