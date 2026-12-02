@@ -210,14 +210,16 @@ discards the changes. <sup>g</sup>
    <sup>e</sup> <sup>p</sup>
 10. **An announcement's page.** The title link and "Read More" open the
     announcement's own page: the breadcrumb "Home" › "Announcements" ›
-    {title}, the title as heading, the posted date, the image above the
-    text when there is one, then the "Announcement" text, or the "Short
+    {title}, where an "&", "<", ">" or quotation mark of the title shows
+    as its HTML code (`Call for papers &amp; reviewers`) ⚠ [A24](#a24);
+    below it the title as heading, the posted date, the image above the
+    text when there is one, and the "Announcement" text, or the "Short
     Description" when the full text is empty. The browser title is the
     announcement's title followed by the journal's name, as on the
     journal's other pages. The page has no other control. The address of
     an expired announcement, of an unknown one or of another journal's
     announcement opens the Announcements page instead, with no message.
-    <sup>e</sup> <sup>p</sup>
+    <sup>e</sup> <sup>p</sup> <sup>f-a24</sup>
 11. **The home page list.** With "Display on Homepage" holding a number
     above zero and at least one unexpired announcement, the home page
     carries a block headed "Announcements": the newest announcement as a
@@ -1007,6 +1009,7 @@ Left out of the scenarios above, by reason:
   - the guard for A3 (issue report `docs/issues/U12-A3-announcement-expiry-date-refused-on-edit.md`): an unchanged "Save" on "Edit Announcement" keeps the expiry date, with another "Date (Short)" and with a browser west of the install's time zone. [report 2026-10-03]
   - the guard for A12 (issue report `docs/issues/U12-A12-announcement-image-files-left-behind.md`): deleting an announcement with a picture, and replacing its picture with one of another type, leave no file behind: the picture's earlier address no longer opens it ([Rule 15](#kept-file)), on a context and on the site. [report 2026-10-03]
   - the guard for A22, once fixed (Rules 15, 16): a site announcement with a picture, the newest of the site's: the site's home page, the site's Announcements page and the announcement's own page open for a signed-out visitor and for the Site Administrator after signing in, each showing the picture, on OJS, OMP and OPS. [incidental 2026-10-29]
+  - the guard for A24, once fixed (Rule 10): an announcement titled with an "&", "<", ">" and both quotation marks shows the title as typed in its page's breadcrumb, as in its heading, for a signed-out visitor, on OJS, OMP and OPS. [incidental 2026-12-02]
 - **Nothing new to test**:
   - an unsaved tick on the settings tab kept across a tab switch and
     lost on leaving the page (Fields)
@@ -1070,6 +1073,8 @@ Left out of the scenarios above, by reason:
     leaves; Rule 19)
   - A22 (a site announcement with a picture breaking the site's pages;
     Rules 15, 16)
+  - A24 (an "&", "<", ">" or quotation mark of a title shown as an HTML
+    code in the announcement page's breadcrumb; Rule 10)
   - OMP2 (a press's home page carrying the site's announcements; Rule
     11; scenario 6 marks it)
 - **No seed**:
@@ -1115,6 +1120,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A19](#a19) | Through the programming interface, an announcement's own address points at the site, which refuses it | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A20](#a20) | REST API: an announcement added without the email choice writes a warning to the server's error log | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages and a press's home page | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
+| [A24](#a24) | An announcement's page shows an "&", "<", ">" or quotation mark of its title as an HTML code in the breadcrumb | 🐞 | minor | — |
 | [OMP2](#omp2) | A press's home page shows the site's announcements, with links that lead nowhere {OMP} | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A5](#a5) | An announcement's type is printed nowhere a reader looks | ❓ | minor | — |
 | [A6](#a6) | A chosen "Announcement Type" cannot be cleared, only changed | ❓ | minor | — |
@@ -1389,6 +1395,21 @@ the pages back. The announcement list in Site Settings shows no
 pictures, so nothing there points to the cause.
 Read from the code, the cause is the one behind the site's failed "Remove" in [A12](#a12), a different loss: there files stay on the server, here the site's public pages go down.
 Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; issue report walk, 2026-10-29. <sup>f-a22</sup>
+
+<a id="a24"></a>
+**A24 — An announcement's page shows an "&", "<", ">" or quotation mark of its title as an HTML code in the breadcrumb** · 🐞 · minor.
+A visitor who opens the page of an announcement titled "Call for papers
+& reviewers" expects the breadcrumb's last item to read the title as
+typed, as the page's heading does. It reads
+`Call for papers &amp; reviewers` instead: each "&", "<", ">", double
+and single quotation mark of the title shows there as `&amp;`, `&lt;`,
+`&gt;`, `&quot;` and `&#039;`. Every visitor meets it, signed in or not,
+on every announcement whose title holds one of those characters. The
+title prints as typed everywhere else: the page's heading and browser
+title, the Announcements page's title link and "Read More" screen-reader
+text, and the home page block. Only the breadcrumb is garbled; nothing
+is lost.
+Since: 2023-09-15 (the commit, read from the code) · Basis: probe, 2026-12-02. <sup>f-a24</sup>
 
 ### OMP
 
@@ -2654,6 +2675,34 @@ titles, and the Announcements page still answered 500 on OMP and OPS.
 The site's list panel showed only titles with "View", "Edit" and
 "Delete".
 Issue report: [pkp-e2e#1077](https://github.com/jardakotesovec/pkp-e2e/issues/1077) ([docs/issues/U12-A22-site-announcement-picture-breaks-site-pages.md](../issues/U12-A22-site-announcement-picture-breaks-site-pages.md)).
+
+<a id="fn-f-a24"></a>
+**f-a24 — Rule 10 and A24 evidence.** `frontend/pages/announcement.tpl`
+includes `frontend/components/breadcrumbs_announcement.tpl` with
+`currentTitle=$announcement->getLocalizedData('title')|escape`, and
+the component prints `{$currentTitle|escape}`, so the title is escaped
+twice there; the heading, the summaries and the home page block escape
+it once. The first escape came with "Escape announcement titles"
+(2023-09-15; lib/pkp 909d50fe14 on `main`, a6dd6e243c on
+`stable-3_4_0`) and stayed through the announcements rewrite
+c9cda06979 (pkp/pkp-lib#10328); `stable-3_3_0` passes the title
+unescaped (code read, not driven). Code read 2026-12-02, lib/pkp
+371581be02. First seen 2026-12-01 on OJS `stable-3_5_0` (39e61ecc49),
+PKP's default dataset, with the Default theme. Live-probed 2026-12-02
+(Rule 10; A24), OJS, OMP and OPS `main` (ojs 1ecda99591, omp 66cea36c7,
+ops aa1971d626, lib/pkp 371581be02), two runs each, on scratch
+contexts, signed out, as a Reader and as the manager: an announcement
+added on screen as "Call for papers & reviewers", with a picture, and
+one seeded as `Deadline <June> "final" & 'firm'` (both stored as
+typed) showed the crumbs
+`Home / Announcements / Call for papers &amp; reviewers` and
+`Deadline &lt;June&gt; &quot;final&quot; &amp; &#039;firm&#039;` on
+screen, the page source holding
+`<span aria-current="page">Call for papers &amp;amp; reviewers</span>`;
+"Plain notice" read as typed. The heading, the browser title ("Call for
+papers & reviewers | {journal}"), the Announcements page's title links
+and "Read more about {title}", and the home page block's links printed
+both titles as typed. No server error, page error or browser dialog.
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP's `pages/index/IndexHandler.php` calls
