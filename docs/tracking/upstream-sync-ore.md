@@ -36,6 +36,26 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
   `checks/sync/pkp-lib-13562/walk.js`. When an `ore` port lands, read
   it as `=main`; until then `ore` carries the bug (asked of the
   developer in the thread 2026-11-17).
+- **Shared submodule ahead (MAINTENANCE "The ore version" step 5):
+  `plugins/generic/crossref` `4557b97..2eacd68`** (crossref-ojs#107,
+  pkp/pkp-lib#13242, the Eidos theme's metadata block; ojs `main`
+  `1ecda99591`). `CrossrefPlugin implements HasMetadataBlocks`, which
+  pkp-lib `ore` (`92182b1c75`) lacks, so the next port that bumps
+  `ore`'s crossref pointer drops the plugin on `ore`. Walked 2026-12-02
+  (VM s1) on the ore line, U45 + U63: at `4557b97` 26/26 green; at
+  `2eacd68` 4 red (U45 S12–S14, U63 S1: "Instantiation of the plugin
+  generic/crossref has failed — Interface
+  "PKP\plugins\interfaces\HasMetadataBlocks" not found"; journal pages
+  200, Crossref gone from the plugin grid, the agency choice and Tools,
+  on a fresh install and on one with Crossref already enabled as the
+  agency); at `2eacd68` with `main`'s
+  `classes/plugins/interfaces/HasMetadataBlocks.php` alone added to
+  pkp-lib `ore`, 26/26 green (`MetadataBlock` and the Blade/Vue pieces
+  are reached only through `MetadataBlocksRegistry`, which `ore` does
+  not have). Raised by @jarda.kotesovec in the thread the same day; the
+  team leans to the interface on pkp-lib `ore` over a crossref `ore`
+  branch. Leaves when pkp-lib `ore` has the interface (then the bump
+  is safe) or `ore` takes a crossref branch.
 
 
 ## Read log

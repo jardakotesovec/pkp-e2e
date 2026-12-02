@@ -270,6 +270,11 @@ line exists.
   untested there).
 - `bin/line-range.js` lists a line's commits since a baseline with each
   one's relation to `main` (same patch, adapted backport, stable-only).
+- `bin/ore-shared-check.js` compares the pointers ojs `main` and ojs
+  `ore` record for the shared submodules (all but `lib/pkp` and
+  `lib/ui-library`) and, where `main`'s is ahead, names the classes the
+  range's PHP needs that `ore` lacks (MAINTENANCE "The ore version"
+  step 5); exit 1 on a find.
 - Provisioning and a walk, 3.4 shown (3.3 the same with its own names):
 
   ```bash

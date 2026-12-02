@@ -73,12 +73,15 @@ The scheduled prompt only points here; this section is the day's order.
    context: most of what 3.5 receives was read on `main` first.
    Then the ore version ("The ore version" below), OJS only, the same
    order: what `ore` received is read against its `main` twin, and the
-   folder `lines/ore/` follows with the same edits.
+   folder `lines/ore/` follows with the same edits; and what `main`
+   moved in a shared submodule is checked for what it would do to `ore`
+   (its step 5).
 7. End pushed: commit and push everything commit-worthy to pkp-e2e `main`,
    and post a one-paragraph summary to the channel: what was synced, what
    was red and why, what was changed, what the configurations run
    showed, what the stable line's read found,
-   what `ore` received and whether its suite is green,
+   what `ore` received and whether its suite is green, what the shared
+   submodules check found,
    how many security suspicions were read, reproduced and routed (counts
    only), with the day's regression report (sync loop step 5) attached as a file
    when there is one. On Mondays the summary also carries the weekly
@@ -894,6 +897,40 @@ The daily step, after `main` and the stable line (upstream session step
    Then advance the baselines in `upstream-sync-ore.md` with a dated
    entry, one line per commit, as the stable line's rule says: a range
    not fully read leaves its baseline where it was.
+5. **Shared submodules ahead of `ore`.** `ore` has branches of its own
+   only in ojs, pkp-lib and ui-library; every other submodule of ojs
+   (the bundled plugins: crossref, jatsTemplate, pdfJsViewer, …) is
+   shared, so what `main` moves there reaches `ore` the day a port bumps
+   `ore`'s pointer, usually as a side effect of an unrelated fix. A
+   commit made for `main` that needs `main`-only pkp-lib, ojs or
+   ui-library code breaks `ore` then. crossref-ojs `2eacd68` (2026-12-01,
+   the Eidos theme's metadata block) `implements HasMetadataBlocks`,
+   which pkp-lib `ore` lacks: on `ore` the plugin fails to load
+   (PluginRegistry drops it, the site stays up, Crossref is gone from
+   DOI registration, deposits and the Tools list). So every day, with
+   both checkouts at their tips, `node bin/ore-shared-check.js` compares
+   the pointer ojs `main` records for each shared submodule with
+   `ore`'s, and for each one `main` has ahead it lists the range and the
+   `PKP\` / `APP\` classes its changed PHP names that `main` has and
+   `ore` lacks (one that declares the class, through extends,
+   implements or a trait, drops the plugin; one used in a method breaks
+   when that code runs). What it cannot see is read by hand in the
+   range's diff: a method, hook, template or Blade component, Vue
+   component, schema field or column that `ore` lacks (the script lists
+   the non-PHP files). A suspicion is confirmed live: the submodule
+   checked out at `main`'s pointer in `checkouts/ore/ojs` (then put
+   back), the `lines/ore/` specs that cover the plugin run on the reset
+   ore line, against the same run at `ore`'s pointer. **A confirmed
+   break is posted in the session's thread tagging @beaug and
+   @jarda.kotesovec**: the submodule commit and its PR, what `ore` lacks,
+   what fails, and the smallest change to `ore` that keeps the shared
+   submodule working there (for `2eacd68`, the interface file alone, 26
+   of 26 U45/U63 green with it), so the team decides between that and a
+   submodule branch for `ore`. It is posted once: the case goes under
+   "Open" in `upstream-sync-ore.md` and is not re-posted while it stays
+   there; it leaves when `ore` takes the fix or the pointer. The day's
+   summary says what the check found ("shared submodules: none ahead",
+   or the cases).
 
 **Findings on `ore`.** Bugs are pursued on `main`. A regression `main`
 shows too is `main`'s finding and takes the usual path, its report
