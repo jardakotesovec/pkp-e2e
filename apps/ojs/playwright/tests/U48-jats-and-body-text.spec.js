@@ -22,14 +22,13 @@
  *   (S4 and S6 use the published page's box and XML only).
  * - A14 🐞: "Unsaved Changes" is never read on a never-saved Body Text's
  *   arrival (S2, S3, S10); S2 reads it only after its first save.
- * - A16 🐞: S2 reads each reference's "Cite", never whether it is greyed.
  * - A19 🐞: S8 reads the download after signing in, never where the tab
  *   stays.
  * - A20 🐞: S1 uploads without reading the server's log.
  * - A23 🐞: S6 and S10 export one at a time, each export awaited.
  * - A3, A4, A5 ❓: parked (S6's given exports on a published version and
  *   S10's "JATS XML" reads an exported body, as the scenarios say). A6,
- *   A8–A10, A13, A15, A17, A24–A26: not on these scenarios' paths.
+ *   A8–A10, A13, A15, A24–A26: not on these scenarios' paths.
  *   OMP1: the press's, in that tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -390,16 +389,20 @@ test.describe('JATS & Body Text', () => {
         await expect(body.saveButton()).toHaveText(TEXT.save);
         await expect(body.fullscreenButton()).toHaveText(TEXT.fullscreen);
 
-        // "References": open, the hint, both references, each with "Cite"
-        // (Fields; Rule 17).
+        // "References": open, "Citation style" on "IEEE", the hint, both
+        // references under "Not cited yet (2)", each with a greyed "Cite"
+        // (Fields; Rules 17, 17a).
         await expect(body.section('references')).toHaveAttribute('open', '');
         await expect(body.sectionHeading('references')).toHaveText(TEXT.references);
+        await expect(body.citationStyle().locator('option:checked')).toHaveText(TEXT.defaultStyle);
         await expect(body.referencesHint()).toHaveText(TEXT.dragHint);
+        await expect(body.referenceGroupHeadings()).toHaveText([TEXT.notCited(2)]);
         await expect(body.referenceItems()).toHaveCount(2);
         await expect(body.referenceItems().nth(0)).toContainText(REF_ALPHA);
         await expect(body.referenceItems().nth(1)).toContainText(REF_BETA);
         for (let i = 0; i < 2; i++) {
             await expect(body.citeButton(body.referenceItems().nth(i))).toHaveText(TEXT.cite);
+            await expect(body.citeButton(body.referenceItems().nth(i))).toBeDisabled();
         }
 
         // The first save: typed in the editor, the toolbar wakes (a click
@@ -420,12 +423,28 @@ test.describe('JATS & Body Text', () => {
         await expect.poll(() => body.editorText()).toBe('First sentence.');
 
         // A citation: the first reference dragged after "First sentence.";
-        // it is highlighted, the second is not (Rules 15, 17).
+        // "[1]", "Cited (1)" with it highlighted, "Not cited yet (1)" with
+        // the second, not highlighted (Rules 15, 17).
         await body.dragReference(body.referenceItems().first(), body.paragraphs().first());
-        await expect(body.citations()).toHaveCount(1);
+        await expect(body.citations()).toHaveText(['[1]']);
         await expect(body.unsavedBadge()).toBeVisible();
-        await expect(body.referenceItems().nth(0)).toHaveClass(/\breference-highlight\b/);
-        await expect(body.referenceItems().nth(1)).not.toHaveClass(/\breference-highlight\b/);
+        await expect(body.referenceGroupHeadings()).toHaveText([TEXT.cited(1), TEXT.notCited(1)]);
+        await expect(body.referenceItems().nth(0)).toContainText(REF_ALPHA);
+        await expect(body.referenceItems().nth(0)).toHaveClass(/\bborder-primary\b/);
+        await expect(body.referenceItems().nth(1)).toContainText(REF_BETA);
+        await expect(body.referenceItems().nth(1)).not.toHaveClass(/\bborder-primary\b/);
+
+        // "Cite" from the keyboard: the cursor at the start of "First
+        // sentence.", Tab to the second reference's "Cite", Enter: "[1]"
+        // to it first, the first reference's citation renumbered "[2]",
+        // "Cited (2)" (Rule 17).
+        await body.focusStart();
+        const betaCite = body.citeButton(body.referenceItems().filter({hasText: REF_BETA}));
+        await body.tabTo(betaCite);
+        await expect(betaCite).toBeEnabled();
+        await page.keyboard.press('Enter');
+        await expect(body.citations()).toHaveText(['[1]', '[2]']);
+        await expect(body.referenceGroupHeadings()).toHaveText([TEXT.cited(2)]);
 
         // A figure: "Insert" › "Insert figure" › "figure.png" (Rule 22).
         const figure = await body.insertFigure(fixture('figure.png'));
@@ -459,7 +478,7 @@ test.describe('JATS & Body Text', () => {
         await expect(body.unsavedBadge()).toBeHidden();
         await body.reload();
         await expect.poll(() => body.editorText()).toContain('First sentence.');
-        await expect(body.citations()).toHaveCount(1);
+        await expect(body.citations()).toHaveCount(2);
         await expect(body.figures()).toHaveCount(1);
         await expect(body.unsavedBadge()).toBeHidden();
 
@@ -499,7 +518,7 @@ test.describe('JATS & Body Text', () => {
         await failedBox.getByRole('button', {name: 'Dismiss', exact: true}).click();
         await expect(body.importStatus()).toHaveCount(0);
         await expect.poll(() => body.editorText()).toContain('First sentence.');
-        await expect(body.citations()).toHaveCount(1);
+        await expect(body.citations()).toHaveCount(2);
         await expect(body.figures()).toHaveCount(1);
         expect(await body.editorText()).not.toContain('Word document');
 
@@ -557,7 +576,7 @@ test.describe('JATS & Body Text', () => {
         // (Rules 20, 20a).
         await body.reload();
         await expect.poll(() => body.editorText(), {timeout: 30_000}).toContain('First sentence.');
-        await expect(body.citations()).toHaveCount(1);
+        await expect(body.citations()).toHaveCount(2);
         await expect(body.figures()).toHaveCount(1);
         await expect(body.unsavedBadge()).toBeHidden();
         await expect(body.importStatus()).toHaveCount(0);
@@ -620,7 +639,7 @@ test.describe('JATS & Body Text', () => {
         // refused with an "Error" window, "OK" (Fields; Actors row 5).
         await le.body.openFromMenu();
         await expect(le.body.referencesHint()).toHaveText(TEXT.dragHint);
-        await expect(le.body.referenceItems()).toHaveText([TEXT.noReferences]);
+        await expect(le.body.referenceList()).toHaveText(TEXT.noReferences);
         await le.body.typeAtEnd('Layout text');
         const refused = await le.body.save();
         expect(refused.ok()).toBe(false);

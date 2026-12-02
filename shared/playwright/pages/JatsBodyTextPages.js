@@ -22,8 +22,9 @@
  *   with its toolbar (`sciflow-formatbar`, buttons by aria-label), the
  *   "Document Edit" panel ("Save", the "Unsaved Changes" badge,
  *   "Fullscreen"), the three fold-out sections (`details[data-sidebar-
- *   section]`), the references list (`sciflow-reference-list
- *   li.reference-item`, "Cite" is `.reference-cite-btn`) and the import
+ *   section]`), the references list (`BodyTextReferenceList.vue`:
+ *   `section > ol > li` under the "Citation style" select, "Cite" a
+ *   button by name) and the import
  *   box (`[role=status]` above the editor).
  * - SendToTextEditorWindow — the "Send File to Text Editor" window a file
  *   row's "Send to Text Editor" opens (`select[name=sendToVersion]`, the
@@ -81,6 +82,9 @@ const TEXT = {
     dragHint: 'Drag references into the editor to place an in-text citation.',
     noReferences: 'No references yet.',
     cite: 'Cite',
+    defaultStyle: 'IEEE',
+    cited: (n) => `Cited (${n})`,
+    notCited: (n) => `Not cited yet (${n})`,
     importing: 'Importing document',
     importSteps: ['Downloading document…', 'Loading converter…', 'Converting…'],
     sendTitle: 'Send File to Text Editor',
@@ -495,19 +499,32 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
         return this.section('references').locator('.sciflow-body-text__sidebar-description');
     }
 
-    /** The references list's text (the list's own empty line included). */
-    referenceList() {
-        return this.section('references').locator('sciflow-reference-list');
+    /** The "Citation style" select. */
+    citationStyle() {
+        return this.section('references').locator('#sciflow-citation-style');
     }
 
-    /** The listed references, top to bottom. */
+    /**
+     * The references list (`BodyTextReferenceList.vue`): its groups, or
+     * the empty line "No references yet." when the version has none.
+     */
+    referenceList() {
+        return this.section('references').locator('.sciflow-body-text__sidebar-body > :last-child');
+    }
+
+    /** The list's group headings, "Cited (n)" then "Not cited yet (n)". */
+    referenceGroupHeadings() {
+        return this.section('references').locator('section > h4');
+    }
+
+    /** The listed references, top to bottom, both groups. */
     referenceItems() {
-        return this.section('references').locator('sciflow-reference-list li.reference-item');
+        return this.section('references').locator('section > ol > li');
     }
 
     /** A reference's "Cite". */
     citeButton(item) {
-        return item.locator('.reference-cite-btn');
+        return item.getByRole('button', {name: TEXT.cite, exact: true});
     }
 
     /** The import box above the editor. */
@@ -521,7 +538,24 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
         await this.page.keyboard.press('ControlOrMeta+End');
     }
 
-    /** Type `text` at the end of the editor's text. */
+    /** Click into the editor and put the cursor at the start of its text. */
+    async focusStart() {
+        await this.editor().click();
+        await this.page.keyboard.press('ControlOrMeta+Home');
+    }
+
+    /** Press Tab until `target` has the focus (at most 40 presses). */
+    async tabTo(target) {
+        for (let i = 0; i < 40; i++) {
+            if (await target.evaluate((el) => el === document.activeElement || el.contains(document.activeElement))) {
+                return;
+            }
+            await this.page.keyboard.press('Tab');
+        }
+        throw new Error('tabTo: 40 presses of Tab never reached the target');
+    }
+
+        /** Type `text` at the end of the editor's text. */
     async typeAtEnd(text) {
         await this.focusEnd();
         await this.page.keyboard.type(text);
@@ -559,14 +593,22 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
     async dragReference(item, paragraph) {
         await item.scrollIntoViewIfNeeded();
         const from = await item.boundingBox();
-        const to = await paragraph.boundingBox();
+        // Just past the paragraph's last character: a drop onto a word
+        // replaces the word (SciFlow 0.1.1, pkp/ui-library#1068).
+        const to = await paragraph.evaluate((p) => {
+            const range = document.createRange();
+            range.selectNodeContents(p);
+            const rects = range.getClientRects();
+            const last = rects[rects.length - 1];
+            return last ? {x: last.right + 3, y: last.top + last.height / 2} : null;
+        });
         if (!from || !to) {
             throw new Error('dragReference: the reference or the paragraph is not on screen');
         }
         await this.page.mouse.move(from.x + 20, from.y + from.height / 2);
         await this.page.mouse.down();
         await this.page.mouse.move(from.x + 30, from.y + from.height / 2, {steps: 3});
-        await this.page.mouse.move(to.x + to.width - 10, to.y + to.height / 2, {steps: 15});
+        await this.page.mouse.move(to.x, to.y, {steps: 15});
         await this.page.mouse.up();
     }
 

@@ -83,8 +83,8 @@ sit on the heading's right, left to right: <sup>a</sup> <sup>f</sup>
 | "Document Edit" panel: "Save" | — | Always offered; reads "Saved" for a moment after a save (Rule 15) |
 | "Document Edit" panel: "Unsaved Changes" | — | A badge beside "Save". It shows while the editor holds changes not yet saved, and also from the moment the page opens on a version whose Body Text was never saved [A14](#a14); "Save" hides it (Rules 14, 15) |
 | "Document Edit" panel: "Fullscreen" | — | Reads "Exit fullscreen" while the editor fills the window (Rule 18) |
-| "References" (a fold-out section) | — | "Drag references into the editor to place an in-text citation.", then the version's references, each with "Cite"; "No references yet." when the version has none (Rule 17) |
-| "Selected Element" (a fold-out section) | — | Details of what is selected in the editor; "No element selected. Click or select an element in the editor." when nothing is (Rule 19) |
+| "References" (a fold-out section) | — | "Citation style", a select reading "IEEE" until another style is saved (Rule 17a); "Drag references into the editor to place an in-text citation."; then the version's references in two groups, "Cited (n)" in the style's order and formatting and "Not cited yet (n)" as entered, each reference with "Cite" and a "DRAG" tag; "No references yet." when the version has none (Rule 17) |
+| "Selected Element" (a fold-out section) | — | For a selected citation, "Cited references" and the field "Custom citation text" with "Save" (Rule 17b); for another element, its details; "No element selected. Click or select an element in the editor." when nothing is (Rule 19) |
 | "Document Outline" (a fold-out section) | — | The text's headings (levels 1 to 3), each a button bearing the heading's text; "No headings yet." when there are none (Rule 19) |
 
 Nothing on either page is required, and neither page has a form-level
@@ -247,22 +247,45 @@ Nothing on either page is required, and neither page has a form-level
 17. **"References".** The section is open when the page opens. It lists
     the version's references
     ([References](U42-citations-and-references.md)) under "Drag
-    references into the editor to place an in-text citation.", each with
-    a "Cite" button that is never enabled ⚠ [A16](#a16). Dragging a
-    reference into the text inserts an in-text citation to it. The
-    references cited in the text, or in the part selected with the mouse,
-    are highlighted in the list. <sup>o</sup> <sup>d18</sup>
+    references into the editor to place an in-text citation.": first
+    "Cited (n)", the references the text cites, in the order and the
+    formatting of the citation style (Rule 17a), then "Not cited yet
+    (n)", the others as they were entered; a group with no reference is
+    left out. "Cite" beside a reference is greyed until the cursor is
+    placed in the text; then pressing it, with the mouse or from the
+    keyboard, inserts an in-text citation to that reference at the
+    cursor. Dragging a reference into the text does the same where it is
+    dropped. A citation shows what the style gives it, "[1]" in IEEE,
+    numbered in the order of first citation and renumbered on every
+    change to the text, undo included. A reference without structured
+    data is listed as it was entered, with "No structured data, so the
+    citation style cannot format this reference.". The references cited
+    in the text, or in the part selected with the mouse, are highlighted
+    in the list. <sup>o</sup> <sup>d18</sup> <sup>d35</sup>
+17a. **"Citation style".** The select offers "IEEE", "Vancouver (NLM)",
+    "ACM SIG Proceedings", "APA (7th edition)", "Chicago (author-date)",
+    "Harvard (Cite Them Right)", "MLA (9th edition)" and "ABNT". Choosing
+    one rewrites every citation and the "Cited" group at once: in "APA
+    (7th edition)" a citation of a structured reference reads the
+    author's family name and the year, "(Beta, 2021)", and the "Cited"
+    group is sorted by author; "Vancouver (NLM)" numbers in
+    parentheses, "(1)". It shows
+    "Unsaved Changes", and is saved with the text: a reload shows the
+    saved style. <sup>d35</sup>
+17b. **"Custom citation text".** Clicking a citation opens "Selected
+    Element" with the references it cites and "Custom citation text".
+    Saving a text there makes the citation show exactly that text, kept
+    through later edits and style changes; saving it empty gives the
+    citation the style's text again. <sup>d35</sup>
 18. **"Fullscreen".** It makes the editor and its panel fill the browser
     window and the button reads "Exit fullscreen"; that button or the
     Escape key restores the page. <sup>g</sup> <sup>d19</sup>
 19. **One section open at a time.** Of "References", "Selected Element"
     and "Document Outline", at most one is open. Pressing a closed
-    section's heading while another is open closes the open one and
-    leaves all three closed; a second press opens it ⚠ [A17](#a17).
-    Selecting text with the mouse opens "Selected Element" when no section
-    is open; with one open, the selection closes it and nothing opens. A
-    selection made with the keyboard opens nothing. <sup>g</sup>
-    <sup>d19</sup>
+    section's heading opens it and closes the open one. Selecting text
+    opens nothing, so "References" stays open for a reference to be
+    dragged onto the selection; clicking a citation or a figure opens
+    "Selected Element". <sup>g</sup> <sup>d19</sup> <sup>d35</sup>
 
 <a id="import"></a>
 20. **Importing a sent file.** After "Confirm" in the "Send File to Text
@@ -535,10 +558,11 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
      already shows ⚠ [A14](#a14)), the toolbar's "Bold" and "Italic" are
      greyed, and the panel on the right offers "Save" and "Fullscreen"
      (Fields; Rule 14).
-   - **"References"**: the panel's "References" section is open, reading
-     "Drag references into the editor to place an in-text citation.",
-     then both references, each with "Cite" (greyed ⚠ [A16](#a16))
-     (Fields; Rule 17).
+   - **"References"**: the panel's "References" section is open, with
+     "Citation style" reading "IEEE", then "Drag references into the
+     editor to place an in-text citation.", then "Not cited yet (2)"
+     with both references, each with a greyed "Cite" (Fields; Rules 17,
+     17a).
    - **The first save**: click in the editor and type "First sentence.":
      "Bold" and "Italic" are no longer greyed (Fields). Press "Save": the
      button reads "Saved" for a moment, then "Save" again, and "Unsaved
@@ -546,10 +570,16 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
    - **A change and its undo**: type "Z": "Unsaved Changes" shows; press
      "Undo": the badge goes (Rule 15).
    - **A citation**: drag the first reference ("Alpha, A. …") from
-     "References" into the text after "First sentence.": an in-text
-     citation to it appears in the text and "Unsaved Changes" shows; in
-     the list the first reference is highlighted and the second is not
-     (Rules 15, 17).
+     "References" into the text after "First sentence.": the citation
+     "[1]" appears in the text and "Unsaved Changes" shows; the list
+     reads "Cited (1)" with the first reference, highlighted, and "Not
+     cited yet (1)" with the second, not highlighted (Rules 15, 17).
+   - **"Cite" from the keyboard**: click in the text and press Ctrl+Home
+     to put the cursor at the start of "First sentence.", then press Tab
+     until the second reference's "Cite" has the focus ("Cite" stays
+     enabled while the focus is on it) and press Enter: a citation "[1]"
+     to it appears before "First sentence.", the first reference's citation now reads "[2]", and
+     the list reads "Cited (2)" (Rule 17).
    - **A figure**: press "Insert" › "Figure" and choose
      "figure.png": the image appears in the text at once (Rule 22).
    - **"Fullscreen"**: press "Fullscreen": the editor and its panel fill
@@ -557,7 +587,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
      the Escape key: the page is back as it was and the button reads
      "Fullscreen" (Rule 18).
    - **Saved and reloaded**: press "Save", then reload the browser page:
-     the editor holds "First sentence.", the citation and the figure, and
+     the editor holds "First sentence.", both citations and the figure, and
      no "Unsaved Changes" shows (Rules 14, 15, 22).
    - **A save with nothing changed**: press "Activity Log" in the
      workflow header, count the "History" lines naming "bodyText.json"
@@ -575,8 +605,8 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
      above the editor reads "Importing document" with "Downloading
      document…", "Loading converter…" and "Converting…", then "Import
      failed" with the converter's message and "Dismiss". Press "Dismiss":
-     the box closes, and the editor still holds "First sentence.", the
-     citation and the figure: nothing was imported (Rules 20, 20b).
+     the box closes, and the editor still holds "First sentence.", both
+     citations and the figure: nothing was imported (Rules 20, 20b).
    - **"Send to Text Editor"**: choose "Submission" in the side menu; on
      the "article.docx" row of "Submission Files" press "More Actions" ›
      "Send to Text Editor": the window "Send File to Text Editor" asks
@@ -596,7 +626,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
      text is gone: no "First sentence.", no citation, no "figure.png"
      image. "Unsaved Changes" shows (Rules 20a, 22).
    - **Control**: reload the browser page without pressing "Save": the
-     editor holds "First sentence.", the citation and the figure again,
+     editor holds "First sentence.", both citations and the figure again,
      none of the file's text, and no "Unsaved Changes" shows: the import
      was not saved and does not run again (Rules 20, 20a). <sup>v</sup>
 
@@ -856,8 +886,7 @@ Left out of the scenarios above, by reason:
   - the guard for A12 (issue report `docs/issues/U48-A12-published-jats-upload-delete-offered.md`): a published version's "JATS XML" page offers neither "Upload" nor "Delete" to an editor who may edit the publication. [report 2026-10-02]
   - the guard for A11 (issue report `docs/issues/U48-A11-jats-download-saves-refusal-json.md`): a Copyeditor's "Download" of the uploaded JATS file on "JATS XML" saves the XML. [report 2026-10-02]
   - the guard for A13 (issue report `docs/issues/U48-A13-jats-image-upload-breaks-page.md`): an image and an ISO-8859-1 JATS XML file uploaded on "JATS XML" are refused with a message, and the page still opens. [report 2026-10-02]
-  - the guard for A16 (issue report `docs/issues/U48-A16-body-text-cite-never-enabled.md`): "Cite" on "Body Text" is greyed on arrival and, with the cursor in the text, places a citation when pressed with the mouse and from the keyboard. [report 2026-10-02]
-  - the guard for A17 (issue report `docs/issues/U48-A17-body-text-side-section-needs-two-presses.md`): pressing "Document Outline" with "References" open opens "Document Outline" alone, and selecting a word opens "Selected Element" alone. [report 2026-10-02]
+  - the citation style and the custom citation text (Rules 17a, 17b): a scenario of its own, with structured references, switching "IEEE" to "APA (7th edition)" and back, a custom text kept through the switch and emptied again, and the saved style after a reload. [upstream 2026-12-02]
   - the guard for A1 (issue report `docs/issues/U48-A1-jats-make-available-offered-then-refused.md`): an assigned Layout Editor without "Permissions" sees "Make available with publication" greyed on "JATS XML". [report 2026-10-02]
   - the guard for A2 (issue report `docs/issues/U48-A2-body-text-save-offered-then-refused.md`): an assigned Layout Editor without "Permissions" sees the "Body Text" read-only, with no "Save", and "Export" still offered, greyed out while nothing is saved and exporting only the saved text. [report 2026-11-11]
   - the guard for A8 (issue report `docs/issues/U48-A8-published-jats-xml-stays-old-after-edit.md`): with "Make available with publication" ticked, a reader who downloaded "JATS XML" gets the corrected title right after the editor edits it, and the published XML right after publishing. [report 2026-10-02]
@@ -908,8 +937,6 @@ Left out of the scenarios above, by reason:
     3 open never-saved Body Texts)
   - A15 (leaving "Body Text" with unsaved changes: nothing asks and the
     text is lost; Rule 16)
-  - A16 ("Cite" never enabled; Rule 17; scenario 2 passes it)
-  - A17 (opening a section while another is open closing both; Rule 19)
   - A20 (a warning in the server's log on each JATS "Upload"; Rule 3;
     scenario 1 uploads without reading the log)
   - A23 (simultaneous exports of one version each adding a galley;
@@ -969,8 +996,6 @@ entry notes otherwise; the team settles them on spec review.
 | [A13](#a13) | Uploading an image as JATS XML stores it silently, then the "JATS XML" page fails on every opening | 🐞 | medium · crash: both | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | A never-saved Body Text shows "Unsaved Changes" on opening, and "Saved" when an import saved nothing | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A15](#a15) | Text typed in an article's Body Text is lost without a question on leaving the page | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A16](#a16) | "Body Text": the "Cite" button beside each reference is never enabled | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A17](#a17) | On "Body Text", pressing a closed side section closes the open one and leaves the pressed one closed | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | Each JATS "Upload" leaves a warning in the server's log | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A23](#a23) | Exports of one version's Body Text sent at the same moment each make a galley, so the version gets duplicate "HTML" or "PDF" galleys | 🐞 | low | — |
 | [A24](#a24) | The Body Text's HTML export stops with an error when run outside a web request; the PDF export works | 🐞 | low | — |
@@ -1198,32 +1223,6 @@ round. It affects anyone who writes an article's Body Text in the built-
 in editor or brings it in with "Send to Text Editor".
 Basis: probe, 2026-10-02. <sup>f-a15</sup>
 
-<a id="a16"></a>
-**A16 — "Body Text": the "Cite" button beside each reference is never enabled** · 🐞 · medium.
-On an article version's "Body Text" page, "Cite" beside each reference
-in the "References" section stays greyed, even with the cursor in the
-text, and pressing it does nothing. "Cite" should place an in-text
-citation to that reference at the cursor. It has never worked since the
-button was added. A citation can still be placed by dragging the
-reference from the list into the text, which needs a mouse: someone
-working from the keyboard has no way to cite a reference. Every
-reference listed on any version carries the broken button.
-Basis: probe, 2026-10-02. <sup>f-a16</sup>
-
-<a id="a17"></a>
-**A17 — On "Body Text", pressing a closed side section closes the open one and leaves the pressed one closed** · 🐞 · low.
-On an article version's "Body Text" page, pressing a closed side
-section, such as "Document Outline", while another one is open closes
-the open one and leaves the pressed one closed, so all three sections
-are closed. A second press opens it. Selecting a word in the text with
-the mouse while a section is open closes that section too, and "Selected
-Element", the section that shows the details of what is selected in the
-text, does not open. It happens on every switch from an open section to
-another, starting with the first of each visit, since the page opens
-with "References" open. It has been so since the side sections were
-added.
-Basis: probe, 2026-10-02. <sup>f-a17</sup>
-
 <a id="a19"></a>
 **A19 — Signed in for the download, the visitor stays on the Login page** · ❓ · minor.
 With "Users must be registered and log in to view open access content."
@@ -1307,6 +1306,12 @@ Basis: probe, 2026-11-13. <sup>f-a26</sup>
 
 <a id="a22"></a>
 **A22 — Withdrawn from this register** · ✅ · retired. Kept outside this repo.
+
+<a id="a16"></a>
+**A16 — "Body Text": the "Cite" button beside each reference is never enabled** · ✅ · retired. Fixed upstream (pkp/ui-library#1068).
+
+<a id="a17"></a>
+**A17 — On "Body Text", pressing a closed side section closes the open one and leaves the pressed one closed** · ✅ · retired. Fixed upstream (pkp/ui-library#1068).
 
 ---
 
@@ -1420,13 +1425,16 @@ d6, d20, d28).
 **d17** — Live-probed 2026-09-25 (Rule 16; A15), OJS, every run of three drives: with "Unsaved Changes" showing, choosing "Galleys" or "JATS XML" in the side menu, closing the workflow, reloading and closing the tab each left with no question and no browser dialog; back on "Body Text" only the saved text was there. Choosing "Body Text" itself kept the text.
 
 <a id="fn-o"></a>
-**o** — `transformCitationsForEditor(publication.citations)` feeds `sciflow-reference-list`; `syncReferenceListHighlight()` highlights the ids `getCitedReferenceIds()` finds in the document or in the selection. Live-probed 2026-09-24 (U42 claim check): the side panel listed each reference under "References" with "Drag references into the editor to place an in-text citation." and "Cite".
+**o** — `transformCitationsForEditor(publication.citations)` feeds `sciflow-reference-list`; `syncReferenceListHighlight()` highlights the ids `getCitedReferenceIds()` finds in the document or in the selection. Live-probed 2026-09-24 (U42 claim check): the side panel listed each reference under "References" with "Drag references into the editor to place an in-text citation." and "Cite". At the PR heads of pkp/ui-library#1068, before its merge: superseded by note d35.
 
 <a id="fn-d18"></a>
-**d18** — Live-probed 2026-09-25 (Rule 17; Fields, "References"; A16), OJS, two runs and a rerun: "References" was open on arrival with the hint and each reference with "Cite" and a drag handle, and read "No references yet." on a version without references. "Cite" stayed disabled on arrival, with the cursor after typed text, after a click in a paragraph and with a word double-clicked. Dragging a reference into the text inserted a citation and highlighted that reference. A mouse selection of a paragraph without a citation highlighted none, of the cited paragraph that reference, and a collapsed cursor every cited reference; keyboard selections changed nothing.
+**d18** — Live-probed 2026-09-25 (Rule 17; Fields, "References"; A16), OJS, two runs and a rerun: "References" was open on arrival with the hint and each reference with "Cite" and a drag handle, and read "No references yet." on a version without references. "Cite" stayed disabled on arrival, with the cursor after typed text, after a click in a paragraph and with a word double-clicked. Dragging a reference into the text inserted a citation and highlighted that reference. A mouse selection of a paragraph without a citation highlighted none, of the cited paragraph that reference, and a collapsed cursor every cited reference; keyboard selections changed nothing. At the PR heads of pkp/ui-library#1068, before its merge: superseded by note d35.
+
+<a id="fn-d35"></a>
+**d35** — At the PR heads ui-library `d50d823301` (pkp/ui-library#1068), pkp-lib `b56570f1b3` (pkp/pkp-lib#13929) and ojs `72a3578dea` (pkp/ojs#6145), before their merge, 2026-12-02 (Rules 17, 17a, 17b, 19; Fields, "References", "Selected Element"), OJS, `checks/sync/pkp-lib-13840/drive.js`, four references (three given structure through the citations API): "Citation style" read "IEEE" with the eight styles listed; "Cite" was greyed on arrival and on a reload and enabled after a click in the text; with the cursor at a paragraph's start it inserted "[1]" when clicked, when focused and pressed with Enter, and when reached by Tab from the text (seven presses to the third reference); citations were numbered in the order of first citation and renumbered on undo; "Cited (n)" and "Not cited yet (n)" grouped the list, the free-text reference read "No structured data, so the citation style cannot format this reference."; APA gave "(Beta, 2021)", "(Alpha, 2020a)", "(Alpha, 2020b)"; a custom text "Beta and colleagues" stayed through the switch to APA and an empty one gave "(Beta, 2021)" back; the save posted `{doc, citationStyle}` and a reload showed both with no "Unsaved Changes". "Document Outline" pressed with "References" open opened alone; a double-clicked word opened nothing; a clicked citation opened "Selected Element". `BodyTextReferenceList.vue` replaces `sciflow-reference-list`; `handleSelectionChange()` opens `selected-element` only on a node selection; `handleAccordionToggle()` clears the open key only when the closing section is the open one.
 
 <a id="fn-d19"></a>
-**d19** — Live-probed 2026-09-25 (Rules 18, 19; Fields, "Selected Element", "Document Outline"; A17), OJS, two runs and two reruns: "Fullscreen" filled the window and read "Exit fullscreen"; Escape or that button restored the page, the workflow staying open. Pressing "Document Outline" or "Selected Element" with "References" open left all three closed, and a second press opened it. A double-click selection opened "Selected Element" with no section open and closed an open section otherwise; a keyboard selection changed nothing. With one "Heading 1" in the text, "Document Outline" listed a button named after it, with no "Insert ref", on hover either; figures in the outline were not driven.
+**d19** — Live-probed 2026-09-25 (Rules 18, 19; Fields, "Selected Element", "Document Outline"; A17), OJS, two runs and two reruns: "Fullscreen" filled the window and read "Exit fullscreen"; Escape or that button restored the page, the workflow staying open. Pressing "Document Outline" or "Selected Element" with "References" open left all three closed, and a second press opened it. A double-click selection opened "Selected Element" with no section open and closed an open section otherwise; a keyboard selection changed nothing. With one "Heading 1" in the text, "Document Outline" listed a button named after it, with no "Insert ref", on hover either; figures in the outline were not driven. At the PR heads of pkp/ui-library#1068, before its merge: superseded by note d35.
 
 <a id="fn-p"></a>
 **p** — `useWorkflowVersionForm.js` `goToBodyTextWithImport()` sets the query parameters `importFileUrl` and `importFileName` and navigates to `publication_{id}_bodyText`, after creating the version (POST `…/version`) or assigning a version stage (PUT) when chosen, or directly for an existing staged version. Code read at the PR head `85384f34ca` (ui-library#979), before its merge, 2026-09-28: `WorkflowPublicationBodyText.vue` hands the two parameters to `BodyTextEditor.vue` as `importFile` and clears them on `import-finished`, so a reload does not import again. `useDocumentImport.js` `importDocument()` runs the stages `download`, `load` (only while pandoc-wasm is not yet loaded on the page), `convert` and `upload`, which `BodyTextImportStatus.vue` shows in a `role="status"` box: `publication.bodyText.import.importing` "Importing document" and the stage label (`…downloading` "Downloading document…", `…loadingConverter` "Loading converter…", `…converting` "Converting…", `…uploadingImages` "Uploading images…"). pandoc-wasm reads the file with the reader `IMPORT_READERS` names for its extension (`docx: 'docx+styles'`, the only entry; `documentImportFormats.js`) into a JSON AST with `extract-media`; `@sciflow/pandoc-ast` `parsePandocAST()` turns it into the editor's document; each image the document uses is uploaded as a dependent file of the Body Text (`useDependentFileUpload`, note q) and `rewriteMediaSrc()` points the figure at it; `stripHeader()` drops a leading header node. The `upload` stage is set for every file, images or not (code read only: no Word file without images was driven, Rule 20). `applyImportedDocument()` ("Import `props.importFile`, if any, replacing the current document.") sets the editor's `doc` to the converted document, which replaces what the editor held and marks it dirty (Rule 20a); on `main` before the PR, `PandocConverter.vue` converted to HTML and `editorView.pasteHTML(html)` inserted it at the current selection, before the existing text. The PR's author (@jarda.kotesovec, 2026-09-28, in the review thread) ruled the replace intended: "import should replace body text". Failure: an empty conversion or an untranslatable AST throws with pandoc's message (or `publication.bodyText.import.failed`), and the box reads `publication.bodyText.import.failed` "Import failed", the message and `common.dismiss` "Dismiss" (Rule 20b; d20). In the code and not seen on screen: `…importedWithWarnings` "Imported with warnings" with `…warnings` "{count} part(s) of the document need attention. Unconverted blocks are marked in the document.", and per image `…missingImage` "The image {path} could not be extracted from the document and was replaced by a placeholder." or `…uploadFailed` "The image {path} could not be uploaded ({error}) and was replaced by a placeholder.", the image then drawn as a crossed-out box (`MISSING_IMAGE_SRC`). There is no import control of its own on the page. At the PR heads `817c6a22a5` (ui-library#1044) and `81049023de` (ojs#6027), before their merge, 2026-11-05 (pkp-lib#13714; `checks/sync/ui-library-1044/subdir.js`, OJS, the dataset fleet's install served once more from a subdirectory, `/ojs`): the `load` stage fetches `pandoc.wasm` from the site's base URL (`useUrl()` `assetUrl`, on `pkp.site.baseUrl`), where `main` before them fetched the root-absolute `/js/build/pandoc.wasm` Vite emits; from a subdirectory that address answered the server's 404 page, and the box read "Import failed" with "WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 64 6f @+0" (the page's `<!do`). A response other than 2xx now stops the import with "Failed to load pandoc.wasm: HTTP 404" (the status), walked with the file answered 404. Equations (MathJax 4, `tex-svg.js`) draw the glyphs that file lacks (`\mathbb`, `\mathcal`, `\mathfrak`) from `js/build/mathjax-fonts/mathjax-newcm-font/svg/dynamic/` in the installation, which ojs#6027's build copies there; before them from cdn.jsdelivr.net, and with the CDN unreachable the equation read "dynamic file 'double-struck' failed to load" in place of its drawing. At the domain root the import worked on both sides, and the font address moved there the same way.
@@ -1541,14 +1549,6 @@ Issue report: [pkp-e2e#572](https://github.com/jardakotesovec/pkp-e2e/issues/572
 <a id="fn-f-a15"></a>
 **f-a15** — Note g: `navigationGuard` would ask `form.dataHasChanged`, yet no drive saw it or any browser dialog; there is no `beforeunload` handler. Probe: d17.
 Issue report: [pkp-e2e#573](https://github.com/jardakotesovec/pkp-e2e/issues/573) ([docs/issues/U48-A15-body-text-leaving-loses-text-unasked.md](../issues/U48-A15-body-text-leaving-loses-text-unasked.md)).
-
-<a id="fn-f-a16"></a>
-**f-a16** — `referenceList.insertCitation` "Cite" in `sciflow-reference-list` (note g) stayed disabled in every state tried. Probe: d18.
-Issue report: [pkp-e2e#565](https://github.com/jardakotesovec/pkp-e2e/issues/565) ([docs/issues/U48-A16-body-text-cite-never-enabled.md](../issues/U48-A16-body-text-cite-never-enabled.md)).
-
-<a id="fn-f-a17"></a>
-**f-a17** — Note g: `openAccordionSection` holds one key; `handleSelectionChange()` opens `selected-element` on a range or node selection. Probe: d19.
-Issue report: [pkp-e2e#566](https://github.com/jardakotesovec/pkp-e2e/issues/566) ([docs/issues/U48-A17-body-text-side-section-needs-two-presses.md](../issues/U48-A17-body-text-side-section-needs-two-presses.md)).
 
 <a id="fn-f-a19"></a>
 **f-a19** — Note e: `RedirectGuestToLogin` sends the visitor to `login?source=…/jats/download`; after `login/signIn` the browser follows to the download, whose attachment response leaves the tab on the Login page. Probe: d26.
