@@ -102,6 +102,9 @@ const TEXT = {
     noIssues: 'This journal has not published any issues.',
     fullIssue: 'Full Issue',
     notOnline: 'This journal does not publish its content online.',
+    invalidIssue: 'Invalid issue requested!',
+    errorHeading: 'Error',
+    roleDenied: 'The current role does not have access to this operation.',
     justPublished: (issue, journal) => `Just published: ${issue} of ${journal}`,
 };
 exports.ISSUES_TEXT = TEXT;

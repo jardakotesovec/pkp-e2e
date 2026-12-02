@@ -138,7 +138,7 @@ control*. <sup>o</sup>
 | "Preview" | — | A warning notice, on an unpublished issue only (Rule 22) |
 | Cover image | — | When the issue has one (a cover saved for the journal's primary language shows in every interface language); a screen reader reads its alternate text, or "View {issue name}" when none was typed |
 | Description | — | When the issue has one |
-| "URN:" and "DOI:" lines | — | When the issue has them ([Identifiers](U44-identifiers.md), its Rule 21; *DOIs*) |
+| "URN:" and "DOI:" lines | — | When the issue has them ([Identifiers](U44-identifiers.md), its Rule 21; *DOIs*). The "DOI:" line reads "https://doi.org/" followed by the DOI, as a link; a `<` or `"` in the DOI reads "%3c" or "%22", in the text and in the link alike (the DOI `10.99999/jpk.v1i3<x"q'` reads "https://doi.org/10.99999/jpk.v1i3%3cx%22q'"). A DOI or URN holding "&" or "'" reads as stored, but its link opens another address ⚠ [A24](#a24) <sup>td19</sup> |
 | "Published:" | — | The issue's Date Published in the journal's short date format, when it has one |
 | "Full Issue" | — | A heading and one link per issue galley, labelled with its "Galley Label", in the tab's order (Rule 26) |
 | Sections | — | Each section's title as a heading, then its articles, each as its article summary ([Article landing page & reading](U13-article-landing-page-and-reading.md#summary)) (Rule 23) |
@@ -404,8 +404,12 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
     followed by "issue/view/" and either the issue's ID (the number in
     the address its row's "Preview" or "View" opens, not the issue's
     "Number") or its URL Path (Rule 8). An address that names no issue of
-    the journal sends a signed-out visitor to the Login page. Its
-    heading, breadcrumb and parts are those of Fields. <sup>v</sup>
+    the journal sends a signed-out visitor to the Login page, and a
+    signed-in Reader to the access-denied page, headed "Error"
+    (breadcrumb "Home / Error"), with "Invalid issue requested!"
+    replacing its usual sentence.
+    Its heading, breadcrumb and parts are those of Fields. <sup>v</sup>
+    <sup>td19</sup>
 22. **An unpublished issue's page is a preview.** For the roles of Actors
     row 2 it opens with the "Preview" notice at the top and lists the
     articles scheduled into the issue as well as those already published
@@ -473,7 +477,11 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
 28. **The journal's home page.** Its "Current Issue" part (see
     [Appearance & theming](U10-appearance-and-theming.md), its Rule 14)
     carries the current issue's name, the issue's page parts from the
-    cover down (Fields), and "View All Issues". <sup>z</sup>
+    cover down (Fields) except the "URN:" line, which only the issue's
+    page shows ⚠ [A25](#a25), and "View All Issues". As on the issue's
+    page, the "DOI:" link opens a wrong address for a DOI holding "&"
+    or "'" [A24](#a24).
+    <sup>z</sup> <sup>td19</sup>
 
 ## Side effects
 
@@ -1003,6 +1011,11 @@ catcher's address, background-jobs command and tooling recipe. <sup>s0</sup>
    - **The Author and the Reader**: the "Issues" address opens the
      access-denied page, and the preview's address is refused: no
      issue's page opens (Actors rows 1, 2).
+   - **The Reader at an address that names no issue**: the Reader opens
+     the journal's address followed by "issue/view/999999": the
+     access-denied page, headed "Error" (breadcrumb "Home / Error"),
+     with "Invalid issue requested!" replacing its usual sentence (Rule
+     21).
    - **Signed out**: the "Issues" address and the preview's address each
      open the Login page, and so does the journal's address followed by
      "issue/view/999999", which names no issue (Actors rows 1, 2; Rule
@@ -1140,8 +1153,8 @@ Left out of the scenarios above, by reason:
     offering only the languages "Save" accepts [report 2026-10-02]
   - the guard for A13 (issue report
     `docs/issues/U50-A13-archive-issues-no-set-order.md`): issues
-    published out of order and one saved, then "Archives" reading as
-    "Back Issues" before any order is saved [report 2026-10-02]
+    published out of order and one's "Issue Data" saved, then "Archives"
+    reading as "Back Issues", no order saved [report 2026-10-02]
   - the guard for A1 (issue report
     `docs/issues/U50-A1-create-issue-ticked-title-passing-notice.md`):
     a ticked, empty "Title" on "Create Issue" refused with its message
@@ -1153,6 +1166,12 @@ Left out of the scenarios above, by reason:
     `docs/issues/U09-A19-static-page-content-change-lost-on-close.md`,
     pkp-e2e#375): text typed only in "Description" on "Issue Data",
     then another tab asking the unsaved-change question [report 2026-10-02]
+  - the guard for A24, once fixed (Fields, the issue's page; Rule 28):
+    an issue whose DOI holds "&" and one whose DOI ends in "'", each
+    made current in turn: the "DOI:" link on its page and the home
+    page's "Current Issue" opens the DOI as printed, signed out [incidental 2026-12-02]
+  - the guard for A25, once fixed (Rule 28): the home page's "Current
+    Issue" shows the issue's "URN:" line, as the issue's page does [incidental 2026-12-02]
 - **Nothing new to test**:
   - a cover saved for the journal's primary language, shown on the
     issue's page in another interface language while "Issue Data"
@@ -1165,6 +1184,9 @@ Left out of the scenarios above, by reason:
   - the Guest Editor and the other assistant roles, offered what the
     Section Editor and the Copyeditor of scenario 7 are (Actors rows 1,
     2)
+  - a DOI holding `<` or `"`, its "DOI:" line reading "%3c" or "%22"
+    in the text and the link alike: a wording variant of the "DOI:" line
+    no scenario here reads (Fields, the issue's page)
 - **Register carries it**:
   - A1 ("Create Issue" refusing its own ticked "Title" with a passing
     notice; Rule 3; scenario 1 passes the ticked box)
@@ -1198,6 +1220,10 @@ Left out of the scenarios above, by reason:
     sections are reordered; Rules 10a, 23)
   - A22 (a section's never-ordered articles changing order between
     loads; Rule 10; scenario 3 passes it)
+  - A24 (an issue's DOI or URN holding "&" or "'" whose link opens
+    another address; Fields, the issue's page; Rule 28)
+  - A25 (the home page's "Current Issue" without the issue's "URN:"
+    line; Rule 28)
 - **No seed**:
   - "Delayed Open Access" set to a number of months, and the "Access
     status" and "Open access date" "Publish Issue" then sets (Settings
@@ -1227,7 +1253,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-25; A17, A18 2026-09-28;
-A19, A20 2026-10-05; A21, A22 2026-10-08), unreviewed unless an entry notes otherwise; the team
+A19, A20 2026-10-05; A21, A22 2026-10-08; A24, A25 2026-12-02), unreviewed unless an entry notes otherwise; the team
 settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
@@ -1248,6 +1274,8 @@ settles them on spec review.
 | [A19](#a19) | Saving an issue's "Issue Data" drops it below the other issues published the same day on "Back Issues" | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A21](#a21) | An issue's saved section order changes when a manager reorders the journal's sections | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A23](#a23) | Ordering "Back Issues" drops the current issue to the bottom on PostgreSQL; a new issue lands in a different place on each database | 🐞 | medium | issues (claude), 2026-11-17 — re-verified |
+| [A24](#a24) | An issue's DOI or URN holding "&" or "'" reads right on the issue's page and the home page, but its link opens another address | 🐞 | minor | — |
+| [A25](#a25) | The home page's "Current Issue" leaves out the issue's "URN:" line | 🐞 | minor | — |
 | [A3](#a3) | "Delete" takes an issue's published articles offline behind a generic confirmation | ❓ | user-visible | — |
 | [A7](#a7) | On "Archives", a cover with no alternate text is a link with no name | ❓ | minor | — |
 | [A15](#a15) | On a journal that does not publish online, "Publish Issue" still offers its email, ticked, and sends nothing | ❓ | user-visible | — |
@@ -1531,6 +1559,33 @@ moved.
 Red on the configurations run (S5; ci-triage C-U50-1).
 Basis: probe, 2026-11-17. <sup>f-a23</sup>
 
+<a id="a24"></a>
+**A24 — An issue's DOI or URN holding "&" or "'" reads right on the issue's page and the home page, but its link opens another address** · 🐞 · minor.
+A reader who presses an issue's "DOI:" link expects the resolver to
+open the DOI the line shows. For the DOI `10.99999/jpk.v1i2&x` the line
+reads "https://doi.org/10.99999/jpk.v1i2&x", but the link opens
+"https://doi.org/10.99999/jpk.v1i2&amp;x", another DOI than the issue's.
+A "'" in the DOI cuts it short: the DOI `10.99999/jpk.v1i3<x"q'` opens
+"https://doi.org/10.99999/jpk.v1i3%3cx%22q&", the "'" and anything
+after it lost and "&" in their place. The "URN:" line's link does the
+same with a URN holding "&". It happens on the issue's page and in the
+home page's "Current Issue" part, signed out and signed in; an article's
+page and "Archives" show no issue DOI. Such a DOI comes from a
+"Custom DOI Suffix Pattern" holding the character ([DOIs](U45-dois.md)).
+The reader can still copy the identifier from the line's text.
+Basis: probe, 2026-12-02. <sup>f-a24</sup>
+
+<a id="a25"></a>
+**A25 — The home page's "Current Issue" leaves out the issue's "URN:" line** · 🐞 · minor.
+The home page's "Current Issue" part repeats the current issue's page
+from the cover down (Rule 28), so a reader expects the "URN:" line the
+issue's page shows above "DOI:". The part shows "DOI:" and "Published:"
+but no "URN:" line, though the issue has a URN and its own page shows
+it ("URN: https://nbn-resolving.de/urn:nbn:de:0000-jpka.v1i2"). A
+reader who looks for the issue's URN on the home page finds none and
+has to open the issue.
+Basis: probe, 2026-12-02. <sup>f-a25</sup>
+
 ### Retired
 
 <a id="a9"></a>
@@ -1551,7 +1606,7 @@ Code read 2026-09-25 at the checkouts' tips (ojs `71bb244152`, lib/pkp
 `76a315591`, omp `187f0f40d`, ops `61cd158ce3`). The body was
 live-probed on 2026-09-25 on OJS, with OMP and OPS read for the absence
 and the exclusivity controls (notes td1–td17, each naming the rules it
-settled, and the f-a notes); td18 is a later drive, dated in the note. A
+settled, and the f-a notes); td18 and td19 are later drives, dated in the note. A
 claim still read only in the code says so where it is made.
 
 <a id="fn-a"></a>
@@ -1630,7 +1685,7 @@ claim still read only in the code says so where it is made.
 **y** — OJS `templates/frontend/pages/indexSite.tpl`: per journal `site.journalView` "View Journal" and `site.journalCurrent` "Current Issue" (`issue/current`), unconditionally. `pages/index/IndexHandler::index()` shows the list only when no journal is requested and `getTargetContext()` resolves none (two or more enabled journals, no site redirect).
 
 <a id="fn-z"></a>
-**z** — `templates/frontend/pages/indexJournal.tpl` `.current_issue`: `journal.currentIssue` "Current Issue", `getIssueIdentification()`, `issue_toc.tpl` with `heading="h3"`, `journal.viewAllIssues` "View All Issues" → `issue/archive`; `IndexHandler` sets the issue up only when `publishingMode != NONE`. The part's conditions are U10 Rule 14.
+**z** — `templates/frontend/pages/indexJournal.tpl` `.current_issue`: `journal.currentIssue` "Current Issue", `getIssueIdentification()`, `issue_toc.tpl` with `heading="h3"`, `journal.viewAllIssues` "View All Issues" → `issue/archive`; `IndexHandler` sets the issue up only when `publishingMode != NONE`, and assigns no `pubIdPlugins` (f-a25). The part's conditions are U10 Rule 14. Live-probed 2026-12-02 (Rule 28): td19.
 
 <a id="fn-se"></a>
 **se** — Released articles: `Repo::publication()->publish()` logs `publication.event.published` (or `versionPublished`) and fires `PublicationPublished`, whose listener `NotifyAuthorOnPublication` sends `AuthorPublicationPublished` to author assignments when the status is published; `unpublish()` logs `publication.event.unpublished`. Statistics: `IssueHandler::view()` and `download()` fire `UsageEvent` with `ASSOC_TYPE_ISSUE` / `ASSOC_TYPE_ISSUE_GALLEY`. No mail is sent by `updateIssue`, `saveSequence`, `setCurrentIssue`, `unpublishIssue`, `deleteIssue`, `removeArticle` or the galley operations. Live-probed 2026-09-25 (Side effects bullets 3, 5, 6), OJS: the author got "Publication Published" during the press and a Tasks row; the History read "The submission was published."; unpublishing the issue and "Remove" logged "The submission was unpublished."; "Delete": f-a12; no action here sent mail after the queue ran. Statistics: opening an issue's page and its PDF "Full Issue", then "Download", logged two issue views and two galley downloads at once, while Statistics › "Issues" read "Date Range 2026-08-25 — 2026-09-24" and "0 of 0 issues": the daily statistics task that moves the log into that page never runs on the test installs.
@@ -1704,6 +1759,9 @@ Sections (Rule 10a): pressed, a heading lifted its whole section (the section's 
 Articles (Rules 10, 10b): the last article of "Articles" dragged below the "Reviews" heading, the first of "Reviews" dragged above the last of "Articles" and the one article of "Essays" dragged above the last of "Reviews" were each under their own heading at the drop, after "Done", after a fresh load and on the issue's page, and each one's "Section" on Publication Settings was unchanged. The last article of a section dragged above the first, and an article dropped above its own section's heading (also at the top of the list), were first in their section after "Done", the others in their order. "Section" changed from "Reviews" to "Essays" on Publication Settings, for a scheduled article of the future issue and for a published article of a published issue ("Save" 200 both times): on the next load the tab and the issue's page listed the article under "Essays" (on the published issue, never ordered, first in one run and last in the other), and "Reviews", left with no article on the published issue, was on neither.
 "Order" itself (Rule 10): every row, heading and article, carried a move icon; "Done" and "Cancel ordering" stood under the list and "Order" stayed above it. None of the 15 "Done" presses on the tab in a run raised a notice or a browser question. With a section drag not saved, pressing "Issue Data", the window's "Close" and opening another address each raised no question; the tab came back out of "Order" with the list as it was, and nothing was stored. Neither run recorded a response of 400 or more or a page error.
 Not driven: `stable-3_5_0`; "Cancel ordering" after an article drag (scenario 3 presses it). The saved section order after the journal's sections are reordered: f-a21. Never-ordered articles between reads: f-a22.
+
+<a id="fn-td19"></a>
+**td19** — Live-probed 2026-12-02 (Fields, the issue's page: "URN:" and "DOI:" lines, "Published:"; Rules 21, 24, 28; A24, A25), OJS `main` (ojs `1ecda99591`), Default theme, two runs, each on scratch journals of its own, every fact below seen in both; no response of 400 or more, no page error, no browser dialog, no server log line. Journal A: DOIs on for issues, prefix 10.99999, "Custom pattern"; the URN plugin on for issues. Vol. 1 No. 1 (2025), seeded published 2025-03-01 with the DOI `10.99999/jpk.v1i1` (and, seeded so, no URN); Vol. 1 No. 2 (2026) given a URL Path and published on screen after the "Issues" pattern was set to `jpk.v%vi%i&x` on Settings › Distribution › "DOIs" › "Setup" ("Publish Issue" offered "Assign the URN urn:nbn:de:0000-jpka.v1i2 to this issue"), which stored the DOI `10.99999/jpk.v1i2&x`. Journal Q: the pattern typed as `jpk.v%vi%i<x"q'` and the URN pattern `jpk.v%vi%i&u`, Vol. 1 No. 3 published on screen: DOI `10.99999/jpk.v1i3<x"q'`, URN `urn:nbn:de:0000-jpk.v1i3&u`. Journal N: no issue. The DOI and URN links were pressed with doi.org and nbn-resolving.de answered by a stand-in, so the address requested was recorded; each page's markup was read as served. Fields: Vol. 1 No. 1 showed "DOI: https://doi.org/10.99999/jpk.v1i1" alone, its link the same address; Vol. 1 No. 2 "URN: https://nbn-resolving.de/urn:nbn:de:0000-jpka.v1i2", then "DOI:", then "Published: 2026-12-02" (Vol. 1 No. 1: "Published: 2025-03-01", the short format `Y-m-d`); the unpublished preview had no "URN:", "DOI:" or "Published:" line. Q's "DOI:" text and link read `…jpk.v1i3%3cx%22q'`; no page printed `<x"q` unescaped. "&" and "'": f-a24. Rule 21: `issue/view/{id}` and `issue/view/{URL Path}` opened the page signed out, headed "Vol. 1 No. 2 (2026)", tab "Vol. 1 No. 2 (2026) | {journal}", breadcrumb "Home / Archives / Vol. 1 No. 2 (2026)"; `issue/view/99999999` and `issue/view/nosuchpath` sent the signed-out visitor to Login ("Home / Login"); as a Reader of the journal `issue/view/99999999` landed on `user/authorizationDenied?message=user.authorization.invalidIssue`, title "Error | {journal}", breadcrumb "Home / Error", "Invalid issue requested!" (note c's denial). Rule 24: the header's "Current", `issue` and `issue/current` opened the current issue, Vol. 1 No. 1 and then Vol. 1 No. 2 after the publish, signed out and as the Reader; on N all three showed "No Current Issue" with "This journal has not published any issues." and N's home page had no "Current Issue" part. Rule 28: the home page's "Current Issue" showed the name, "DOI:", "Published:", "Articles" and "View All Issues", which opened "Archives"; no "URN:" line (f-a25). "Archives" printed the issue names and no DOI or URN; an article's page in the issue showed no issue DOI. Not driven: an issue with a cover; `stable-3_5_0` (the "&" link was first seen there, 2026-12-01, with the Default theme).
 
 <a id="fn-f-a1"></a>
 **f-a1** — Incidental of 2026-09-04 (U05 test author, OJS): on Issues › Future Issues › "Create Issue" the "Title" box arrived ticked, "Save" with an empty title re-rendered the form with no visible error line and the grid stayed "No Items". Mechanism: `IssueForm::initData()` ticks `showTitle` for a new issue; its `FormValidatorCustom` is registered on the field `showTitle` (the check box) with `editor.issues.titleRequired`. The scenario API seeds its issues with the box unticked for this reason (scenarios.md `issues[]`). Live-probed 2026-09-25 (td4): the notice "Title is required for the issue." showed at the window's top right from about 0.2 s to 4.5 s after "Save" and was gone at 6 s; nothing on the form was marked; the list still read "No Items" 16 s later.
@@ -1788,6 +1846,12 @@ Issue report: [pkp-e2e#995](https://github.com/jardakotesovec/pkp-e2e/issues/995
 <a id="fn-f-a23"></a>
 **f-a23** — Live-probed 2026-11-13 on the `mysql` line (MySQL 8.0.46, PHP 8.3; OJS `3c99722dc8`) and the `mariadb` line (MariaDB 10.11), each from a reset install: a scratch journal with Vol. 1 (2024), Vol. 2 (2025), Vol. 3 (2026) published and Vol. 4 (2027) not; "Order", Vol. 1 dragged to the top, "Done" (Vol. 1, 3, 2); Vol. 4 published. "Back Issues" and "Archives" both read Vol. 4, 1, 3, 2 (PostgreSQL: 1, 3, 2, 4). The configurations run [43340246182](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43340246182) reds U50 S5 the same way on PHP 8.2 MySQL, PHP 8.2 MariaDB and PHP 8.3 MySQL. Code: `APP\issue\DAO::resequenceCustomIssueOrders()` (called on every issue insert, update and delete once a custom order exists) renumbers the published issues in `orderBy('o.seq')` over `leftJoin('custom_issue_orders as o', …)`; the issue just published has no row, so its `o.seq` is NULL, which MySQL and MariaDB sort first, PostgreSQL last. In this form since `88aaa6b49f` (pkp/pkp-lib#7129, 2021-07-14); 3.5 and 3.4 the same (code), `ore` too. That first fix (rows with no `o.seq` last) was tried on the `mysql` line only. Re-walked 2026-11-17 by the issue report's script `shared/playwright/checks/issues/back-issues-new-issue-on-top-mysql/walk.js` (OJS `925ed49f3b`; MySQL 8.0.46, MariaDB 10.11.19, PostgreSQL 18.6), the same order and publication on a new journal: the same lists. A second group, Vol. 3 the current issue left at the top and Vol. 1 dragged under it, "Done": PostgreSQL then read Vol. 1, 2, 3 at once and Vol. 1, 2, 3, 4 after Vol. 4 was published; MySQL Vol. 3, 1, 2, then Vol. 3, 4, 1, 2. "Done" runs `OrderGridItemsFeature::saveSequence()`, which stores only the places that changed, and before any order is saved `BackIssueGridHandler::getDataElementSequence()` gives the current issue place 0, so a current issue left where it was gets no row. The report's fix (`BackIssueGridHandler::saveSequence()` renumbering after "Done", issues with no place sorted first on every database) showed the saved order on all three databases for both groups.
 Issue report: [pkp-e2e#1097](https://github.com/jardakotesovec/pkp-e2e/issues/1097) ([docs/issues/U50-A23-back-issues-new-issue-on-top-mysql.md](../issues/U50-A23-back-issues-new-issue-on-top-mysql.md)).
+
+<a id="fn-f-a24"></a>
+**f-a24** — Live-probed 2026-12-02 (Fields, the issue's page; Rule 28; A24), the drive of td19, both runs. A's Vol. 1 No. 2: text "https://doi.org/10.99999/jpk.v1i2&x", markup `href="https://doi.org/10.99999/jpk.v1i2&amp;amp;x"`, pressed `https://doi.org/10.99999/jpk.v1i2&amp;x`; Q's URN: text `…jpk.v1i3&u`, markup `&amp;amp;u`, pressed `https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i3&amp;u`; Q's DOI: text `…jpk.v1i3%3cx%22q'`, markup `href="https://doi.org/10.99999/jpk.v1i3%3cx%22q&amp;#039;"`, pressed `https://doi.org/10.99999/jpk.v1i3%3cx%22q&` (the rest, `#039;`, a fragment). The same on the issue's page by its ID and by its URL Path, under "Current", and on the home page's "Current Issue", signed out and as a Reader. Code (ojs `1ecda99591`): `templates/frontend/objects/issue_toc.tpl` assigns `$doiUrl` with `|escape` and prints `href="{$doiUrl|escape}"`; the pub-id plugins' line assigns `$resolvingUrl` the same way. `PKP\doi\Doi::getResolvingUrl()` passes the DOI through `_doiURLEncode()`, which writes `%`, `"`, `#`, space, `<`, `>`, `{` as percent codes (Fields' "%3c", "%22") but leaves `&` and `'` to the double escape. `article_details.tpl` escapes the article's DOI once. The DOI pattern box accepting such characters, and "Publish Issue" storing them: [DOIs](U45-dois.md). Read in the code, not driven: a pattern's `%i` puts the issue's "Number", which takes any character (Fields), into the DOI. First seen 2026-12-01 on `stable-3_5_0` (`39e61ecc49`), PKP's dataset with the Default theme.
+
+<a id="fn-f-a25"></a>
+**f-a25** — Live-probed 2026-12-02 (Rule 28; A25), the drive of td19, both runs: the home page's `.current_issue` part of journals A and Q showed only the "DOI:" line, where the issue's own page (A's Vol. 1 No. 2, Q's Vol. 1 No. 3) showed "URN:" then "DOI:". Code (ojs `1ecda99591`): `issue_toc.tpl` loops over `$pubIdPlugins` for the pub-id lines; `pages/issue/IssueHandler` assigns `pubIdPlugins` (in `current()` and `view()`), while `pages/index/IndexHandler` never does, so the loop on the home page has nothing to show (note z).
 
 ## Reference — entry points & surfaces
 

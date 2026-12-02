@@ -527,7 +527,9 @@ validation-variant server (harness.md) covers the config-file settings.
   `plugins: {urnpubidplugin: {enabled, settings}}` seeds it and its settings
   window's keys. A preprint server has no URN plugin, and the key answers 400
   there. {OMP} The settings window refuses "Files" alone, so a press with URNs
-  for files only comes from the seed key alone.
+  for files only comes from the seed key alone. {OJS} An issue seeded
+  `published: true` on a journal with issue URNs on stores no URN; the row's
+  "Publish Issue" › "OK" assigns one.
 - A preprint server ships no "Dublin Core Indexing Plugin"; "Google Scholar
   Indexing Plugin" and, on a journal and a press, "Dublin Core Indexing
   Plugin" arrive ticked on `publicknowledge` and on every scratch context.

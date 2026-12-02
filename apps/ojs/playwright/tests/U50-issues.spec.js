@@ -631,6 +631,23 @@ test.describe('issues', () => {
             await expect(r.toc()).toHaveCount(0);
         }
 
+        // The Reader at an address that names no issue: the access-denied
+        // page, headed "Error" (breadcrumb "Home / Error"), with "Invalid
+        // issue requested!" replacing its usual sentence (Rule 21). The
+        // usual sentence is read first, the same way, on the page the
+        // "Issues" address gives the Reader (the positive control).
+        const rosa = new IssueReader(await (await asUser('reader.rosa')).newPage(), PK);
+        const usualSentence = rosa.page.locator('.pkp_structure_main').getByText(TEXT.roleDenied, {exact: true});
+        await rosa.page.goto(issuesUrl);
+        await rosa.expectDenied();
+        await expect(rosa.heading()).toHaveText(TEXT.errorHeading);
+        await expect(usualSentence).toHaveCount(1);
+        await rosa.page.goto(rosa.issueUrl(999999));
+        await rosa.expectDenied(TEXT.invalidIssue);
+        await expect(rosa.heading()).toHaveText(TEXT.errorHeading);
+        await expect(rosa.breadcrumb()).toHaveText(/^\s*Home\s*\/\s*Error\s*$/);
+        await expect(usualSentence).toHaveCount(0);
+
         // Signed out: the Login page, for an address naming no issue too
         // (Actors rows 1, 2; Rule 21).
         const {page: visitor, reader} = await visitorPage(browser, baseURL, PK);
