@@ -1464,7 +1464,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [A10](#a10) | A reference's web address written in parentheses becomes a link that includes the closing ")" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | Keywords on an article, book or preprint page can appear in another order than the editor typed | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A13](#a13) | The PDF or HTML reader opened from a new version's preview calls that version outdated | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A18](#a18) | On the 1st of a month, an article or preprint published that day shows a "Downloads" chart with no bars and no month labels | 🐞 | minor | — |
+| [A18](#a18) | An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OJS2](#ojs2) | Publication Facts Label settings always warn "Funding Plugin Not Present", for a plugin that no longer exists | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS3](#ojs3) | In French (Canada) and every other language without its own labels, article pages show no "Publication Facts" panel | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | With "Recommend Articles by Author" on, article pages never show "Most read articles by the same author(s)" | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -1725,20 +1725,25 @@ headings of one name leave them to guess which one lists the files.
 Basis: probe, 2026-10-27. <sup>[f-a17](#fn-f-a17)</sup>
 
 <a id="a18"></a>
-**A18 — On the 1st of a month, an article or preprint published that day shows a "Downloads" chart with no bars and no month labels** · 🐞 · minor.
-With a chart chosen (Settings bullet 6), an article or preprint whose
-first version was published on the 1st of a month shows, on that day,
-the "Downloads" heading over an empty chart frame: no bars and no month
-labels, where Rule 17a promises January to the current month at 0. On
-any other day an article published that day shows those months. The
-chart keeps what it read at the page's first opening (Rule 17c), so a
-page first opened on the 1st stays empty for up to a day after that
-opening, into the 2nd, unless a Site Administrator presses "Delete
-Data Caches". Downloads are still counted; only the chart is blank.
-A press's book page has the same chart and the same gap
-([Monograph landing page](U69-monograph-landing-page.md), its Rule
-20a and [A29](U69-monograph-landing-page.md#a29)).
-Basis: test run, 2026-12-01. <sup>[f-a18](#fn-f-a18)</sup>
+**A18 — An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart** · 🐞 · low.
+On the 1st of a month, a reader opens the page of an article, book or
+preprint first published that day. The heading "Downloads" stands over
+an empty chart frame, with no bars and no month labels. A journal
+article whose editor typed a "Publication Date" in a later month before
+publishing it shows the same empty chart until the 2nd of that month.
+On any other day, an item published that day shows a bar for each month
+from January to the current month, each at 0.
+
+Downloads are still counted. The server keeps the chart's figures for
+24 hours from the page's first opening, so a chart first drawn empty on
+the 1st stays empty into the 2nd. On the 2nd, a
+Site Administrator's "Delete Data Caches" brings the months back at
+once; pressed on the 1st, it only rebuilds the same empty chart.
+
+The chart is off by default. The default theme shows it only once a
+manager picks a bar or line chart under Settings › Website › Appearance
+› Theme, "Usage statistics display options".
+Basis: test run, 2026-12-02. <sup>[f-a18](#fn-f-a18)</sup>
 
 ### OJS
 
@@ -3341,6 +3346,7 @@ scenario 7's months check at both tries, the chart's month labels empty
 where "Jan 2026" to "Dec 2026" were expected; every run of 2026-11-30
 passed it. The same day on a freshly reset OPS install, the preprint
 published that day showed the same empty chart (no labels).
+Issue report: docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `CitationStyleLanguagePlugin::getTemplateData()` passes

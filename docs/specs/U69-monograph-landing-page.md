@@ -1355,7 +1355,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A25](#a25) | A book's HTML file that links another book shows with every "omp://" link dead | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A26](#a26) | A review made public never shows on the published book's page | 🐞 | medium | issues (claude), 2026-11-10 — re-verified |
 | [A24](#a24) | On a press, every file link on a book's preview opens "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
-| [A29](#a29) | On the first day of a month, a book published that day shows an empty "Downloads" chart | 🐞 | minor | — |
+| [A29](#a29) | An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A11](#a11) | A buyer who pays by hand never gets the file | ❓ | user-visible | — |
 | [A2](#a2) | A book published only as an Author's Original has no page | ❓ | minor | — |
 | [A21](#a21) | On a preview, "How to Cite" works only for the roles assigned to the book | ❓ | minor | — |
@@ -1745,19 +1745,25 @@ headings of one name leave them to guess which one lists the files.
 Basis: probe, 2026-10-27. <sup>f-a28</sup>
 
 <a id="a29"></a>
-**A29 — On the first day of a month, a book published that day shows an empty "Downloads" chart** · 🐞 · minor.
-With a chart chosen (Settings bullet 5), a book first published on the
-first day of a month is opened that same day. Its page shows the
-heading "Downloads" over an empty chart: no bars and no month labels,
-where Rule 20a promises January to the current month, each at 0.
-Because the page keeps the figures of its first opening (Rule 20b),
-the empty chart stays for up to a day after that opening. On any
-other day the same book shows the months as Rule 20a says. Article
-and preprint pages show the same empty chart on the first of a month
-([Article landing page &
-reading](U13-article-landing-page-and-reading.md), its Rule 17a and
-[A18](U13-article-landing-page-and-reading.md#a18)).
-Basis: test run, 2026-12-01. <sup>f-a29</sup>
+**A29 — An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart** · 🐞 · low.
+On the 1st of a month, a reader opens the page of an article, book or
+preprint first published that day. The heading "Downloads" stands over
+an empty chart frame, with no bars and no month labels. A journal
+article whose editor typed a "Publication Date" in a later month before
+publishing it shows the same empty chart until the 2nd of that month.
+On any other day, an item published that day shows a bar for each month
+from January to the current month, each at 0.
+
+Downloads are still counted. The server keeps the chart's figures for
+24 hours from the page's first opening, so a chart first drawn empty on
+the 1st stays empty into the 2nd. On the 2nd, a
+Site Administrator's "Delete Data Caches" brings the months back at
+once; pressed on the 1st, it only rebuilds the same empty chart.
+
+The chart is off by default. The default theme shows it only once a
+manager picks a bar or line chart under Settings › Website › Appearance
+› Theme, "Usage statistics display options".
+Basis: test run, 2026-12-02. <sup>f-a29</sup>
 
 ### Retired
 
@@ -2108,6 +2114,7 @@ Issue report: [pkp-e2e#962](https://github.com/jardakotesovec/pkp-e2e/issues/962
 
 <a id="fn-f-a29"></a>
 **f-a29** — `ThemePlugin::downloadStatsCacheMiss()` passes the first version's `datePublished` as `dateStart` to `getTimeline()`, whose `dateEnd` defaults to yesterday (`PKPStatsPublicationService::getDefaultArgs()`, `date('Y-m-d', strtotime('yesterday'))`); on the 1st, `getEmptyTimelineIntervals()` from that day to the last day of the previous month gives no month, so the server returns no months and `lib/pkp/js/usage-stats-chart.js`, which builds its months from January of the years in the data, builds none. The result is kept by `Cache::remember("downloadStats-{id}", 86400)` (note n). On any other day the start and the end share a month. Code read on OMP `main` (lib/pkp 3e56836292). Test runs 2026-12-01: pkp-e2e CI push runs 46569799270 (main caec7f9a) and 46575045146, OMP scenario 2 red at both tries on "Tidepools", published that day, its chart's month labels empty where "Jan 2026" … "Dec 2026" was expected; green on every run of 2026-11-30. The same day on a reset local OMP install: the same empty labels, the page showing the "Downloads" heading and "Published" "December 1, 2026". The article and preprint pages run the same code (Article landing page & reading, its Rule 17a).
+Issue report: docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md.
 
 ## Reference — entry points & surfaces
 

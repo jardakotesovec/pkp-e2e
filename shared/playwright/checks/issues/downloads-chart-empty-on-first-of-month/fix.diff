@@ -1,0 +1,25 @@
+--- a/lib/pkp/classes/plugins/ThemePlugin.php
++++ b/lib/pkp/classes/plugins/ThemePlugin.php
+@@ -21,6 +21,7 @@
+ use APP\facades\Repo;
+ use APP\statistics\StatisticsHelper;
+ use APP\template\TemplateManager;
++use Carbon\Carbon;
+ use Exception;
+ use Illuminate\Support\Facades\Cache;
+ use PKP\config\Config;
+@@ -1094,8 +1095,13 @@
+             return [];
+         }
+ 
++        // The chart runs from the first publication to the current month. getTimeline() would
++        // otherwise end yesterday, which leaves no month at all when the first publication is
++        // dated today on the 1st of a month, or dated after today.
++        $today = Carbon::today()->toDateString();
++        $params['dateEnd'] = $today;
+         if ($earliestDatePublished = $originalPublication->getData('datePublished')) {
+-            $params['dateStart'] = $earliestDatePublished;
++            $params['dateStart'] = min(substr($earliestDatePublished, 0, 10), $today);
+         }
+ 
+         $statsService = app()->get('publicationStats'); /** @var \App\services\StatsPublicationService $statsService */
