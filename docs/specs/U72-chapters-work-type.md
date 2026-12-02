@@ -179,7 +179,10 @@ wizard on Review ⚠ [A5](#a5). <sup>h</sup>
    chapter. A file belongs to one chapter at most: a file another chapter
    holds is not offered. The list offers every file of the book, whatever
    the file list or stage it sits on, by its name. Unticking a file, or
-   deleting its chapter (Rule 9), offers it to every chapter again.
+   deleting its chapter (Rule 9), offers it to every chapter again. On a
+   site whose database is MySQL or MariaDB, a chapter's "Save" or
+   "Delete" waits behind any unfinished change to a file of any book in
+   the installation ⚠ [A15](#a15).
    <sup>k</sup> <sup>td8</sup> <sup>td9</sup>
 8. **Ordering.** "Order" shows a handle on each chapter and on each
    chapter author, and the buttons "Done" and "Cancel ordering". While
@@ -816,6 +819,8 @@ Left out of the scenarios above, by reason:
     Rule 8a)
   - A14 (the "No Items" line taken away by "Cancel ordering" when the
     chapter that has no authors was not dragged; Rule 8a)
+  - A15 (a chapter's "Save" or "Delete" on a MySQL or MariaDB site
+    waiting behind an unfinished change to any book's files; Rule 7)
   - A13 (a new order of the chapters, or of a chapter's authors, in the
     wizard's Review panel before a reload; Rule 16)
 - **Owned by another feature**:
@@ -836,7 +841,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-28; A11 to A13
-2026-10-08; A14 2026-10-21), unreviewed unless an entry notes otherwise; the team settles
+2026-10-08; A14 2026-10-21; A15 2026-12-02), unreviewed unless an entry notes otherwise; the team settles
 them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
@@ -854,6 +859,7 @@ them on spec review.
 | [A14](#a14) | Ordering a book's chapters: "Cancel ordering" takes away the "No Items" line of a chapter with no authors | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A1](#a1) | The assistant roles may change a published version's chapters, though not an unpublished one's | ❓ | minor | — |
 | [A9](#a9) | A chapter added to a published Edited Volume may stay without a license | ❓ | minor | — |
+| [A15](#a15) | On MySQL and MariaDB, saving or deleting a chapter locks the files of every book in the installation | ❓ | latent | — |
 
 ### All apps
 
@@ -1057,6 +1063,24 @@ Nothing is saved or lost, and the "No Items" line comes back once the
 page is loaded again. The fault shows only on a book that has a chapter
 without authors.
 Basis: probe, 2026-10-23. <sup>f-a14</sup>
+
+<a id="a15"></a>
+**A15 — On MySQL and MariaDB, saving or deleting a chapter locks the files of every book in the installation** · ❓ · latent.
+On MySQL or MariaDB, a chapter's "Save" or "Delete" reads the stored
+details of every file of every press to find the chapter's files, and
+locks each until it ends. The save waits behind any unfinished
+change to a file anywhere in the installation, and takes longer as the
+installation grows. Two chapter saves at once only wait for each other.
+"Link Media" in the "Manually Link Media" or "Batch Link Media" window
+of a version's "Media" page changes two files at once; pressed as a
+chapter's save runs in another window, it or the save could fail,
+saving nothing. Never driven, so never seen on screen. PostgreSQL is
+not affected.
+Question: does this reach a person, as a failed chapter save or one
+visibly slow on a large installation?
+Lean: 🐞 either way; looking among the book's own files alone would end
+both the wait and the risk.
+Basis: probe + code, 2026-12-02. <sup>f-a15</sup>
 
 ### Retired
 
@@ -2110,6 +2134,34 @@ chapter's own drag, was not traced line by line. A code path other than
 A12's (no repositioning on a drop). Live-probed 2026-10-21 on OMP
 `main` and 3.5, two runs each, on both lists: note td21.
 Issue report: [pkp-e2e#1059](https://github.com/jardakotesovec/pkp-e2e/issues/1059) ([docs/issues/U72-A14-cancel-ordering-hides-no-items-line.md](../issues/U72-A14-cancel-ordering-hides-no-items-line.md)).
+
+<a id="fn-f-a15"></a>
+**f-a15** — Notes k and m: `ChapterForm::execute()` calls
+`submissionFile\DAO::updateChapterFiles()`, and
+`ChapterDAO::deleteById()` runs the same statement, a delete from
+`submission_file_settings` `WHERE setting_name = 'chapterId' AND setting_value = ?`.
+No index serves it (the table's keys are the id,
+`submission_file_id`, and the unique
+`(submission_file_id, locale, setting_name)`), so on InnoDB at its
+default REPEATABLE READ the delete scans the whole table and X-locks
+every row it passes until the request ends; PostgreSQL takes no lock on
+rows it does not delete. Live-probed 2026-12-02 on MySQL 8.0.46, OMP
+`main`: each `update-chapter` that edited a chapter held 34 to 53 row
+locks, every file-settings row of every press then installed, while it
+waited behind another transaction holding one of them. Two Press
+managers on two presses pressed the chapter window's "Save" at the same
+moment, each ticking or unticking a file, 15 rounds:
+all 30 saves answered 200. A deadlock a person meets needs an app
+transaction that writes a file-settings row the scan has not reached
+and then one it has passed; `VariantGroup::link()` (from
+`MediaFilesController::linkMany()`) edits the primary file and then the
+secondary file's settings in one transaction. Read in the code, not
+driven. The `update-chapter` (and once `delete-chapter`) 500s with
+`1213 Deadlock found` that CI's MySQL and MariaDB runs met came from a
+test scenario build holding its new file rows in one transaction across
+the same scan, which no screen does; the harness now commits around
+that step. Fix by reading: delete by `submission_file_id IN` the
+publication's files, which the unique key serves, in both methods.
 
 ## Reference — entry points & surfaces
 

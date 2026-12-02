@@ -37,4 +37,40 @@ class SeedTransaction
         }
         DB::beginTransaction();
     }
+
+    /**
+     * Runs one step of a build outside its transaction, each statement
+     * committing on its own as a request under test does, and resumes the
+     * transaction after it. For a step whose app code runs a statement that
+     * scans a whole table: on MySQL and MariaDB a request under test runs
+     * that statement at the database's default (repeatable read), which
+     * X-locks every row it passes, so a scan in a request waits on the rows
+     * this build inserted and not yet committed, and the same scan in the
+     * build then waits on the rows the request holds: a deadlock, and the
+     * request, the lighter side, is rolled back (an OMP chapter save's
+     * `update-chapter` answered 500 beside a build with files[] and
+     * chapters[]: ci-triage "Flake watch", the U72 chapter-save deadlock). What the
+     * build wrote before the step is committed by it, so a step that fails
+     * leaves that part of the build behind (its tag keeps it apart).
+     *
+     * @template T
+     *
+     * @param callable(): T $step
+     *
+     * @return T
+     */
+    public static function outside(callable $step): mixed
+    {
+        $levels = DB::transactionLevel();
+        while (DB::transactionLevel() > 0) {
+            DB::commit();
+        }
+        try {
+            return $step();
+        } finally {
+            for ($i = 0; $i < $levels; $i++) {
+                $i === 0 ? self::begin() : DB::beginTransaction();
+            }
+        }
+    }
 }

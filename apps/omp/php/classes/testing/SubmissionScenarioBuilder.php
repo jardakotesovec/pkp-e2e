@@ -50,6 +50,7 @@ use PKP\security\Role;
 use PKP\testing\ApiCall;
 use PKP\testing\FormPost;
 use PKP\testing\PKPSubmissionScenarioBuilder;
+use PKP\testing\SeedTransaction;
 use PKP\testing\Spec;
 use PKP\testing\SpecException;
 
@@ -1237,7 +1238,12 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                 if ($fileIds !== []) {
                     $vars['files'] = $fileIds;
                 }
-                FormPost::run($form, $vars, $chapter['path'], 'The chapter window\'s "Save" would be refused');
+                // The window's "Save" runs DAO::updateChapterFiles, whose
+                // chapterId delete no index serves: outside the build's
+                // transaction, as the request runs it, so the build never
+                // holds its new file rows across that scan (SeedTransaction::
+                // outside, the U72 chapter-save deadlock).
+                SeedTransaction::outside(fn () => FormPost::run($form, $vars, $chapter['path'], 'The chapter window\'s "Save" would be refused'));
                 $seeded[] = [
                     'id' => (int) $form->getChapter()->getId(),
                     'title' => (string) $form->getChapter()->getLocalizedTitle(),

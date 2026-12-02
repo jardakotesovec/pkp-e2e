@@ -381,7 +381,11 @@ machine what that run shows:
   transaction reads committed rows, as PostgreSQL's does
   (`SeedTransaction`): under those databases' own default, two workers
   seeding at once deadlocked on almost every run. The requests under
-  test keep the database's default.
+  test keep the database's default, so a build step whose app code runs
+  a statement no index serves (OMP's chapter save,
+  `DAO::updateChapterFiles`) runs through `SeedTransaction::outside()`:
+  inside the build, its uncommitted rows meet a request's whole-table
+  scan and InnoDB rolls the request back, a 500 on the screen.
 
 ### Trying a fix
 
@@ -664,7 +668,8 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
   allowance, even when removing the pod fails; a private or loopback
   address, or one of this machine's own, is never opened.
 - **Core's own traffic.** OJS itself looks up `download.db-ip.com` (the
-  usage statistics' geo database) and `pkp.sfu.ca`: every Administration
+  usage statistics' geo database), `zenodo.org` (the ROR registry,
+  `UpdateRorRegistryDataset`, at the pod's start) and `pkp.sfu.ca`: every Administration
   page runs the version check (`AdminHandler::initialize` →
   `VersionCheck`, `ojs-version.xml`), and so does Settings › Journal
   (`ManagementHandler.php:177`), with "Failed to retrieve the latest

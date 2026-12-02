@@ -1254,11 +1254,25 @@ trips.
   `update-chapter answered 500` at `ChapterPages.js:659`; the "Database
   log" shows the `submission_file_settings` `chapterId` delete in a
   deadlock at 01:23:17, the first try's end, green on the retry).
-  **Watch condition**: tripped
-  on the second sighting; a diagnostician (housekeeping) reads both
-  sides of the deadlock and says whether two editors saving chapters at
-  once on MySQL is an app fault (MAINTENANCE "The configurations run",
-  step 2) or only the suite's parallel load.
+  **Diagnosed 2026-12-02** (housekeeping,
+  `.reports/flake-1202/u72-deadlock/`): the harness. A scenario build
+  with `files[]` and `chapters[]` (U72 S5's shape) holds its new
+  `submission_file_settings` rows uncommitted up to its chapter step;
+  the test's `update-chapter` runs `DAO::updateChapterFiles`, whose
+  chapterId delete no index serves, so on MySQL and MariaDB it scans
+  and locks the whole table, stops on the build's row, the build's own
+  chapter save then waits on the request's rows, and InnoDB rolls back
+  the request (the CI dumps: the deleting side had inserted the
+  `article.pdf` row it held). Lever (a build parked at its chapter step
+  until the test's delete waits): red 6/6 before, green 6/6 after. Fix:
+  `SeedTransaction::outside()` runs the builder's chapter save outside
+  the build's transaction (OMP `SubmissionScenarioBuilder`; harness.md
+  "Other databases and PHP versions"); U72 `--repeat-each 5` at 8
+  workers on the `mysql` line 55/55, the other chapter-seeding files
+  (U10, U20, U45, U69, U73) green on `mysql` and PostgreSQL. Two
+  editors saving chapters at once by hand: 0 errors in 30 (U72's ❓ on
+  the unindexed delete). **Watch condition**: a U72 chapter save red
+  on a configuration after the fix.
 
 - **OJS U42 S9's reviewer "submission details" window not shown in 30 s**
   (OJS, PHP 8.2 PostgreSQL, configurations run
