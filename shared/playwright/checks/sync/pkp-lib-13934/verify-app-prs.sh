@@ -4,7 +4,7 @@ R=$(cd "$(dirname "$0")/../../../../.." && pwd); O=${OUT:-/tmp/pkp-lib-13934-vap
 JAVA=${JAVA:-$(ls -d $R/checkouts/runtimes/jre-dl/*/bin 2>/dev/null)/java}
 declare -A LIBPR=([main]=13934 [ore]=13935 [stable-3_5_0]=13936 [stable-3_4_0]=13937 [stable-3_3_0]=13938)
 declare -A DIR=([main]="" [ore]=ore/ [stable-3_5_0]=stable-3_5_0/ [stable-3_4_0]=stable-3_4_0/ [stable-3_3_0]=stable-3_3_0/)
-for spec in ojs:6151:main ojs:6155:ore ojs:6152:stable-3_5_0 ojs:6153:stable-3_4_0 ojs:6154:stable-3_3_0 omp:2605:main omp:2606:stable-3_5_0 omp:2607:stable-3_4_0 omp:2608:stable-3_3_0 ops:1540:main ops:1541:stable-3_5_0 ops:1542:stable-3_4_0 ops:1543:stable-3_3_0; do
+for spec in ${SPECS:-ojs:6151:main ojs:6155:ore ojs:6152:stable-3_5_0 ojs:6153:stable-3_4_0 ojs:6154:stable-3_3_0 omp:2605:main omp:2606:stable-3_5_0 omp:2607:stable-3_4_0 omp:2608:stable-3_3_0 ops:1540:main ops:1541:stable-3_5_0 ops:1542:stable-3_4_0 ops:1543:stable-3_3_0}; do
   IFS=: read a n l <<< "$spec"; C=$R/checkouts/${DIR[$l]}$a; [ -d $C ] || C=$R/checkouts/${DIR[$l]}ojs
   p=${LIBPR[$l]}; T=$O/$a-$l; rm -rf $T; mkdir -p $T/lib/pkp
   git -C $C fetch -q https://github.com/pkp/$a pull/$n/head 2>/dev/null; H=$(git -C $C rev-parse FETCH_HEAD)
