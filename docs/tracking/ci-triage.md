@@ -1331,6 +1331,16 @@ trips.
   sighting on CI; then a diagnostician (whether the press landed, or the
   wizard's last request was slow to answer).
 
+- **OJS U29 S4's reviewer step 1 without its "Competing Interests" block in 10 s** (OJS, once,
+  pkp-e2e push run
+  [46819106718](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46819106718),
+  2026-12-02, branch `hk1202b`, ojs 1/3; green on the retry).
+  `expect(step1).toContainText('Competing Interests')`
+  (`apps/ojs/playwright/tests/U29-review-setup-and-review-forms.spec.js:439`) read
+  `#reviewStep1Form` with the request text and the submission's details but no "Competing Interests"
+  heading. Nothing on the branch touches the review wizard. Not diagnosed. **Watch condition**: a
+  second sighting.
+
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
 One row per branch prepared for a developer's open OJS, OMP or OPS pull
