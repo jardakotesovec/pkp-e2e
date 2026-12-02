@@ -1,0 +1,20 @@
+--- a/ReviewReportPlugin.php
++++ b/ReviewReportPlugin.php
+@@ -138,7 +138,7 @@
+         $fp = fopen('php://output', 'wt');
+         //Add BOM (byte order mark) to fix UTF-8 in Excel
+         fprintf($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         /** @var ReviewFormResponseDAO */
+         $reviewFormResponseDao = DAORegistry::getDAO('ReviewFormResponseDAO');
+@@ -217,7 +217,7 @@
+                         $columns[$index] = $row->$index;
+                 }
+             }
+-            fputcsv($fp, $columns);
++            fputcsv($fp, $columns, escape: '');
+         }
+         fclose($fp);
+     }

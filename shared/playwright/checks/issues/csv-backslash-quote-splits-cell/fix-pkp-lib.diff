@@ -1,0 +1,44 @@
+--- a/classes/core/PKPRoutingProvider.php
++++ b/classes/core/PKPRoutingProvider.php
+@@ -98,12 +98,12 @@
+                     fwrite($fp, "\xEF\xBB\xBF");
+ 
+                     if (!empty($columns)) {
+-                        fputcsv($fp, [''], $responseType['separator']);
+-                        fputcsv($fp, $columns, $responseType['separator']);
++                        fputcsv($fp, [''], $responseType['separator'], escape: '');
++                        fputcsv($fp, $columns, $responseType['separator'], escape: '');
+                     }
+ 
+                     foreach ($rows as $row) {
+-                        fputcsv($fp, $row, $responseType['separator']);
++                        fputcsv($fp, $row, $responseType['separator'], escape: '');
+                     }
+ 
+                     fclose($fp);
+--- a/classes/user/Report.php
++++ b/classes/user/Report.php
+@@ -54,11 +54,11 @@
+         fwrite($output, "\xEF\xBB\xBF");
+ 
+         // Outputs column headings
+-        fputcsv($output, $this->_getHeadings());
++        fputcsv($output, $this->_getHeadings(), escape: '');
+ 
+         // Outputs each user
+         foreach ($this->_dataSource as $user) {
+-            fputcsv($output, $this->_getDataRow($user));
++            fputcsv($output, $this->_getDataRow($user), escape: '');
+         }
+     }
+ 
+--- a/jobs/notifications/StatisticsReportMail.php
++++ b/jobs/notifications/StatisticsReportMail.php
+@@ -116,6 +116,7 @@
+         // Create the CSV file attachment
+         // Active submissions by stage
+         $file = new SplFileObject(tempnam(sys_get_temp_dir(), 'tmp'), 'wb');
++        $file->setCsvControl(escape: '');
+         // Adds BOM (byte order mark) to enforce the UTF-8 format
+         try {
+             $file->fwrite("\xEF\xBB\xBF");

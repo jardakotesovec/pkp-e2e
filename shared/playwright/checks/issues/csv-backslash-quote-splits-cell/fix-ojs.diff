@@ -1,0 +1,77 @@
+--- a/plugins/reports/articles/ArticleReportPlugin.php
++++ b/plugins/reports/articles/ArticleReportPlugin.php
+@@ -276,7 +276,7 @@
+                 $decisionColumnCount = count($decisionColumns);
+             }
+         }
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         // Display the data rows.
+         foreach ($results as $result) {
+@@ -322,7 +322,7 @@
+                     default: $row[] = $value; // Other columns can be sent as they are.
+                 }
+             }
+-            fputcsv($fp, $row);
++            fputcsv($fp, $row, escape: '');
+         }
+ 
+         fclose($fp);
+--- a/plugins/reports/subscriptions/SubscriptionReportPlugin.php
++++ b/plugins/reports/subscriptions/SubscriptionReportPlugin.php
+@@ -88,7 +88,7 @@
+ 
+         // Columns for individual subscriptions
+         $columns = [__('subscriptionManager.individualSubscriptions')];
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         $columnsCommon = [
+             'subscription_id' => __('common.id'),
+@@ -113,7 +113,7 @@
+         $columns = array_merge($columnsCommon, $columnsIndividual);
+ 
+         // Write out individual subscription column headings to file
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         // Iterate over individual subscriptions and write out each to file
+         $individualSubscriptions = $individualSubscriptionDao->getByJournalId($journalId);
+@@ -175,15 +175,15 @@
+                 }
+             }
+ 
+-            fputcsv($fp, $columns);
++            fputcsv($fp, $columns, escape: '');
+         }
+ 
+         // Columns for institutional subscriptions
+         $columns = [''];
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         $columns = [__('subscriptionManager.institutionalSubscriptions')];
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         $columnsInstitution = [
+             'institution_name' => __('manager.subscriptions.institutionName'),
+@@ -200,7 +200,7 @@
+         $columns = array_merge($columnsCommon, $columnsInstitution);
+ 
+         // Write out institutional subscription column headings to file
+-        fputcsv($fp, array_values($columns));
++        fputcsv($fp, array_values($columns), escape: '');
+ 
+         // Iterate over institutional subscriptions and write out each to file
+         $institutionalSubscriptions = $institutionalSubscriptionDao->getByJournalId($journalId);
+@@ -271,7 +271,7 @@
+                 }
+             }
+ 
+-            fputcsv($fp, $columns);
++            fputcsv($fp, $columns, escape: '');
+         }
+ 
+         fclose($fp);

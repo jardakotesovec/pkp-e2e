@@ -1,0 +1,10 @@
+--- a/plugins/reports/monographReport/MonographReportPlugin.php
++++ b/plugins/reports/monographReport/MonographReportPlugin.php
+@@ -92,6 +92,7 @@
+         header("content-disposition: attachment; filename=monographs-{$acronym}-{$date}.csv");
+ 
+         $output = new SplFileObject('php://output', 'w');
++        $output->setCsvControl(escape: '');
+         // UTF-8 BOM to force the file to be read with the right encoding
+         $output->fwrite("\xEF\xBB\xBF");
+         return $output;

@@ -1101,7 +1101,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A11](#a11) | A press's monthly statistics email reads "Login to the the press" ("the the preprint server" on a preprint server) | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | Saving Profile › "Notifications" while it hides the statistics row stops that editor's monthly statistics email | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A15](#a15) | On 1 January, choosing "Year to date" on "Editorial Activity" opens an "Error" window instead of figures | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
-| [A16](#a16) | A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files | 🐞 | minor | — |
+| [A16](#a16) | A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OJS1](#ojs1) | "Articles Report" leaves "Supporting Agencies" empty for every submission, though the agencies are filled in | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS2](#ojs2) | "Articles Report" writes article titles holding "&", an apostrophe or italics with web codes ("&amp;") | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS3](#ojs3) | "Articles Report" leaves "Editor Decision" empty for skipped reviews, new rounds, reverted declines and stage moves | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1330,11 +1330,11 @@ window. Nothing is lost: "Last year" gives the figures that day.
 Basis: probe, 2026-10-21. <sup>f-a15</sup>
 
 <a id="a16"></a>
-**A16 — A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files** · 🐞 · minor.
+**A16 — A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files** · 🐞 · medium.
 In the users export and the report files, each value below holding a
 backslash followed by a double quote has its cell cut after the
-backslash. A spreadsheet program reads the rest of the value as one
-more cell, so every later cell sits one column to the right, under the
+backslash. A reader that follows the CSV standard (RFC 4180) reads
+the rest of the value as one more cell, so every later cell sits one column to the right, under the
 wrong column name, and the line has more cells than the column-name
 line. A given name typed as `I27D\",split` reads `I27D\` under "Given
 Name", `split"` under "Family Name" and the family name under the
@@ -1350,8 +1350,10 @@ Submission" and a book's "Title" in "Monograph Report". An article's
 writes its quote as a web code [OJS2](#ojs2); fixing that alone would
 let it split too. No other value was tried. Nothing in the file says a
 line is shifted.
-Expected: the value whole, in its own cell.
-Basis: probe, 2026-11-27. <sup>f-a16</sup>
+Expected: the value whole, in its own cell. The same fault splits the
+statistics downloads of [Usage statistics](U64-usage-statistics.md),
+its [A20](U64-usage-statistics.md#a20).
+Basis: probe, 2026-12-02. <sup>f-a16</sup>
 
 ### OJS
 
@@ -2334,6 +2336,7 @@ adding one; "Subscriptions Report" 15 of 14 in the individual block,
 "Name" ending at `I27D\`. The control value `Plain "q", ok` read at
 the header's width in every file, and every file kept one physical
 line per item.
+Issue report: docs/issues/U64-A20-csv-backslash-quote-splits-cell.md.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn l (`$agencies`). Live-probed 2026-09-28: td10, with the item switched off and on.

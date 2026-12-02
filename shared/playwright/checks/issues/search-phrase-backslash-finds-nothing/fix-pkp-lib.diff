@@ -1,0 +1,173 @@
+--- a/classes/submission/Collector.php
++++ b/classes/submission/Collector.php
+@@ -670,6 +670,7 @@
+ 
+         // Search phrase
+         if ($keywords->count()) {
++            // Each word is bound with the LIKE wildcards and escape character escaped, so it matches as typed
+             $likePattern = DB::raw("CONCAT('%', LOWER(?), '%')");
+             if (!empty($this->assignedTo)) {
+                 // Holds a single random row to check whether we have any assignment
+@@ -697,7 +698,7 @@
+                                 ->join('publication_settings AS ps', 'p.publication_id', '=', 'ps.publication_id')
+                                 ->whereIn('ps.setting_name', ['title', 'abstract'])
+                                 ->where(DB::raw('LOWER(ps.setting_value)'), 'LIKE', $likePattern)
+-                                ->addBinding($keyword)
++                                ->addBinding(addcslashes($keyword, '%_\\'))
+                         )
+                         // Search on the publication keywords, subjects, or discipline
+                         ->orWhereIn(
+@@ -713,7 +714,7 @@
+                                 ->join('controlled_vocab_entry_settings AS cves', 'cves.controlled_vocab_entry_id', 'cve.controlled_vocab_entry_id')
+                                 ->where('cves.setting_name', 'name')
+                                 ->where(DB::raw('LOWER(cves.setting_value)'), 'LIKE', $likePattern)
+-                                ->addBinding($keyword)
++                                ->addBinding(addcslashes($keyword, '%_\\'))
+                         )
+                         // Search on the author name and ORCID
+                         ->orWhereIn(
+@@ -742,7 +743,7 @@
+                                         )
+                                 )
+                                 ->where(DB::raw('LOWER(aus.setting_value)'), 'LIKE', $likePattern)
+-                                ->addBinding($keyword)
++                                ->addBinding(addcslashes($keyword, '%_\\'))
+                         )
+                         // Search for the exact submission ID
+                         ->when(
+--- a/classes/user/Collector.php
++++ b/classes/user/Collector.php
+@@ -745,8 +745,8 @@
+         }
+         // Settings where the search will be performed
+         $settings = [Identity::IDENTITY_SETTING_GIVENNAME, Identity::IDENTITY_SETTING_FAMILYNAME, 'preferredPublicName', 'affiliation', 'biography', 'orcid'];
+-        // Break words by whitespace, trims and escapes "%" and "_"
+-        $words = array_map(fn (string $word) => '%' . addcslashes($word, '%_') . '%', preg_split('/\s+/u', $searchPhrase));
++        // Break words by whitespace, trims and escapes "%", "_" and the backslash, LIKE's escape character
++        $words = array_map(fn (string $word) => '%' . addcslashes($word, '%_\\') . '%', preg_split('/\s+/u', $searchPhrase));
+         foreach ($words as $word) {
+             $query->where(
+                 fn ($query) => $query->whereRaw('LOWER(u.username) LIKE LOWER(?)', [$word])
+--- a/classes/institution/Collector.php
++++ b/classes/institution/Collector.php
+@@ -136,7 +136,7 @@
+             $pdo = DB::connection()->getPdo();
+             if (count($words)) {
+                 foreach ($words as $word) {
+-                    $word = addcslashes($word, '%_');
++                    $word = addcslashes($word, '%_\\');
+                     $qb->where(function ($qb) use ($word, $pdo) {
+                         $qb->whereIn('i.institution_id', function ($qb) use ($word, $pdo) {
+                             $qb->select('iss.institution_id')
+--- a/classes/ror/Collector.php
++++ b/classes/ror/Collector.php
+@@ -146,7 +146,7 @@
+             ->distinct()
+             ->when($this->searchPhrase !== null, function ($qb) use ($collector) {
+                 foreach (explode(' ', $collector->searchPhrase) as $word) {
+-                    $qb->where('r.search_phrase', 'like', '%' . addcslashes($word, '%_') . '%');
++                    $qb->where('r.search_phrase', 'like', '%' . addcslashes($word, '%_\\') . '%');
+                 }
+             })
+             ->when($this->name !== null, function (Builder $qb) {
+--- a/classes/announcement/Announcement.php
++++ b/classes/announcement/Announcement.php
+@@ -205,7 +205,7 @@
+         return $builder->whereIn('announcement_id', function ($builder) use ($words) {
+             $builder->select('announcement_id')->from($this->getSettingsTable());
+             foreach ($words as $word) {
+-                $word = strtolower(addcslashes($word, '%_'));
++                $word = strtolower(addcslashes($word, '%_\\'));
+                 $builder->where(function ($builder) use ($word) {
+                     $builder->where(function ($builder) use ($word) {
+                         $builder->where('setting_name', 'title');
+--- a/classes/search/engines/DatabaseEngine.php
++++ b/classes/search/engines/DatabaseEngine.php
+@@ -150,7 +150,7 @@
+                     ->join('users AS u', 'u.user_id', 'ra.reviewer_id')
+                     ->join('user_settings AS us', 'u.user_id', 'us.user_id')
+                     ->whereIn('us.setting_name', [Identity::IDENTITY_SETTING_GIVENNAME, Identity::IDENTITY_SETTING_FAMILYNAME, 'affiliation'])
+-                    ->where('us.setting_value', 'like', '%' . addcslashes($reviewer, '%_') . '%')
++                    ->where('us.setting_value', 'like', '%' . addcslashes($reviewer, '%_\\') . '%')
+             ))
+             ->when($publishedFrom || $publishedTo || is_array($sectionIds) || is_array($categoryIds) || is_array($keywords) || is_array($subjects), fn ($q) => $q->whereExists(
+                 fn ($q) => $q->selectRaw(1)
+--- a/classes/editorialTask/Template.php
++++ b/classes/editorialTask/Template.php
+@@ -242,7 +242,7 @@
+         }
+ 
+         // escape LIKE wildcards in the user input, then wrap with %
+-        $needle = '%' . addcslashes($title, '%_') . '%';
++        $needle = '%' . addcslashes($title, '%_\\') . '%';
+ 
+         // use LOWER() on both sides so DB applies the same case-folding
+         return $query->whereRaw('LOWER(title) LIKE LOWER(?)', [$needle]);
+@@ -300,7 +300,7 @@
+ 
+             $query->where(function (Builder $outer) use ($keywords, $settingsTable, $pk, $selfTable) {
+                 foreach ($keywords as $tok) {
+-                    $like = '%' . addcslashes($tok, '%_') . '%';
++                    $like = '%' . addcslashes($tok, '%_\\') . '%';
+ 
+                     $outer->whereExists(
+                         fn (QueryBuilder $q) => $q
+--- a/classes/emailTemplate/Collector.php
++++ b/classes/emailTemplate/Collector.php
+@@ -181,7 +181,7 @@
+ 
+         // search phrase
+             ->when(!is_null($this->searchPhrase), function (Builder $q) {
+-                $words = explode(' ', $this->searchPhrase);
++                $words = array_map(fn (string $word) => addcslashes($word, '%_\\'), explode(' ', $this->searchPhrase));
+                 $likePattern = DB::raw("CONCAT('%', LOWER(?), '%')");
+                 foreach ($words as $word) {
+                     $q->where(function (Builder $q) use ($word, $likePattern) {
+@@ -228,7 +228,7 @@
+             })
+ 
+             ->when(!is_null($this->searchPhrase), function (Builder $q) {
+-                $words = explode(' ', $this->searchPhrase);
++                $words = array_map(fn (string $word) => addcslashes($word, '%_\\'), explode(' ', $this->searchPhrase));
+                 $likePattern = DB::raw("CONCAT('%', LOWER(?), '%')");
+                 foreach ($words as $word) {
+                     $q->where(function (Builder $q) use ($word, $likePattern) {
+--- a/classes/services/queryBuilders/PKPContextQueryBuilder.php
++++ b/classes/services/queryBuilders/PKPContextQueryBuilder.php
+@@ -192,7 +192,7 @@
+ 
+         // search phrase
+         $q->when($this->searchPhrase !== null, function ($query) {
+-            $words = explode(' ', $this->searchPhrase);
++            $words = array_map(fn (string $word) => addcslashes($word, '%_\\'), explode(' ', $this->searchPhrase));
+             foreach ($words as $word) {
+                 $query->whereIn('c.' . $this->dbIdColumn, function ($query) use ($word) {
+                     return $query->select($this->dbIdColumn)
+--- a/classes/galley/DAO.php
++++ b/classes/galley/DAO.php
+@@ -308,12 +308,12 @@
+                 $title != null,
+                 fn (Builder $q) =>
+                 $q->where('pst.setting_name', '=', 'title')
+-                    ->where('pst.setting_value', 'LIKE', "%{$title}%")
++                    ->where('pst.setting_value', 'LIKE', '%' . addcslashes($title, '%_\\') . '%')
+             )
+             ->when(
+                 $author != null,
+                 fn (Builder $q) =>
+-                $q->whereRaw("CONCAT(COALESCE(asgs.setting_value, ''), ' ', COALESCE(asfs.setting_value, '')) LIKE ?", ["%{$author}%"])
++                $q->whereRaw("CONCAT(COALESCE(asgs.setting_value, ''), ' ', COALESCE(asfs.setting_value, '')) LIKE ?", ['%' . addcslashes($author, '%_\\') . '%'])
+             )
+             ->when(
+                 $pubIdSettingName,
+--- a/classes/controlledVocab/ControlledVocabEntryMatch.php
++++ b/classes/controlledVocab/ControlledVocabEntryMatch.php
+@@ -34,7 +34,7 @@
+     {
+         return match ($this) {
+             static::EXACT => $keyword,
+-            static::PARTIAL => "%{$keyword}%"
++            static::PARTIAL => '%' . addcslashes($keyword, '%_\\') . '%'
+         };
+     }
+ }

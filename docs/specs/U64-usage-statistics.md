@@ -1311,8 +1311,8 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | SUSHI "Item Master Report (IR)" gives authors without an ORCID iD the iD of an author listed before them | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A17](#a17) | Statistics › Articles leaves Word file downloads out of "Other", "File Views" and "Total" | 🐞 | medium | issues (claude), 2026-10-27 — re-verified |
 | [A19](#a19) | "Counter R5" skips a journal's first month of figures when its first article is dated the 31st | 🐞 | medium | issues (claude), 2026-11-02 — re-verified |
-| [A20](#a20) | Statistics downloads: a title or the journal's name holding a backslash followed by a double quote splits its cell | 🐞 | minor | — |
-| [A21](#a21) | Statistics › Articles: a search phrase holding a backslash finds no article, even one whose title holds it | 🐞 | minor | — |
+| [A20](#a20) | CSV downloads split a title or name holding a backslash then a double quote, shifting later columns | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
+| [A21](#a21) | Statistics and the dashboard search find nothing for a phrase holding a backslash | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OJS2](#ojs2) | One view of an HTML galley counts once more for each picture or style sheet it names that was never uploaded | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [OJS4](#ojs4) | Statistics › Issues: "Download Issues" leaves out every issue after the first 30, without saying so | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS5](#ojs5) | "Counter R5": "Journal Article Requests (IR_A1)" also lists investigation rows, which its "Metric_Types" line leaves out | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1641,46 +1641,39 @@ preprint server meets it the same way.
 Since: 2022-07-23 (pkp/pkp-lib#6782, about four years) · Basis: probe, 2026-11-02. <sup>f-a19</sup>
 
 <a id="a20"></a>
-**A20 — Statistics downloads: a title or the journal's name holding a backslash followed by a double quote splits its cell** · 🐞 · minor.
-On Statistics › "Articles" ("Monographs", "Preprints"), an editor
-presses "Download Report" and then "Download Articles" ("Download
-Monographs", "Download Preprints"). When a published article's title
-holds a backslash followed by a double quote, its line ends the
-"Title" cell at that quote. Read with Python's `csv` (RFC 4180), the
-rest of the title is one more cell and every later cell sits one
-column to the right: a title typed as `Stats I27H\",split title` reads `Stats I27H\`
-under "Title", `split title"` under "Authors", and the authors under
-"Date Published" ("Date Posted" on a preprint server). The line has
-one cell more than the column names: 12 of 11 on a journal, 11 of 10
-on a press and a preprint server. Expected: the title whole, in its
-own cell.
+**A20 — CSV downloads split a title or name holding a backslash then a double quote, shifting later columns** · 🐞 · medium.
+An editor downloads a CSV file from Statistics: "Download Articles" or
+"Download Files" on "Articles", "Download Journal" on "Journal", the
+users export on "Users", or a report file on "Reports". When a title,
+the journal's name or a person's name holds a backslash followed by a
+double quote, the file leaves that quote undoubled. A reader that
+follows the CSV standard (RFC 4180) then ends the cell at the
+backslash, reads the rest of the value as one more cell, and puts every
+later cell of that line one column to the right, under the wrong
+column name. Expected: the value whole, in its own cell.
 
-"Download Files" splits the "Article Title" ("Book Title", "Preprint
-Title") the same way, 7 cells of 6. On Statistics › "Journal"
-("Press", "Server"), "Download Journal" ("Download Press", "Download
-Server") splits the journal's own name when it holds the same
-characters, 4 cells of 3. A title with plain double quotes or a comma
-is written whole, and the page shows every title whole. Nothing in the
-file says a line is shifted. The fault is in the rows; the parameter
-lines above them break for another reason, [A8](#a8). The
-users export and the
-report files of [Statistics — editorial activity & reports](U65-editorial-statistics.md)
-split the same way, its
-[A16](U65-editorial-statistics.md#a16).
-Basis: probe, 2026-11-27. <sup>f-a20</sup>
+Nothing in the file or on screen says a line is shifted, and there is
+no way round on screen short of removing the backslash from the value.
+The page itself shows the value whole, and a value with a plain double
+quote or a comma is written correctly.
+The same fault splits the users export and the report files of
+[Statistics — editorial activity & reports](U65-editorial-statistics.md),
+its [A16](U65-editorial-statistics.md#a16).
+Basis: probe, 2026-12-02. <sup>f-a20</sup>
 
 <a id="a21"></a>
-**A21 — Statistics › Articles: a search phrase holding a backslash finds no article, even one whose title holds it** · 🐞 · minor.
-On Statistics › "Articles" ("Monographs", "Preprints"), an editor
-types part of a title that holds a backslash, such as `I27H\",split`
-or `I27H\`, in "Search by title, author and ID" and presses Enter. The
-table reads "No articles were found with usage statistics matching
-these parameters." and "0 of 0 articles" (the press's and the preprint
-server's wording in Fields), although the article's title,
-`Stats I27H\",split title`, holds that text. The same article is found
-by `I27H` or by `",split`. Expected: the article whose title holds the
-phrase, as for any other phrase.
-Basis: probe, 2026-11-27. <sup>f-a21</sup>
+**A21 — Statistics and the dashboard search find nothing for a phrase holding a backslash** · 🐞 · low.
+On Statistics › "Articles" ("Monographs", "Preprints"), an editor types
+part of a title that holds a backslash, such as `u64r1\`, in "Search by
+title, author and ID" and presses Enter. The table reads "No articles
+were found with usage statistics matching these parameters." and "0 of
+0 articles", although the article's title, `Stats u64r1\",split title`,
+holds that text. The dashboard's "Search submissions" box finds nothing
+for the same phrase.
+
+The same article is found by `u64r1`, so leaving the backslash out is a
+way round. Nothing says the backslash was the cause.
+Basis: probe, 2026-12-02. <sup>f-a21</sup>
 
 ### OJS
 
@@ -2880,6 +2873,7 @@ Journal" 4 of 3; the control `Stats Plain "q", ok title` was written
 `"Stats Plain ""q"", ok title"` and read at width. The same with the
 section filter and the phrase "Stats" applied; the page listed the
 title whole.
+Issue report: docs/issues/U64-A20-csv-backslash-quote-splits-cell.md.
 
 <a id="fn-f-a21"></a>
 **f-a21** — `PKP\submission\Collector::searchPhrase()`: each word is
@@ -2895,6 +2889,7 @@ OPS on PostgreSQL, two runs each as the scratch context's manager:
 `I27H\",split` and `I27H\` gave "0 of 0 articles" ("monographs",
 "preprints"); `I27H` gave "2 of 2", `",split` and `Plain "q", ok` "1
 of 1".
+Issue report: docs/issues/U64-A21-search-phrase-backslash-finds-nothing.md.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-p. Live-probed 2026-09-27: td11; the side menu offers
