@@ -586,30 +586,27 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
     }
 
     /**
-     * Drag a listed reference into the text and drop it at the end of a
-     * paragraph: a slow hand-made mouse drag (the HTML5 drag of
-     * `locator.dragTo()` inserted a citation once in three runs, ccK3).
+     * Drag a listed reference into the text and drop it just past a
+     * paragraph's last character (a drop onto a word replaces the word,
+     * SciFlow 0.1.1). `locator.dragTo()` with the point: a drag made of
+     * page.mouse moves lands the citation at the cursor instead with
+     * `BodyTextReferenceList.vue` as the source, which a person's drag
+     * does not (PR review of pkp/pkp-lib#13840, item 5 withdrawn).
      */
     async dragReference(item, paragraph) {
         await item.scrollIntoViewIfNeeded();
-        const from = await item.boundingBox();
-        // Just past the paragraph's last character: a drop onto a word
-        // replaces the word (SciFlow 0.1.1, pkp/ui-library#1068).
-        const to = await paragraph.evaluate((p) => {
+        const at = await paragraph.evaluate((p) => {
             const range = document.createRange();
             range.selectNodeContents(p);
             const rects = range.getClientRects();
             const last = rects[rects.length - 1];
             return last ? {x: last.right + 3, y: last.top + last.height / 2} : null;
         });
-        if (!from || !to) {
-            throw new Error('dragReference: the reference or the paragraph is not on screen');
+        const box = await this.editor().boundingBox();
+        if (!at || !box) {
+            throw new Error('dragReference: the paragraph or the editor is not on screen');
         }
-        await this.page.mouse.move(from.x + 20, from.y + from.height / 2);
-        await this.page.mouse.down();
-        await this.page.mouse.move(from.x + 30, from.y + from.height / 2, {steps: 3});
-        await this.page.mouse.move(to.x, to.y, {steps: 15});
-        await this.page.mouse.up();
+        await item.dragTo(this.editor(), {targetPosition: {x: at.x - box.x, y: at.y - box.y}});
     }
 
     /**
