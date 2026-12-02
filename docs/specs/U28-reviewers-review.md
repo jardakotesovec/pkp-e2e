@@ -351,10 +351,13 @@ give no access to any screen in this spec. <sup>l</sup>
 16. **One-click access.** With "One-click Reviewer Access" on (Settings),
     the request email and the reminders the editor sends carry a personal
     link that needs no sign-in: opening it in a signed-out browser signs
-    the reviewer in and lands on the wizard. Opening the link does not use it up: a second
-    open lands on the wizard again. A link stops working once the review
-    is submitted or the request declined; such a link shows the
-    "Invitation Unavailable" page
+    the reviewer in and lands on the wizard. A link mailed before the
+    journal was upgraded from 3.4 to 3.5 or later no longer does: it
+    opens the journal's Login page with no message, and signing in there
+    as the reviewer opens the wizard ⚠ [A21](#a21). Opening the link does
+    not use it up: a second open lands on the wizard again. A link stops
+    working once the review is submitted or the request declined; such a
+    link shows the "Invitation Unavailable" page
     ([→ the invitation-link landing](U06-user-invitations.md#invitation-landing)).
     Each reminder mints a link of its own, and the earlier link dies the
     moment the reminder is sent: it shows a bare "404 Not Found" page, not
@@ -1093,6 +1096,7 @@ Left out of the scenarios above, by reason:
     ([A15](#a15); Rule 18): the guard the issue report proposes, once
     fixed [report 2026-10-02]
   - {OPS} a user invited to a home-made "Reviewer"-level role beside Author landing on "Active submissions" after sign-in, with no "My Assignments as Reviewer" group and the typed reviewer-list address refused ([OPS1](#ops1); Purpose, scenario 17): the guard the issue report proposes, once fixed [report 2026-10-02]
+  - a one-click link mailed by 3.4 and opened signed out after the journal's upgrade signing the reviewer in onto the review ([A21](#a21); Rule 16): the guard, waits for the fix and for a seed of a journal upgraded from 3.4 with a one-click link mailed [incidental 2026-12-02]
 - **Rarely met**:
   - the "Read Round {N} Review" window of a round declined with an empty message, showing the "Decline Review Request" window's prefilled text in place of a typed reason (Rule 14)
 - **Nothing new to test**:
@@ -1122,6 +1126,7 @@ Left out of the scenarios above, by reason:
   - A18 (a review reading "Deadline for completing this review has passed" on its due date, and a request whose response and review are both due today offering "Finish review"; Rule 3)
   - A19 (a "Recommendation" value the list never offers, put into the page, making "Submit Review" or "Save for Later" fail with no message; Fields step 3)
   - A20 (a review sent with a recommendation the journal has switched off submitted with it; Fields step 3)
+  - A21 (a one-click link mailed before the journal's upgrade from 3.4 landing on the Login page; Rule 16)
   - OMP3 (the press's review-form refusal opening with a raw key; Fields)
   - OMP5 (a recommendation added to a press's step 3 making "Submit Review" fail and leaving the review half submitted; Fields step 3)
   - OPS1 (a home-made reviewer role landing on a page headed "undefined (0)" that lists nothing under an "Error" window; Purpose, scenario 17)
@@ -1162,6 +1167,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | With strict mode on, step 3's "Reviewer Files" list stays on "Loading" with no "Upload File" | 🐞 | low | — |
 | [A18](#a18) | On its due date a review already reads as overdue, to the reviewer and to the editor | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
+| [A21](#a21) | A one-click review link mailed before the journal's upgrade from 3.4 opens the Login page, and nothing says why | 🐞 | user-visible | — |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1542,6 +1548,26 @@ has switched off? Lean: no, unless the review already held it when it
 was switched off; the editor's window draws that line, and the
 reviewer's step does not.
 Basis: probe, 2026-11-27. <sup>[f-a20](#fn-a20)</sup>
+
+<a id="a21"></a>
+**A21 — A one-click review link mailed before the journal's upgrade from 3.4 opens the Login page, and nothing says why** · 🐞 · user-visible.
+With "One-click Reviewer Access" on, a reviewer opens the link in a
+request or reminder email the journal sent while it still ran 3.4, and
+expects the review, as the email promised. After the journal's upgrade
+to 3.5 or later the link lands on the journal's Login page instead, with
+no message about the link; signing in there as the reviewer opens the
+wizard. Links mailed after the upgrade work.
+
+Every such link still in a reviewer's inbox stops working on the day of
+the upgrade: request emails and reminders, the editor's and the
+automatic ones, each made to last the review period plus four weeks.
+Nobody is told: Settings › Workflow › Review still shows "Include a
+secure link in the email invitation to reviewers." ticked, the
+reviewer's row in the editor's Reviewers panel still reads "Request
+Sent", and the upgrade reports nothing. A reviewer who knows
+their username and password, or uses "Forgot your password?" on the
+Login page, still reaches the review.
+Basis: probe, 2026-12-02. <sup>[f-a21](#fn-a21)</sup>
 
 ### OMP
 
@@ -2263,6 +2289,13 @@ as the reviewer continued to the wizard on "1. Request" (scenario 10's
 control). Incidental, another feature's: the "Edit" window's date-change
 email carries keyless wizard links even with the setting on (*Reviewer
 assignment & management*).
+Walked again 2026-12-02 on OJS `stable-3_5_0` (3.5.0.6), on a journal
+upgraded from PKP's 3.4 dataset, two runs (Rule 16): links made after
+the upgrade landed on the wizard, twice; the decline and submit ends
+showed "Invitation Unavailable"; the reminder's and the second
+request's 404, the 500 for a browser signed in as `dbarnes`, and the
+setting's off end held as above. A link made by 3.4 before the upgrade
+is finding A21 (footnote f-a21).
 
 <a id="fn-n"></a>
 **n** — Emails and bookkeeping. Accept/decline:
@@ -2937,6 +2970,47 @@ Journal Manager and as an assigned Section Editor: refused (422) with
 "The submitted reviewer recommendation ID is not a valid for this
 Context." under "Recommendation", nothing stored.
 
+<a id="fn-a21"></a>
+**f-a21** — The 3.5 upgrade step `I9197_MigrateAccessKeys::up()`
+(`lib/pkp/classes/migration/upgrade/v3_5_0/I9197_MigrateAccessKeys.php`,
+the same file at pkp-lib c0a2734ef7 on `stable-3_5_0` and 371581be02 on
+`main`) turns each reviewer row of the 3.4 `access_keys` table into a
+`ReviewerAccessInvite`, but sets `$invitation->reviewAssignmentId` (a
+dynamic property; `Invitation` has no `__set`) instead of
+`getPayload()->reviewAssignmentId`. `invite()` then fails
+`ReviewerAccessInvite`'s `required` rule on the payload and returns
+false before it saves the key hash, and the step deletes the
+`access_keys` row anyway and drops the table. The 3.4 link
+(`reviewer/submission?submissionId=…&reviewId=…&key=…`) reaches
+`ReviewerHandler::authorize()`, whose legacy `key` path (footnote m)
+finds no invitation through `Repo::invitation()->getByKey()` and falls
+through to sign-in.
+Walked 2026-12-02 on OJS `stable-3_5_0` (OJS 39e61ecc49), two runs:
+PKP's `stable-3_4_0` dataset (3.4.0.12) loaded, "One-click Reviewer
+Access" turned on and a key minted with 3.4's own code for an unanswered
+review of the reviewer `jjanssen` (the request email's own call,
+`AccessKeyManager::createKey()`, 56 days), which 3.4's `validateKey()`
+accepted; then `php tools/upgrade.php upgrade` to 3.5.0.6 (exit 0, the
+step's only output its name). After it `invitations` held one row, type
+`reviewerAccess`, status INITIALIZED, `key_hash` NULL, payload
+`{"reviewAssignmentId":null}`, no expiry, and `access_keys` was gone.
+Opened signed out, the 3.4 link was redirected to `login?source=…`
+(heading "Login", no notice), the same after the 3.5 links were made;
+signing in there as `jjanssen` opened the wizard of that review. The
+setting read on after the upgrade, and the editor's row read "Julie
+Janssen Request Sent". A request link and a "Send Reminder" link made on
+the upgraded install for the same reviewer, the second for the same
+review, each landed signed out on the wizard. Read in the code, not
+walked: OMP 3.4 mints the same keys (pkp-lib `EditorAction`,
+`ReviewReminder`, `OneClickReviewerAccess`, with the press id as
+context) and OMP's `ReviewerHandler::authorize()` honours `key` the same
+way, so a press loses its links the same way; `main` carries the same
+step. Were the payload set, `invite()` would still replace the 3.4
+expiry with the review period plus four weeks from the upgrade and
+delete the reviewer's other PENDING invitations in the context, so a
+reviewer holding 3.4 links on two reviews would keep only the last one
+migrated (the fault of A9).
+
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`
 → false; no `templates/reviewer/review/step3.tpl` in omp-main;
@@ -3070,4 +3144,5 @@ Issue report: [docs/issues/U28-OPS1-ops-reviewer-level-role-lands-on-undefined-l
 - lib/ui-library `pages/dashboard/components/DashboardTable/DashboardCellReviewAssignment*.vue`, `composables/useDashboardConfigEditorialActivity.js` — the list's cells
 - lib/ui-library `pages/reviewerSubmission/` — `ReviewerSubmissionPage.vue`, `RoundHistoryModal.vue`, `roundHistoryModalStore.js`, `ReviewerSubmissionDetailsModal.vue`; `lib/pkp/api/v1/reviews/PKPReviewController.php::getHistory()`
 - `lib/pkp/classes/invitation/invitations/reviewerAccess/` — `ReviewerAccessInvite.php`, `handlers/ReviewerAccessInviteRedirectController.php`; `lib/pkp/classes/mail/traits/OneClickReviewerAccess.php`; `lib/pkp/classes/submission/action/EditorAction.php::createReviewRequestMailable()`
+- `lib/pkp/classes/migration/upgrade/v3_5_0/I9197_MigrateAccessKeys.php` — the 3.4 one-click keys carried across the upgrade
 - `lib/pkp/classes/mail/mailables/ReviewConfirm.php`, `ReviewDecline.php`, `ReviewCompleteNotifyEditors.php`
