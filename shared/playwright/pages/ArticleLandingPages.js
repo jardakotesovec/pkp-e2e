@@ -13,7 +13,7 @@
  * - ArticleLandingPage — the published (or previewed) item's page: the
  *   breadcrumb, the notices, the label line's parts (preprint server), title and
  *   subtitle, the contributors, the main column's sections ("Keywords:",
- *   "Abstract", "Plain Language Summary", "Downloads" and its chart,
+ *   "DOI:", "Abstract", "Plain Language Summary", "Downloads" and its chart,
  *   "References" through CitationsPages' `landingReferences`), the side
  *   column (cover image, the two galley lists, "Published" / "Posted",
  *   "Versions", the labelled sub-items "Issue", "Section", "Categories",
@@ -21,7 +21,7 @@
  *   "nothing else" claims, and the "How to Cite" block (the citation,
  *   "More Citation Formats", its formats, "Download Citation").
  * - GalleyReaderPage — the PDF and HTML reader pages: the bar (return
- *   arrow, title, "Download"), the outdated-version notice, the pdf.js
+ *   arrow, title, "Download"), the outdated-version notice and its place, the pdf.js
  *   viewer's controls and page count, the HTML frame.
  * - CitationStyleSettings — Settings › Website › "Plugins": the "Citation
  *   Style Language" row (its box, the disable question, its "Settings")
@@ -308,6 +308,16 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
     /** The contributor list's entries. */
     contributors() {
         return this.mainColumn().locator('.item.authors ul.authors > li');
+    }
+
+    /** The "DOI:" part of the main column (its label and the DOI's address). */
+    doiLine() {
+        return this.mainColumn().locator('section.item.doi');
+    }
+
+    /** The DOI's address as a link, in the "DOI:" part. */
+    doiLink() {
+        return this.doiLine().getByRole('link');
     }
 
     /** The "Keywords:" part (its label and value). */
@@ -655,6 +665,32 @@ exports.GalleyReaderPage = class GalleyReaderPage extends BasePage {
     /** The reader is there: its bar's title. */
     async expectLoaded() {
         await expect(this.titleLink()).toBeVisible({timeout: T});
+    }
+
+    /**
+     * Where the outdated-version notice sits between the bar and the PDF
+     * viewer, in page pixels: `{barBottom, noticeTop, noticeBottom,
+     * viewerTop}`. The viewer's top is where the frame's content starts
+     * (its box top, border and padding: the theme pads the frame down to
+     * make room for the notice, which it lays over the frame's box).
+     * Waits for the theme's stylesheet and for both parts first
+     * (patterns.md parallel lessons 14b, 16).
+     */
+    async noticePlacement() {
+        await this.stylesApplied();
+        const viewer = this.page.locator('#pdfCanvasContainer > iframe');
+        await expect(this.notice()).toBeVisible({timeout: T});
+        await expect(viewer).toBeVisible({timeout: T});
+        const bar = await this.bar().evaluate((el) => el.getBoundingClientRect().bottom);
+        const notice = await this.notice().evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return {top: r.top, bottom: r.bottom};
+        });
+        const viewerTop = await viewer.evaluate((el) => {
+            const cs = getComputedStyle(el);
+            return el.getBoundingClientRect().top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
+        });
+        return {barBottom: bar, noticeTop: notice.top, noticeBottom: notice.bottom, viewerTop};
     }
 
     // --- the PDF viewer ---------------------------------------------------

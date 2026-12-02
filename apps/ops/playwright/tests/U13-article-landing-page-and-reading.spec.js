@@ -22,7 +22,8 @@
  *   sentence.
  * - U64 A17 🐞 ("File Views" leaves a Word file out): S7 reads the
  *   statistics chart's "Files" line, never the table's "File Views".
- * - A5 🐞: the Author never presses "View submission" (S4).
+ * - A5 🐞: the Author never presses "View submission", and no
+ *   unassigned Moderator or Editorial Board Member opens the preview (S4).
  * - A6 🐞: an older version's browser tab is never read (S3).
  * - A7 🐞, A8 🐞: "ABNT" is never chosen; the RIS file is read for its name
  *   only (S6).
@@ -35,7 +36,8 @@
  *   with no version part is Rule 13a's "404 Not Found", which a journal
  *   answers too.
  * - OPS5 🐞: the PDF reader's return arrow is pressed, never named.
- * - OPS6 🐞: no preprint here has a DOI.
+ * - OPS6 🐞: a summary's "DOI:" is never read; S2's preprint, the one
+ *   with a DOI, is read on its own page only.
  * - OPS7 🐞, OPS8 🐞: S8 reads the French keyword's value, never its label,
  *   and never opens the French PDF reader.
  * - OPS9 🐞: summaries are opened by their title (S3, and S10's file).
@@ -52,7 +54,8 @@
  * twice as password), as footnote s says: the version display keys
  * (`subtitle`, `plainLanguageSummary`, `keywords`, `categories`,
  * `coverImage`, `urlPath`), `citationsRaw`, `galleys[]` with `urlPath`,
- * `genre` and `locale`, `published`, and on the context `categories`,
+ * `genre` and `locale`, `published`, and on the context `doiPrefix` (S2,
+ * which gives its preprints a DOI), `categories`,
  * `plugins` (CSL on in S3 and S6, "PDF.JS PDF Viewer" off in S7),
  * `themeOptions.displayStats` (S7), `context.enabled: false` and
  * `restrictSiteAccess` (S5), `context.name` (S6) and the two languages
@@ -70,7 +73,10 @@
  * Page objects: shared/playwright/pages/ArticleLandingPages.js (the
  * landing page, the reader page, the summaries, the "Citation Style
  * Language" row and window), the label line's parts included
- * (`ArticleLandingPage.labelLineParts()`); S7's statistics through
+ * (`ArticleLandingPage.labelLineParts()`) and the "DOI:" line
+ * (`doiLine()`, `doiLink()`); S4's Author reaches the workflow through
+ * shared/playwright/pages/MySubmissionsPage.js and `WorkflowPage.openFromRow()`;
+ * S7's statistics through
  * shared/playwright/pages/UsageStatsPages.js (`StatsPage`), and the chart's
  * month labels and "All time" button through local helpers here
  * (`chartMonths()`, `chartToggle()`).
@@ -110,6 +116,7 @@ const {
     addDiscussion,
 } = require('../pages/PublicationPages.js');
 const {StatsPage, utcDay, dayLabel} = require('../../../../shared/playwright/pages/UsageStatsPages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 
 const SERVER = 'publicknowledge';
 const AUTHOR = 'author.alex';
@@ -298,7 +305,8 @@ test.describe('article landing page and reading', () => {
     test('S2: opening each galley', async ({page, opsApi}, testInfo) => {
         test.setTimeout(240_000);
         const tag = makeTag('s2', testInfo);
-        const {author} = await seedServer(opsApi, tag);
+        // A DOI prefix, so the preprints posted here carry a DOI (footnote s).
+        const {author} = await seedServer(opsApi, tag, {doiPrefix: '10.1234'});
         const tidal = await opsApi.createSubmission({
             tag: `${tag}a`,
             context: tag,
@@ -339,6 +347,17 @@ test.describe('article landing page and reading', () => {
         await expect(landing.sideColumn().locator('.item.galleys').locator('h2:not(.pkp_screen_reader), h3:not(.pkp_screen_reader)')).toHaveCount(0);
         await expect(landing.galleyLink('PDF')).toHaveAttribute('href', addressPattern(landing.url(id), '/pdf'));
         await expect(landing.galleyLink('HTML')).toHaveAttribute('href', addressPattern(landing.url(id), '/\\d+'));
+
+        // The "DOI:" line: in the main column, "DOI:" and then the
+        // preprint's DOI as its full address, "https://doi.org/…", a link
+        // to that address (Fields, the landing page).
+        await expect(landing.doiLine()).toHaveCount(1);
+        await expect(landing.doiLine().locator('h2.label')).toHaveText('DOI:');
+        const doiLink = landing.doiLink();
+        await expect(doiLink).toHaveCount(1);
+        await expect(doiLink).toHaveText(/^\s*https:\/\/doi\.org\/10\.1234\/\S+\s*$/);
+        const doiAddress = flat(await doiLink.innerText());
+        await expect(doiLink).toHaveAttribute('href', doiAddress);
 
         // The PDF reader: the bar's arrow, title and "Download" ("Download
         // PDF" to a screen reader), the viewer's page, zoom, search and
@@ -593,6 +612,13 @@ test.describe('article landing page and reading', () => {
         await expect(preview.publishedLine()).toHaveCount(0);
         await expect(preview.versionsPart()).toHaveCount(0);
 
+        // The label line of a preprint never posted: "Preprint / {today}
+        // (Unassigned version ({today}))", the preview's day, then the
+        // version's name as it stands, carrying the day the version was
+        // created (Rule 4).
+        const day = today();
+        await expect(preview.labelLineParts()).toHaveText(['Preprint', '/', `${day} (Unassigned version (${day}))`]);
+
         // Control: the address the preview opened is the one that answered
         // "404 Not Found" to the visitor and the Reader (Rules 3, 4).
         expect(new URL(managerPage.url()).pathname).toMatch(new RegExp(`^/index\\.php/${SERVER}(/en)?/preprint/view/${id}$`));
@@ -604,12 +630,20 @@ test.describe('article landing page and reading', () => {
         await frame.expectStage('Production');
         await expect(frame.headerButton('Preview')).toBeVisible();
 
-        // The Author: the workflow offers no "Preview" (the Manager's did,
-        // read the same way); the typed address opens the same preview
-        // under the same notice (A5; Actors row 2; Rule 4).
+        // The Author: "View" on My Submissions opens the workflow, which
+        // offers no "Preview" (the Manager's did, read the same way); the
+        // typed address opens the same preview under the same notice (A5;
+        // Actors row 2; Rule 4). The row is found by the preprint's number
+        // and told apart by its ID cell, the Author having many "Tidal
+        // Draft"s on the seeded server.
         const authorPage = await (await asUser(AUTHOR)).newPage();
+        const mySubmissions = new MySubmissionsPage(authorPage, SERVER);
+        await mySubmissions.goto();
+        await mySubmissions.searchFor(String(id));
+        const row = mySubmissions.row('Tidal Draft').filter({has: authorPage.getByRole('cell', {name: String(id), exact: true})});
+        await expect(row).toHaveCount(1, {timeout: 30_000});
         const authorFrame = new WorkflowPage(authorPage, SERVER, {appContext, labels: {publicationGroup: 'Preprint'}});
-        await authorFrame.gotoAuthor(id);
+        await authorFrame.openFromRow(row, id);
         await authorFrame.expectVersionLoaded();
         await expect(authorFrame.headerButton('Library')).toBeVisible({timeout: 30_000});
         await expect(authorFrame.headerButton('Preview')).toHaveCount(0);
@@ -794,15 +828,22 @@ test.describe('article landing page and reading', () => {
         expect(saved.ok(), `settings save answered ${saved.status()}`).toBe(true);
 
         // The visitor's page after "OK": the IEEE citation noted earlier,
-        // still without a place, since the place is recorded on the preprint
-        // when it is posted (pkp-lib#7527) and this one was posted with the
-        // box empty; "MLA" alone; "BibTeX" alone, whose file carries no
-        // place either (Rule 16).
+        // shown first and itself without "London, U.K.", since the place is
+        // recorded on the preprint when it is posted (pkp-lib#7527) and this
+        // one was posted with the box empty; "MLA" alone, which chosen from
+        // the list carries no place either; "BibTeX" alone, whose file
+        // carries none (Rule 16). "Harbour Currents" below, posted after
+        // "OK", is the control that carries it.
         await landing.reload();
         await expect.poll(() => textOf(landing.citation())).toBe(ieee);
+        expect(await textOf(landing.citation())).not.toContain('London, U.K.');
         await landing.openFormats();
         await expect(landing.formatLinks()).toHaveText(['MLA']);
         await expect(landing.downloadFormatLinks()).toHaveText(['BibTeX']);
+        const mla = await landing.chooseFormat('MLA');
+        expect(mla).toContain('Tidal Patterns in Coastal Waters');
+        expect(mla).not.toContain('London, U.K.');
+        await landing.openFormats();
         expect((await landing.downloadCitation('BibTeX')).text).not.toContain('London, U.K.');
 
         // An article published after "OK": the Manager posts "Harbour
@@ -942,6 +983,16 @@ test.describe('article landing page and reading', () => {
         const yesterdayMonth = chartMonthLabel(utcDay(1));
         expect(counted && counted.values[lastTwelve.indexOf(yesterdayMonth)]).toBe(5);
         expect(counted && counted.values.reduce((a, b) => a + b, 0)).toBe(5);
+
+        // The preprint summary's count: on the server's home page, under
+        // "Latest preprints", the details line of "Harbour Currents" opens
+        // with "Downloads: 5", the "PDF" and "Word" downloads together, as
+        // on its chart (Side effects; Fields, the article summary).
+        await page.goto(`/index.php/${tag}/index`);
+        await expect(page.getByRole('heading', {name: 'Latest preprints', exact: true})).toBeVisible();
+        const summaries = new ArticleSummaries(page);
+        await expect(summaries.details('Harbour Currents')).toBeVisible();
+        await expect.poll(() => textOf(summaries.details('Harbour Currents'))).toMatch(/^Downloads: 5 - Submitted /);
 
         // The Preprint Server Manager's statistics: Statistics › "Preprints",
         // the chart's "Files" line reads 5 for yesterday, the figure of the

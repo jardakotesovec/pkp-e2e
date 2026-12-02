@@ -233,14 +233,24 @@ Top to bottom: <sup>j</sup>
 4. **The preview.** An unpublished version's page opens for those
    Actors row 2 names under the notice "This is a preview and has not
    been published. View submission". It looks as it will once published,
-   except that it has no "Published" ("Posted") line and no "Versions"
-   list. On a preprint server the label line names the preview day and
-   the version's name as it stands ("Preprint / 2026-09-25 (Author's
-   Original 1.2)"). "View submission" opens the submission's workflow on
-   its current stage for those whose workflow offers "Preview"; the
-   submission's Author gets the access-denied page instead ("The current
-   role does not have access to this operation.") ⚠ [A5](#a5). On a
-   preprint server, previewing a new version while an
+   but has no "Published" ("Posted") line and no "Versions" list. On a
+   preprint server the label line names the preview day and the
+   version's name as it stands ("Preprint / 2026-09-25 (Author's
+   Original 1.2)"); a preprint never posted reads "Preprint / 2026-12-02
+   (Unassigned version (2026-12-02))", the second date the day that
+   version was created. "View submission" opens the submission's
+   workflow on its current stage for those whose workflow offers
+   "Preview". The others who may open the preview are refused
+   ⚠ [A5](#a5):
+   - the submission's Author, and on a journal a Subscription Manager,
+     get the access-denied page ("The current role does not have access
+     to this operation.");
+   - a Section Editor not assigned to the submission, or a user in an
+     assistant role (a Copyeditor; on a preprint server an Editorial
+     Board Member), lands on the Dashboard under a window "Error"
+     with the same sentence and "OK".
+
+   On a preprint server, previewing a new version while an
    earlier one is posted adds the older-version notice of Rule 5 under
    it ⚠ [OPS1](#ops1).
    <sup>f</sup> <sup>q3</sup>
@@ -345,11 +355,13 @@ Top to bottom: <sup>j</sup>
       unpublished version (Rule 4), the version's "PDF", and on a journal
       its "HTML", open their readers under the same outdated notice,
       though that version is the next one ⚠ [A13](#a13). The PDF reader
-      leaves the date blank: "This is an outdated version published on .
-      Read the most recent version." The HTML reader {OJS} dates it the
-      day the reader is opened: opened on October 4, 2026, it reads "This
-      is an outdated version published on October 4, 2026. Read the most
-      recent version."
+      leaves the date blank while the version has no publication date of
+      its own: "This is an outdated version published on . Read the most
+      recent version." On a journal, with a date saved in the version's
+      "Publication Date" (its "Publication Settings" page), the PDF reader
+      prints that date. Without one, the HTML reader {OJS} prints the day
+      it is opened ("…published on October 4, 2026. …" that day); with
+      one, only the PDF reader was read.
       <sup>q9</sup>
 13. **Galley addresses.** On a journal, the number address of a galley
     that has a URL Path forwards to the article's address followed by
@@ -369,7 +381,9 @@ Top to bottom: <sup>j</sup>
       of such a galley that has a URL Path answers the "404 Not Found"
       page.
     - 13b. **No such galley.** A galley address that names no galley of
-      the article answers the "404 Not Found" page.
+      the article answers the "404 Not Found" page. On a preprint server,
+      typed after the number of a preprint that has a URL Path, it opens
+      the preprint's page instead [OPS2](#ops2). <sup>q10</sup>
     - 13c. **A new version's galley by its number.** On a journal, the
       galley of a version not yet published, typed by its number after
       the version's own address, answers the "404 Not Found" page once
@@ -385,10 +399,16 @@ Top to bottom: <sup>j</sup>
     title, its contributors and the journal's name (on a preprint server
     the server's name, which "APA" prints as "In {server name}"). Where
     the format prints them it adds the journal's abbreviation ("ACS",
-    "AMA", "IEEE" and "Vancouver"; the journal's acronym when no
+    "AMA", "IEEE" and "Vancouver"; on a preprint server "AMA" alone, the
+    other three printing the server's name; the journal's acronym when no
     abbreviation is set), the issue and the pages {OJS}, the shown
-    version's date, and the article's address, which "ABNT" ⚠ [A14](#a14)
-    and "ACM" leave out on a journal and "ACM" on a preprint server. An older
+    version's date, and the article's address, which "ABNT" ⚠ [A14](#a14),
+    "ACM" and "ACS" leave out on a journal and "ACM" and "ACS" on a
+    preprint server. The journal's name and abbreviation are those of the
+    day the version was published, even after a change on Settings ›
+    Journal › "Masthead"; a preview's citation prints the current ones
+    ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
+    its Rule 7a). An older
     version's page cites that version's title and date with the article's
     own address. On a later version published ("posted") on another day
     than the first, "APA" adds "(Original work published {year})"; on the
@@ -447,11 +467,11 @@ Top to bottom: <sup>j</sup>
       "All time" under it. "All time" widens it to every month from that
       January and then reads "Last 12 months", which narrows it back.
       <sup>l</sup>
-    - 17b. **What it counts.** It counts what the "Files" line of the
-      Statistics › "Articles" chart counts: each download or reader
-      opening of a main galley's file (Rule 10), a Word file's included
-      ([Statistics — usage](U64-usage-statistics.md), its Rules 1 and
-      10). That page's "File Views" and "Total" leave a Word file out
+    - 17b. **What it counts.** It counts what the Statistics ›
+      "Articles" chart counts with "Files" pressed: each download or
+      reader opening of a main galley's file (Rule 10), a Word file's
+      included ([Statistics — usage](U64-usage-statistics.md), its Rules 1 and
+      10). Its table's "File Views" and "Total" leave a Word file out
       ⚠ [→ Statistics — usage A17](U64-usage-statistics.md#a17), so for
       the same days the chart can read more than "File Views".
       <sup>l</sup>
@@ -467,8 +487,7 @@ Top to bottom: <sup>j</sup>
       or in another browser, until a Site Administrator presses
       Administration › "Delete Data Caches"
       ([System administration](U61-system-administration.md), its
-      Rule 10); by the code the kept figures also lapse a day after that
-      first opening. <sup>l</sup>
+      Rule 10). Read from the code (no screen shows it), the kept figures also lapse a day after that first opening. <sup>l</sup>
 <a id="references"></a>
 18. **The "References" block.** A section headed "References" lists the
     shown version's references, one paragraph each, in list order, with
@@ -511,8 +530,8 @@ Top to bottom: <sup>j</sup>
       articles that hold every word of the article's keywords, ten a page,
       followed by "You may also start an advanced similarity search for
       this article.", whose link runs that search on the Search page. An
-      article that shares only one of two keywords would be left out
-      ⚠ [OJS13](#ojs13). The list never appears, even for an article whose
+      article that shares only one of two keywords would be left out ⚠ [OJS13](#ojs13), which no screen shows yet.
+      The list never appears, even for an article whose
       keywords a dozen published articles share ⚠ [OJS10](#ojs10). An
       article with no keywords, or no match, gets no list either, as
       intended.
@@ -582,9 +601,13 @@ notice above the title; that notice belongs to *Preprint relations*
 - **Usage statistics.** Each opening of an article's page and each galley
   download or reader opening is recorded for the journal's usage
   statistics ([Statistics — usage](U64-usage-statistics.md)), which the
-  preprint summary's "Downloads: {count}" reads once the statistics are
-  processed, and the "Downloads" chart once they are processed and its
-  kept figures renewed (Rule 17c); the test installs never process them. <sup>l</sup>
+  preprint summary's "Downloads: {count}" reads once they are processed
+  (never on a test install), and the "Downloads" chart once its kept
+  figures are renewed too (Rule 17c). A preprint whose "PDF" was
+  downloaded three times and its "Word" twice reads "Downloads: 5", as
+  its chart and the Statistics › "Preprints" chart with "Files" pressed
+  do, while that page's table reads "File Views" 3 (Rule 17b).
+  <sup>l</sup>
 - **No email, no notice.** Reading the page, opening a galley or
   downloading a citation sends no email and leaves no notice. <sup>b</sup>
 - **The citation settings.** "OK" in the "Citation Style Language"
@@ -682,8 +705,8 @@ notice above the title; that notice belongs to *Preprint relations*
 - **[Publish, schedule & versions](U49-publish-schedule-and-versions.md)**:
   publishing, scheduling, "Create New Version", the version names, and the
   "URL Path" and "Cover Image" fields of the Publication Settings page,
-  and "Unpublish" ("Unpost") (Rule 7b); its A6 and OJS3 are about this
-  page (Rules 7a, 2).
+  and "Unpublish" ("Unpost") (Rule 7b); its A6 is about this page
+  (Rule 7a).
 - **[Issues](U50-issues.md)**: the issue's table of contents that lists
   articles, and its "Remove", which can unpublish an article's first
   version (its A18; Rule 7b); its "Full Issue" links (its Rule 26),
@@ -721,11 +744,11 @@ notice above the title; that notice belongs to *Preprint relations*
 
 ## Canonical scenarios
 
-Every scenario reads articles published for it. Scenarios 1 and 4 run on
-the seeded journal (preprint server), scenario 4 with ready accounts; the
-others run on scratch journals (preprint servers) with throwaway
-accounts. The accounts, their passwords and the tooling recipe are in the
-footnote. <sup>s</sup>
+Every scenario reads articles published for it. Scenarios 1 and 4, and
+scenario 7's control, run on the seeded journal (preprint server),
+scenario 4 with ready accounts; the others run on scratch journals
+(preprint servers) with throwaway accounts. The accounts, passwords,
+mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
 
 1. **A published article's page**
 
@@ -785,8 +808,9 @@ footnote. <sup>s</sup>
 2. **Opening each galley**
 
    Given: a visitor, signed out, on a scratch journal (preprint server)
-   at its install settings, with two published articles: "Tidal
-   Patterns", carrying the galleys "PDF" (the file "article.pdf", with
+   at its install settings but for a DOI prefix, with two published
+   articles: "Tidal Patterns", carrying a DOI and the galleys "PDF" (the
+   file "article.pdf", with
    the URL Path "pdf"), "HTML" (the file "article.html"), on a journal
    "XML" (the file "article.xml"), "Remote" (hosted at
    "https://example.org/paper") and "Data" (the file "notes.md", of the
@@ -804,6 +828,9 @@ footnote. <sup>s</sup>
      The "PDF" link's address is the article's address followed by
      "/pdf", the "HTML" link's the article's address followed by "/" and
      a number (Rules 10, 10b).
+   - **The "DOI:" line**: on the same page, the main column shows
+     "DOI:" followed by the article's DOI as its full address, beginning
+     "https://doi.org/", as a link (Fields, the landing page).
    - **The PDF reader**: press "PDF": the PDF reader page opens. A bar
      across the top holds an arrow, the title "Tidal Patterns" and a
      "Download" button, which a screen reader reads "Download PDF"; under
@@ -884,8 +911,8 @@ footnote. <sup>s</sup>
    - **The older version's document**: back on the older version's page,
      press "PDF" again: the viewer shows the document. Both versions share
      this file ([Galleys](U46-galleys.md)); the "Download" link's address
-     marks the older one's, carrying "/version/" and the number this
-     page's address ends in. Press "Download": "article.pdf"
+     carries "/version/" and the number the older version's page's
+     address ends in. Press "Download": "article.pdf"
      ("preprint.pdf") downloads (Rule 12; Fields, the PDF reader page).
    - **The older version's HTML reader** {OJS}: on the older version's
      page press "HTML": the HTML reader page shows the same notice with
@@ -897,7 +924,7 @@ footnote. <sup>s</sup>
      link's address ends in: the article's page opens, headed "Tidal
      Patterns Revised". With {print number} in its place: the "404 Not
      Found" page (Rules 2, 13a).
-   - **A version that does not exist** {OPS}: type the article's address
+   - **A version that does not exist**: type the article's address
      followed by "/version/999999": the "404 Not Found" page (Rule 2).
    - **The home page's summary** {OPS}: on the preprint server's home
      page, the preprint's summary under "Latest preprints" ends its
@@ -910,9 +937,10 @@ footnote. <sup>s</sup>
 
    Given: the Journal Manager, the Author, the Reader and a visitor,
    signed out, on the seeded journal (preprint server), with the
-   Author's article "Tidal Draft" submitted and in Production, never
-   published ({number} below is its number), and, on a journal, an
-   article scheduled into the unpublished issue "Vol. 2 No. 1 (2015)".
+   Author's article "Tidal Draft" submitted today ({today} below) and in
+   Production, never published ({number} below is its number), and, on a
+   journal, an article scheduled into the unpublished issue "Vol. 2
+   No. 1 (2015)".
 
    - **The visitor**: open {journal address}/article/view/{number}
      ("preprint/view/" on a preprint server): the "404 Not Found" page.
@@ -927,6 +955,11 @@ footnote. <sup>s</sup>
      published. View submission", headed "Tidal Draft", with no
      "Published" ("Posted") line and no "Versions" list (Rule 4; Actors
      row 2).
+   - **The label line of a preprint never posted** {OPS}: on the same
+     preview, the label line above the title reads
+     "Preprint / {today} (Unassigned version ({today}))": the day of the
+     preview, then the version's name as it stands, which carries the
+     day the version was created (Rule 4).
    - **"View submission"**: press "View submission": the article's
      workflow opens on its current stage, Production (Rule 4).
    - **The Author**: signed in, the Author opens "Tidal Draft" with
@@ -1031,9 +1064,10 @@ footnote. <sup>s</sup>
      page: "How to Cite" shows the IEEE citation noted earlier, on a
      journal with "[1]" before it ([OJS11](#ojs11)). "More Citation
      Formats" lists "MLA" alone, and "Download Citation" "BibTeX" alone.
-     "London, U.K." shows nowhere, neither in a citation nor in the
-     "BibTeX" file: the article was published while the box was empty,
-     and the place recorded then stays (Rule 16).
+     "London, U.K." shows nowhere: not in the IEEE citation shown first,
+     not in "MLA" chosen from that list, and not in the "BibTeX" file
+     downloaded from it. The article was published while the box was
+     empty, and the place recorded then stays (Rule 16).
    - **An article published after "OK"**: the Journal Manager publishes
      "Harbour Currents" from its workflow, on a journal into "Vol. 1 No. 1
      (2026)" (on a preprint server, posts it), as
@@ -1089,13 +1123,19 @@ footnote. <sup>s</sup>
    - **Counted downloads**: on the same chart the bar of yesterday's
      month stands at 5, the three "PDF" downloads and the two "Word" ones
      together (Rule 17b).
+   - **The preprint summary's count** {OPS}: open the preprint server's
+     home page: under "Latest preprints", the details line of "Harbour
+     Currents" opens with "Downloads: 5", the "PDF" and "Word" downloads
+     counted together, as on its chart (Side effects; Fields, the
+     article summary).
    - **The Journal Manager's statistics**: the Journal Manager opens
-     Statistics › "Articles" and shows its chart's "Files" line: it
-     reads 5 for yesterday, the figure of "Harbour Currents"' bar (Rule
+     Statistics › "Articles" ("Preprints" on a preprint server) and
+     presses "Files" above its chart: the chart reads 5 for yesterday,
+     the figure of "Harbour Currents"' bar (Rule
      17b; [Statistics — usage](U64-usage-statistics.md)).
    - **Control**: the seeded journal, at the install default "Do not
      display submission usage statistics chart for reader.", shows no
-     "Downloads" section on scenario 1's article pages (Settings
+     "Downloads" section on an article published there (Settings
      bullet 6). <sup>s</sup>
 
 8. **The page in French**
@@ -1346,12 +1386,13 @@ Left out of the scenarios above, by reason:
     viewer's own menu, under the bar scenario 2 reads (Fields, the PDF
     reader page)
 - **Register carries it**:
-  - A5 (the Author's "View submission" on the preview; Rule 4;
-    scenario 4 passes it)
+  - A5 (the Author's "View submission" on the preview, and an
+    unassigned Section Editor's, an assistant's or a Subscription
+    Manager's; Rule 4; scenario 4 passes the Author's)
   - OPS1 (a preprint server's preview of a new version with both
     notices; Rule 4)
   - A13 (the PDF or HTML reader opened from a new version's preview,
-    under the outdated notice; Rule 12a)
+    under the outdated notice, blank-dated or dated; Rule 12a)
   - A7 and A8 (the "ABNT" citation and the RIS file's dates; Rules 15,
     15b)
   - A14 (the "ABNT" citation's initials, and a journal's without the
@@ -1367,7 +1408,8 @@ Left out of the scenarios above, by reason:
   - OPS8 (the PDF reader's browser tab on a preprint server's French
     page; Fields, the PDF reader page)
   - OPS2 (a preprint with a URL Path losing the galley or version part
-    of its number address; Rule 1)
+    of its number address, a galley that does not exist included;
+    Rules 1, 13b)
   - OPS3 (a galley's number address answering "404 Not Found" on a
     preprint server; Rule 13)
   - OJS14 (an older version's galley typed by its number under the
@@ -1415,8 +1457,6 @@ Left out of the scenarios above, by reason:
   - OJS12 (an "Open" review marked public, absent from the published
     article's page {OJS}; Rule 23)
 - **No seed**:
-  - the "DOI:" line of a version with a DOI (Fields, the landing page;
-    Rule 14)
   - the "Downloads" chart keeping the figures it read at its first
     opening after more downloads are counted, until a Site Administrator
     presses "Delete Data Caches": a test install has counted downloads
@@ -1428,10 +1468,12 @@ Left out of the scenarios above, by reason:
   - commenting on the article {OJS} (Actors row 6;
     [Reader comments & moderation](U14-reader-comments-and-moderation.md),
     scenario 8)
-  - a journal's version address naming no version of the article, which
-    fails with a server error (Rule 2;
-    [Publish, schedule & versions](U49-publish-schedule-and-versions.md#ojs3),
-    its OJS3)
+  - which DOI an older version's "DOI:" line shows, and how a version
+    gets a DOI (Fields, the landing page; Rule 14; [DOIs](U45-dois.md))
+  - a journal renamed, or its initials changed, after an article was
+    published, the article's citation keeping the old ones (Rule 15;
+    [Journal identity & about pages](U07-journal-identity-and-about-pages.md),
+    scenario 14)
   - a new version being prepared, rewriting the date line (Rule 7a;
     [Publish, schedule & versions](U49-publish-schedule-and-versions.md#a6),
     its A6)
@@ -1549,9 +1591,9 @@ A galley has no file when an editor presses "Add galley", saves the
 label and then cancels the upload window. A galley at a separate
 website is not this case: it has an address, and its link works.
 Both symptoms come from one missing filter, and one fix covers both.
-Every file stays reachable from the item's own page. On a journal the
-list in question, "Latest Publications", exists on `main` only. A
-journal with no issue shows it that way with no setting touched; a
+Every file stays reachable from the item's own page.
+On a journal the list in question, "Latest Publications", exists on `main` only (3.5 read from the code).
+A journal with no issue shows it that way with no setting touched; a
 journal with issues does once a manager turns it on and takes the
 current issue's table of contents off the home page.
 Basis: probe, 2026-10-01. <sup>[f-a4](#fn-f-a4)</sup>
@@ -1564,9 +1606,15 @@ been published. View submission". Pressing "View submission" opens a
 page reading "The current role does not have access to this
 operation." instead of their submission.
 The author reaches the submission from "My Submissions" instead.
-Editors and managers pressing the same link land on the submission's
-workflow.
+Managers, the Site Administrator and the submission's assigned editors
+pressing the same link land on its workflow. The other staff who may
+open the preview by typing its address are refused too: a Section Editor not assigned to the
+submission, or a Copyeditor (an Editorial Board Member on a preprint
+server), lands on the Dashboard under "Error" "The current role does
+not have access to this operation.", and a journal's Subscription
+Manager gets the access-denied page.
 Basis: probe, 2026-10-01. <sup>[f-a5](#fn-f-a5)</sup>
+Report: refresh owed — drift sweep 2026-12-02: the refusal reaches past the Author: an unassigned Section Editor (Moderator) and an assistant (Copyeditor; Editorial Board Member on OPS) who typed the preview's address land on `dashboard/editorial?workflowSubmissionId={id}&currentViewId=assigned-to-me` under the "Error" dialog, and an OJS Subscription Manager on `user/authorizationDenied`, through the same `submission.viewingPreview` link; the report's Summary, Reach and Steps name the Author alone, and its fix through `getWorkflowUrlByUserRoles()` needs checking for these roles (2026-12-02)
 
 <a id="a6"></a>
 **A6 — An older version's browser tab names the current version** · 🐞 · low.
@@ -1584,18 +1632,20 @@ In the "ABNT" format under "How to Cite", a preprint's title and the
 preprint server's name are printed with no space or full stop between
 them, and on a journal and a preprint server alike the date runs the
 month into the year ("30 Sept.2026"). A reader who copies the citation
-has to repair it by hand. The citation was punctuated correctly until
-the plugin's "ABNT" style file was replaced in May 2026.
-On a preprint server whose plugin settings have "Publisher Location"
-filled in, the citation also runs the server's name into the place
-("Public Knowledge Preprint ServerLondon, U.K."). A journal's citation
-does not print the place and is not affected by this part.
+has to repair it by hand.
+Read from the code's history, the citation was punctuated correctly until the plugin's "ABNT" style file was replaced in May 2026.
+On a preprint posted after "Publisher Location" was filled in (the
+place is recorded when the preprint is posted, Rule 16), the citation
+also runs the server's name into the place ("Public Knowledge Preprint
+ServerLondon, U.K."). A journal's citation does not print the place and
+is not affected by this part.
 It needs the "Citation Style Language" plugin, which is off on a new
 journal or server until a manager turns it on, and a reader who picks
 "ABNT" under "More Citation Formats", or "ABNT" set as the primary
 format. The other ten formats, the two citation downloads and a press's
 "ABNT" citation of a book are not affected.
 Basis: probe, 2026-10-01. <sup>[f-a7](#fn-f-a7)</sup>
+Report: refresh owed — drift sweep 2026-12-02: the place run-in shows only on a preprint posted after "Publisher Location" was filled (the place is recorded when the preprint is posted, `publisherLocation` since pkp/pkp-lib#7527), so Steps 5–6 no longer show it on the dataset's preprint 2, which keeps the empty place it was posted with: step 6 has to post a new preprint, or open an unposted one's preview, after step 5, and the Observed after step 6 follows; the style file and the Cause are untouched (2026-12-02)
 
 <a id="a8"></a>
 **A8 — "Endnote/Zotero/Mendeley (RIS)" citation download writes its dates with "%" signs ("PY  - %2026/%09/%30")** · 🐞 · low.
@@ -1699,10 +1749,8 @@ initials ("KWANTES, C.; KEKKONEN, U."), and a journal article's citation
 ends at the date, with neither the article's address nor the "Acesso
 em" (accessed on) date: "KARBASIZAED, V. {title}. Journal of Public
 Knowledge, v. 1, n. 2, 30 Sept.2026." A preprint's still ends
-"Disponível em: {address}. Acesso em: {day of the visit}". The file it
-replaced followed the 2018 edition of the Brazilian standard, which
-writes full given names and the address and access date; the new one
-follows the 2002 edition.
+"Disponível em: {address}. Acesso em: {day of the visit}".
+Read from the code, the file it replaced followed the 2018 edition of the Brazilian standard, which writes full given names and the address and access date; the new one follows the 2002 edition.
 Question: is "ABNT" meant to follow the 2002 edition? Lean: no (🐞); a
 refresh of every style file swapped in a different style that shared the
 old file's name, and nothing chose it.
@@ -1762,8 +1810,8 @@ also ignores the "Funders" setting. A journal that turns funder metadata
 off, which leaves the panel with no funding data, sees the same warning
 and is not told to turn the setting back on.
 Only journals on the coming release meet it, once they turn the plugin
-on (it is off by default). On 3.5 the panel still uses the Funding
-plugin, so the warning there is true.
+on (it is off by default).
+On 3.5, read from the code, the panel still uses the Funding plugin, so the warning there is true.
 Basis: probe, 2026-10-01. <sup>[f-ojs2](#fn-f-ojs2)</sup>
 
 <a id="ojs3"></a>
@@ -1776,8 +1824,7 @@ file per language and stays empty when the page's language has no file
 of its own:
 - French (Canada) and Spanish (Mexico): the labels exist under the base
   language ("fr", "es"), and the page does not look there.
-- 58 more of the 78 languages OJS ships, German, Dutch and Arabic among
-  them: the plugin has no labels at all.
+- 58 more of the 78 languages OJS ships, German, Dutch and Arabic among them: the plugin has no labels at all (read from the code).
 With the proposed fix a reader of the first case sees the panel with the
 base language's labels. A reader of the second sees it with English
 labels, or still no panel if the team keeps to no English fallback.
@@ -1815,8 +1862,8 @@ reader's return arrow as "Return to Issue Details", but pressing it
 opens the article's page. The destination is right and the label is
 wrong: the arrow should announce "Return to Article Details", as it does
 for an article in no issue and as the HTML reader's arrow always does.
-The arrow announced "Return to Article Details" on these pages until a
-2024 change to the reader. The arrow has no visible text and no hover
+Read from the code's history, the arrow announced "Return to Article Details" on these pages until a 2024 change to the reader.
+The arrow has no visible text and no hover
 tooltip, so only screen-reader users meet the wording.
 The reader is the page of the "PDF.JS PDF Viewer" plugin, which is on by
 default in every journal.
@@ -1858,6 +1905,7 @@ Reviewer" window and in the Publication Facts Label settings. By the
 code it is the same in every window whose date box opens a calendar:
 resending a review request, an issue's data and access, a subscription,
 a book chapter. Basis: probe, 2026-10-03. <sup>[f-ojs8](#fn-f-ojs8)</sup>
+Report: refresh owed — drift sweep 2026-12-02: today's copy of the dataset dates the review due dates 2026-12-30, so the literal "2026-10-30" and "2026-10-31" of Steps 12, 16, 19, 20 and 23 and the Observed no longer match; they become "the dataset's due date" and "the prefilled date"; the Observed itself still shows on OJS and OMP (2026-12-02)
 
 <a id="ojs9"></a>
 **OJS9 — Readers opening an XML galley in the Lens reader see its TeX formulas as blanks** · 🐞 · medium · crash: script.
@@ -1948,8 +1996,8 @@ that URL Path.
 It takes an article with more than one published version, and an older
 galley that now has a URL Path. The reader opens it through an ID
 address: one saved before the galley got its URL Path, or one typed by
-hand. The fix is a few lines in the one place that forwards these
-addresses.
+hand.
+The fix, read from the code, is a few lines in the one place that forwards these addresses.
 A lesser case: an editor who types the galley ID of an unpublished
 version into its preview address gets "404 Not Found" once that galley
 has a URL Path, unless a published version has a galley with the same
@@ -2036,10 +2084,10 @@ A blind reader cannot tell where the arrow leads. The arrow works and
 opens the preprint's page. It has no hover tooltip, so sighted readers
 never see the code.
 The code is announced on every preprint's PDF, in every language the
-server offers, English included. OPS's language files lack the
-`article.return` text that the PDF viewer template, shared with OJS,
-reads; the fix is in OPS.
+server offers, English included.
+Read from the code, OPS's language files lack the `article.return` text that the PDF viewer template, shared with OJS, reads; the fix is in OPS.
 Basis: probe, 2026-10-01. <sup>[f-ops5](#fn-f-ops5)</sup>
+Report: refresh owed — drift sweep 2026-12-02: Step 2 no longer finds preprint 2 in the home page's list (the dataset's home page lists ten newer preprints); it opens the preprint from "Archives" in the main menu, or at its address, as the OPS7-OPS8 report's step 2 does; the Observed still shows (2026-12-02)
 
 <a id="ops6"></a>
 **OPS6 — Preprint lists never show a preprint's DOI, though the preprint's own page does** · 🐞 · low.
@@ -2059,9 +2107,8 @@ A preprint page shown in French labels its keywords "##preprint.subject##
 :" ("##preprint.subject## : employees, survey") where the English page
 reads "Keywords:" and a journal's French page "Mots-clés :". A French
 reader sees a code where the label should be; the keywords themselves
-show. French (Canada) was walked; French (France), Spanish, Catalan,
-Finnish, Norwegian Bokmål, Portuguese and Turkish show the same code
-by the code.
+show. French (Canada) was walked.
+Read from the code, French (France), Spanish, Catalan, Finnish, Norwegian Bokmål, Portuguese and Turkish show the same code.
 Basis: probe, 2026-10-01. <sup>[f-ops7](#fn-f-ops7)</sup>
 
 <a id="ops8"></a>
@@ -2069,9 +2116,8 @@ Basis: probe, 2026-10-01. <sup>[f-ops7](#fn-f-ops7)</sup>
 On a page shown in French, the PDF reader's browser tab reads
 "##article.pageTitle##" where a journal's reads "Vue de {title}" and
 the English page "View of {title}". The tab, and a bookmark made from it,
-does not name the preprint. French (Canada) was walked; French (France),
-Spanish, Catalan, Finnish, Norwegian Bokmål, Portuguese and Turkish show
-the same code by the code.
+does not name the preprint. French (Canada) was walked.
+Read from the code, French (France), Spanish, Catalan, Finnish, Norwegian Bokmål, Portuguese and Turkish show the same code.
 Basis: probe, 2026-10-01. <sup>[f-ops8](#fn-f-ops8)</sup>
 
 <a id="ops9"></a>
@@ -2433,9 +2479,11 @@ The versions' own addresses carried the ids of the "Versions" links
 (`…/article/view/60/version/68` for "Version of Record 1.0", `…/preprint/view/43/version/45`
 for "Author's Original 1.0"); the current version's own such address
 opened the plain page with no notice. `/version/999999`, and another
-article's version id, answered a blank server error page on the journal
-and "404 Not Found" on the server. The field reads "URL Path" on both,
-its help "Set a custom URL for this publication, or leave blank to use
+article's version id, answered "404 Not Found" on the server and, until
+the versions spec's OJS3 was fixed (pkp/ojs#6003), a blank server error
+page on the journal; re-driven 2026-12-02 (Rule 2), two runs, signed
+out, both answered 404 with "404 Not Found" on the journal too. The
+field reads "URL Path" on both, its help "Set a custom URL for this publication, or leave blank to use
 the default." (OJS) and "An optional path to use in the URL instead of
 the ID." (OPS). Live-probed 2026-10-05 (Rule 1; OPS2), OJS and OPS, two
 runs on scratch contexts, signed out, an article with two versions and
@@ -2469,7 +2517,28 @@ recent version.", the day of the preview, and the label line "Preprint /
 2026-09-25 (Author's Original 1.2)"; the journal showed the preview notice
 alone. A scheduled article seeded as published sits at the Submission
 stage, whose workflow offers no "Preview"; the manager still opened its
-preview by the address.
+preview by the address. Live-probed 2026-12-02 (Rule 4; A5), OJS and
+OPS, two runs on scratch contexts, an article in Production: on the
+server, the preview of a preprint never posted read the label line
+"Preprint / 2026-12-02 (Unassigned version (2026-12-02))" for the
+Author, the assigned Moderator, the manager and the Site Administrator
+(the inner date is the version's creation day:
+`Repository::getVersionString()` formats the publication's `createdAt`
+in the context's short date format, and on 2026-10-19 the default test
+data's OJS submission 12, created in the data on 2026-10-17, read
+"Unassigned version (17th Oct 2026)" in its workflow, as the issue report of
+[Appearance & theming A18](U10-appearance-and-theming.md#a18) records);
+"View submission"
+took the manager, the Site Administrator and the assigned Section
+Editor (Moderator) to `dashboard/editorial?workflowSubmissionId={id}&…&workflowMenuKey=workflow_5`,
+the workflow on Production; the unassigned Section Editor (Moderator)
+and the assistant (a Copyeditor; on the server an Editorial Board
+Member), each having typed the address, to
+`dashboard/editorial?workflowSubmissionId={id}&currentViewId=assigned-to-me`
+under a dialog "Error", "The current role does not have access to this
+operation.", "OK"; the journal's Subscription Manager, like the Author,
+to `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`.
+No request failed and no browser dialog opened.
 
 <a id="fn-q4"></a>
 **q4** — Live-probed 2026-09-25 (Rule 5; A6), OJS and OPS: an article
@@ -2606,6 +2675,17 @@ added to the new version, "This is an outdated version published on
 October 4, 2026. Read the most recent version.", the day of the walk
 (the walk and the cause are in [f-a13](#fn-f-a13) and the issue report
 [docs/issues/U13-A13-new-version-preview-reader-called-outdated.md](../issues/U13-A13-new-version-preview-reader-called-outdated.md)).
+Walked 2026-12-02 (Rule 12a; A13), two runs, PKP's default test data:
+the new version's PDF reader still read the blank date on OJS and OPS,
+while the PDF reader of submission 1's unpublished version 1.1, which
+the data ships with a publication date of its own, read "This is an
+outdated version published on 2026-12-02. Read the most recent
+version." (OJS; the preprint server's dated case not seen). Both readers
+print the version's `datePublished`, the value its "Publication Date"
+box on "Publication Settings" saves ([Publish, schedule &
+versions](U49-publish-schedule-and-versions.md), its Fields); the HTML
+reader formats an empty one as today (`smartyDateFormat()`,
+`new Carbon(null)`), and was not read on a dated version.
 
 <a id="fn-q10"></a>
 **q10** — Live-probed 2026-09-25 (Rule 13; OPS3), OJS and OPS, signed
@@ -2624,8 +2704,13 @@ a version part opened the article's page for "Print" and answered "404
 Not Found" for "PDF", on both apps; every number address of a galley
 with a URL Path answered "404 Not Found" on the server, with or without
 a version part; `…/nosuchgalley` answered "404 Not Found" under the
-number and under the article's URL Path. Live-probed 2026-10-23 (Rule
-13c; OJS14), OJS `main` and `stable-3_5_0`, two runs each, PKP's
+article's URL Path, and on the journal under its number too. Walked
+2026-12-02 (Rule 13b; OPS2), two runs, OPS, PKP's default test data: on
+preprint 3, given a URL Path, `…/preprint/view/3/nosuchgalley` was
+forwarded to `…/preprint/view/{url path}`, the preprint's page (200);
+after the number of a preprint or an article with no URL Path it
+answered "404 Not Found" on both apps (two runs each). Live-probed
+2026-10-23 (Rule 13c; OJS14), OJS `main` and `stable-3_5_0`, two runs each, PKP's
 default test dataset, signed out and as `dbarnes`: submission 1 has
 1.0 published (galley 1, no URL Path) and 1.1 unpublished (galley 2,
 URL Path "pdf", "PDF Version 2"). As `dbarnes`,
@@ -2709,6 +2794,20 @@ unassigned Section Editor, the citation stayed and the downloads showed
 an assigned Copyeditor, both worked. On the preprint server every role
 got every format and download (OMP control: a published book's "MLA"
 and "BibTeX" worked signed out).
+Live-probed 2026-12-02 (Rule 15), OJS and OPS, two runs on scratch
+contexts, signed out: "ACS" printed no address on either ("… KSC 2026,
+1 (1)." on the journal; "… SW Cite Server …. December 2, 2026." on the
+server). "Journal Abbreviation" ("Server Abbreviation") "KSC Abbr." saved
+on Settings › Journal › "Masthead" after article P was published and
+before U was: P's "ACS", "AMA", "IEEE" and "Vancouver" kept the
+acronym "KSC" ("… KSC 2026, 1 (1)."), while U's preview, as the manager,
+and U once published printed "KSC Abbr." ("… KSC Abbr. 2026, 1 (1).").
+On the server only "AMA" printed the short name ("KSC", then "KSC
+Abbr."); "ACS", "IEEE" and "Vancouver" printed the server's name. With
+"Journal Title" ("Server Title") then renamed and saved, P's and U's
+"APA" still printed the old name. The record is pkp/pkp-lib#7527's (the
+context identity stored on the publication, which the plugin's
+`getLocalizedContextAbbreviation()` reads).
 
 <a id="fn-i"></a>
 **i** — Settings window: `CitationStyleLanguageSettingsForm.php` with
@@ -2807,6 +2906,10 @@ and a preprint first published in 2026 showed "Jan 2026" … "Oct 2026"
 (10 bars, no button); a preprint dated 2025-06-01 showed "Nov 2025" …
 "Oct 2026" with "All time", which widened it to "Jan 2025" … "Oct 2026"
 (22 bars, 2025's at 0) and read "Last 12 months", then narrowed it back.
+Live-probed 2026-12-02 (Side effects), OPS, two runs, signed out: a
+preprint seeded with three "PDF" and two "Word" downloads counted
+yesterday read "Downloads: 5 - Submitted 2026-12-02 - Posted 2024-03-05"
+on the home page, while Statistics › "Preprints" read "File Views" 3.
 
 <a id="fn-m"></a>
 **m** — References: OJS `article_details.tpl` and OPS
@@ -3087,23 +3190,28 @@ Fixtures: `article.pdf`, `article.html`, `article.xml`, `notes.md` on
 OJS; `preprint.pdf`, `preprint.html`, `not-an-image.txt` on OPS. In the
 scenarios {journal address} is the context's address, {number} the
 submission's id and {today} the day of the run, written as the pages
-write it. Scenarios 1 and 4 run on `publicknowledge`: scenario 1 signed
-out, submitter `author.alex`, its first article with OJS `section:
-'ART'`, `issue: {volume: 1, number: 2, year: 2014}` and `categories: ['eng']`
+write it. Scenarios 1 and 4, and scenario 7's control, run on
+`publicknowledge`: scenario 7's control reads an article seeded
+`published: true` there (OJS into `Vol. 1 No. 2 (2014)`, OPS with no
+issue); scenario 1 signed
+out, submitter `author.alex`, its first article with OJS
+`section: 'ART'`, `issue: {volume: 1, number: 2, year: 2014}` and `categories: ['eng']`
 (the leaf path; the seed refuses the full path), its second with no `issue` (an article in no
 issue); scenario 4 with the ready accounts `manager.maya`, `author.alex`
 (the submitter) and `reader.rosa`, passwords as users.md gives them, the
-unpublished article carried to Production by OJS `decisions:
-['sendExternalReview', 'accept', 'sendToProduction']` (a submitted
+unpublished article carried to Production by OJS
+`decisions: ['sendExternalReview', 'accept', 'sendToProduction']` (a submitted
 preprint already sits there) and the scheduled one by `published: true`
 with `issue: {volume: 2, number: 1, year: 2015}` (seed facts). The
 others run on their own scratch context from `POST scenarios/context`,
 with throwaway `users[]` (password: the username twice): `manager` and
-`author` everywhere, `reader` in scenario 5 and in scenario 6 on OJS; OJS contexts that need a
-published issue seed `issues: [{volume: 1, number: 1, year: 2026,
-published: true}]` and publish into it with `issue`. Per scenario:
-scenario 2 at the context's defaults; scenario 3 with `plugins:
-{citationstylelanguageplugin: {enabled: true}}` and the galleys "PDF"
+`author` everywhere, `reader` in scenario 5 and in scenario 6 on OJS;
+OJS contexts that need a published issue seed
+`issues: [{volume: 1, number: 1, year: 2026, published: true}]` and
+publish into it with `issue`. Per scenario: scenario 2 at the
+context's defaults but `doiPrefix: '10.1234'`, which gives its
+articles a DOI; scenario 3 with
+`plugins: {citationstylelanguageplugin: {enabled: true}}` and the galleys "PDF"
 (no `urlPath`) and "Print" (`urlPath: 'print'`, the same fixture),
 {print number} being the "Print" entry's `galleys[].id` in the seed's
 answer, its second version
@@ -3124,23 +3232,23 @@ Publish Immediately" into that issue, since a `published` seed into an
 unpublished issue schedules the article instead (scenarios.md); the
 publish emails the submitter, so with `author` as the submitter the
 no-email check would find that email (test run 2026-11-12);
-"Harbour Currents" carried to Production by OJS `decisions:
-['sendExternalReview', 'accept', 'sendToProduction']` (a submitted
+"Harbour Currents" carried to Production by OJS
+`decisions: ['sendExternalReview', 'accept', 'sendToProduction']` (a submitted
 preprint already sits there) and published on screen as `manager`
 after the "OK", so that its publish records the place; scenario 7
-with `plugins: {pdfjsviewerplugin: {enabled: false}}` and `themeOptions:
-{displayStats: 'bar'}`, "Harbour Currents" with `datePublished:
-'2024-03-05'`, the galleys "PDF" and "Word" (`article.docx` on OJS; the
-OPS suite brings a Word fixture of its own) and `usage: [{daysAgo: 1,
-fileViews: [3, 2]}]`, the counted downloads Rule 17c says a scenario
+with `plugins: {pdfjsviewerplugin: {enabled: false}}` and
+`themeOptions: {displayStats: 'bar'}`, "Harbour Currents" with
+`datePublished: '2024-03-05'`, the galleys "PDF" and "Word"
+(`article.docx` on OJS; the OPS suite brings a Word fixture of its
+own) and `usage: [{daysAgo: 1, fileViews: [3, 2]}]`, the counted downloads Rule 17c says a scenario
 seeds, and the statistics read as `manager`; scenario 8 with `context.supportedLocales` and
 `supportedSubmissionLocales` `['en', 'fr_CA']`, the title, abstract and
 `keywords` as locale maps and the "HTML" galley at `locale: 'fr_CA'`
 (a `/fr_CA/` address switches the session to French, seed facts, so the
 English page is read first and the control opens `/en/` again);
 scenario 9 (OJS) with `categories: [{path: 'oceans', title: 'Oceans'}]`,
-the issue's `coverImage`, and `themeOptions: {journalContentOrganization:
-[1, 2, 3]}` (the categories, "Latest Publications" and "Current
+the issue's `coverImage`, and
+`themeOptions: {journalContentOrganization: [1, 2, 3]}` (the categories, "Latest Publications" and "Current
 Issue"); scenario 10 (OPS) with the same `categories`. Scenarios 9
 (OJS) and 10 (OPS) run in each app's serial project: a category page
 lists what the search index holds, which only the queued jobs the test
@@ -3148,7 +3256,8 @@ runs fill. "Omit author
 names…", a contributor's Bio Statement (after "Country" is picked), the
 URN "Assign", the public JATS XML and the Crossmark box are set on
 screen; the upload and the seed refuse "Image" and "HTML Stylesheet"
-galleys, and no key sets a version's DOI. Live-probed 2026-09-25: the
+galleys; a version carries a DOI when its context is seeded with
+`doiPrefix` before it is published (scenarios.md). Live-probed 2026-09-25: the
 seeded journal's home page showed "Current Issue" and no "Latest
 Publications"; a scratch journal seeded with the option showed the
 categories, "Latest Publications" and "Current Issue". "Latest
@@ -3207,7 +3316,8 @@ Issue report: [pkp-e2e#235](https://github.com/jardakotesovec/pkp-e2e/issues/235
 `dashboard/editorial?workflowSubmissionId={id}`, which the Author's role
 may not open; the Author landed on
 `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`.
-Live-probed 2026-09-25, note q3, both apps.
+Live-probed 2026-09-25, note q3, both apps; the other refused roles
+live-probed 2026-12-02, note q3.
 Issue report: [pkp-e2e#222](https://github.com/jardakotesovec/pkp-e2e/issues/222) ([docs/issues/U13-A5-author-view-submission-access-denied.md](../issues/U13-A5-author-view-submission-access-denied.md)).
 
 <a id="fn-f-a6"></a>
@@ -3222,6 +3332,12 @@ Issue report: [pkp-e2e#226](https://github.com/jardakotesovec/pkp-e2e/issues/226
 `<b>{title}</b><b>{server name}</b>, 24 Sept.2026`; the journal's ABNT
 citation has the same "Sept.2026". Both come from the vendored CSL style
 and its locale. Live-probed 2026-09-25, note q11.
+Walked 2026-12-02, two runs, OPS, PKP's default test data and scratch
+servers: with "London, U.K." saved in "Publisher Location", preprint 2's
+"ABNT" stayed without the place (the place recorded when it was posted,
+note q12); a preprint posted afterwards read "… {server
+name}London, U.K., 2 Dec.2026. …", and an unposted one's preview, as the
+manager, the same.
 Issue report: [pkp-e2e#241](https://github.com/jardakotesovec/pkp-e2e/issues/241) ([docs/issues/U13-A7-abnt-citation-runs-text-together.md](../issues/U13-A7-abnt-citation-runs-text-together.md)).
 
 <a id="fn-f-a8"></a>
@@ -3496,8 +3612,9 @@ results). 3.5's collector ORs the words and orders by the number
 matched (code). Walked 2026-10-01 on PKP's default test data, OJS
 `main` with OJS10's fix applied: under article 1 ("Professional
 Development", "Social Transformation"), article 5 with both keywords was
-listed and article 15 with only "Social Transformation" was not. Left
-out of the fix in OJS10's issue report:
+listed and article 15 with only "Social Transformation" was not. On
+`main` as shipped no screen shows the narrowing, the list never showing
+(OJS10). Left out of the fix in OJS10's issue report:
 [pkp-e2e#215](https://github.com/jardakotesovec/pkp-e2e/issues/215) ([docs/issues/U13-OJS10-similar-articles-list-never-shown.md](../issues/U13-OJS10-similar-articles-list-never-shown.md)).
 
 <a id="fn-f-ojs14"></a>

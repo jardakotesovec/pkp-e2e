@@ -25,10 +25,11 @@
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S1 and S4 run on publicknowledge (S1 signed out,
  * submitter `author.alex`; S4 with `manager.maya`, `author.alex` and
- * `reader.rosa`); the others on scratch journals with throwaway accounts
+ * `reader.rosa`), and S7's control reads an article there; the others on
+ * scratch journals with throwaway accounts
  * (the username twice as password), as footnote s says: the version's
  * display values, `galleys[]` with `urlPath` and `genre`, `citationsRaw`,
- * `issues[]`, `plugins`, `themeOptions`, `context.enabled`,
+ * `issues[]`, `plugins`, `themeOptions`, `context.enabled`, S2's `doiPrefix`,
  * `restrictSiteAccess` (S5), the locale maps, and S7's `datePublished`
  * and `usage[]`. No key makes a second version: S3 uses "Create New
  * Version" (U49's opener, which waits for the version to load), changes
@@ -79,6 +80,8 @@ const REFERENCES = ['Smith, J. (2020). Ridge data. https://example.org/ridge.', 
 const ALL_FORMATS = Object.keys(CITATION_STYLES);
 const ALL_DOWNLOADS = ['Endnote/Zotero/Mendeley (RIS)', 'BibTeX'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** S2's DOI prefix (scenarios.md `doiPrefix`). */
+const DOI_PREFIX = '10.1234';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -314,7 +317,10 @@ test.describe('article landing page and reading', () => {
     test('S2: opening each galley', async ({page, ojsApi}, testInfo) => {
         test.setTimeout(240_000);
         const tag = makeTag('s2', testInfo);
-        const {author} = await seedJournal(ojsApi, tag);
+        // A DOI prefix alone: a new journal stores DOIs on for articles, so
+        // the seeded articles are published carrying one (scenarios.md
+        // `doiPrefix`).
+        const {author} = await seedJournal(ojsApi, tag, {doiPrefix: DOI_PREFIX});
         const [tidal, harbour] = await Promise.all([
             ojsApi.createSubmission({
                 tag,
@@ -357,6 +363,15 @@ test.describe('article landing page and reading', () => {
         await expect(landing.additionalFilesHeading()).toHaveText(TEXT.additionalFilesHeading);
         await expect(landing.galleyLink('PDF')).toHaveAttribute('href', addressPattern(article, '/pdf'));
         await expect(landing.galleyLink('HTML')).toHaveAttribute('href', addressPattern(article, '/\\d+'));
+
+        // The "DOI:" line: the main column shows "DOI:" and the article's
+        // DOI as its full address, "https://doi.org/…", a link to that
+        // address (Fields, the landing page).
+        const doiAddress = new RegExp(`^\\s*https://doi\\.org/${escapeRe(DOI_PREFIX)}/\\S+\\s*$`);
+        await expect(landing.doiLine()).toHaveCount(1);
+        await expect(landing.doiLine().locator('h2.label')).toHaveText('DOI:');
+        await expect(landing.doiLink()).toHaveText(doiAddress);
+        expect(await landing.doiLink().getAttribute('href')).toBe(flat(await landing.doiLink().innerText()));
 
         // The PDF reader: the bar, "Download" read "Download PDF", the
         // viewer's controls and document, the tab; "Download" gets
@@ -538,6 +553,11 @@ test.describe('article landing page and reading', () => {
         await reader.expectLoaded();
         await expect(reader.titleLink()).toHaveText('Tidal Patterns');
         await expect(reader.notice()).toHaveText(TEXT.outdated(today));
+        // Its place: under the bar and above where the viewer's document
+        // starts (half a pixel's rounding allowed).
+        const place = await reader.noticePlacement();
+        expect(place.noticeTop, `the notice ${JSON.stringify(place)} starts under the bar`).toBeGreaterThanOrEqual(place.barBottom - 0.5);
+        expect(place.noticeBottom, `the notice ${JSON.stringify(place)} ends above the viewer`).toBeLessThanOrEqual(place.viewerTop + 0.5);
         await reader.returnLink().click();
         await expect(page).toHaveURL(addressPattern(article));
         await expect(landing.title()).toHaveText('Tidal Patterns Revised');
@@ -579,6 +599,10 @@ test.describe('article landing page and reading', () => {
         await page.goto(landing.url(submissionId, {galley: olderPdfNumber[1]}));
         await expect(landing.title()).toHaveText('Tidal Patterns Revised');
         await expectNotFoundPage(page, landing.url(submissionId, {galley: printNumber}));
+
+        // A version that does not exist: "/version/999999" after the
+        // article's address answers "404 Not Found" (Rule 2).
+        await expectNotFoundPage(page, landing.url(submissionId, {version: 999999}));
 
         // Control: the article's address carries no notice; the older
         // page's, read the same way, carried one (Rule 5).
@@ -911,6 +935,9 @@ test.describe('article landing page and reading', () => {
         await landing.reload();
         await expect.poll(async () => flat(await landing.citation().innerText())).toContain(ieee);
         expect(ieee).not.toContain('London, U.K.');
+        // The IEEE citation shown first, read itself, prints no place
+        // either; its text is settled by the poll above.
+        expect(flat(await landing.citation().innerText())).not.toContain('London, U.K.');
         await landing.openFormats();
         await expect(landing.formatLinks()).toHaveText(['MLA']);
         await expect(landing.downloadFormatLinks()).toHaveText(['BibTeX']);
