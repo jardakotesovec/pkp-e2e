@@ -2580,7 +2580,7 @@ page's jQuery request counter still up 30 seconds later. After a reload
 both forms were listed and "Edit" opened on the saved title. The same
 error came three more times by chance when two runs worked one list at
 once. No response of 500 or more.
-Issue report: docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md.
+Issue report: [pkp-e2e#1130](https://github.com/jardakotesovec/pkp-e2e/issues/1130) ([docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md](../issues/U29-A21-review-form-save-stale-list-loses-controls.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
