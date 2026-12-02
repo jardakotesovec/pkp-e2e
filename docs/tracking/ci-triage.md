@@ -1347,8 +1347,8 @@ trips.
   2026-12-02, branch `rev1202`, omp 2/3; green on the retry).
   `expect(profile.passwordErrorNotice()).toContainText(ERRORS_HEADING)`
   (`apps/omp/playwright/tests/serial/U03-user-profile.spec.js:94`, S13 "a leaked password refused on the
-  Password tab") found no `.pkp_notification` in `form#changePasswordForm`. The leaked-password check asks an
-  outside service the test installs cannot reach; nothing on the branch touches the profile. Not diagnosed.
+  Password tab") found no `.pkp_notification` in `form#changePasswordForm`. Nothing on the branch touches the
+  profile. Not diagnosed.
   **Watch condition**: a second sighting.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
