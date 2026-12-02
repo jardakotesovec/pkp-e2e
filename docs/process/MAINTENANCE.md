@@ -960,6 +960,29 @@ pointers do not carry); and its ci-triage companion row says "into
 `upstream-sync-ore.md`. On the merge ping the companion merges into
 pkp-e2e `main` like any other.
 
+**A PR into `ore` that moves a plugin submodule pointer** (maintainer,
+2026-12-02, in the thread of pkp/pkp-lib#13912's review): `ore` takes
+the plugin's `main`, but its pkp-lib and ui-library are `ore`'s own
+and lack parts of `main` (Eidos, pkp/pkp-lib#13242, for one). So every
+plugin the PR moves is also checked against them, at the PR's head
+with every commit the pointer range brings in, not only the issue's:
+
+- **pkp-lib**: no interface or class the plugin uses is missing
+  (`checks/sync/ore/pkp-lib-13912/imports.php <plugin dir>` lists every
+  `PKP\`/`APP\` import that does not resolve; one that only a method
+  nothing on `ore` calls uses is said so), and the server log of a walk
+  through the plugin holds no "Instantiation of the plugin … has
+  failed".
+- **ui-library**: the plugin's pages and settings still render and
+  save, with no JavaScript error in the browser console (that walk,
+  per screen, against the same walk at the `ore` tip; `walk.js`
+  beside `imports.php` is the Crossref one).
+
+A pkp-lib PR into `ore` that the moved plugin needs (pkp/pkp-lib#13932
+brought `HasMetadataBlocks`, which crossref past `4557b97` implements)
+merges before the pointer bump: the review shows the bump without it
+(the instantiation failure) and names the order.
+
 **Teardown**, when ORE moves to `stable-3_6_0`: delete `lines/ore/`,
 the `ore` entry of `bin/apps.js`, the `ojs-ore` job of `e2e.yml`, this
 section, `upstream-sync-ore.md`, `docs/reports/ore/` and
