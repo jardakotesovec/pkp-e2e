@@ -11,12 +11,18 @@
 // fix must leave as it is: the new version published, then the reader page
 // ("Published 2024-12-31 — Updated on {today}") and the older version's page
 // ("Published 2024-12-31").
+// PHASE=typed (a separate run, on the state the steps leave, before any nb
+// run): the dates the line takes while the new version stays unpublished.
+// First the draft's creation moved to 2025-06-01 (SQL, a read of what the line
+// prints, not a step: created_at and last_modified on main, last_modified on
+// 3.5, which has no created_at), the reader page read; then, as dbarnes, the
+// new version's own date box ("Publication Date" / "Date Published" / "Date
+// Posted") typed 2024-11-30 (earlier than the real date), "Save", the reader
+// page read; 2025-01-31 (later), the same; emptied, the same.
 // Reset the dataset fleet first; the walk changes the dataset.
-// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=nb] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js
+// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=nb|typed] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js
 const {forEachApp, launch, signIn, signOut, screen, record, idle, sql} = require('../../../probe');
-const {sleep, rel, workflowFrame, createNewVersion} = require('../older-version-tab-current-title/lib');
-const {pressAndConfirm, controls} = require('../chapter-page-dates-and-preview-notice/lib');
-const {readDates, publishShown, setVersionDate} = require('./lib');
+const {sleep, rel, workflowFrame, createNewVersion, pressAndConfirm, controls, readDates, publishShown, setVersionDate} = require('./lib');
 
 const PHASE = process.env.PHASE || 'steps';
 const DATE = '2024-12-31';
@@ -116,6 +122,35 @@ forEachApp(async (app) => {
         // 7. The reader page again, signed out.
         facts.step7Reader = await visitor(app, '7-reader-after', reader);
         record('a6-steps-facts', facts);
+        return;
+    }
+
+    if (PHASE === 'typed') {
+        const draft = facts.before.filter((p) => p.status !== 3).pop();
+        if (!draft) throw new Error('PHASE=typed runs on the state the steps leave (an unpublished new version)');
+        facts.draft = draft;
+        // The draft's creation moved to an earlier day (a read, not a step).
+        const cols = app.line === 'stable-3_5_0' ? `last_modified='2025-06-01 10:00'` : `created_at='2025-06-01 10:00', last_modified='2025-06-01 10:00'`;
+        facts.backdate = sql(app, `update publications set ${cols} where publication_id=${draft.id} returning publication_id`);
+        facts.readBackdated = await visitor(app, 't1-reader-draft-created-2025-06-01', reader);
+        for (const [label, date] of [['early', '2024-11-30'], ['late', '2025-01-31'], ['emptied', '']]) {
+            const {page, close} = await launch(app);
+            try {
+                await signIn(page, 'dbarnes');
+                const frame = workflowFrame(page, app);
+                await frame.gotoEditorial(sid);
+                await idle(page).catch(() => {});
+                await sleep(1200);
+                await step(facts, `typed-${label}`, () => setVersionDate(page, frame, app, sid, draft.id, date));
+                record(`a6-typed-${label}-saved`, await screen(page));
+                facts[`typed-${label}`].controls = await controls(page).innerText().then((t) => t.replace(/\s+/g, ' ').trim()).catch(() => null);
+            } finally {
+                await close();
+            }
+            facts[`stored-${label}`] = stored(app, sid);
+            facts[`read-${label}`] = await visitor(app, `t-reader-${label}`, reader);
+        }
+        record('a6-typed-facts', facts);
         return;
     }
 

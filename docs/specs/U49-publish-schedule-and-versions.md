@@ -1286,7 +1286,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A5](#a5) | Readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-10-02 — re-verified |
-| [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created without the cover | 🐞 | minor | — |
 | [A14](#a14) | A program creating a version with a stage the app does not know gets a server error instead of a refusal | 🐞 | low · crash: server | issues (claude), 2026-10-23 — re-verified |
@@ -1408,19 +1408,18 @@ or preprint changes its public page at once, before the new version is
 published. The date under "Published" ("Posted" on a preprint server)
 changes from the real date to "{the day the page is read} — Updated on
 {the real date}". The page still shows the old version, and its
-"Versions" list gains no entry. The first date is not the day the draft
-was created: it is the date of each visit, so it moves forward every day
-until the new version is published. Nobody is warned. The page's
-citation tags keep the real date. A date saved in the new version's own
-date box changes the line while the version stays unpublished (the box
-is "Publication Date" on a journal's Publication Settings page, "Date
-Published" on a press's Catalog Entry page, "Date Posted" on a preprint
-server's Preprint entry page). A date earlier than the real one makes
-the line read "{the saved date} — Updated on {the real date}"; a later
-one gives back the real date alone; emptying the box brings the day of
-the visit back. Since: 2026-08-29 · Basis: probe,
-2026-12-02. <sup>[f-a6](#fn-a6)</sup>
-Report: refresh owed — incidentals fold 2026-12-02: no screen deletes a version, so the Summary's "published or deleted" and Impact's way round by deleting the new version go; the typed-date way round and the Reach's typed-date bullet, read in the code only, were seen on all three apps (an earlier saved date becomes the first date, a later one gives the real date alone, an emptied box the day of the visit again), and the day of the visit was seen on a draft whose creation was moved to an earlier day, so Evidence's "Unverified" line keeps only the "How to cite" block; the reduce in `ArticleHandler::view()`, `CatalogBookHandler::book()` and `PreprintHandler::view()`, `Repository::version()` and `smartyDateFormat()` are untouched (2026-12-02)
+"Versions" list gains no entry.
+
+The first date is not the day the draft was created: it is the date of
+each visit, so it moves forward every day until the new version is
+published.
+
+A date saved in the new version's own publication date box changes the
+line while the version stays unpublished. A date earlier than the real
+one makes the line read "{the saved date} — Updated on {the real
+date}"; the same date or a later one gives back the real date alone;
+emptying the box brings the day of the visit back.
+Since: 2026-08-29 · Basis: probe, 2026-12-02. <sup>[f-a6](#fn-a6)</sup>
 
 <a id="a7"></a>
 **A7 — A requirement-shaped sentence under "all met"** · ❓ · minor.
