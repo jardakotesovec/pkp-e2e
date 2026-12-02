@@ -1065,7 +1065,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OJS1](#ojs1) | Editors are offered a language "Change" on an article published as Author's Original, and every change is refused | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [OMP5](#omp5) | Book page: with press License Terms and no book license, a "License" link reloads the page | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS3](#ops3) | In French a preprint server shows the Author's "posted" banner and the Copyright Holder and Copyright Year descriptions as raw codes | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A23](#a23) | A term field emptied before its suggestions show opens the list again under the empty field, and Enter there adds a term nobody typed | 🐞 | minor | — |
+| [A23](#a23) | Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A17](#a17) | The Author's Contributors page offers "Add Contributor", "Edit", "Delete" and "Order" on a new version of a published item; whether a save there is kept is untried | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled article keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
@@ -1295,18 +1295,23 @@ an ordinary link the box has loaded before the first key.
 Basis: probe, 2026-10-19. <sup>f-a22</sup>
 
 <a id="a23"></a>
-**A23 — A term field emptied before its suggestions show opens the list again under the empty field** · 🐞 · minor.
-Text erased from Keywords (or another term list) before its suggestions
-have shown does not leave the list closed: a moment later the list
-opens under the empty field and stays open. Typing "t" and pressing
-Backspace at once opens it with every published keyword of the
-journal, the first one highlighted. Typing "tidal" and erasing it with
-Ctrl+A and Delete just before its suggestions show opens it with
-"tidal mixing", a suggestion for the erased text. Pressing Enter in the
-empty field then adds the highlighted term as a chip ("Remove tidal
-mixing") that nobody typed; it is stored only if Save is pressed.
-Text erased once the suggestions have shown closes the list.
-Basis: probe, 2026-11-27. <sup>f-a23</sup>
+**A23 — Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose** · 🐞 · medium.
+An editor or author types into Keywords (or another term list) and
+erases the text before its suggestions appear. A moment later a
+suggestion list opens under the empty field anyway, its first entry
+highlighted. Text erased within a quarter second brings every keyword
+on the journal's, press's or server's published items; text erased
+while its suggestions load brings the suggestions for the erased text.
+
+Leaving the field then adds the highlighted keyword as a chip that
+nobody chose: Tab, a click elsewhere on the page and Enter all do it.
+Save stores it, on a published version too. The chip's × removes it
+before Save.
+
+It needs published items that carry keywords. Text erased after its
+suggestions have shown closes the list, as it should. The fix is a few
+lines in one shared ui-library component.
+Basis: probe, 2026-12-02. <sup>f-a23</sup>
 
 <a id="a24"></a>
 **A24 — The license badge is loaded from a third-party website** · ❓ · minor.
@@ -2745,6 +2750,7 @@ with its empty-field pass (read, not driven). First seen as OJS
 scenario 2 failing on CI three times with one option left under the
 field after its first "clear the field"; the suites now wait for the
 list to take the answer before they empty the field.
+Issue report: docs/issues/U40-A23-term-field-emptied-reopens-suggestions.md.
 
 <a id="fn-f-a24"></a>
 **f-a24 — A24 evidence.** The badge markup is the locale string
