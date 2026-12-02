@@ -326,12 +326,14 @@ In French most of its headings and descriptions are raw codes
     (Fields), so an untouched Confirm yields a minor version of the same
     stage: "Version of Record 1.1", not an unassigned one. The side menu
     gains the version (Rule 11a). Readers keep getting the published version until the new one is
-    published. Yet the reader page's date line changes at once: the
-    unpublished draft's creation day appears as the public "Published"
-    date ⚠ [A6](#a6). Nor can a reader reach the draft by address: on a
-    journal the draft's version address (the one "Preview" opens, with
-    the version's internal number, not the side menu's "1.1") answers the
-    plain "404 Not Found" page. A galley with a URL Path, typed after a
+    published. Yet the reader page's date line changes at once: under
+    "Published" ("Posted" on a preprint server) it reads "{the day the
+    page is read} — Updated on {the real date}", the same date twice for
+    an item published that day ⚠ [A6](#a6). Signed out, the address the
+    draft's "Preview" opens (the reader page's address with "/version/"
+    and the version's internal number, not the side menu's "1.1")
+    answers the plain "404 Not Found" page in every app. On a journal, a
+    galley with a URL Path, typed after a
     version's address by its internal number (read from its link before
     the URL Path was set), is forwarded to the current version's address
     with that URL Path (see
@@ -684,10 +686,11 @@ catcher and each scenario's seeding are in its footnote.
      without " (revised)", and its "Versions" list shows nothing new,
      though its date line already reads "Published {today} — Updated on
      {the original's publish date}" ⚠ [A6](#a6) (Rule 11).
-   - **The draft by address** {OJS}: Reader: the address "Preview" on
-     the draft opens (Actors row 4), the reader page's address with
-     "/version/" and the draft's own number, answers the plain "404 Not
-     Found" page (Rule 11).
+   - **The draft by address**: Journal Manager: on the new version, press
+     the "Preview" among its publishing controls (Actors row 4): it opens
+     the reader page's address with "/version/" and the draft's
+     internal number, not the side menu's "1.1" (Rule 11). Signed out:
+     that address answers the plain "404 Not Found" page (Rule 11).
    - **A version address naming no version** {OJS}: Reader: the same
      address with "999999" in place of the draft's number, the same
      address with "abc" in place of it, and the second submission's
@@ -707,8 +710,8 @@ catcher and each scenario's seeding are in its footnote.
      email reaches them in the mail catcher, and their Tasks hold no such
      notice (Side effects).
    - **The Activity Log**: adds "A new version was created." (Side
-     effects), and an upload line for each galley file (a press: each
-     format's file), which nobody uploaded ⚠ [A18](#a18).
+     effects), but also, per galley or format file, the manager's
+     "Revision "{file}" was uploaded for file {n}." ⚠ [A18](#a18).
    - **Control**: before the new version, the side menu listed the one
      published version and the reader page's date line carried no
      "Updated on" (Actors row 7; Rule 11). <sup>s4</sup>
@@ -1134,8 +1137,8 @@ Left out of the scenarios above, by reason:
     "Status: Published" without an error, and its author receiving
     "Publication Published" [report 2026-10-02]
   - the guard for A6 (issue report
-    `docs/issues/U49-A6-new-version-draft-rewrites-published-date.md`): a
-    published article, book or preprint keeping its "Published {date}" line
+    `docs/issues/U49-A6-new-version-draft-rewrites-published-date.md`): an
+    item published before today keeping its "Published {date}" line
     unchanged after "Create New Version" makes a still unpublished version,
     in every app [report 2026-10-02]
   - the guard for OPS4 (issue reports
@@ -1182,6 +1185,9 @@ Left out of the scenarios above, by reason:
     version is published; a published non-final version leaving the
     submission off the published lists and a press's catalog page down;
     Rules 2, 8)
+  - A6's date box (a date saved in the unpublished new version's own
+    date box changing the reader page's first date, or giving back the
+    real date alone; Rule 11)
   - A7 (the requirement-shaped stage sentence under the all-met line on
     a press or preprint server; Rule 4; scenario 1 passes it)
   - A9 (same-day unassigned versions sharing one name; Rules 11a, 16)
@@ -1404,9 +1410,17 @@ changes from the real date to "{the day the page is read} — Updated on
 {the real date}". The page still shows the old version, and its
 "Versions" list gains no entry. The first date is not the day the draft
 was created: it is the date of each visit, so it moves forward every day
-until the new version is published or deleted. Nobody is warned. The
-page's citation tags keep the real date. Since: 2026-08-29 · Basis:
-probe, 2026-10-02. <sup>[f-a6](#fn-a6)</sup>
+until the new version is published. Nobody is warned. The page's
+citation tags keep the real date. A date saved in the new version's own
+date box changes the line while the version stays unpublished (the box
+is "Publication Date" on a journal's Publication Settings page, "Date
+Published" on a press's Catalog Entry page, "Date Posted" on a preprint
+server's Preprint entry page). A date earlier than the real one makes
+the line read "{the saved date} — Updated on {the real date}"; a later
+one gives back the real date alone; emptying the box brings the day of
+the visit back. Since: 2026-08-29 · Basis: probe,
+2026-12-02. <sup>[f-a6](#fn-a6)</sup>
+Report: refresh owed — incidentals fold 2026-12-02: no screen deletes a version, so the Summary's "published or deleted" and Impact's way round by deleting the new version go; the typed-date way round and the Reach's typed-date bullet, read in the code only, were seen on all three apps (an earlier saved date becomes the first date, a later one gives the real date alone, an emptied box the day of the visit again), and the day of the visit was seen on a draft whose creation was moved to an earlier day, so Evidence's "Unverified" line keeps only the "How to cite" block; the reduce in `ArticleHandler::view()`, `CatalogBookHandler::book()` and `PreprintHandler::view()`, `Repository::version()` and `smartyDateFormat()` are untouched (2026-12-02)
 
 <a id="a7"></a>
 **A7 — A requirement-shaped sentence under "all met"** · ❓ · minor.
@@ -2323,7 +2337,11 @@ getBestGalleyId()]`; then no published publication carries a galley
 `pdf`, so `NotFoundHttpException`. OMP: a format by number under
 `version/` opens that version's own format (no such redirect); OPS
 answers 404 to any number address of a galley with a URL Path (Article
-landing page OPS3).
+landing page OPS3). The draft's version address on a press and a
+preprint server live-probed 2026-12-02, two runs each, signed out
+(`shared/playwright/checks/U49/INC1202/inc1202.js`): `/catalog/book/{id}/version/{draft}`
+and `/preprint/view/{id}/version/{draft}` answered 404 with the heading
+"404 Not Found", as `/article/view/{id}/version/{draft}` did on OJS.
 
 <a id="fn-s"></a>
 **s** — `VersionStage` enum per app: OJS/OMP AO/PMUR/VoR (order 1/2/3,
@@ -2643,7 +2661,28 @@ unchanged (old content, "Versions" list still one entry). The press's
 catalog page and the preprint page grew the same "Updated on" line
 ("Published August 29, 2026 — Updated on August 29, 2026" / "Posted
 2026-08-29 — Updated on 2026-08-29"); same-day dates masked the
-inversion there.
+inversion there. Live-probed 2026-12-02, all three apps, two runs each
+(`shared/playwright/checks/U49/INC1202/inc1202.js`; items published
+2025-03-15, read signed out and as a Reader): a draft whose
+`created_at`/`last_modified` were moved to 2025-06-01 read "2026-12-02
+— Updated on 2025-03-15" (OMP "December 2, 2026 — Updated on March 15,
+2025"), the same as a draft made that day, so the date printed is not
+the draft's creation: it is `$firstPublication`'s `datePublished`
+(null on a draft, which wins the handlers' earliest-date reduce) through
+`smartyDateFormat()` (`new Carbon(null)` = now). The draft's own date
+saved through the entry page (200 each, the version left "Status:
+Unpublished"; on OJS its stored status moved to the in-between state of
+Rule 1): 2025-01-10 read "2025-01-10 — Updated on 2025-03-15" (OMP
+"January 10, 2025 — Updated on March 15, 2025"), 2025-06-10 read
+"2025-03-15" alone ("March 15, 2025"), emptied read "2026-12-02 —
+Updated on 2025-03-15" again. The draft's workflow offered its pages,
+"Create New Version", "Preview" and "Publish" ("Post") and no delete; a
+search of lib/pkp's English locale and lib/ui-library `src` found no
+version-delete key or label (code read). The "Create New Version"
+window says nothing about the public page; no notice followed
+"Confirm". The page heads kept the real date (OJS `DC.Date.created`,
+`citation_date`; OMP `DC.Date.created`, `citation_publication_date`;
+OPS `citation_online_date`).
 Issue report: [pkp-e2e#550](https://github.com/jardakotesovec/pkp-e2e/issues/550) ([docs/issues/U49-A6-new-version-draft-rewrites-published-date.md](../issues/U49-A6-new-version-draft-rewrites-published-date.md)).
 
 <a id="fn-a7"></a>
@@ -3269,13 +3308,15 @@ opened and cancelled, never confirmed. The second published submission
 is a plain `published: true` seed on the same journal. The draft's
 title is edited on its own Title & Abstract page before the reader page
 is read, so the old version and the draft can be told apart there
-(fn-r). The draft's address is the one its "Preview" opens, the reader page's version
-address with the new version's number; it and the three addresses
-naming no version (the article's with `999999` and with `abc`, the
-second submission's with the draft's number) are fetched by a
-signed-out visitor and read for the "404 Not Found" page (fn-r; the
-crash they answered before was fixed upstream, OJS3); the log line is
-fn-aa's.
+(fn-r). The draft's address is the one its "Preview" opens to the
+acting manager, in every app the reader page's version address with
+the new version's number (`/article/view/{id}/version/{draft}`,
+`/catalog/book/{id}/version/{draft}`, `/preprint/view/{id}/version/{draft}`);
+it is fetched by a signed-out visitor and read for the "404 Not Found"
+page (fn-r). On OJS only, the three addresses naming no version (the
+article's with `999999` and with `abc`, the second submission's with
+the draft's number) are fetched the same way (the crash they answered
+before was fixed upstream, OJS3); the log line is fn-aa's.
 
 <a id="fn-s5"></a>
 **s5 — scenario 5 seeding.** A published scratch submission and its

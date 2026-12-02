@@ -42,6 +42,7 @@ const {
     PublicationScreen,
     openWorkflow,
     unpostPreprint,
+    pressPreview,
     preprintDateLine,
     preprintVersionsList,
     switchOffPublishedEmail,
@@ -648,7 +649,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
         ).toBeVisible({timeout: 30_000});
     });
 
-    test('S4: create a new version', async ({asUser, opsApi, pkpMail}, testInfo) => {
+    test('S4: create a new version', async ({asUser, opsApi, page, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         const title = `Preprint ${tag}`;
@@ -751,6 +752,30 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await expect(readerPage.getByText(revisedTitle)).toHaveCount(0);
         await expect(preprintVersionsList(readerPage)).toContainText(`(${AO} 1.0)`);
         await expect(preprintVersionsList(readerPage)).not.toContainText(`(${AO} 1.1)`);
+
+        // "The draft by address": Journal Manager: the "Preview" among the
+        // new version's publishing controls opens the reader page's
+        // address with "/version/" and the draft's internal number, not
+        // the side menu's "1.1", and shows the draft (its " (revised)"
+        // title under the preview banner), so the address below is the
+        // draft's and not a wrong number. Signed out (the `page` fixture
+        // carries no session in this file): that address answers the
+        // plain "404 Not Found" page, the draft's title nowhere on it
+        // (Rule 11).
+        const previewUrl = await pressPreview(managerPage);
+        expect(new URL(previewUrl).pathname).toBe(
+            `/index.php/${tag}/preprint/view/${submissionId}/version/${newPublication.id}`
+        );
+        await expect(
+            managerPage.getByRole('heading', {name: revisedTitle, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await expect(
+            managerPage.getByText('This is a preview and has not been published.')
+        ).toBeVisible();
+        const draftResponse = await page.goto(previewUrl);
+        expect(draftResponse?.status()).toBe(404);
+        await expect(page.locator('body')).toContainText('404 Not Found');
+        await expect(page.getByText('(revised)')).toHaveCount(0);
 
         // "The emails and notices": the submitting Author and the
         // stage-assigned Moderator get the "A new version was created…"

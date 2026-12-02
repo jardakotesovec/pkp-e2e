@@ -304,6 +304,20 @@ function rightControls(page) {
 }
 
 /**
+ * Press the publishing controls' "Preview" on the shown version: it
+ * navigates the same page to the version's public address
+ * (`…/catalog/book/{id}/version/{publicationId}`). Returns that address.
+ */
+async function pressPreview(page) {
+    await rightControls(page).getByRole('button', {name: 'Preview', exact: true}).click();
+    await page.waitForURL(/\/catalog\/book\/\d+\/version\/\d+/, {
+        timeout: 30_000,
+        waitUntil: 'commit',
+    });
+    return page.url();
+}
+
+/**
  * Today as the app stamps it (YYYY-MM-DD). The PHP server's clock and this
  * process's may straddle midnight in different zones, so the match accepts
  * the local and the UTC reading of "today".
@@ -808,7 +822,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
 
         // An untouched Confirm yields "Version of Record 1.1", opening with
         // "Status: Unpublished" and the copied content.
-        await confirmCreateVersion(managerPage, dialog);
+        const draftId = await confirmCreateVersion(managerPage, dialog);
         await expect(
             managerPage.getByRole('link', {name: 'Version of Record 1.1', exact: true})
         ).toBeVisible({timeout: 30_000});
@@ -839,6 +853,22 @@ test.describe('Publish, schedule & versions (U49)', () => {
 
         // Activity log: "A new version was created." (Side effects).
         await expectLogLine(managerPage, 'A new version was created.');
+
+        // The draft by address: the "Preview" among the new version's
+        // publishing controls opens the book page's address with
+        // "/version/" and the draft's internal number, not the side menu's
+        // "1.1" (Actors row 4, Rule 11); signed out, that address answers
+        // the plain "404 Not Found" page, the draft's title nowhere on it
+        // (positive control: the same visitor got the live book page above).
+        const previewUrl = await pressPreview(managerPage);
+        expect(previewUrl).toMatch(
+            new RegExp(`/index\\.php/${tag}/catalog/book/${submissionId}/version/${draftId}$`)
+        );
+        expect(previewUrl).not.toContain('/version/1.1');
+        const draftResponse = await page.goto(previewUrl);
+        expect(draftResponse && draftResponse.status()).toBe(404);
+        await expect(page.locator('body')).toContainText('404 Not Found');
+        await expect(page.getByText(`Submission ${tag}`)).toHaveCount(0);
 
         // The submitting author and the participating editor get the email
         // and the task notice; the assigned reviewer and the manager (no

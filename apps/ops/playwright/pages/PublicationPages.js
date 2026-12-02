@@ -55,6 +55,8 @@
  *   the author list's scheduling leg.
  * - Added 2026-12-01 (U49's revision): `PUBLISHED_ROW_SENTENCE`, read
  *   exactly by `switchOffPublishedEmail` before the opt-out.
+ * - Added 2026-12-02 (U49's revision): `pressPreview`, the publishing
+ *   controls' "Preview" pressed and the version address it opens.
  *
  * Labels are the live locale strings (ops + lib/pkp locale/en/*.po at the
  * pinned commits); DOM shapes from lib/ui-library WorkflowPublicationForm /
@@ -457,6 +459,32 @@ function relationsControl(page) {
 }
 
 exports.relationsControl = relationsControl;
+
+/**
+ * Press the "Preview" among the open version's publishing controls
+ * (`[data-cy="workflow-controls-right"]`, beside "Post"; the workflow
+ * window's header carries a separate one). Live 2026-12-02: it navigates
+ * the same page to the version's reader address,
+ * `…/preprint/view/{id}/version/{publicationId}`, bannered "This is a
+ * preview and has not been published.". Returns that address once the
+ * page has committed to it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<string>}
+ */
+async function pressPreview(page) {
+    await page
+        .locator('[data-cy="workflow-controls-right"]')
+        .getByRole('button', {name: 'Preview', exact: true})
+        .click();
+    await page.waitForURL(/\/preprint\/view\/\d+\/version\/\d+/, {
+        timeout: 30_000,
+        waitUntil: 'commit',
+    });
+    return page.url();
+}
+
+exports.pressPreview = pressPreview;
 
 /**
  * Open the workflow straight onto ONE version's Publication page: the side

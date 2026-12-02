@@ -12,7 +12,7 @@
  * spec's Coverage section is the record of everything else left out):
  * - A5 🐞 (the amendment notice): S5 saves and publishes a summary; its
  *   reader-side rendering is asserted neither way.
- * - A6 🐞 (the draft's day as the "Published" date): S4 reads the date line
+ * - A6 🐞 (the day the page is read as the "Published" date): S4 reads the date line
  *   before the draft only; after it, the reader page's title and Versions
  *   list.
  * - A18 🐞 (the upload line nobody made): S4 reads "A new version was
