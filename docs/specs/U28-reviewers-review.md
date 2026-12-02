@@ -3011,7 +3011,7 @@ expiry with the review period plus four weeks from the upgrade and
 delete the reviewer's other PENDING invitations in the context, so a
 reviewer holding 3.4 links on two reviews would keep only the last one
 migrated (the fault of A9).
-Issue report: docs/issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md.
+Issue report: [pkp-e2e#1133](https://github.com/jardakotesovec/pkp-e2e/issues/1133) ([docs/issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md](../issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md)).
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`
