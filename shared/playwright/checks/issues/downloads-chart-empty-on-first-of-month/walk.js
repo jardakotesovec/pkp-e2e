@@ -10,7 +10,10 @@
 // MODE=first, all three apps: the same with no date typed, on the 1st of a month in the
 // install's time zone. On another day the script sets `[general] time_zone` in the fleet's
 // config file to a zone where the date is still the 1st (Etc/GMT+12 on the 2nd before 12:00
-// UTC), and stops with a note when no zone can.
+// UTC), and stops with a note when no zone can. On a shifted day it presses "Delete Data Caches"
+// (step 5) before changing the zone: under the zone `admin`'s role, dated the dataset's install
+// day in UTC, is not yet in force and Administration refuses it. It then puts the install back on
+// UTC (the 2nd) and reads the page twice: before and after `admin`'s "Delete Data Caches".
 //
 // MODE=nb, the control for a fix trial: the install on UTC, the chart turned on, and the
 // dataset's own published items read (OJS 17, OMP 14, OPS 2).
@@ -58,6 +61,21 @@ forEachApp(async (app) => {
             fact('precondition', {error: `not the 1st in UTC (${L.dateIn('UTC')}) nor in ${zone} (${L.dateIn(zone)}); nothing walked`});
             return;
         }
+        if (zone) {
+            // Step 5 first: with the install's day put back to the 1st, `admin`'s role, dated the
+            // dataset's own install day (UTC), is not yet in force, and Administration answers "The
+            // current role does not have access to this operation." (SW1202, 2026-12-02). The cache
+            // is cleared before the time zone changes; nothing opens the item's page in between.
+            const pre = await launch(app);
+            try {
+                await signIn(pre.page, 'admin');
+                fact('0-delete data caches (before the time zone)', await L.deleteDataCaches(pre.page, app));
+            } catch (e) {
+                fact('0-delete data caches (before the time zone)', {error: L.flat(e.message, 400)});
+            } finally {
+                await pre.close();
+            }
+        }
         fact('precondition', {...L.timeZone(app, zone), installDate: L.dateIn(zone || 'UTC')});
     } else {
         fact('precondition', {...L.timeZone(app, 'UTC'), installDate: L.dateIn('UTC')});
@@ -89,8 +107,10 @@ forEachApp(async (app) => {
                 await L.snap(page, `${P}-published`);
                 return out;
             });
-            // Step 5: "Delete Data Caches", as the site administrator.
-            await step('5-delete data caches', async () => {
+            // Step 5: "Delete Data Caches", as the site administrator (MODE=first on a shifted day: done
+            // before the time zone changed, above).
+            if (MODE === 'first' && facts['0-delete data caches (before the time zone)']) fact('5-delete data caches', 'done before the time zone changed (step 0)');
+            else await step('5-delete data caches', async () => {
                 await signIn(page, 'admin');
                 return L.deleteDataCaches(page, app);
             });
@@ -106,6 +126,20 @@ forEachApp(async (app) => {
                     data: seen.data ? seen.data.data : null,
                     emptyChart: !!seen.canvas && Array.isArray(labels) && labels.length === 0,
                 });
+            }
+            // MODE=first on a shifted day, the report's "into the 2nd" (SW1202): the install back on UTC
+            // (the 2nd), the page read again (the kept empty chart), then `admin`'s "Delete Data Caches"
+            // and the page once more (the months back at once).
+            if (MODE === 'first' && facts['0-delete data caches (before the time zone)']) {
+                fact('8-back on UTC', L.timeZone(app, 'UTC'));
+                const kept = await step('8-item page on the 2nd, kept', () => L.chartVisit(page, app, item.id, item.path, `${P}-item-2nd-kept`));
+                await step('9-delete data caches on the 2nd', async () => {
+                    await signIn(page, 'admin');
+                    return L.deleteDataCaches(page, app);
+                });
+                await step('9-sign out', () => signOut(page));
+                const fresh = await step('9-item page on the 2nd, after the press', () => L.chartVisit(page, app, item.id, item.path, `${P}-item-2nd-cleared`));
+                fact('verdict 2nd', {keptLabels: kept && kept.drawn ? kept.drawn.labels : null, clearedLabels: fresh && fresh.drawn ? fresh.drawn.labels : null});
             }
         } else {
             // Control: the dataset's own published item, read by a visitor on an ordinary day.

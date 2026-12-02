@@ -71,13 +71,21 @@ forEachApp(async (app) => {
         record('02-setup-saved', await screen(page));
         fact('2 setup save', {status: saved.status()});
 
-        // 3-4. Assign DOIs on preprint 2
+        // The home page lists the dataset's ten newest preprints, which leave preprint 2 out: the first one
+        // listed there gets a DOI too, for the extra read of "Latest preprints" (SW1202, 2026-12-02).
+        await page.goto(app.url(`/index.php/${ctx}`));
+        await idle(page);
+        const homeId = Number(String(await page.locator('.obj_preprint_summary [id^="preprint-"]').first().getAttribute('id').catch(() => '')).replace('preprint-', '')) || null;
+        fact('2 home first listed', homeId);
+        const ids = [...new Set([2, homeId].filter(Boolean))];
+
+        // 3-4. Assign DOIs on preprint 2 (and the home page's first)
         const dois = new DoisPage(page, ctx);
         await dois.goto();
         const row = dois.row(2);
         await row.waitFor({timeout: 30_000});
         fact('3 row', flat(await dois.rowLink(row).innerText()));
-        const assigned = await dois.runBulk('Assign DOIs', [2]);
+        const assigned = await dois.runBulk('Assign DOIs', ids);
         await dois.expand(row, 2);
         record('04-assigned', await screen(page));
         fact('4 assigned', {status: assigned.status(), expanded: flat(await dois.expanded(row).innerText(), 400)});
@@ -104,6 +112,7 @@ forEachApp(async (app) => {
         await idle(page);
         record('07-home', await screen(page));
         fact('x home preprint 2', await summary(page, 2));
+        if (homeId && homeId !== 2) fact(`x home preprint ${homeId} (DOI assigned)`, await summary(page, homeId));
         fact('x home preprint 15 (no DOI)', await summary(page, 15));
         fact('x home DOI lines', await page.locator('.obj_preprint_summary .doi').count());
 

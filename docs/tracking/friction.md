@@ -13,4 +13,3 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
-- `2026-12-02 · issues · issue reporter u49r2 (U49 A6 refresh) · the OJS part of the main walk failed mid-run on a 500 sign-in while the machine's PostgreSQL was shutting down ("the database system is shutting down", 06:38:08), costing a lock wait and a re-run; and the kept script required helpers from two other reports' folders, so its folder had to be made self-contained first · a notice (or a lock) when the shared database server is restarted, and a lint that flags a kept script under checks/issues requiring ../<other-slug>/`

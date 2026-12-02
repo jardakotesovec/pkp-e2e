@@ -773,8 +773,9 @@ forEachApp(async (app) => {
 
     // ================================================================== k1look (read only: K1's "everything" journal, plugins seeded on)
     if (on('k1look')) await sect('k1look', async () => {
-        const k1 = path.join(REPO, '.reports/U13/ccK1/k1-state-ojs.json');
-        if (!fs.existsSync(k1)) { fact('k1look', {missing: true}); return; }
+        // K1's state in this run's agent folder (a sweep reruns K1 before K4 under one PROBE_AGENT), else the build's.
+        const k1 = [path.join(outDir(), 'k1-state-ojs.json'), path.join(REPO, '.reports/U13/ccK1/k1-state-ojs.json')].find((f) => fs.existsSync(f));
+        if (!k1) { fact('k1look', {missing: true}); return; }
         const K = JSON.parse(fs.readFileSync(k1, 'utf8')).K;
         if (!K) { fact('k1look', {noK: true}); return; }
         await signIn(page, K.u.mg, {contextPath: K.path}); await idle(page);

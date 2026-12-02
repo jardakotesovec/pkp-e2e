@@ -478,7 +478,11 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   `<app root>/public-ds<n>` (relative in the config, since `php -S` serves
   it), Laravel cache `cache/opcache-ds<n>` and config
   `config.test.ds<n>.inc.php`. Only the checkout's code is shared with the
-  campaign fleet.
+  campaign fleet. Its server is one `php -S` process, which answers one
+  request at a time, so a race between two browsers cannot show on it:
+  a walk that needs two requests at once restarts it with
+  `PHP_CLI_SERVER_WORKERS=2` in front of
+  `npm run probe-servers -- --start --dataset <n>` (after `--stop`).
 - **The reset** (`shared/playwright/dataset.js`): the config is the
   dataset's own `config.inc.php` with the harness's keys patched in
   (`base_url`, `allowed_hosts`, a session cookie of its own, the

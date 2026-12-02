@@ -99,9 +99,9 @@ forEachApp(async (app) => {
     try {
         // 1-3. The cover, through the workflow's publication form.
         const entry = app.line === 'stable-3_5_0' && plan.entryOn35 ? plan.entryOn35 : plan.entry;
-        if (entry) {
+        const giveCover = async (id, stepKey = '3') => {
             await signIn(page, 'dbarnes');
-            await page.goto(app.url(`/index.php/${app.contextPath}/en/dashboard/editorial?workflowSubmissionId=${plan.id}`));
+            await page.goto(app.url(`/index.php/${app.contextPath}/en/dashboard/editorial?workflowSubmissionId=${id}`));
             const dialog = page.getByRole('dialog').first();
             const item = dialog.getByRole('link', {name: entry, exact: true})
                 .or(dialog.getByRole('button', {name: entry, exact: true})).first();
@@ -113,16 +113,17 @@ forEachApp(async (app) => {
             record('03-entry-form', await screen(page));
             const uploaded = page.waitForResponse((r) => /temporaryFiles/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
             await form.locator('input[type=file]').first().setInputFiles(COVER);
-            fact('3 upload', {status: (await uploaded).status()});
+            fact(`${stepKey} upload`, {status: (await uploaded).status()});
             await form.getByRole('textbox', {name: /Alternate text/i}).first().waitFor({timeout: T});
             const saved = page.waitForResponse((r) => /\/api\/v1\/submissions\/\d+\/publications\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
             await form.getByRole('button', {name: 'Save', exact: true}).click();
             const res = await saved;
             await page.locator('[role="status"]').filter({hasText: 'Saved'}).first().waitFor({timeout: T}).catch(() => {});
-            fact('3 save', {status: res.status()});
+            fact(`${stepKey} save`, {status: res.status()});
             record('03-entry-saved', await screen(page));
             await signOut(page);
-        }
+        };
+        if (entry) await giveCover(plan.id);
 
         // 4. The list.
         await plan.list(page, app);
@@ -220,21 +221,33 @@ forEachApp(async (app) => {
                     return {summary: r(el), meta: r(el.querySelector('.meta')), keywords: r(el.querySelector('.keywords')), cover: !!el.querySelector('.cover')};
                 }));
             }
-            // The home page's "Latest preprints", when preprint 2 is listed.
+            // The home page's "Latest preprints". The dataset's home lists its ten newest preprints, which
+            // leave preprint 2 out (SW1202, 2026-12-02): the first listed one is given the same cover instead.
             await page.goto(app.url(`/index.php/${app.contextPath}/en`));
             await idle(page);
-            const home = plan.summary(page, plan.id);
+            let homeId = plan.id;
+            if (!(await plan.summary(page, homeId).count())) {
+                homeId = Number(await page.locator('.obj_preprint_summary [id^="preprint-"]').first().getAttribute('id').then((v) => String(v).replace('preprint-', '')).catch(() => 0));
+                fact('5 home first listed', homeId || 'none listed');
+                if (homeId) {
+                    await giveCover(homeId, '5 home');
+                    await page.goto(app.url(`/index.php/${app.contextPath}/en`));
+                    await idle(page);
+                }
+            }
+            const home = homeId ? plan.summary(page, homeId) : page.locator('#none');
             if (await home.count()) {
                 const hi = home.locator('.cover img').first();
                 await hi.scrollIntoViewIfNeeded();
                 const r = await hi.boundingBox();
                 const hit = await hitAt(page, r.x + r.width / 2, r.y + r.height / 2);
+                record('05-home', await screen(page));
                 const before = page.url();
                 await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
                 await page.waitForURL((u) => u.toString() !== before, {timeout: 4000}).catch(() => {});
-                fact('5 home middle press', {hit, after: page.url(), opened: plan.landing(plan.id).test(page.url())});
+                fact('5 home middle press', {id: homeId, hit, after: page.url(), opened: plan.landing(homeId).test(page.url())});
             } else {
-                fact('5 home middle press', 'preprint 2 not among the home page\'s latest preprints this load');
+                fact('5 home middle press', 'no preprint with a cover among the home page\'s latest preprints this load');
             }
         }
     } finally {

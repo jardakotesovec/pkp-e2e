@@ -11,6 +11,8 @@
 //     9–10. "Start Date" "2026-99-99" over the stored date, "OK", "Settings" again
 //   B (OJS submission 12, OMP submission 17, as dbarnes):
 //     1–4.  Julie Janssen's row, "Edit", "Review Due Date" "2030-02-30", "OK", "Edit" again
+//     5.    the email Julie Janssen is sent (the report's step 15; jjanssen@mailinator.com)
+// The report's steps 16–24 (a date in another format, "Add Reviewer") are walk-a16.js beside this one.
 // `neighbour` as the script's argument adds the fix's neighbour check to A:
 //     a valid "2021-03-04" saves and comes back; an emptied box saves empty;
 //     after "2026-99-99", a day picked in the calendar saves that day.
@@ -23,7 +25,7 @@
 const {forEachApp, launch, signIn, signOut, record, sql} = require('../../../probe');
 const {enablePlugin} = require('../recommend-by-author-list-never-shown/lib');
 const {openPflSettings} = require('../publication-facts-settings-funding-warning/lib');
-const {sleep, flat, readDate, typeDate, pressOk, openEditReview} = require('./lib');
+const {sleep, flat, readDate, typeDate, pressOk, openEditReview, mailWithDates} = require('./lib');
 
 const NEIGHBOUR = process.argv.includes('neighbour');
 const REVIEW = {ojs: 12, omp: 17};
@@ -73,7 +75,9 @@ forEachApp(async (app) => {
         let form = await openEditReview(page, app, sid, REVIEWER);
         push('B2 opened', {responseDueDate: await readDate(form, 'responseDueDate'), reviewDueDate: await readDate(form, 'reviewDueDate'), stored: storedDue()});
         push('B3 typed "2030-02-30"', {date: await typeDate(page, form, 'reviewDueDate', '2030-02-30')});
+        const since = new Date();
         push('B3 OK', await pressOk(page, form, dates, 'review-b3-ok'));
+        push('B5 mail', await mailWithDates(app, 'jjanssen@mailinator.com', since, /./).catch((e) => ({error: flat(e.message, 300)})));
         form = await openEditReview(page, app, sid, REVIEWER);
         push('B4 reopened', {responseDueDate: await readDate(form, 'responseDueDate'), reviewDueDate: await readDate(form, 'reviewDueDate'), stored: storedDue()});
         await signOut(page);

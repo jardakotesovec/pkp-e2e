@@ -3,7 +3,9 @@
 // code, "##article.return##".
 // Steps, on PKP's default test dataset, signed out:
 //   1. Open the server's home page.
-//   2. Open "The Facets Of Job Satisfaction: …" (preprint 2) in the list.
+//   2. Open "The Facets Of Job Satisfaction: …" (preprint 2) in the list; since the
+//      dataset of 2026-12-02 the home page's ten latest preprints no longer hold it,
+//      so the walk then presses the main menu's "Archives" (all preprints) and opens it there.
 //   3. Press "PDF".
 //   4. Read the return arrow's name (its hidden text).
 //   5. Press the arrow.
@@ -20,6 +22,19 @@ const TARGET = {
     ojs: /Antimicrobial, heavy metal resistance/,
 };
 
+/** Presses the item's title link on the home page, or, when the home page's list does not hold it, on the
+ * main menu's "Archives" page (a preprint server's every preprint; its link is the menu's ".../preprints"). */
+async function openFromList(page, title) {
+    let link = page.getByRole('link', {name: title}).first();
+    if (!(await link.count())) {
+        await page.locator('nav a[href$="/preprints"]').first().click();
+        await idle(page);
+        record(`${new URL(page.url()).pathname.split('/')[3]}-1b-archives`, await screen(page));
+        link = page.getByRole('link', {name: title}).first();
+    }
+    await link.click();
+}
+
 forEachApp(async (app) => {
     const title = TARGET[app.name];
     if (!title) return;
@@ -32,8 +47,8 @@ forEachApp(async (app) => {
             await page.goto(app.url(`/index.php/${app.contextPath}/${lang}`));
             await idle(page);
             record(`${lang}-1-home`, await screen(page));
-            // 2. The preprint (article), from the home page's list
-            await page.getByRole('link', {name: title}).first().click();
+            // 2. The preprint (article), from the home page's list, or else from "Archives"
+            await openFromList(page, title);
             await idle(page);
             record(`${lang}-2-landing`, await screen(page));
             const landing = rel(page.url());

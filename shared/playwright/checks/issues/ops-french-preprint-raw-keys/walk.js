@@ -5,7 +5,9 @@
 //   1-2. Open the server's home page in French, /index.php/publicknowledge/fr_CA
 //        (the dataset shows no language menu: its sidebar holds no blocks).
 //   3. Open "The Facets Of Job Satisfaction: …" (preprint 2) under
-//      "Dernière(s) prépublication(s)".
+//      "Dernière(s) prépublication(s)"; since the dataset of 2026-12-02 that list's ten
+//      latest preprints no longer hold it, so the walk then presses the main menu's
+//      "Archives" (every preprint) and opens it there.
 //   4. Read the keywords line.
 //   5. Press "PDF (anglais)".
 //   6. Read the browser tab's title.
@@ -45,7 +47,14 @@ forEachApp(async (app) => {
             record(`${lang}-1-home`, await screen(page));
 
             // 3. Open the preprint (article) from the home page's list
-            const link = page.getByRole('link', {name: new RegExp(target.title)}).first();
+            let link = page.getByRole('link', {name: new RegExp(target.title)}).first();
+            if (!(await link.count()) && app.name === 'ops') {
+                await page.locator('nav a[href$="/preprints"]').first().click();
+                await idle(page);
+                record(`${lang}-2b-archives`, await screen(page));
+                fact(`${lang} archives`, {url: page.url().replace(/^https?:\/\/[^/]+/, '')});
+                link = page.getByRole('link', {name: new RegExp(target.title)}).first();
+            }
             await link.waitFor({timeout: T});
             await link.click();
             await idle(page);

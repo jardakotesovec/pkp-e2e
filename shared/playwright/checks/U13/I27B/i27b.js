@@ -21,6 +21,12 @@
 // OPS step 1: rvaca backdates submission 1's never-posted version on "Preprint entry" ("Date Published"
 // OPS_DATE, default 2026-10-01: the chart counts from the first version's date, and the loader dates the
 // visits yesterday), adds the "Word" galley (component "Preprint Text") and posts it.
+// OJS fallback (SW1202, 2026-12-02): the chart counts from the first published version's date, and the loader dates
+// the visits yesterday, so submission 1 can show no counted download once the dataset's own publication date is
+// yesterday or later (the datasets are regenerated daily and date every publication that day). Then, or with
+// OJS_ROUTE=backdate, OJS takes the OPS route on Production submission OJS_SUBMISSION (default 5): rvaca types
+// OPS_DATE as "Date Published" on its "Publication Settings" ("Don't Assign To An Issue"), adds "PDF"
+// (apps/ojs/playwright/fixtures/files/article.pdf) and "Word" galleys, and publishes it.
 // Other files: ../../U64/I23E/lib.js and ../../U64/I23E/article.docx (required, not copied). No PART;
 // outputs are the agent folder's (record/outFile names carry PROBE_RUN).
 // The drive changes the dataset: reset the fleet before each run.
@@ -36,7 +42,9 @@ const path = require('path');
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, usageLog, serverLog, sql, idle} = require('../../../probe');
 const {T, sleep, flat, rel, READER_UA, slimLines, addGalleyToLatestVersion, publishLatestVersion, nextDay} = require('../../U64/I23E/lib');
 
-const SUBMISSION = 1;
+let SUBMISSION = 1; // OJS may switch to OJS_SUBMISSION (the backdate route, below)
+const OJS_SUBMISSION = Number(process.env.OJS_SUBMISSION || 5);
+const PDF_FILE = path.join(__dirname, '../../../../../apps/ojs/playwright/fixtures/files/article.pdf');
 // OJS: submission 1 (published, version 1.1 unpublished); OPS: submission 1 (Production, never posted, one PDF galley).
 const ITEM = {ojs: {page: 'article/view/mwandenga', galleyRe: /\/article\/view\/[^/]+\/[^/]+/, title: 'Signalling Theory Dividends'},
     ops: {page: 'preprint/view/1', galleyRe: /\/preprint\/view\/[^/]+\/[^/]+/, title: 'The influence of lactation'}};
@@ -209,20 +217,24 @@ async function readerVisits(page, app) {
 }
 
 // ---- OPS step 1 -------------------------------------------------------------------------------
+const ojsFrame = (page, app) => {
+    const {WorkflowPage} = require('../../../pages/WorkflowPage.js');
+    return new WorkflowPage(page, app.contextPath, {labels: {publicationGroup: 'Publication'}});
+};
 const opsFrame = (page, app) => {
     const {WorkflowPage} = require('../../../pages/WorkflowPage.js');
     return new WorkflowPage(page, app.contextPath, {labels: {publicationGroup: 'Preprint'}});
 };
 const opsPubId = (app) => Number(sql(app, `select publication_id from publications where submission_id = ${SUBMISSION} order by publication_id limit 1`));
 
-/** "Preprint entry": "Date Published" typed, "Save"; read on the page and after a reload. */
+/** "Preprint entry" (OJS: "Publication Settings", "Don't Assign To An Issue"): "Date Published" typed, "Save"; read on the page and after a reload. */
 async function opsBackdate(page, app) {
     const out = {};
-    const frame = opsFrame(page, app);
+    const frame = app.name === 'ojs' ? ojsFrame(page, app) : opsFrame(page, app);
     await frame.gotoEditorial(SUBMISSION, {menuKey: `publication_${opsPubId(app)}_titleAbstract`});
     await idle(page);
     const open = async () => {
-        const l = page.getByRole('link', {name: 'Preprint entry', exact: true}).last();
+        const l = page.getByRole('link', {name: app.name === 'ojs' ? 'Publication Settings' : 'Preprint entry', exact: true}).last();
         await l.waitFor({state: 'visible', timeout: T});
         await l.click();
         await idle(page);
@@ -233,6 +245,10 @@ async function opsBackdate(page, app) {
     record('ops-entry-before', await screen(page));
     const date = page.locator('input[name="datePublished"]').first();
     out.before = await date.inputValue().catch(() => null);
+    if (app.name === 'ojs') {
+        const dont = page.getByRole('radio', {name: "Don't Assign To An Issue"}).first();
+        if (await dont.isVisible().catch(() => false)) await dont.check();
+    }
     await date.fill(OPS_DATE);
     await date.press('Tab').catch(() => {});
     const w = page.waitForResponse((x) => /\/publications\/\d+/.test(x.url()) && ['POST', 'PUT'].includes(x.request().method()), {timeout: T}).catch(() => null);
@@ -258,6 +274,41 @@ async function opsAddGalley(page, app) {
     const after = await galleys.labels();
     record('ops-galleys', await screen(page));
     return {before, after};
+}
+
+/** OJS backdate route: a first version's header "Schedule For Publication" / "Publish", the "Review Publishing
+ * Details" window (Version of Record, Major Revision, "Don't Assign To An Issue"), "Confirm", then "Publish". */
+async function ojsPublishFirst(page, app) {
+    const out = {};
+    await ojsFrame(page, app).gotoEditorial(SUBMISSION, {menuKey: `publication_${opsPubId(app)}_titleAbstract`});
+    await idle(page);
+    await sleep(800);
+    const button = page.locator('[data-cy="workflow-controls-right"]').getByRole('button', {name: /^(Schedule For Publication|Publish)$/});
+    await button.waitFor({state: 'visible', timeout: T});
+    out.button = flat(await button.innerText().catch(() => null), 60);
+    await button.click();
+    const panel = page.locator('[data-cy="active-modal"]').filter({hasText: 'Review Publishing Details'}).last();
+    await panel.locator('select[name="versionStage"]').waitFor({state: 'visible', timeout: T});
+    await sleep(800);
+    await panel.locator('select[name="versionStage"]').selectOption('VoR');
+    const minor = panel.locator('select[name="versionIsMinor"]');
+    if (await minor.isVisible().catch(() => false)) await minor.selectOption('false');
+    const dont = panel.getByRole('radio', {name: "Don't Assign To An Issue"});
+    if (await dont.isVisible().catch(() => false)) await dont.check();
+    out.window = flat(await panel.innerText().catch(() => null), 600);
+    record('ojs-publish-window', await screen(page));
+    await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
+    const confirm = page.getByRole('dialog').filter({hasText: 'Are you sure you want to publish this?'});
+    await confirm.waitFor({state: 'visible', timeout: T});
+    out.confirm = flat(await confirm.innerText().catch(() => null), 400);
+    const done = page.waitForResponse((r) => /\/publications\/\d+\/publish/.test(r.url()) && r.request().method() !== 'GET', {timeout: T}).catch(() => null);
+    await confirm.getByRole('button', {name: 'Publish', exact: true}).click();
+    const r = await done;
+    out.publish = r ? r.status() : null;
+    await idle(page);
+    record('ojs-published', await screen(page));
+    out.stored = sql(app, `select status, date_published from publications where publication_id = ${opsPubId(app)}`);
+    return out;
 }
 
 /** The header's "Post" (after "Post the preprint" when the stage offers it), then the confirmation's "Post". */
@@ -355,7 +406,21 @@ forEachApp(async (app) => {
         fact(app.name, 'OJS and OPS only (a press has no article page; its book page chart is U69\'s)');
         return;
     }
-    const facts = {app: app.name, line: app.line || 'main', submission: SUBMISSION, manager: MANAGER};
+    SUBMISSION = 1;
+    let backdate = false;
+    if (app.name === 'ojs') {
+        const first = sql(app, 'select min(date_published) from publications where submission_id = 1 and status = 3').trim();
+        const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+        backdate = process.env.OJS_ROUTE === 'backdate' || (process.env.OJS_ROUTE !== 'v11' && (!first || first >= yesterday));
+        if (backdate) {
+            SUBMISSION = OJS_SUBMISSION;
+            const title = sql(app, `select setting_value from publication_settings ps join publications p on p.publication_id = ps.publication_id
+                where p.submission_id = ${SUBMISSION} and ps.setting_name = 'title' and ps.locale = 'en' order by p.publication_id limit 1`).trim();
+            ITEM.ojs = {page: `article/view/${SUBMISSION}`, galleyRe: ITEM.ojs.galleyRe, title: title.slice(0, 30)};
+        }
+        fact('ojs route', {submission1FirstPublished: first, backdate, submission: SUBMISSION, item: ITEM.ojs});
+    }
+    const facts = {app: app.name, line: app.line || 'main', submission: SUBMISSION, manager: MANAGER, backdate};
     const {table, id} = app.contextTables;
     const contextId = Number(sql(app, `select ${id} from ${table} where path = 'publicknowledge'`));
     facts.publications = sql(app, `select publication_id, status, date_published from publications where submission_id = ${SUBMISSION} order by publication_id`);
@@ -385,10 +450,15 @@ forEachApp(async (app) => {
                 if (app.name === 'ops') {
                     facts.date = await step(facts, 'ops date', () => opsBackdate(page, app));
                     facts.galleys = await step(facts, 'add galley', () => opsAddGalley(page, app));
+                } else if (backdate) {
+                    facts.date = await step(facts, 'ojs date', () => opsBackdate(page, app));
+                    facts.pdfGalley = await step(facts, 'add pdf galley', () => addGalleyToLatestVersion(page, app, SUBMISSION, {label: 'PDF', component: 'Article Text', file: PDF_FILE, name: 'article.pdf'}));
+                    facts.galleys = await step(facts, 'add galley', () => addGalleyToLatestVersion(page, app, SUBMISSION, {label: 'Word', component: 'Article Text', file: FILE, name: 'article.docx'}));
+                    fact('ojs date', facts.date);
                 } else {
                     facts.galleys = await step(facts, 'add galley', () => addGalleyToLatestVersion(page, app, SUBMISSION, {label: 'Word', component: 'Article Text', file: FILE, name: 'article.docx'}));
                 }
-                const pub = await step(facts, 'publish', () => (app.name === 'ops' ? opsPost(page, app) : publishLatestVersion(page, app, SUBMISSION)));
+                const pub = await step(facts, 'publish', () => (app.name === 'ops' ? opsPost(page, app) : backdate ? ojsPublishFirst(page, app) : publishLatestVersion(page, app, SUBMISSION)));
                 facts.publish = pub && {button: pub.button, publish: pub.publish};
                 fact('galleys / publish', {galleys: facts.galleys, publish: facts.publish});
                 await signOut(page);
