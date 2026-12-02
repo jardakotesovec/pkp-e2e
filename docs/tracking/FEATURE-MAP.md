@@ -1,7 +1,7 @@
 # FEATURE-MAP — the campaign's unified feature list (Phase 0 deliverable)
 
-This file is the single home for the campaign's feature taxonomy: **75 features
-(U01–U75)** with every atlas atom assigned.
+This file is the single home for the campaign's feature taxonomy: **76 features
+(U01–U76)** with every atlas atom assigned.
 
 - **The atlas is the frozen Phase-0 inventory** (2026-07-28). It split the apps into these features and is not extended: a surface added upstream since then is noted in the row of the feature whose screens it joins, and a new feature gets a new row with the next U-number and a `pending` PROGRESS row (MAINTENANCE "Triage: where does a change land?").
 - **Atom count**: this map accounts for all **2,163** atoms:
@@ -85,7 +85,7 @@ Notes: API-007 is the generic public-file upload behind rich-text image fields a
 ### U10 — Appearance & theming {OJS OMP OPS}
 Managers control how the site looks: theme + options, logos, home-page composition, lists, date formats.
 Atoms: AFFM-018..021, 041, 043, 198 · AFFR-023, 025, 027 · ROUTE-011, 038, 060, 077 · GRID-064 · PLUG-049
-Notes: riders — GRID-064's `tasks` op serves U05 and its frame serves U08; AFFR-027's archive-header portion rides AFFR-078 (U17); API-013's theme sub-op (owned by U59) cited here.
+Notes: riders — GRID-064's `tasks` op serves U05 and its frame serves U08; AFFR-027's archive-header portion rides AFFR-078 (U17); API-013's theme sub-op (owned by U59) cited here. The bundled Eidos theme (OJS, since 2026-12-01) is U76's: the "Theme" list stays here, switching a journal to Eidos and its option fields go there.
 
 ### U11 — Highlights {OJS OMP OPS}
 Managers pin promoted items into a home-page carousel (journal or site scope).
@@ -433,6 +433,19 @@ Notes: lowest priority of the extension; built after U73, whose format window ho
 An author or moderator records whether a preprint has been published elsewhere, with the published version's DOI; readers see the notice and Crossref receives the relation.
 Atoms: AFFW-128, 385..386
 Notes: riders — the wizard's required "Relation status" question is U21's; API-065's `relate` op (owned by U49), AFFR-082's relation notice (owned by U13) and the Crossref relation (U45's plugin) are cited here. Lead for the spec, code-read only: the new workflow's Relation control submits its form to the plain publication endpoint, not to `relate`, so setting it on a published preprint may be refused. PLUG-024 (journal relay) is parked in UNASSIGNED: the atlas swept an untracked local folder, not an OPS plugin.
+
+## I. Features added by the upstream sync
+
+Rows the daily upstream session adds when a change brings screens with
+rules of their own that no row claims (MAINTENANCE "Triage: where does a
+change land?"). The atlas is not extended: each row names its surface
+from the code at the commit that brought it.
+
+### U76 — The Eidos theme {OJS}
+A Journal Manager switches a journal to the bundled Blade-template theme "Eidos" and sets its options; readers then get Eidos's own pages: the home page built from orderable blocks, issue and archive pages, the article page with its metadata blocks, search, categories, announcements, the About pages, login and registration, and its system messages.
+Atoms: none (added upstream after the atlas; pkp/pkp-lib#13242, merged 2026-12-01: pkp-lib `7c9ea6c85a`, ojs `7e31b4ebe5`, ui-library `b2cc4e3c`, crossref-ojs `2eacd68`).
+Surface: `plugins/themes/eidos/` (`EidosTheme.php`, lazy-load, off on a stock install; its options in `classes/Options.php`: colours, fonts, colour mode, site width, header, homepage blocks and image position, the article sidebar and highlighted metadata, the "How to submit" and browse blocks, share options; 22 page templates under `templates/frontend/pages/`, `*.blade`); pkp-lib's `classes/view/` (`HomepageBlocksRegistry`, `MetadataBlocksRegistry`, `Block`), the `HasHomepageBlocks` and `HasMetadataBlocks` interfaces, `templates/components/{homepage-blocks,metadata-blocks}/`, `PKPTemplateManager::displaySystemMessage()`; OJS's `classes/view/` registries. OMP and OPS carry the shared registries and no theme using them.
+Notes: added 2026-12-02 by the daily upstream session. The "Theme" list (Settings › Website › "Appearance" › "Theme") is U10's and points here: ticking Eidos, choosing it and its option fields are this row's; the Plugins tab's rows are U62's; the pages it draws are the reader features' (U07, U12–U17, U50, U01, U02), whose specs describe the Default theme and stay so: this row's spec owns what Eidos does differently. Open input for the spec: the PR review's bug report and gap analysis (`docs/reports/pr-review/2026-10-14-eidos-theme-{bugs,gap-analysis}.md`), which the team is going through after the merge.
 
 ---
 

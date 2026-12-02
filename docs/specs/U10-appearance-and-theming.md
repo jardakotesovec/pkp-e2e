@@ -105,7 +105,7 @@ options", in that order. <sup>e</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Theme" | — | A list of the installed themes, under "New themes may be installed from the Plugins tab at the top of this page."; a stock install offers "Default Theme" alone (Rule 4) <sup>k</sup> |
+| "Theme" | — | A list of the installed themes that are ticked on the Plugins list, under "New themes may be installed from the Plugins tab at the top of this page."; a stock install offers "Default Theme" alone (Rule 4) <sup>k</sup> |
 | "Typography" | no | Seven choices under "Choose a font combination that suits this journal." ("…this press.", "…this server."): "Noto Sans: A digital-native font designed by Google for extensive language support." (chosen on a new journal), "Noto Serif: A serif variant of Google's digital-native font.", "Noto Serif/Noto Sans: A complementary pairing with serif headings and sans-serif body text.", "Noto Sans/Noto Serif: A complementary pairing with sans-serif headings and serif body text.", "Lato: A popular modern sans-serif font.", "Lora: A wide-set serif font good for reading online.", "Lora/Open Sans: A complimentary pairing with serif headings and sans-serif body text." (Rule 5) <sup>e</sup> |
 | "Colour" | no | A colour picker with a box for the colour's code, under "Choose a colour for the header."; "#1E6292" on a new journal (Rule 6) <sup>e</sup> |
 | "Journal Summary" ("Press Summary", "Server Summary") | no | One box, "Show the journal summary on the homepage." ("…the press summary…", "…the server summary…"), unticked on a new journal (Rule 7) <sup>e</sup> |
@@ -240,9 +240,17 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
    of the journal; the editorial screens do not change with it. It also
    names the menu areas a navigation menu can fill
    ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
-   Rule 8). A stock install has "Default Theme" alone, so the list
-   offers no other choice; further themes are installed and enabled as
-   plugins ([Plugins management](U62-plugins-management.md)). On a press and a preprint server, a
+   Rule 8). The list offers the themes ticked under "Theme Plugins" on
+   Settings › Website › "Plugins", so on a stock install it offers
+   "Default Theme" alone. On a journal {OJS} a stock install also ships
+   a second theme, "Eidos" ("An official theme from PKP that is highly
+   configurable."), unticked in every journal and on the site's own
+   Plugins list: "Theme" offers it only once "Eidos" is ticked there. A
+   press and a preprint server ship "Default Theme" alone. What a
+   journal looks like under "Eidos", and that theme's options, are a
+   feature of their own, *The Eidos theme*. Further themes are
+   installed and enabled as plugins
+   ([Plugins management](U62-plugins-management.md)). On a press and a preprint server, a
    newly chosen theme that replaces the home page with one of its own
    did not always show it ⚠ [A25](#a25). Rules 5 to 10 describe the default
    theme's fields. <sup>k</sup> <sup>td10</sup>
@@ -661,8 +669,9 @@ The fields of this feature's own tabs, then the settings of other screens
 that change them.
 
 1. **"Theme"** (Settings › Website › "Appearance" › "Theme"; "Default
-   Theme", the only one installed). Another theme, once installed as a
-   plugin: Rule 4. <sup>k</sup>
+   Theme", the only one the list offers on a stock install). Another
+   theme, once installed and ticked as a plugin ("Eidos" on a journal
+   {OJS}): Rule 4. <sup>k</sup>
 2. **"Typography"** (the same tab; "Noto Sans: …"). Another choice: Rule 5.
    <sup>e</sup>
 3. **"Colour"** (the same tab; "#1E6292"). Another colour: Rules 6, 6a.
@@ -796,6 +805,8 @@ that change them.
 - [Hosted journals](U59-hosted-journals.md) owns the Settings Wizard and
   the site's list of journals where the thumbnail shows;
   [Site settings](U60-site-settings.md) owns the site's own appearance.
+- *The Eidos theme* {OJS} owns what a journal's public pages look like
+  under "Eidos" and that theme's options (Rule 4).
 - [Plugins management](U62-plugins-management.md) owns enabling themes
   and block plugins; [Roles configuration](U54-roles-configuration.md)
   owns "Consider role in masthead list" and the "Roles" list;
@@ -1336,7 +1347,7 @@ Left out of the scenarios above, by reason:
   - OMP2 (a press's category page longer than "Items per page" {OMP}; Rule 29)
   - OMP3 (a press's public pages loading its style sheet a second time, at an address that stays the same when another sheet is saved {OMP}; Rule 26)
 - **No seed**:
-  - another theme: a test install has "Default Theme" alone (Rule 4; Settings bullet 1)
+  - another theme on a press and a preprint server: a test install has "Default Theme" alone {OMP OPS} (Rule 4; Settings bullet 1)
   - the installation's default formats changed: only its configuration file sets them (Settings bullet 27)
 - **Owned by another feature**:
   - the Section Editor, the Assistant, the Author, the Reviewer and the Reader kept out of the Settings pages (Actors preamble; [Journal identity & about pages](U07-journal-identity-and-about-pages.md) scenario 2)
@@ -1350,6 +1361,7 @@ Left out of the scenarios above, by reason:
   - "Date & Time (Short)" on a submission file's notes and a library file's "Date uploaded" (Rule 31; [Submission files](U36-submission-files.md), [Submission & Publisher Libraries](U39-submission-and-publisher-libraries.md))
   - the Moderator role's raw code in a preprint server's French "Entête" list {OPS} (Rule 36; [Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops4))
   - the public "Editorial Masthead" and "Editorial History" with "Present a masthead based on user enrollments" unticked, and "Peer Reviewers in Previous Year" with "Enable listing of reviewers on the masthead" ticked (Rule 28a; Settings bullets 15a, 15b; [Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rules 14f and 15, scenario 9)
+  - another theme on a journal: "Eidos" ticked under "Theme Plugins", chosen under "Theme" and saved, with its own options and pages {OJS} (Rule 4; Settings bullet 1; *The Eidos theme*)
 
 ## Findings register
 
@@ -2153,12 +2165,13 @@ select from `PluginRegistry::loadCategory('themes', true)` (enabled theme
 plugins) and keeps each theme's option fields in `themeFields`;
 ui-library `ThemeForm.vue::changeTheme()` swaps the fields under "Theme"
 for the chosen theme's on a new choice, and "Save" switches the journal
-to it. A stock test install has no second theme, and the Plugin
+to it. A stock test install has no second theme ticked (on OJS since
+2026-12-01 one unticked, "Eidos": the end of this note), and the Plugin
 Gallery that would install one answers a server error there (checked
 2026-09-24); a theme uploaded by hand is the probe at the end of this
 note. `PKPContextService::validate()` refuses a theme that is not installed and enabled
-(`manager.setup.theme.notFound`). The three checkouts ship
-`plugins/themes/default` alone; live-probed 2026-09-16 and 2026-09-24 on
+(`manager.setup.theme.notFound`). The three checkouts shipped
+`plugins/themes/default` alone until 2026-12-01; live-probed 2026-09-16 and 2026-09-24 on
 all three apps: the select offers "Default Theme" alone, under a plain
 sentence (not a link), and Plugins › "Installed Plugins" lists it as the
 only theme plugin. `PKPTemplateManager` picks the active theme from the
@@ -2182,6 +2195,20 @@ installed or enabled."]}` and stored nothing in the context's or the
 site's `themePluginPath`; the public home page was unaffected. The
 `GET` side of both routes is notes f-a23 and f-a24; their save while
 the theme in use is unticked (Rule 4b) is note f-a26.
+Code read and checked 2026-12-02 (Rule 4; Settings bullet 1): since
+pkp/pkp-lib#13242 (merged 2026-12-01), OJS `main` `1ecda99591` (lib/pkp
+`371581be02`) also ships `plugins/themes/eidos`, whose `version.xml`
+declares the type `plugins.themes`, lazy-load on and the class
+`EidosTheme`, with `plugins.themes.eidos.name` "Eidos" and
+`plugins.themes.eidos.description` "An official theme from PKP that is
+highly configurable."; OMP `66cea36c7` and OPS `aa1971d626` still ship
+`plugins/themes/default` alone. On a reset OJS test install the
+`versions` table lists `eidos` (current, `plugins.themes`) beside
+`default`, and `plugin_settings` holds an `enabled` row for
+`defaultthemeplugin` alone (contexts 1 and 2 and the site), none for
+`eidostheme`. On that install the OJS suite's scenario 1, which reads
+the select as "Default Theme" alone, passed, as it did on CI at the
+merged tips.
 
 <a id="fn-l"></a>
 **l — typography and colour.** `DefaultThemePlugin::init()` adds the font

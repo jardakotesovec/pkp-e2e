@@ -87,6 +87,15 @@ trips.
 
 - **U11 S4 "highlights in a second language" reads another highlight's title** (OJS). The assertion on the French titles (`apps/ojs/playwright/tests/U11-highlights.spec.js:542`) expected `["Call for papers", "Appel à contributions"]` and received `["Call for papers", "Second call"]`; green on retry. Sighted once: pkp/ojs `main` hook run 41257374494 (2026-11-01, `bc4a83e9db`, shard 2/3). Not diagnosed. **Watch condition**: a second sighting on CI; then a diagnostician (a list read before the second language's save landed, or another test's highlight in the same journal).
 
+- **OJS U11 S2's highlight save answer not seen in 30 s** (OJS, once).
+  `HighlightPanel.save()` (`apps/ojs/playwright/pages/HighlightsPages.js:447`,
+  from `addHighlight` `:174`, `U11-highlights.spec.js:382`, "S2: reorder
+  the highlights") waited 30 s for the `POST …/api/v1/highlights` answer,
+  green on the retry (23.4 s): the configurations run [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775)
+  (2026-12-02, PHP 8.3 MySQL, OJS shard 1/3). Not read. **Watch
+  condition**: a second sighting; then read the trace for whether the
+  POST left the page or the server answered late.
+
 - **U06 S1 "Enter details" text between two sends** (OJS). S1 compares the invitation wizard's "Enter details" step text on a second send to the same address with the first (`expect(second.detailsText).toBe(first.detailsText)`); run 41104707295 (2026-10-30, the PR review of pkp/pkp-lib#13659, which touches no role list) listed "Journal editor" at another place in the role list on the second send, green on retry. Watch: a second sighting → compare the role list as a set and the rest as text. **Tripped 2026-11-02**: run 41404043658 (branch `hk1102`, the French-race harness fix, which touches no invitation code), ojs 2/3, "Journal editor" last in the second send's role list, green on retry (five more sightings on 2026-11-02, all OJS, the same move: runs 41404043658, 41445429220, 41449420785, 41477171269, 41493964988). **Hardened 2026-11-03** (housekeeping): `readDetailsStep()` in the OJS and OPS `UserInvitationPages.js` writes the role drop-down's options in sorted order, the rest of the step still compared as text; S1 green twice on OJS and OPS, the U06 files green once (12 OJS, 13 OPS). Watch: one more sighting of a different difference → read that diff before widening the set.
 
 - **Payment plugin groups in disk order** (U52 S1, OJS; OMP's U52 already asserted a set, T-omp-1). With payments switched on, Settings › Distribution › Payments draws "Manual Fee Payment" and "Paypal Fee Payment" in the order `PluginRegistry::loadCategory('paymethod')` reads the plugin folders, which a fresh CI install does not fix: run 40511504733 (2026-10-27, the PR review of pkp/pkp-lib#12874) drew Paypal first, red at both tries, green on the job's re-run. OJS S1 now asserts the groups as a set with "Setup" first (green locally on a fresh reset, 2 passed). Again 2026-10-28 (run 40667951466, the PR review of pkp/pkp-lib#13636, OJS shard 1, both tries): the "Payment Plugins" select's options, still asserted in order, drew "Paypal Fee Payment" first; OJS S1 now reads them as a set too, as OMP's S1 does. Watch condition: any other test that asserts the order of a plugin category's entries reds the same way.
@@ -665,7 +674,7 @@ trips.
   within 30 s naming the stuck editor; the U09 file `--repeat-each 5` at
   eight workers green 35/35 per app. **Watch condition**: a red naming a
   stuck editor is this defect (rerun); delete the entry when the handler
-  is guarded upstream: CI loads the apps' committed `js/pkp.min.js`, so that is the app's bundle rebuild after pkp/pkp-lib#13490 (`main`) / #13491 (3.5) merge, not the pkp-lib merge itself (PR review 2026-10-14). The pkp-lib side merged 2026-10-14 (`689e7ec1a5`; 3.5 `4045d9241e`); app PRs with the rebuilt bundle were asked of @blesildaramirez by @asmecher on pkp/pkp-lib#13489. **Owed at each app's rebuild** (the sync that reads it): `checks/sync/pkp-lib-13490/stuck-editors.js` at the tip with `enable_minified = On` (`sides.sh` `head-min` side) reads the English box ready; then delete this row (U09 A20 retired 2026-11-13 on `main`'s source scripts). 3.5 took its rebuild on 2026-10-14 (ojs `71d1fe2046`, omp `a9ef737b7`, ops `c8824b4088`, each bundle differing from the last only by the guard): `stuck-editors.js` at the 3.5 OJS tip, `enable_minified = On`, dataset fleet, read both boxes ready, no stuck round in 8 (daily sync 2026-10-15, `.reports/r13489-3_5/tip1015/`); `main`'s bundles are not rebuilt yet. Sighted 2026-11-20, green on the retry: the configurations run [44649028265](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44649028265) (OMP, PHP 8.2 MySQL, the English "blockContent" box); `main`'s bundles still not rebuilt. Sighted 2026-11-25, green on the retry: dispatch run [45625945435](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45625945435) (companion `13877-main`, the PR review of pkp/pkp-lib#13877 round 3), OMP U09 S6, the English "content" box. Sighted 2026-12-01, green on the retry: the configurations run [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846) (OPS U09 S6 "a server in two languages", `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MariaDB, shard 2/3, the English "blockContent" box, `RichTextBox` named it stuck).
+  is guarded upstream: CI loads the apps' committed `js/pkp.min.js`, so that is the app's bundle rebuild after pkp/pkp-lib#13490 (`main`) / #13491 (3.5) merge, not the pkp-lib merge itself (PR review 2026-10-14). The pkp-lib side merged 2026-10-14 (`689e7ec1a5`; 3.5 `4045d9241e`); app PRs with the rebuilt bundle were asked of @blesildaramirez by @asmecher on pkp/pkp-lib#13489. **Owed at each app's rebuild** (the sync that reads it): `checks/sync/pkp-lib-13490/stuck-editors.js` at the tip with `enable_minified = On` (`sides.sh` `head-min` side) reads the English box ready; then delete this row (U09 A20 retired 2026-11-13 on `main`'s source scripts). 3.5 took its rebuild on 2026-10-14 (ojs `71d1fe2046`, omp `a9ef737b7`, ops `c8824b4088`, each bundle differing from the last only by the guard): `stuck-editors.js` at the 3.5 OJS tip, `enable_minified = On`, dataset fleet, read both boxes ready, no stuck round in 8 (daily sync 2026-10-15, `.reports/r13489-3_5/tip1015/`); `main`'s bundles are not rebuilt yet. Sighted 2026-11-25, green on the retry: dispatch run [45625945435](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45625945435) (companion `13877-main`, the PR review of pkp/pkp-lib#13877 round 3), OMP U09 S6, the English "content" box. Sighted 2026-12-01, green on the retry: the configurations run [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846) (OPS U09 S6 "a server in two languages", `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MariaDB, shard 2/3, the English "blockContent" box, `RichTextBox` named it stuck). Sighted 2026-12-02, green on the retry: the configurations run [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775) (OPS U09 S6, `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MySQL, shard 2/3, the English "content" box named stuck); `main`'s bundles still not rebuilt (OJS `js/pkp.min.js` last built 2026-08-27).
 - **Two contexts adding French at the same moment: one save answers 500**
   (found 2026-09-26 by the C fixer, 5 of 42 concurrent French
   scratch-context seedings on OJS and OPS, `.reports/flake-s26/fixC/diagnosis.md`
@@ -879,6 +888,14 @@ trips.
   line); the trace was not read. No earlier sighting at that line on any
   app. **Watch condition**: a second sighting; then read the trace for
   whether the typed text reached the box before the tick.
+  **Second sighting 2026-12-02** (tripped): the configurations run
+  [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775) (PHP 8.3 MySQL, OJS shard 2/3,
+  green on the retry), OJS U30 S8 "a past round's response beside an
+  empty new round" (`:1033`, from `:1083`), the same
+  `authorSubmitResponse` line (`:269`): "Submit Response" disabled
+  for the 10 s. Its `error-context.md` is in the run's artifact
+  `playwright-artifacts-ojs-2-php8.3-mysql`. Diagnosis owed (the
+  housekeeping session).
 
 - **OMP U53 S1's first row read "Press editor" for the Site
   Administrator** (OMP, once, pkp-e2e push run 38735135797 on `main` at
@@ -1089,11 +1106,6 @@ trips.
   44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
   serial file and on MySQL: the same 1213 deadlock, all green on the
   retry); the last three sightings: in the configurations run
-  [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007)
-  (2026-11-30, PHP 8.2 MariaDB, all green on the retry): OJS U04 S8
-  (serial, `DELETE FROM journal_settings`), OPS U16 S5 (serial,
-  `DELETE FROM server_settings`) and, outside a serial file, OJS U51 S1
-  (`seedJournal`, `UPDATE journals SET seq`); again in the configurations run
   [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
   (2026-12-01, all green on the retry): OJS U04 S11 (serial, PHP 8.2
   MariaDB, `DELETE FROM journal_settings`), OMP U04 S12 (serial, PHP 8.2
@@ -1103,7 +1115,11 @@ trips.
   [46812081894](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46812081894)
   (2026-12-02, PHP 8.2 MySQL, branch `hk1202`): OMP U65 S4
   (`U65-editorial-statistics.spec.js:681`), green on the retry, its
-  deadlock not read. The run's "Database log" step holds both sides of each
+  deadlock not read; again in the configurations run
+  [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775)
+  (2026-12-02, PHP 8.2 MariaDB, both serial, green on the retry): OJS
+  U04 S11 (`DELETE FROM journal_settings`) and OMP U04 S12
+  (`DELETE FROM press_settings`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
