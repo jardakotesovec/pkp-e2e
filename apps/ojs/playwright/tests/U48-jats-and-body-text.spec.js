@@ -3,7 +3,7 @@
  * @file playwright/tests/U48-jats-and-body-text.spec.js
  *
  * JATS & Body Text — OJS suite, one test per canonical scenario the spec
- * runs on OJS (S1–S8 and S10; S9 is the press's and the preprint server's
+ * runs on OJS (S1–S8, S10 and S11; S9 is the press's and the preprint server's
  * absence, in the OMP and OPS trees).
  * Spec: docs/specs/U48-jats-and-body-text.md
  *
@@ -1163,5 +1163,72 @@ test.describe('JATS & Body Text', () => {
         await frame.selectPage('Galleys');
         await galleys.expectLoaded();
         await galleys.expectNames([`HTML ${EXPORT_TEXT.generated} Revision 3`, `PDF ${EXPORT_TEXT.generated}`]);
+    });
+
+    test('S11: citation style and custom citation text', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(180_000);
+        const tag = makeTag('s11', testInfo);
+        const submission = await ojsApi.createSubmission({
+            tag,
+            context: JOURNAL,
+            submitter: AUTHOR,
+            title: `Citation style ${tag}`,
+            citationsRaw: [REF_ALPHA, REF_BETA],
+            decisions: PRODUCTION,
+        });
+        const {page, frame, body} = await pageAs(asUser, MANAGER, JOURNAL);
+        const styleOf = () => body.citationStyle().locator('option:checked');
+        const citeOf = (ref) => body.citeButton(body.referenceItems().filter({hasText: ref}));
+
+        // Two citations: "Cite" on the second reference at the start, on
+        // the first at the end: "[1]First sentence.[2]" (Rule 17).
+        await frame.gotoEditorial(submission.submissionId);
+        await body.openFromMenu();
+        await body.typeAtEnd('First sentence.');
+        await page.keyboard.press('ControlOrMeta+Home');
+        await citeOf(REF_BETA).click();
+        await expect(body.citations()).toHaveText(['[1]']);
+        await body.focusEnd();
+        await citeOf(REF_ALPHA).click();
+        await expect(body.citations()).toHaveText(['[1]', '[2]']);
+        await expect.poll(() => body.editorText()).toBe('[1]First sentence.[2]');
+
+        // Another style: "Vancouver (NLM)": "(1)", "(2)"; "Unsaved Changes"
+        // (Rule 17a).
+        await body.citationStyle().selectOption({label: TEXT.vancouver});
+        await expect(body.citations()).toHaveText(['(1)', '(2)']);
+        await expect(body.unsavedBadge()).toBeVisible();
+
+        // A custom text: the citation "(1)" clicked opens "Selected
+        // Element" with the second reference; "Beta and colleagues" saved
+        // there (Rule 17b).
+        await body.citations().first().click();
+        await expect(body.section('selected-element')).toHaveAttribute('open', '');
+        await expect(body.section('selected-element')).toContainText(TEXT.citedReferences);
+        await expect(body.section('selected-element')).toContainText(REF_BETA);
+        await body.customCitationText().fill('Beta and colleagues');
+        await body.citationSaveButton().click();
+        await expect(body.citations()).toHaveText(['Beta and colleagues', '(2)']);
+
+        // Saved and reloaded: the style and both citations kept, nothing
+        // unsaved (Rules 15, 17a, 17b).
+        expect((await body.save()).ok()).toBe(true);
+        await expect(body.unsavedBadge()).toBeHidden();
+        await body.reload();
+        await expect(styleOf()).toHaveText(TEXT.vancouver);
+        await expect(body.citations()).toHaveText(['Beta and colleagues', '(2)']);
+        await expect(body.unsavedBadge()).toBeHidden();
+
+        // Back to "IEEE": the custom text stays, the other reads "[2]"
+        // (Rules 17a, 17b).
+        await body.citationStyle().selectOption({label: TEXT.defaultStyle});
+        await expect(body.citations()).toHaveText(['Beta and colleagues', '[2]']);
+
+        // The custom text emptied: "[1]" again (Rule 17b).
+        await body.citations().first().click();
+        await expect(body.customCitationText()).toHaveValue('Beta and colleagues');
+        await body.customCitationText().fill('');
+        await body.citationSaveButton().click();
+        await expect(body.citations()).toHaveText(['[1]', '[2]']);
     });
 });

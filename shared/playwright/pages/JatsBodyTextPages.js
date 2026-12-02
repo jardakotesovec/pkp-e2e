@@ -83,7 +83,10 @@ const TEXT = {
     noReferences: 'No references yet.',
     cite: 'Cite',
     defaultStyle: 'IEEE',
+    vancouver: 'Vancouver (NLM)',
     cited: (n) => `Cited (${n})`,
+    customCitationText: 'Custom citation text',
+    citedReferences: 'Cited references',
     notCited: (n) => `Not cited yet (${n})`,
     importing: 'Importing document',
     importSteps: ['Downloading document…', 'Loading converter…', 'Converting…'],
@@ -512,7 +515,17 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
         return this.section('references').locator('.sciflow-body-text__sidebar-body > :last-child');
     }
 
-    /** The list's group headings, "Cited (n)" then "Not cited yet (n)". */
+    /** "Selected Element"'s "Custom citation text" for the selected citation. */
+    customCitationText() {
+        return this.section('selected-element').getByRole('textbox', {name: TEXT.customCitationText});
+    }
+
+    /** "Selected Element"'s own "Save", for the custom citation text. */
+    citationSaveButton() {
+        return this.section('selected-element').getByRole('button', {name: TEXT.save, exact: true});
+    }
+
+        /** The list's group headings, "Cited (n)" then "Not cited yet (n)". */
     referenceGroupHeadings() {
         return this.section('references').locator('section > h4');
     }

@@ -877,6 +877,38 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
       "HTML", now at "Revision 3", and one "PDF": each export revised the
       galley an earlier export made (Rule 24b). <sup>v</sup>
 
+11. **Citation style and custom citation text**
+
+    Given: Journal Manager, on the seeded journal, with a scratch article
+    in Production whose version lists the two references "Alpha, A.
+    (2020). First reference." and "Beta, B. (2021). Second reference.",
+    and whose Body Text was never saved.
+
+    - **Two citations**: open the article's workflow, then side menu
+      "Publication" › the version › "Body Text". Click in the editor,
+      type "First sentence.", press Ctrl+Home and press "Cite" beside
+      "Beta, B. (2021). Second reference."; press Ctrl+End and press
+      "Cite" beside "Alpha, A. (2020). First reference.": the text reads
+      "[1]First sentence.[2]" (Rule 17).
+    - **Another style**: in "Citation style" choose "Vancouver (NLM)":
+      the citations read "(1)" and "(2)", and "Unsaved Changes" shows
+      (Rule 17a).
+    - **A custom text**: click the citation "(1)": "Selected Element"
+      opens with "Cited references", the second reference and "Custom
+      citation text". Type "Beta and colleagues" in it and press that
+      section's "Save": the citation reads "Beta and colleagues" and the
+      other still "(2)" (Rule 17b).
+    - **Saved and reloaded**: press "Save" at the top of the panel on the
+      right (under "Document Edit", above "Fullscreen"), then reload the browser page: "Citation style" reads "Vancouver
+      (NLM)", the citations read "Beta and colleagues" and "(2)", and no
+      "Unsaved Changes" shows (Rules 15, 17a, 17b).
+    - **Back to "IEEE"**: open "References" and choose "IEEE" in
+      "Citation style": the custom citation still reads "Beta and
+      colleagues" and the other "[2]" (Rules 17a, 17b).
+    - **The custom text emptied**: click "Beta and colleagues", empty
+      "Custom citation text" and press that section's "Save": the
+      citation reads "[1]" (Rule 17b). <sup>d35</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -886,7 +918,6 @@ Left out of the scenarios above, by reason:
   - the guard for A12 (issue report `docs/issues/U48-A12-published-jats-upload-delete-offered.md`): a published version's "JATS XML" page offers neither "Upload" nor "Delete" to an editor who may edit the publication. [report 2026-10-02]
   - the guard for A11 (issue report `docs/issues/U48-A11-jats-download-saves-refusal-json.md`): a Copyeditor's "Download" of the uploaded JATS file on "JATS XML" saves the XML. [report 2026-10-02]
   - the guard for A13 (issue report `docs/issues/U48-A13-jats-image-upload-breaks-page.md`): an image and an ISO-8859-1 JATS XML file uploaded on "JATS XML" are refused with a message, and the page still opens. [report 2026-10-02]
-  - the citation style and the custom citation text (Rules 17a, 17b): a scenario of its own, with structured references, switching "IEEE" to "APA (7th edition)" and back, a custom text kept through the switch and emptied again, and the saved style after a reload. [upstream 2026-12-02]
   - the guard for A1 (issue report `docs/issues/U48-A1-jats-make-available-offered-then-refused.md`): an assigned Layout Editor without "Permissions" sees "Make available with publication" greyed on "JATS XML". [report 2026-10-02]
   - the guard for A2 (issue report `docs/issues/U48-A2-body-text-save-offered-then-refused.md`): an assigned Layout Editor without "Permissions" sees the "Body Text" read-only, with no "Save", and "Export" still offered, greyed out while nothing is saved and exporting only the saved text. [report 2026-11-11]
   - the guard for A8 (issue report `docs/issues/U48-A8-published-jats-xml-stays-old-after-edit.md`): with "Make available with publication" ticked, a reader who downloaded "JATS XML" gets the corrected title right after the editor edits it, and the published XML right after publishing. [report 2026-10-02]
@@ -947,6 +978,10 @@ Left out of the scenarios above, by reason:
   - A26 (a Body Text too large for the server failing on "Save";
     Rule 15)
 - **No seed**:
+  - an author-date style's citations ("(Beta, 2021)") and a formatted
+    "Cited" group (Rule 17a): no seed gives a reference structured data
+    (the references are seeded as text; their lookup cannot run on a
+    test install)
   - the XML that cannot be produced: the reason in place of the XML,
     with no "Download" and no tick box (Rule 7)
   - a contributor's CRediT roles in the generated XML (Rule 2): no seed
