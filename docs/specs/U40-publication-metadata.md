@@ -2750,7 +2750,7 @@ with its empty-field pass (read, not driven). First seen as OJS
 scenario 2 failing on CI three times with one option left under the
 field after its first "clear the field"; the suites now wait for the
 list to take the answer before they empty the field.
-Issue report: docs/issues/U40-A23-term-field-emptied-reopens-suggestions.md.
+Issue report: [pkp-e2e#1138](https://github.com/jardakotesovec/pkp-e2e/issues/1138) ([docs/issues/U40-A23-term-field-emptied-reopens-suggestions.md](../issues/U40-A23-term-field-emptied-reopens-suggestions.md)).
 
 <a id="fn-f-a24"></a>
 **f-a24 — A24 evidence.** The badge markup is the locale string
