@@ -22,6 +22,7 @@
 //   dragend   references dropped just past the first paragraph's text, at the second's box edge, onto a citation
 //   dragpos   the cursor at the start, a reference dropped just past the second paragraph's text (item 5: runs on `main`
 //             too, PROBE_AGENT=pr13840main, for the before-evidence)
+//   dragways  item 5 against the tool: page.mouse, locator.dragTo() and synthetic DragEvents for the same drop
 //   dragundo  unfinished (the undo removes the whole typed text); kept for a later round
 // No assertions: facts per leg go to result files; the reader judges.
 const fs = require('fs');
@@ -72,7 +73,7 @@ forEachApp(async (app) => {
         fact('seed', S);
     }
     const J = S.J;
-    for (const k of ['sections', 'dropcustom', 'dragend', 'dragpos', 'dragundo']) {
+    for (const k of ['sections', 'dropcustom', 'dragend', 'dragpos', 'dragundo', 'dragways']) {
         if (S.s[k]) continue;
         const t = tag('u48pr');
         const r = await app.api.createSubmission({tag: `${t}${k}`, context: J.path, submitter: J.au, title: `PR13840 ${k} ${t}`,
@@ -573,6 +574,53 @@ forEachApp(async (app) => {
         await sleep(300);
         await dragTo('Second reference', await endOf(0));
         await state('dragundo.droppedAfterClick');
+    }
+
+    // ------------------------------------------------------------------ dragways
+    // Item 5 against the tool: the same drop (just past "First sentence.", the cursor after "Second line.") made three
+    // ways: page.mouse (as dragend), locator.dragTo() with a target position, and synthetic DragEvents sharing one
+    // DataTransfer (dragstart on the list item, dragover and drop on the editor's element at the point).
+    if (want('dragways')) {
+        const s = S.s.dragways;
+        const setup = async () => {
+            await open(s);
+            await cursorEnd();
+            await page.keyboard.type('First sentence.');
+            await page.keyboard.press('Enter');
+            await page.keyboard.type('Second line.');
+            await sleep(300);
+        };
+        const item = () => refs().locator('li').filter({hasText: 'First reference'}).first();
+        // mouse
+        await setup();
+        await dragTo('First reference', await endOf(0));
+        await state('dragways.mouse');
+        // dragTo
+        await setup();
+        const pt = await endOf(0);
+        const eb = await editor().boundingBox();
+        await item().dragTo(editor(), {targetPosition: {x: pt.x - eb.x, y: pt.y - eb.y}}).catch((e) => fact('dragways.dragToErr', String(e.message).slice(0, 300)));
+        await sleep(800);
+        await state('dragways.dragTo');
+        // synthetic
+        await setup();
+        const p2 = await endOf(0);
+        const out = await item().evaluate((li, at) => {
+            const dt = new DataTransfer();
+            li.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: dt}));
+            const host = document.querySelector('sciflow-editor');
+            const root = host.shadowRoot || document;
+            const target = root.elementFromPoint ? root.elementFromPoint(at.x, at.y) : document.elementFromPoint(at.x, at.y);
+            const opts = {bubbles: true, cancelable: true, composed: true, clientX: at.x, clientY: at.y, dataTransfer: dt};
+            target.dispatchEvent(new DragEvent('dragenter', opts));
+            target.dispatchEvent(new DragEvent('dragover', opts));
+            const dropped = !target.dispatchEvent(new DragEvent('drop', opts));
+            li.dispatchEvent(new DragEvent('dragend', {bubbles: true, dataTransfer: dt}));
+            return {types: [...dt.types], target: target.tagName + '.' + (target.className || ''), dropHandled: dropped};
+        }, p2);
+        fact('dragways.syntheticEvents', out);
+        await sleep(800);
+        await state('dragways.synthetic');
     }
 
     fact('consoleErrors', consoleErrors.slice(0, 40));
