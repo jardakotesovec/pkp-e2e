@@ -87,6 +87,19 @@ trips.
 
 - **U11 S4 "highlights in a second language" reads another highlight's title** (OJS). The assertion on the French titles (`apps/ojs/playwright/tests/U11-highlights.spec.js:542`) expected `["Call for papers", "Appel à contributions"]` and received `["Call for papers", "Second call"]`; green on retry. Sighted once: pkp/ojs `main` hook run 41257374494 (2026-11-01, `bc4a83e9db`, shard 2/3). Not diagnosed. **Watch condition**: a second sighting on CI; then a diagnostician (a list read before the second language's save landed, or another test's highlight in the same journal).
 
+- **U56 S2's "notifyAllAuthors" radio never reads checked** (OJS
+  `ore`, once). `WorkflowEmailsSettingsPage.choose()`
+  (`lines/ore/shared/playwright/pages/EmailsPages.js:213`, from
+  `U56-emails-management.spec.js:326`, "S2: save the "Emails" tab, and
+  the rows its choices take off the list"): `check()` on the
+  `notifyAllAuthors` "false" radio of `#emails` clicked ("click action
+  done") and then waited until the 180 s test timeout, green on the
+  retry: dispatch [46871914041](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46871914041) (2026-12-02,
+  `--line ore`, OJS `ore` `bd4bcae3d0`, shard 2/3). Not read; no
+  sighting on `main`'s twin. **Watch condition**: a second sighting on
+  either line; then read the trace for whether the click reached the
+  radio or the form redrew under it.
+
 - **OJS U11 S2's highlight save answer not seen in 30 s** (OJS, once).
   `HighlightPanel.save()` (`apps/ojs/playwright/pages/HighlightsPages.js:447`,
   from `addHighlight` `:174`, `U11-highlights.spec.js:382`, "S2: reorder

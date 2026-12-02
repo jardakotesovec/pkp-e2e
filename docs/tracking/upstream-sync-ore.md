@@ -14,8 +14,8 @@ below) plus the U03 S4 skip of `68975b4f`. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `fa9821b6e2` | 2026-12-01 | claude (daily upstream session, VM s1) |
-| pkp-lib | `44666f081c` (the branch tip, the merge of pkp/pkp-lib#13892; ojs at its head `f64539171a`); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-12-01 | claude (daily upstream session, VM s1) |
+| ojs | `bd4bcae3d0` | 2026-12-02 | claude (daily upstream session, VM s1) |
+| pkp-lib | `92182b1c75` (the branch tip, the merge of pkp/pkp-lib#13918; ojs at its head `ac5aefb507`); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-12-02 | claude (daily upstream session, VM s1) |
 
 The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U14 A6 retired, U30 and U26 follow pkp/ui-library#981), its specs brought to the present template by script: the Planned lists dropped, retired entries one line. CI from the folder at the same OJS commit as the branch's last run, the same counts (run 43259507107 against 43211539187: 543 + 38 + 33 passed, 1 skipped).
 
@@ -40,6 +40,11 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 
 ## Read log
 
+- **2026-12-02 (daily session, VM s1) — ojs `ore` `fa9821b6e2..bd4bcae3d0` (pointer bump `17e8e6121c` + merge, pkp/ojs#6139), pkp-lib `ore` `44666f081c..92182b1c75` (1 + merge, pkp/pkp-lib#13918), ui-library `ore` `8b799900`: no commits. Read in full; baselines advanced.**
+  - pkp-lib `ac5aefb507` (merge `92182b1c75`, pkp/pkp-lib#13918, bozana, the `ore` port of pkp/pkp-lib#13895) `=main 501f8145f9` (`git range-diff` `=`; OJS `ore` points at the head `ac5aefb507`, tree-equal to the merge) + ojs `17e8e6121c` → the PR review of 2026-11-27 and its merge entry of 2026-12-01 (`upstream-sync.md`) are the read: no regression, security none. `main` took no pkp-e2e change for it, so nothing to carry into `lines/ore/`.
+  - Runs: pkp/ojs hook [46640165319](https://github.com/pkp/ojs/actions/runs/46640165319) at `bd4bcae3d0` green; nightly `ojs-ore` in [46803380453](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46803380453) green. Run at the tip with pkp-e2e `main` `5ce6cb6d`: [46871914041](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46871914041) (`--line ore --ojs-ref ore`) 3/3 green, one retry-green (U56 S2, its radio never read checked; new Flake watch line).
+  - Carried findings: no regression confirmed on `main` today. Open rows: no code they rest on moved (FilterHelper only); none re-run.
+  - Security: none routed.
 - **2026-12-01 (daily session, VM s1) — ojs `ore` `32e5e5546a..fa9821b6e2` (pkp/ojs#6091 `bcdf983c3f`, pointer bumps `650c7453c9` #6131, `2562119865` + merge `cadc76af18` #6135, `9aadf3e231` + merge `fa9821b6e2` #6126), pkp-lib `ore` `d618a7dc4b..44666f081c` (4 + 2 merges), ui-library `ore` `ce1e39f4..8b799900` (1). Read in full; baselines advanced.**
   - pkp/pkp-lib#13530's `ore` port: pkp-lib `f31a8bdf65` (#13824), ui-library `8b799900` (#1059), ojs `bcdf983c3f` (#6091) → `git range-diff` `=` the reviewed heads (commit metadata only). Companion `i13530-ore` fast-forwarded (`763a8d11`), `lines/ore/` U45 OJS9 retired and S2 takes the refused kind (`51efb437`); item 2 of the review shows here too (walked on the campaign install; `main`'s report OJS14 says so, no register entry in `lines/ore/`).
   - pkp-lib `3c30168d6a` (merge `35ee664174`, `=main e3019b8875`, pkp/pkp-lib#13766) + ojs `2562119865` moving `plugins/generic/crossref` `7908654951..4557b97` (`main`'s commit: crossref-ojs#117 pkp/pkp-lib#13591 Crossref half, #121 pkp/pkp-lib#13807, #125 #13766) → `main`'s reads stand (2026-11-05/09/20, 11-18/19, 11-30). Carried into `lines/ore/` (`51efb437`): U45 A18 narrowed to DataCite (pkp/ojs#5977, its OJS half, is `main` only), Rule 33 and the Coverage line with a dated footnote; left out: #13807's Rule 29b/q54 and A30 (the `ore` copy never described the Crossref title and has no A30), `main`'s S13/S16 rewrite (`ore`'s "Submitted" assertions still hold), #13766 (no coverage).
