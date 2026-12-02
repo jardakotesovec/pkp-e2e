@@ -2704,7 +2704,7 @@ screen, the page source holding
 papers & reviewers | {journal}"), the Announcements page's title links
 and "Read more about {title}", and the home page block's links printed
 both titles as typed. No server error, page error or browser dialog.
-Issue report: docs/issues/U12-A24-announcement-breadcrumb-title-html-codes.md.
+Issue report: [pkp-e2e#1137](https://github.com/jardakotesovec/pkp-e2e/issues/1137) ([docs/issues/U12-A24-announcement-breadcrumb-title-html-codes.md](../issues/U12-A24-announcement-breadcrumb-title-html-codes.md)).
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP's `pages/index/IndexHandler.php` calls
