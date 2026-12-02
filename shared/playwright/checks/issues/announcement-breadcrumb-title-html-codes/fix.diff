@@ -1,0 +1,11 @@
+--- a/lib/pkp/templates/frontend/pages/announcement.tpl
++++ b/lib/pkp/templates/frontend/pages/announcement.tpl
+@@ -13,7 +13,7 @@
+ 
+ <div class="page page_announcement">
+ 
+-	{include file="frontend/components/breadcrumbs_announcement.tpl" currentTitle=$announcement->getLocalizedData('title')|escape}
++	{include file="frontend/components/breadcrumbs_announcement.tpl" currentTitle=$announcement->getLocalizedData('title')}
+ 
+ 	{* Display book details *}
+ 	{include file="frontend/objects/announcement_full.tpl"}

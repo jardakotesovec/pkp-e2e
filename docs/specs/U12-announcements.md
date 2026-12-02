@@ -1120,7 +1120,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A19](#a19) | Through the programming interface, an announcement's own address points at the site, which refuses it | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A20](#a20) | REST API: an announcement added without the email choice writes a warning to the server's error log | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages and a press's home page | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
-| [A24](#a24) | An announcement's page shows an "&", "<", ">" or quotation mark of its title as an HTML code in the breadcrumb | 🐞 | minor | — |
+| [A24](#a24) | Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OMP2](#omp2) | A press's home page shows the site's announcements, with links that lead nowhere {OMP} | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A5](#a5) | An announcement's type is printed nowhere a reader looks | ❓ | minor | — |
 | [A6](#a6) | A chosen "Announcement Type" cannot be cleared, only changed | ❓ | minor | — |
@@ -1397,18 +1397,19 @@ Read from the code, the cause is the one behind the site's failed "Remove" in [A
 Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; issue report walk, 2026-10-29. <sup>f-a22</sup>
 
 <a id="a24"></a>
-**A24 — An announcement's page shows an "&", "<", ">" or quotation mark of its title as an HTML code in the breadcrumb** · 🐞 · minor.
+**A24 — Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb** · 🐞 · low.
 A visitor who opens the page of an announcement titled "Call for papers
 & reviewers" expects the breadcrumb's last item to read the title as
 typed, as the page's heading does. It reads
 `Call for papers &amp; reviewers` instead: each "&", "<", ">", double
 and single quotation mark of the title shows there as `&amp;`, `&lt;`,
-`&gt;`, `&quot;` and `&#039;`. Every visitor meets it, signed in or not,
-on every announcement whose title holds one of those characters. The
-title prints as typed everywhere else: the page's heading and browser
-title, the Announcements page's title link and "Read More" screen-reader
-text, and the home page block. Only the breadcrumb is garbled; nothing
-is lost.
+`&gt;`, `&quot;` and `&#039;`. The page escapes the title twice for the
+breadcrumb; the fix takes one escape out and keeps the other.
+
+Every visitor meets it, signed in or not, on every announcement whose
+title holds one of those characters, a journal's and the site's own
+alike, with the default theme. The title is right everywhere else on
+the site, and nothing is lost.
 Since: 2023-09-15 (the commit, read from the code) · Basis: probe, 2026-12-02. <sup>f-a24</sup>
 
 ### OMP
@@ -2703,6 +2704,7 @@ screen, the page source holding
 papers & reviewers | {journal}"), the Announcements page's title links
 and "Read more about {title}", and the home page block's links printed
 both titles as typed. No server error, page error or browser dialog.
+Issue report: docs/issues/U12-A24-announcement-breadcrumb-title-html-codes.md.
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP's `pages/index/IndexHandler.php` calls
