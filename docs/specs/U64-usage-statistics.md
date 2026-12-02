@@ -2873,7 +2873,7 @@ Journal" 4 of 3; the control `Stats Plain "q", ok title` was written
 `"Stats Plain ""q"", ok title"` and read at width. The same with the
 section filter and the phrase "Stats" applied; the page listed the
 title whole.
-Issue report: docs/issues/U64-A20-csv-backslash-quote-splits-cell.md.
+Issue report: [pkp-e2e#1131](https://github.com/jardakotesovec/pkp-e2e/issues/1131) ([docs/issues/U64-A20-csv-backslash-quote-splits-cell.md](../issues/U64-A20-csv-backslash-quote-splits-cell.md)).
 
 <a id="fn-f-a21"></a>
 **f-a21** — `PKP\submission\Collector::searchPhrase()`: each word is
@@ -2889,7 +2889,7 @@ OPS on PostgreSQL, two runs each as the scratch context's manager:
 `I27H\",split` and `I27H\` gave "0 of 0 articles" ("monographs",
 "preprints"); `I27H` gave "2 of 2", `",split` and `Plain "q", ok` "1
 of 1".
-Issue report: docs/issues/U64-A21-search-phrase-backslash-finds-nothing.md.
+Issue report: [pkp-e2e#1132](https://github.com/jardakotesovec/pkp-e2e/issues/1132) ([docs/issues/U64-A21-search-phrase-backslash-finds-nothing.md](../issues/U64-A21-search-phrase-backslash-finds-nothing.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-p. Live-probed 2026-09-27: td11; the side menu offers

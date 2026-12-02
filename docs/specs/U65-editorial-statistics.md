@@ -2336,7 +2336,7 @@ adding one; "Subscriptions Report" 15 of 14 in the individual block,
 "Name" ending at `I27D\`. The control value `Plain "q", ok` read at
 the header's width in every file, and every file kept one physical
 line per item.
-Issue report: docs/issues/U64-A20-csv-backslash-quote-splits-cell.md.
+Issue report: [pkp-e2e#1131](https://github.com/jardakotesovec/pkp-e2e/issues/1131) ([docs/issues/U64-A20-csv-backslash-quote-splits-cell.md](../issues/U64-A20-csv-backslash-quote-splits-cell.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn l (`$agencies`). Live-probed 2026-09-28: td10, with the item switched off and on.
