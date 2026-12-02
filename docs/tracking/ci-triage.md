@@ -1341,6 +1341,16 @@ trips.
   heading. Nothing on the branch touches the review wizard. Not diagnosed. **Watch condition**: a
   second sighting.
 
+- **OMP U03 S13's refused password save without its "Errors occurred processing this form" notice in 10 s** (OMP,
+  solo project, once, pkp-e2e push run
+  [46847202897](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46847202897),
+  2026-12-02, branch `rev1202`, omp 2/3; green on the retry).
+  `expect(profile.passwordErrorNotice()).toContainText(ERRORS_HEADING)`
+  (`apps/omp/playwright/tests/serial/U03-user-profile.spec.js:94`, S13 "a leaked password refused on the
+  Password tab") found no `.pkp_notification` in `form#changePasswordForm`. The leaked-password check asks an
+  outside service the test installs cannot reach; nothing on the branch touches the profile. Not diagnosed.
+  **Watch condition**: a second sighting.
+
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
 One row per branch prepared for a developer's open OJS, OMP or OPS pull
