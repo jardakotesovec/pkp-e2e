@@ -1089,10 +1089,6 @@ trips.
   44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
   serial file and on MySQL: the same 1213 deadlock, all green on the
   retry); the last three sightings: in the configurations run
-  [45731670607](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45731670607)
-  (2026-11-26, PHP 8.2 MariaDB, both green on the retry): OJS U04 S11
-  (serial, `DELETE FROM journal_settings`) and OPS U16 S5 (serial,
-  `DELETE FROM server_settings`); again in the configurations run
   [46331719007](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46331719007)
   (2026-11-30, PHP 8.2 MariaDB, all green on the retry): OJS U04 S8
   (serial, `DELETE FROM journal_settings`), OPS U16 S5 (serial,
@@ -1103,7 +1099,11 @@ trips.
   MariaDB, `DELETE FROM journal_settings`), OMP U04 S12 (serial, PHP 8.2
   MariaDB, `DELETE FROM press_settings`) and, outside a serial file, OMP
   U65 S4 (`U65-editorial-statistics.spec.js:685`, PHP 8.2 MySQL,
-  `UPDATE presses SET seq`). The run's "Database log" step holds both sides of each
+  `UPDATE presses SET seq`); again in the dispatch
+  [46812081894](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46812081894)
+  (2026-12-02, PHP 8.2 MySQL, branch `hk1202`): OMP U65 S4
+  (`U65-editorial-statistics.spec.js:681`), green on the retry, its
+  deadlock not read. The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 

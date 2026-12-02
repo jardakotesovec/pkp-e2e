@@ -1296,7 +1296,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A18](#a18) | "Create New Version" logs a file upload nobody made, under the editor's name | 🐞 | minor | — |
 | [OJS2](#ojs2) | Editor's "Schedule Only" publishes the article at once when the journal has no published issue | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS4](#ojs4) | Editor publishing an article without an issue gets an error when a contributor has a verified ORCID iD | 🐞 | medium · crash: server | issues (claude), 2026-10-19 — re-verified |
-| [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a blank copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
+| [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OPS1](#ops1) | A preprint posted with a future "Date Posted" stays "Scheduled" for good and never goes public | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS4](#ops4) | Every post, the first included, sends "New Version Posted Acknowledgement"; the first-post acknowledgement never goes out | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS6](#ops6) | The "Preprint URL" in a preprint's first-post email sends its authors to the editorial dashboard, not the preprint | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
@@ -1657,26 +1657,25 @@ the deposit goes out. Basis: probe, 2026-10-19.
 <sup>[f-ojs4](#fn-ojs4)</sup>
 
 <a id="ojs5"></a>
-**OJS5 — Editor's refused "Confirm" in "Review Publishing Details" opens a blank copy of the panel that keeps coming back** · 🐞 · low.
+**OJS5 — Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back** · 🐞 · low.
 When an editor presses "Confirm" in a journal's "Review Publishing
-Details" panel and the server refuses the save, a second, blank copy
-of the panel opens over the one they filled in. "Cancel" seems to close
-both, but the next "Schedule For Publication" on the same page opens
-two blank panels, the copy on top.
+Details" panel and the server refuses the save, the panel reopens
+itself: a second copy opens over the one they filled in, with their
+choices gone. "Cancel" seems to close both, but the next "Schedule For
+Publication" on the same page shows two panels again, both with the
+choices empty, the copy on top.
 
 The editor expected to stay in the panel they filled in, with the
-reason for the refusal shown. A passing notice counts "1 error(s)" and
-names nothing, and a "Confirm" in the copy is refused again and adds a
-third panel.
+reason for the refusal shown. The reason is marked in the first panel,
+hidden by the copy, and a passing notice counts "1 error(s)" without
+naming it. Filling in the copy again saves the choices, but the copy
+stays open on top of the "Schedule For Publication" window, where the
+article is published.
 
-A journal met it when it required a plain language summary, which
-refused every save from this panel until pkp/pkp-lib#13585
-([OJS1](#ojs1), retired); that requirement no longer refuses it. The
-copy still opens on any other refusal of the panel's save, such as a
-version with no title in the submission's language. Whether any screen
-still leads an editor to such a refusal is not known ([OJS8](#ojs8)).
-Basis: probe, 2026-12-01. <sup>[f-ojs5](#fn-ojs5)</sup>
-Report: refresh owed — drift sweep 2026-12-01: the report's trigger is gone since pkp/pkp-lib#13585 (a required plain language summary no longer refuses the panel's save; its kept walk saves and returns at its Confirm), so its Summary, Impact's way round, Steps 2 and 7's refusal, the Reach's first bullet and `walk.js` need a current trigger: the copy, the passing notice and the two blank panels after "Cancel" were re-seen on a version whose English title was removed (`{"title":{"en":["This field is required."]}}`, still `Repo::publication()->validate()`, whose plain-language-summary rule pkp/pkp-lib#13585 changed); `useWorkflowVersionForm()` and the rest of the Cause are untouched (2026-12-01)
+The one refusal an editor can meet through the app's pages is an issue
+chosen in the panel and deleted, by a colleague or in another tab,
+before "Confirm". None comes up in ordinary publishing.
+Basis: probe, 2026-12-02. <sup>[f-ojs5](#fn-ojs5)</sup>
 
 <a id="ojs6"></a>
 **OJS6 — With a plain language summary required, a journal publishes a version without one** · ❓ · latent.

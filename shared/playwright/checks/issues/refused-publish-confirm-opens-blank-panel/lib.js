@@ -1,5 +1,5 @@
 // Helpers for the walk of docs/issues/U49-OJS5-refused-publish-confirm-opens-blank-panel.md (OJS "Review Publishing
-// Details" on PKP's default test dataset), copied from plain-summary-required-refuses-other-saves/lib.js so this folder
+// Details" on PKP's default test dataset), kept in this folder so it
 // stands alone. Requiring this file runs nothing.
 const path = require('path');
 const {idle, screen, record, shot} = require('../../../probe');
@@ -9,9 +9,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); // sampling only
 const flat = (s, n = 600) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wf = (page) => page.locator('[role="dialog"]:visible').first();
-
-const PLS_BOX = 'Enable plain language summary metadata';
-const PLS_REQUIRE = 'Require the author to provide a plain language summary before accepting their submission.';
 
 async function snap(page, name, extra) {
     let s;
@@ -37,19 +34,6 @@ function watchWrites(page) {
         if (r.status() >= 400) e.body = flat(await r.text().catch(() => null), 400);
     });
     return {all, since: (t) => all.filter((x) => x.at >= t).map(({at, ...x}) => x)};
-}
-
-/** Settings › Workflow › "Submission" › "Metadata": the summary at "Require …", "Save". Returns the answer and statuses. */
-async function requireSummary(app, page) {
-    const {WorkflowSubmissionSettings, saveWatchingStatus} = require('../../../pages/SubmissionIntakePages.js');
-    const s = new WorkflowSubmissionSettings(page, app.contextPath);
-    await s.goto('Metadata');
-    const box = s.metadata.box(PLS_BOX);
-    if (!(await box.count())) return {offered: false, items: await s.metadata.panel.getByRole('checkbox').evaluateAll((els) => els.map((e) => (e.labels && e.labels[0] ? e.labels[0].innerText : '').trim()))};
-    await box.check();
-    await s.metadata.choice(PLS_BOX, PLS_REQUIRE).check();
-    const {response, statuses} = await saveWatchingStatus(page, s.metadata);
-    return {offered: true, status: response.status(), statuses};
 }
 
 /** Open a submission's workflow as an editor (the editorial dashboard's own address for it). */
@@ -78,37 +62,69 @@ async function openEntry(page, name) {
 
 /**
  * OJS: "Schedule For Publication" from the open Publication page, then in "Review Publishing Details" the Version of
- * Record, "Major Revision", "Assign To Current/Back Issue" and the issue matching `issue`, "Confirm". Records what
- * follows (never throws on the state a fix brings): the writes, whether the confirmation opened, whether the panel
- * stayed open, the marks inside it and the notices shown. Returns {panel, confirm, out}.
+ * Record, "Major Revision", the assignment radio named `assignment` and the issue matching `issue`. Returns
+ * {pub, panel, radios} (radios: the assignment choices the panel offers, as worded).
  */
-async function confirmPublishPanel(app, page, writes, issue = /Vol\. 1 No\. 2/) {
+async function fillPublishPanel(app, page, {assignment = 'Assign To Current/Back Issue', issue = /Vol\. 1 No\. 2/} = {}) {
     const {PublicationScreen} = require(path.join(app.suiteDir, 'pages', 'PublicationMetadataPages.js'));
     const pub = new PublicationScreen(page, app.contextPath);
     const panel = await pub.openPublishPanel();
     await pub.fillVersionDetails(panel);
-    await pub.awaitAssignmentPreselected(panel);
-    await panel.getByRole('radio', {name: 'Assign To Current/Back Issue'}).check();
+    const radio = panel.getByRole('radio', {name: assignment, exact: true});
+    await radio.waitFor({state: 'visible', timeout: T});
+    const radios = await panel.locator('input[name="assignment"]').evaluateAll((els) => els.map((e) => (e.labels && e.labels[0] ? e.labels[0].innerText : e.value).trim()));
+    await radio.check();
     await pub.selectIssueOption(panel, issue);
+    return {pub, panel, radios};
+}
+
+/**
+ * Press the panel's "Confirm" and record what follows (never throws on the state a fix brings): the writes, whether
+ * the confirmation window opened, how many panels are open, the marks shown in the panels and the notices.
+ */
+async function pressConfirm(page, writes, panel) {
     await screen(page).catch(() => null); // empties the notice queue before the press
     const t = Date.now();
-    await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
-    const confirm = page.getByRole('dialog').filter({hasText: 'Are you sure you want to publish this?'});
-    await confirm.waitFor({timeout: 8000}).catch(() => {});
+    await panel.getByRole('button', {name: 'Confirm', exact: true}).last().click();
+    const confirm = page.getByRole('dialog').filter({hasText: 'Are you sure you want to'});
+    await confirm.first().waitFor({timeout: 8000}).catch(() => {});
     await idle(page);
+    await sleep(1500);
     const out = {writes: writes.since(t)};
     const s = await screen(page).catch(() => ({}));
     out.notices = s.notices || [];
-    out.confirmOpened = await confirm.isVisible().catch(() => false);
+    out.confirmOpened = await confirm.first().isVisible().catch(() => false);
+    out.confirmText = out.confirmOpened ? flat(await confirm.last().innerText().catch(() => null), 600) : null;
     // The side panels nest (the SideModal wrappers have no box of their own), so they are read by their contents.
-    out.panelStillOpen = (await publishPanelsOpen(page)) > 0;
-    out.fieldMarks = await page.locator('.pkpFormErrors, .pkpFieldError').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim())).catch(() => []);
-    out.panelText = out.panelStillOpen ? flat(await page.locator('[data-cy="active-modal"]').last().innerText().catch(() => null), 1500) : null;
-    // How many "Review Publishing Details" panels are open now, and what the top one's selects hold.
     out.panelsOpen = await publishPanelsOpen(page);
-    out.topPanelValues = await page.locator('[data-cy="active-modal"]').filter({hasText: 'Review Publishing Details'}).last()
-        .locator('select').evaluateAll((els) => els.map((e) => ({name: e.name, value: e.value}))).catch(() => null);
-    return {panel, confirm, out};
+    out.fieldMarks = await page.locator('.pkpFormFieldError, .pkpFieldError, .pkpFormErrors').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean)).catch(() => []);
+    out.topPanelText = out.panelsOpen ? flat(await page.locator('[data-cy="active-modal"]').filter({hasText: 'Review Publishing Details'}).last().innerText().catch(() => null), 1500) : null;
+    return out;
+}
+
+/**
+ * In a second tab of the same browser (the same sign-in): "Issues" › "Future Issues", the row named `name`, "Delete",
+ * "OK". Returns {before, after, status} (the tab's issue names before and after, the delete request's status).
+ */
+async function deleteFutureIssueInNewTab(app, page, name) {
+    const {IssuesAdmin} = require('../../../pages/IssuesPages.js');
+    const tab = await page.context().newPage();
+    try {
+        const issues = new IssuesAdmin(tab, app.contextPath);
+        await issues.goto('Future Issues');
+        const before = await issues.names('Future Issues').allInnerTexts();
+        const dialog = await issues.openQuestion('Future Issues', name, 'Delete', 'Are you sure you wish to delete this item? This action cannot be undone.');
+        const answered = tab.waitForResponse((r) => /delete-issue|deleteIssue/.test(r.url()), {timeout: T}).catch(() => null);
+        await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+        const r = await answered;
+        await idle(tab);
+        await sleep(800);
+        const after = await issues.names('Future Issues').allInnerTexts().catch(() => null);
+        await shot(tab, 'rp-issue-deleted').catch(() => {});
+        return {before, after, status: r ? r.status() : null};
+    } finally {
+        await tab.close().catch(() => {});
+    }
 }
 
 /** How many "Review Publishing Details" panels are on screen (stacked side panels; the lower ones are inert). */
@@ -116,4 +132,4 @@ async function publishPanelsOpen(page) {
     return page.locator('h1, h2, h3').evaluateAll((els) => els.filter((e) => e.innerText.trim() === 'Review Publishing Details' && e.getClientRects().length).length).catch(() => null);
 }
 
-module.exports = {T, sleep, flat, wf, snap, watchWrites, requireSummary, openWorkflow, openEntry, confirmPublishPanel, publishPanelsOpen};
+module.exports = {T, sleep, flat, wf, snap, watchWrites, openWorkflow, openEntry, fillPublishPanel, pressConfirm, deleteFutureIssueInNewTab, publishPanelsOpen};

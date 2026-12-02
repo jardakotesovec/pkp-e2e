@@ -955,6 +955,11 @@ Left out of the scenarios above, by reason:
     request carries deactivated, then "OK" in the reviewer row's "Edit"
     window with nothing changed: the window lists the carried form selected,
     and the request and the reviewer's step 3 keep it. [report 2026-10-04]
+  - the guard for A21 (issue report
+    `docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md`): a
+    form saved on a "Review Forms" page opened before another manager
+    created one lists both forms after the save, with no page error, and
+    each row's arrow shows "Edit", "Copy", "Preview" and "Delete". [report 2026-12-02]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -1089,7 +1094,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A16](#a16) | A review form's choice question saves with no answer options: reviewers get nothing to pick, and a required one blocks the review | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
-| [A21](#a21) | A form saved on a "Review Forms" page opened before another manager created a form fails in the page: the row's "Edit", "Copy", "Preview" and "Delete" stay out of reach until a reload | 🐞 | minor · crash: script | — |
+| [A21](#a21) | Saving a review form after another manager added one breaks the "Review Forms" list until a reload | 🐞 | low · crash: script | issues (claude), 2026-12-02 — re-verified |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1355,17 +1360,19 @@ change, while "Cancel" closing without asking is what its name says.
 Basis: test run, 2026-11-30 (a press); code (a journal). <sup>f-a20</sup>
 
 <a id="a21"></a>
-**A21 — A form saved on a "Review Forms" page opened before another manager created a form fails in the page** · 🐞 · minor · crash: script.
-A Journal Manager has Settings › Workflow › "Review" › "Review Forms"
-open while another manager, or the same one in another browser tab,
-creates a review form. Back on the first page, the manager opens a
-form's "Edit", changes its "Title" and presses "Save". The window
-closes, the change is stored and the row shows the new title, but the
-page breaks without a message: the link that shows the row's "Edit",
-"Copy", "Preview" and "Delete" no longer shows them, and the other
-manager's form is not listed. Reloading the page lists both forms and every control again.
-The same save on a page opened after the last form was created works.
-Basis: probe, 2026-12-01. <sup>f-a21</sup>
+**A21 — Saving a review form after another manager added one breaks the "Review Forms" list until a reload** · 🐞 · low · crash: script.
+A journal or press manager has Settings › Workflow › "Review" › "Review
+Forms" open while another manager, or the same one in another browser
+tab, creates a review form. Back on the first page, the manager opens a
+form's "Edit", changes its "Title" and presses "Save". The window closes
+with "Your changes have been saved." and the row shows the new title.
+Then the page's own script fails, with no error shown: the arrow before
+each form already listed no longer shows its "Edit", "Copy", "Preview"
+and "Delete", and the other manager's form is not listed.
+A form's "Copy" and its "Active" tick on such a page fail the same way.
+"Create Review Form" and "Delete" do not, and neither does any save on a
+page opened after the last form was created.
+Basis: probe, 2026-12-02. <sup>f-a21</sup>
 
 ### OMP
 
@@ -2573,6 +2580,7 @@ page's jQuery request counter still up 30 seconds later. After a reload
 both forms were listed and "Edit" opened on the saved title. The same
 error came three more times by chance when two runs worked one list at
 once. No response of 500 or more.
+Issue report: docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the

@@ -1,0 +1,15 @@
+--- a/lib/pkp/js/controllers/grid/GridHandler.js
++++ b/lib/pkp/js/controllers/grid/GridHandler.js
+@@ -368,7 +368,11 @@
+ 				$row = this.getRowByDataId(id);
+ 			}
+ 			if ($row.length == 0) {
+-				throw new Error('Row with id ' + id + ' not found!');
++				// The server lists a row this page never received (one added
++				// since the page loaded, by another user or in another tab):
++				// the page is out of date, so redraw the whole grid instead.
++				this.refreshGridHandler();
++				return;
+ 			}
+ 			this.addElement($row);
+ 		}
