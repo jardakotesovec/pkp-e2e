@@ -1167,7 +1167,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | With strict mode on, step 3's "Reviewer Files" list stays on "Loading" with no "Upload File" | 🐞 | low | — |
 | [A18](#a18) | On its due date a review already reads as overdue, to the reviewer and to the editor | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
-| [A21](#a21) | A one-click review link mailed before the journal's upgrade from 3.4 opens the Login page, and nothing says why | 🐞 | user-visible | — |
+| [A21](#a21) | A reviewer's one-click link mailed before the upgrade from 3.4 opens the Login page, with no message | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1550,23 +1550,24 @@ reviewer's step does not.
 Basis: probe, 2026-11-27. <sup>[f-a20](#fn-a20)</sup>
 
 <a id="a21"></a>
-**A21 — A one-click review link mailed before the journal's upgrade from 3.4 opens the Login page, and nothing says why** · 🐞 · user-visible.
-With "One-click Reviewer Access" on, a reviewer opens the link in a
-request or reminder email the journal sent while it still ran 3.4, and
-expects the review, as the email promised. After the journal's upgrade
-to 3.5 or later the link lands on the journal's Login page instead, with
-no message about the link; signing in there as the reviewer opens the
-wizard. Links mailed after the upgrade work.
+**A21 — A reviewer's one-click link mailed before the upgrade from 3.4 opens the Login page, with no message** · 🐞 · medium.
+With "One-click Reviewer Access" on (Settings › Workflow › Review, the
+box "Include a secure link in the email invitation to reviewers."), a
+reviewer opens the link in a review request or reminder that the journal
+mailed while it still ran 3.4. After the journal's upgrade to 3.5 or
+later the link lands on the journal's Login page, with no message about
+the link. Signing in there as the reviewer opens their review of the
+submission. Links mailed after the upgrade work.
 
 Every such link still in a reviewer's inbox stops working on the day of
-the upgrade: request emails and reminders, the editor's and the
-automatic ones, each made to last the review period plus four weeks.
-Nobody is told: Settings › Workflow › Review still shows "Include a
-secure link in the email invitation to reviewers." ticked, the
-reviewer's row in the editor's Reviewers panel still reads "Request
-Sent", and the upgrade reports nothing. A reviewer who knows
-their username and password, or uses "Forgot your password?" on the
-Login page, still reaches the review.
+the upgrade, and nobody is told: the setting still reads on, the
+reviewer's row still reads "Request Sent", and the upgrade reports
+nothing. On a journal that has already upgraded the links cannot be
+brought back; a fix spares only the journals that upgrade after it.
+
+It needs One-click Reviewer Access on, which is off by default, and
+reviews still open at the upgrade, including on installs upgraded
+straight from 3.3.
 Basis: probe, 2026-12-02. <sup>[f-a21](#fn-a21)</sup>
 
 ### OMP
@@ -3010,6 +3011,7 @@ expiry with the review period plus four weeks from the upgrade and
 delete the reviewer's other PENDING invitations in the context, so a
 reviewer holding 3.4 links on two reviews would keep only the last one
 migrated (the fault of A9).
+Issue report: docs/issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`

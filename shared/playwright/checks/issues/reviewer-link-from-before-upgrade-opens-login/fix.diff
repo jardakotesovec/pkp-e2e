@@ -1,0 +1,49 @@
+--- a/lib/pkp/classes/migration/upgrade/v3_5_0/I9197_MigrateAccessKeys.php
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I9197_MigrateAccessKeys.php
+@@ -19,6 +19,7 @@
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Schema;
+ use PKP\install\DowngradeNotSupportedException;
++use PKP\invitation\core\enums\InvitationStatus;
+ use PKP\invitation\invitations\registrationAccess\RegistrationAccessInvite;
+ use PKP\invitation\invitations\reviewerAccess\ReviewerAccessInvite;
+ use PKP\migration\Migration;
+@@ -103,11 +104,34 @@
+                     continue;
+                 }
+ 
+-                $invitation = new ReviewerAccessInvite();
+-                $invitation->initialize($accessKey->user_id, $accessKey->context, null, null);
++                // Keep the key as 3.4 stored it: its MD5 hash, which Repo::invitation()->getByKey()
++                // matches for the links 3.4 mailed, its expiry, and every key of the reviewer (3.4 kept
++                // one per email). invite() would replace the expiry and delete the reviewer's other
++                // keys in the context, so the row is written as the invitation stores it once sent.
++                // A key of a review that is over is not carried over: its link would no longer open it.
++                $reviewAssignment = DB::table('review_assignments')
++                    ->where('review_id', (int) $accessKey->assoc_id)
++                    ->first();
++
++                if ($reviewAssignment && !$reviewAssignment->declined && !$reviewAssignment->cancelled && $reviewAssignment->date_completed === null) {
++                    DB::table('invitations')->insert([
++                        'key_hash' => $accessKey->key_hash,
++                        'type' => ReviewerAccessInvite::INVITATION_TYPE,
++                        'user_id' => $accessKey->user_id,
++                        'expiry_date' => $accessKey->expiry_date,
++                        'payload' => json_encode(['reviewAssignmentId' => (int) $accessKey->assoc_id]),
++                        'status' => InvitationStatus::PENDING->value,
++                        'context_id' => (int) $accessKey->context,
++                        'created_at' => Carbon::now(),
++                        'updated_at' => Carbon::now(),
++                    ]);
++                }
++
++                DB::table('access_keys')
++                    ->where('access_key_id', $accessKey->access_key_id)
++                    ->delete();
+ 
+-                $invitation->reviewAssignmentId = $accessKey->assoc_id;
+-                $invitation->updatePayload();
++                continue;
+             } else {
+                 $this->warnAndDelete(
+                     $accessKey,
