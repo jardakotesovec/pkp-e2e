@@ -1274,8 +1274,8 @@ settles them on spec review.
 | [A19](#a19) | Saving an issue's "Issue Data" drops it below the other issues published the same day on "Back Issues" | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A21](#a21) | An issue's saved section order changes when a manager reorders the journal's sections | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A23](#a23) | Ordering "Back Issues" drops the current issue to the bottom on PostgreSQL; a new issue lands in a different place on each database | 🐞 | medium | issues (claude), 2026-11-17 — re-verified |
-| [A24](#a24) | An issue's DOI or URN holding "&" or "'" reads right on the issue's page and the home page, but its link opens another address | 🐞 | minor | — |
-| [A25](#a25) | The home page's "Current Issue" leaves out the issue's "URN:" line | 🐞 | minor | — |
+| [A24](#a24) | A reader pressing an issue's DOI or URN link that holds "&" or "'" reaches another address | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
+| [A25](#a25) | The journal home page's "Current Issue" leaves out the issue's "URN:" line | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A3](#a3) | "Delete" takes an issue's published articles offline behind a generic confirmation | ❓ | user-visible | — |
 | [A7](#a7) | On "Archives", a cover with no alternate text is a link with no name | ❓ | minor | — |
 | [A15](#a15) | On a journal that does not publish online, "Publish Issue" still offers its email, ticked, and sends nothing | ❓ | user-visible | — |
@@ -1560,30 +1560,32 @@ Red on the configurations run (S5; ci-triage C-U50-1).
 Basis: probe, 2026-11-17. <sup>f-a23</sup>
 
 <a id="a24"></a>
-**A24 — An issue's DOI or URN holding "&" or "'" reads right on the issue's page and the home page, but its link opens another address** · 🐞 · minor.
-A reader who presses an issue's "DOI:" link expects the resolver to
-open the DOI the line shows. For the DOI `10.99999/jpk.v1i2&x` the line
-reads "https://doi.org/10.99999/jpk.v1i2&x", but the link opens
-"https://doi.org/10.99999/jpk.v1i2&amp;x", another DOI than the issue's.
-A "'" in the DOI cuts it short: the DOI `10.99999/jpk.v1i3<x"q'` opens
-"https://doi.org/10.99999/jpk.v1i3%3cx%22q&", the "'" and anything
-after it lost and "&" in their place. The "URN:" line's link does the
-same with a URN holding "&". It happens on the issue's page and in the
-home page's "Current Issue" part, signed out and signed in; an article's
-page and "Archives" show no issue DOI. Such a DOI comes from a
-"Custom DOI Suffix Pattern" holding the character ([DOIs](U45-dois.md)).
-The reader can still copy the identifier from the line's text.
+**A24 — A reader pressing an issue's DOI or URN link that holds "&" or "'" reaches another address** · 🐞 · low.
+When an issue's DOI or URN holds an "&", the issue's "DOI:" or "URN:"
+line shows it correctly, but its link sends `&amp;` to the resolver in
+place of the "&". When the DOI holds a "'", the link's address stops
+just before it, ends in "&", and the rest of the DOI never reaches the
+resolver. Either way the reader who presses the link asks doi.org or
+the URN resolver for an identifier other than the issue's.
+
+This happens on the issue's own page and in the "Current Issue" part of
+the journal's home page. The reader can copy the identifier from the
+line's text instead.
 Basis: probe, 2026-12-02. <sup>f-a24</sup>
 
 <a id="a25"></a>
-**A25 — The home page's "Current Issue" leaves out the issue's "URN:" line** · 🐞 · minor.
-The home page's "Current Issue" part repeats the current issue's page
-from the cover down (Rule 28), so a reader expects the "URN:" line the
-issue's page shows above "DOI:". The part shows "DOI:" and "Published:"
-but no "URN:" line, though the issue has a URN and its own page shows
-it ("URN: https://nbn-resolving.de/urn:nbn:de:0000-jpka.v1i2"). A
-reader who looks for the issue's URN on the home page finds none and
-has to open the issue.
+**A25 — The journal home page's "Current Issue" leaves out the issue's "URN:" line** · 🐞 · low.
+The "Current Issue" block on a journal's home page shows the same
+table of contents as the issue's own page, including the issue's
+"DOI:" line. It leaves out the issue's "URN:" line, though the issue
+has a URN and its own page shows it. The home page's copy of the table
+of contents is never given the list of identifier plugins that the
+URN line comes from.
+
+It affects journals that assign URNs to issues with the "URN" plugin,
+which ships with OJS. Readers who want the URN have to open the issue.
+The default theme was checked; the articles listed in the block show
+no URN on either page.
 Basis: probe, 2026-12-02. <sup>f-a25</sup>
 
 ### Retired
@@ -1849,9 +1851,11 @@ Issue report: [pkp-e2e#1097](https://github.com/jardakotesovec/pkp-e2e/issues/10
 
 <a id="fn-f-a24"></a>
 **f-a24** — Live-probed 2026-12-02 (Fields, the issue's page; Rule 28; A24), the drive of td19, both runs. A's Vol. 1 No. 2: text "https://doi.org/10.99999/jpk.v1i2&x", markup `href="https://doi.org/10.99999/jpk.v1i2&amp;amp;x"`, pressed `https://doi.org/10.99999/jpk.v1i2&amp;x`; Q's URN: text `…jpk.v1i3&u`, markup `&amp;amp;u`, pressed `https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i3&amp;u`; Q's DOI: text `…jpk.v1i3%3cx%22q'`, markup `href="https://doi.org/10.99999/jpk.v1i3%3cx%22q&amp;#039;"`, pressed `https://doi.org/10.99999/jpk.v1i3%3cx%22q&` (the rest, `#039;`, a fragment). The same on the issue's page by its ID and by its URL Path, under "Current", and on the home page's "Current Issue", signed out and as a Reader. Code (ojs `1ecda99591`): `templates/frontend/objects/issue_toc.tpl` assigns `$doiUrl` with `|escape` and prints `href="{$doiUrl|escape}"`; the pub-id plugins' line assigns `$resolvingUrl` the same way. `PKP\doi\Doi::getResolvingUrl()` passes the DOI through `_doiURLEncode()`, which writes `%`, `"`, `#`, space, `<`, `>`, `{` as percent codes (Fields' "%3c", "%22") but leaves `&` and `'` to the double escape. `article_details.tpl` escapes the article's DOI once. The DOI pattern box accepting such characters, and "Publish Issue" storing them: [DOIs](U45-dois.md). Read in the code, not driven: a pattern's `%i` puts the issue's "Number", which takes any character (Fields), into the DOI. First seen 2026-12-01 on `stable-3_5_0` (`39e61ecc49`), PKP's dataset with the Default theme.
+Issue report: docs/issues/U50-A24-issue-doi-link-ampersand-opens-other-address.md.
 
 <a id="fn-f-a25"></a>
 **f-a25** — Live-probed 2026-12-02 (Rule 28; A25), the drive of td19, both runs: the home page's `.current_issue` part of journals A and Q showed only the "DOI:" line, where the issue's own page (A's Vol. 1 No. 2, Q's Vol. 1 No. 3) showed "URN:" then "DOI:". Code (ojs `1ecda99591`): `issue_toc.tpl` loops over `$pubIdPlugins` for the pub-id lines; `pages/issue/IssueHandler` assigns `pubIdPlugins` (in `current()` and `view()`), while `pages/index/IndexHandler` never does, so the loop on the home page has nothing to show (note z).
+Issue report: docs/issues/U50-A25-home-current-issue-no-urn-line.md.
 
 ## Reference — entry points & surfaces
 

@@ -2114,7 +2114,7 @@ Issue report: [pkp-e2e#962](https://github.com/jardakotesovec/pkp-e2e/issues/962
 
 <a id="fn-f-a29"></a>
 **f-a29** — `ThemePlugin::downloadStatsCacheMiss()` passes the first version's `datePublished` as `dateStart` to `getTimeline()`, whose `dateEnd` defaults to yesterday (`PKPStatsPublicationService::getDefaultArgs()`, `date('Y-m-d', strtotime('yesterday'))`); on the 1st, `getEmptyTimelineIntervals()` from that day to the last day of the previous month gives no month, so the server returns no months and `lib/pkp/js/usage-stats-chart.js`, which builds its months from January of the years in the data, builds none. The result is kept by `Cache::remember("downloadStats-{id}", 86400)` (note n). On any other day the start and the end share a month. Code read on OMP `main` (lib/pkp 3e56836292). Test runs 2026-12-01: pkp-e2e CI push runs 46569799270 (main caec7f9a) and 46575045146, OMP scenario 2 red at both tries on "Tidepools", published that day, its chart's month labels empty where "Jan 2026" … "Dec 2026" was expected; green on every run of 2026-11-30. The same day on a reset local OMP install: the same empty labels, the page showing the "Downloads" heading and "Published" "December 1, 2026". The article and preprint pages run the same code (Article landing page & reading, its Rule 17a).
-Issue report: docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md.
+Issue report: [pkp-e2e#1134](https://github.com/jardakotesovec/pkp-e2e/issues/1134) ([docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md](../issues/U13-A18-downloads-chart-empty-on-first-of-month.md)).
 
 ## Reference — entry points & surfaces
 

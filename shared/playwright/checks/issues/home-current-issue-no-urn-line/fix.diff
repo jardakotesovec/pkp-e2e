@@ -1,0 +1,22 @@
+--- a/pages/issue/IssueHandler.php
++++ b/pages/issue/IssueHandler.php
+@@ -136,10 +136,6 @@
+         } else {
+             self::setupIssueTemplate($request, $issue, $journal);
+             $templateMgr->assign('issueId', $issue->getBestIssueId());
+-
+-            // consider public identifiers
+-            $pubIdPlugins = PluginRegistry::loadCategory('pubIds', true);
+-            $templateMgr->assign('pubIdPlugins', $pubIdPlugins);
+             $templateMgr->display('frontend/pages/issue.tpl');
+             event(new UsageEvent(assocType: Application::ASSOC_TYPE_ISSUE, context: $journal, issue: $issue));
+         }
+@@ -354,6 +350,8 @@
+             'currentContext' => $journal,
+             'currentJournal' => $journal,
+             'includeIssuePublishDate' => true,
++            // the issue's public identifiers (e.g. URN), listed by issue_toc.tpl
++            'pubIdPlugins' => PluginRegistry::loadCategory('pubIds', true, $journal->getId()),
+         ]);
+ 
+         $locale = Locale::getLocale();

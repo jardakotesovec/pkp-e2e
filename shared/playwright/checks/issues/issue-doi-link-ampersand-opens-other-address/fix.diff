@@ -1,0 +1,20 @@
+--- a/templates/frontend/objects/issue_toc.tpl
++++ b/templates/frontend/objects/issue_toc.tpl
+@@ -67,7 +67,7 @@
+ 					</span>
+ 					<span class="id">
+ 						{if $resolvingUrl}
+-							<a href="{$resolvingUrl|escape}">
++							<a href="{$resolvingUrl}">
+ 								{$resolvingUrl}
+ 							</a>
+ 						{else}
+@@ -87,7 +87,7 @@
+ 					DOI:
+ 				</span>
+ 				<span class="id">
+-					<a href="{$doiUrl|escape}">
++					<a href="{$doiUrl}">
+ 						{$doiUrl}
+ 					</a>
+ 				</span>

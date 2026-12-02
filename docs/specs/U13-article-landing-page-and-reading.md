@@ -3346,7 +3346,7 @@ scenario 7's months check at both tries, the chart's month labels empty
 where "Jan 2026" to "Dec 2026" were expected; every run of 2026-11-30
 passed it. The same day on a freshly reset OPS install, the preprint
 published that day showed the same empty chart (no labels).
-Issue report: docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md.
+Issue report: [pkp-e2e#1134](https://github.com/jardakotesovec/pkp-e2e/issues/1134) ([docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md](../issues/U13-A18-downloads-chart-empty-on-first-of-month.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `CitationStyleLanguagePlugin::getTemplateData()` passes
