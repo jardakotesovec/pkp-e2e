@@ -16,6 +16,13 @@
 //   delref    a cited reference deleted on "References", then Body Text reopened: the citation's text, the list
 //   export    "Export" › HTML: the HTML posted for the galley, the citations' text in it
 //   oldshape  a body text saved in the old shape (the bare document, as main stores it), then the page opened
+//             (OLDSHAPE_FILE=1: the stored file overwritten on disk beforehand; OLDSHAPE_NOSAVE=1: no save)
+//   sections  A17: a side section opened with one press; a word selected; a citation clicked
+//   dropcustom  a reference dragged onto a custom citation (the ids become its text)
+//   dragend   references dropped just past the first paragraph's text, at the second's box edge, onto a citation
+//   dragpos   the cursor at the start, a reference dropped just past the second paragraph's text (item 5: runs on `main`
+//             too, PROBE_AGENT=pr13840main, for the before-evidence)
+//   dragundo  unfinished (the undo removes the whole typed text); kept for a later round
 // No assertions: facts per leg go to result files; the reader judges.
 const fs = require('fs');
 const path = require('path');
@@ -65,7 +72,7 @@ forEachApp(async (app) => {
         fact('seed', S);
     }
     const J = S.J;
-    for (const k of ['sections', 'dropcustom']) {
+    for (const k of ['sections', 'dropcustom', 'dragend', 'dragpos', 'dragundo']) {
         if (S.s[k]) continue;
         const t = tag('u48pr');
         const r = await app.api.createSubmission({tag: `${t}${k}`, context: J.path, submitter: J.au, title: `PR13840 ${k} ${t}`,
@@ -487,6 +494,85 @@ forEachApp(async (app) => {
         await state('dropcustom.after');
         const doc = await page.evaluate(() => JSON.stringify(document.querySelector('sciflow-editor').editorView.state.doc.toJSON()).match(/"type":"citation"[^]*?\]\}/g));
         fact('dropcustom.citationNodes', doc);
+    }
+
+    // ------------------------------------------------------------------ dragend
+    // A reference dragged to just past a paragraph's last character, and to the paragraph box's right edge.
+    if (want('dragend')) {
+        const s = S.s.dragend;
+        await open(s);
+        await cursorEnd();
+        await page.keyboard.type('First sentence.');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('Second line.');
+        await sleep(400);
+        const drag = async (needle, to) => {
+            const item = refs().locator('li').filter({hasText: needle}).first();
+            await item.scrollIntoViewIfNeeded();
+            const from = await item.boundingBox();
+            await page.mouse.move(from.x + 20, from.y + from.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(from.x + 30, from.y + from.height / 2, {steps: 3});
+            await page.mouse.move(to.x, to.y, {steps: 15});
+            await page.mouse.up();
+            await sleep(800);
+        };
+        const textEnd = (n) => editor().locator('p').nth(n).evaluate((p) => {
+            const r = document.createRange(); r.selectNodeContents(p); const rs = r.getClientRects(); const l = rs[rs.length - 1];
+            return {x: l.right + 3, y: l.top + l.height / 2};
+        });
+        await drag('First reference', await textEnd(0));
+        await state('dragend.textEnd');
+        const box = await editor().locator('p').nth(1).boundingBox();
+        await drag('Second reference', {x: box.x + box.width - 10, y: box.y + box.height / 2});
+        await state('dragend.boxEdge');
+        const cite = await editor().locator('cite').first().boundingBox().catch(() => null);
+        if (cite) { await drag('Third reference', {x: cite.x + cite.width / 2, y: cite.y + cite.height / 2}); await state('dragend.ontoCite'); }
+    }
+
+    // ------------------------------------------------------------------ dragpos / dragundo
+    // dragpos: the cursor at the text's start, a reference dropped just past the second paragraph's text.
+    // dragundo: S2's path: type, "Undo" on the toolbar, then a reference dropped past the first paragraph's text.
+    const dragTo = async (needle, to) => {
+        const item = refs().locator('li').filter({hasText: needle}).first();
+        await item.scrollIntoViewIfNeeded();
+        const from = await item.boundingBox();
+        await page.mouse.move(from.x + 20, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(from.x + 30, from.y + from.height / 2, {steps: 3});
+        await page.mouse.move(to.x, to.y, {steps: 15});
+        await page.mouse.up();
+        await sleep(800);
+    };
+    const endOf = (n) => editor().locator('p').nth(n).evaluate((p) => {
+        const r = document.createRange(); r.selectNodeContents(p); const rs = r.getClientRects(); const l = rs[rs.length - 1];
+        return {x: l.right + 3, y: l.top + l.height / 2};
+    });
+    if (want('dragpos')) {
+        await open(S.s.dragpos);
+        await cursorEnd();
+        await page.keyboard.type('First sentence.');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('Second line.');
+        await page.keyboard.press('ControlOrMeta+Home');
+        await sleep(300);
+        await dragTo('First reference', await endOf(1));
+        await state('dragpos.cursorAtStart');
+    }
+    if (want('dragundo')) {
+        await open(S.s.dragundo);
+        await cursorEnd();
+        await page.keyboard.type('First sentence.');
+        await page.keyboard.type('Z');
+        await R().locator('sciflow-formatbar').getByRole('button', {name: 'Undo'}).click().catch((e) => fact('dragundo.undoErr', String(e.message).slice(0, 200)));
+        await sleep(500);
+        await state('dragundo.afterUndo');
+        await dragTo('First reference', await endOf(0));
+        await state('dragundo.dropped');
+        await editor().click();
+        await sleep(300);
+        await dragTo('Second reference', await endOf(0));
+        await state('dragundo.droppedAfterClick');
     }
 
     fact('consoleErrors', consoleErrors.slice(0, 40));
