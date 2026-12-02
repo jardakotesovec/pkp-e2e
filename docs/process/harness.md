@@ -494,7 +494,9 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   the kit's `drainJobs()` too.
   Every reset writes the config afresh, so a walk that needs another
   value (`strict = On`, a short `session_lifetime`, an `api_key_secret`,
-  empty in the dataset) sets it in `config.test.ds<n>.inc.php` after
+  empty in the dataset; a `[general] time_zone` such as `Etc/GMT+12`,
+  the one way to put the app's day behind the machine's for a fault
+  bound to a date) sets it in `config.test.ds<n>.inc.php` after
   each reset, and the Steps name the setting as the team sets it in
   `config.inc.php`.
   `database.sql` is a `pg_dump --clean` dump owned by `<app>-ci`: the

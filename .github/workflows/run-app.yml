@@ -427,7 +427,12 @@ jobs:
 
       - name: Database log (MySQL or MariaDB, red jobs)
         if: failure() && inputs.database != 'pgsql'
-        run: docker logs testdb 2>&1 | tail -400
+        # Every deadlock dump whole (both sides, from "deadlock detected" to
+        # "WE ROLL BACK"; a plain tail cut the first side), then the log's end.
+        run: |
+          docker logs testdb 2>&1 | awk '/deadlock detected/ {p = 1} p {print} /WE ROLL BACK/ {p = 0}'
+          echo '--- the log'"'"'s last 100 lines'
+          docker logs testdb 2>&1 | tail -100
 
       # Every server death of the job, green jobs included (a replayed or
       # retried request hides it from the test results): one log line each
