@@ -503,22 +503,22 @@ test.describe('custom pages & blocks', () => {
     test("S3: a preview's address typed by hand", async ({asUser, opsApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {manager, name} = await seedServer(opsApi, tag, {
+        const {manager} = await seedServer(opsApi, tag, {
             users: [{username: `${tag}rd`, givenName: 'Rita', familyName: 'Reader', email: `${tag}rd@mail.test`, roles: ['reader']}],
         });
         const navPreview = address(tag, '/navigationMenu/preview');
-        // The preview page with nothing typed: its tab reads "| {server name}".
-        const emptyPreviewTitle = new RegExp(`^\\s*\\|\\s*${name}\\s*$`);
+        // The preview page with nothing typed: its tab reads "| {name}".
         const anyEmptyPreviewTitle = /^\s*\|/;
 
-        // Control first, the same read: the Preprint Server Manager at the
-        // typed address gets the server's page with no title and no content
-        // (Actors row 2).
+        // The manager at the typed address: no preview either, the
+        // server's page does not open; the preview opens only from the
+        // window's "Preview", which S1 presses (Actors row 2).
         const mgr = new PublicContent(await actorPage(asUser, manager));
-        await mgr.goto(navPreview);
-        await expect(mgr.page).toHaveTitle(emptyPreviewTitle);
-        await expect(mgr.pageTitle).toHaveText('');
-        expect(await mgr.bodyText()).toBe('');
+        for (const url of [navPreview]) {
+            await mgr.page.goto(url);
+            await expect(mgr.page).not.toHaveTitle(anyEmptyPreviewTitle);
+            await expect(mgr.header).toHaveCount(0);
+        }
 
         // The Reader: no preview opens (Actors row 2; A7).
         const readerPage = await actorPage(asUser, `${tag}rd`);

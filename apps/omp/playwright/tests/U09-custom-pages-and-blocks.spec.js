@@ -513,7 +513,7 @@ test.describe('custom pages & blocks', () => {
     test("S3: a preview's address typed by hand", async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {manager, name} = await seedPress(ompApi, tag, {
+        const {manager} = await seedPress(ompApi, tag, {
             users: [
                 {username: `${tag}rd`, givenName: 'Rita', familyName: 'Reader', email: `${tag}rd@mail.test`, roles: ['reader']},
                 {username: `${tag}ed`, givenName: 'Edna', familyName: 'Editor', email: `${tag}ed@mail.test`, roles: ['editor']},
@@ -523,18 +523,18 @@ test.describe('custom pages & blocks', () => {
         });
         const navPreview = address(tag, '/navigationMenu/preview');
         const pagesPreview = address(tag, '/pages/preview');
-        // The preview page with nothing typed: its tab reads "| {press name}".
-        const emptyPreviewTitle = new RegExp(`^\\s*\\|\\s*${name}\\s*$`);
+        // The preview page with nothing typed: its tab reads "| {name}".
         const anyEmptyPreviewTitle = /^\s*\|/;
 
-        // Control first, the same read: the Press Manager at the typed
-        // address gets the press's page with no title and no content
-        // (Actors row 2).
+        // The manager at the typed address: no preview either, the
+        // press's page does not open; the preview opens only from the
+        // window's "Preview", which S1 presses (Actors row 2).
         const mgr = new PublicContent(await actorPage(asUser, manager));
-        await mgr.goto(navPreview);
-        await expect(mgr.page).toHaveTitle(emptyPreviewTitle);
-        await expect(mgr.pageTitle).toHaveText('');
-        expect(await mgr.bodyText()).toBe('');
+        for (const url of [navPreview, pagesPreview]) {
+            await mgr.page.goto(url);
+            await expect(mgr.page).not.toHaveTitle(anyEmptyPreviewTitle);
+            await expect(mgr.header).toHaveCount(0);
+        }
 
         // The Reader: no preview opens, at either address (Actors row 2; A7).
         const readerPage = await actorPage(asUser, `${tag}rd`);
@@ -549,13 +549,11 @@ test.describe('custom pages & blocks', () => {
             await expect(visitor).not.toHaveTitle(anyEmptyPreviewTitle);
         }
 
-        // The Press editor without Settings: the press's page with no title
-        // and no content, as the manager's (Actors row 2).
+        // The editor without Settings: the same, no preview (Actors row 2).
         const editor = new PublicContent(await actorPage(asUser, `${tag}ed`));
-        await editor.goto(navPreview);
-        await expect(editor.page).toHaveTitle(emptyPreviewTitle);
-        await expect(editor.pageTitle).toHaveText('');
-        expect(await editor.bodyText()).toBe('');
+        await editor.page.goto(navPreview);
+        await expect(editor.page).not.toHaveTitle(anyEmptyPreviewTitle);
+        await expect(editor.header).toHaveCount(0);
     });
 
     test('S4: a custom block, from the plugin to the sidebar', async ({asUser, ompApi, visitor}, testInfo) => {

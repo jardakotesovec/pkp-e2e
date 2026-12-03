@@ -54,7 +54,7 @@ account. <sup>b</sup>
 | Action | Who may, and when |
 |--------|--------------------|
 | **Add, edit and remove "Custom Page" items** (Rules 1, 5, 6) | • whoever opens the Settings pages, in the item window of Settings › Website › "Setup" › "Navigation", which [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md) describes (its "Title", "Path" and "Content" boxes and their refusals)<br>• the Site Administrator, for the site's items (Rule 8) <sup>b</sup> |
-| **Preview a page before saving it** (Rules 7, 13) | • whoever opens the Settings pages, and the Site Administrator, from the "Preview" button of the "Custom Page" item window or of the static page window<br>• a manager-level role without "Permit changes to Settings" has no Settings pages and so no button; a preview's address ({journal address}/navigationMenu/preview, or {journal address}/pages/preview for a static page) typed by it opens the journal's page with no title and no content, as a manager's typed address does<br>• anyone else who types a preview's address, signed in or not, gets a blank page and no preview, because the server fails ⚠ [A7](#a7); on a journal closed to visitors a signed-out visitor is sent to Login first <sup>c</sup> <sup>td7</sup> |
+| **Preview a page before saving it** (Rules 7, 13) | • whoever opens the Settings pages, and the Site Administrator, from the "Preview" button of the "Custom Page" item window or of the static page window<br>• a manager-level role without "Permit changes to Settings" has no Settings pages and so no button<br>• a preview's address ({journal address}/navigationMenu/preview, or {journal address}/pages/preview for a static page) typed by anyone, a manager included, signed in or not, gives a blank page and no preview, because the server fails ⚠ [A7](#a7): the preview opens only from the window's "Preview"; on a journal closed to visitors a signed-out visitor is sent to Login first <sup>c</sup> <sup>td7</sup> |
 | **Read a custom page or a static page** (Rules 1–6, 12) | • any visitor, signed in or not; a journal closed to signed-out visitors sends them to Login first (Settings bullet 6) <sup>d</sup> <sup>td32</sup> |
 | **Enable or disable "Static Pages Plugin" and "Custom Block Manager"** (Rules 9, 15, 17, 25) | • whoever opens the Settings pages, on Settings › Website › "Plugins" › "Installed Plugins"; *Plugins management* owns the list<br>• the Site Administrator, for the site's "Custom Block Manager", on Administration › "Site Settings" › "Plugins" (Rule 27) <sup>b</sup> |
 | **Add, edit and delete static pages** {OJS OMP} (Rules 9–16) | • whoever opens the Settings pages, while "Static Pages Plugin" is enabled in the journal <sup>b</sup> <sup>f</sup> |
@@ -612,10 +612,11 @@ the footnote. <sup>y</sup>
    - **Signed out**: the visitor opens the same addresses: a blank page
      each time and no preview [A7](#a7) (Actors row 2).
    - **The Editor without Settings** {OJS OMP}: sign in and open {journal
-     address}/navigationMenu/preview: the journal's page opens with no
-     title and no content (Actors row 2).
-   - **Control**: the Journal Manager, at the same address, gets the
-     same page with no title and no content (Actors row 2).
+     address}/navigationMenu/preview: a blank page, no preview (Actors
+     row 2).
+   - **The Journal Manager**: the same addresses give a blank page and no
+     preview: the preview opens only from the window's "Preview", which
+     scenario 1 presses (Actors row 2).
 
 4. **A custom block, from the plugin to the sidebar**
 
@@ -936,7 +937,7 @@ Left out of the scenarios above, by reason:
   - A4 (a block named only outside the manager's interface language kept as a blank row; Rule 26a)
   - A5 (".jpeg" pictures refused; Rule 29)
   - A6 (a static page and a "Custom Page" item on one path, the static page unreachable {OJS OMP}; Rule 16)
-  - A7 (the blank page a typed preview address gives below manager level and signed out; Actors row 2; scenario 3 marks it)
+  - A7 (the blank page a typed preview address gives, a manager's included; Actors row 2; scenario 3 marks it)
   - A8 (the site's "Static Pages Plugin" row, ticked to no effect {OJS OMP}; Settings bullet 1)
   - A9 ("Paste" on the editor's bar pasting nothing; Fields)
   - A10 (a static page {OJS OMP} or a "Custom Page" item with a "." in the first or second part of its "Path" answering "404 Not Found"; Rule 1; Fields)
@@ -1066,7 +1067,8 @@ browser shows a blank page. The addresses are the custom page preview,
 {journal address}/navigationMenu/preview, and, with "Static Pages
 Plugin" on, the static page preview, {journal address}/pages/preview.
 The person who types the address expects the access-denied page, or
-Login when signed out.
+Login when signed out. A manager who types the address gets the same
+blank page: the preview opens only from the window's "Preview".
 Nothing is lost: only managers and the Site Administrator may preview,
 and no link leads anyone else to these addresses. But the person gets no
 page and no reason, and every such visit adds a server error to the
@@ -1386,7 +1388,11 @@ the journal's page with an empty heading (tab "| {journal name}",
 breadcrumbs "Home /" on the item preview); the Section Editor, the
 Assistant, the Author, the Reviewer, the Reader and a signed-out visitor
 got a blank tab, status 500 with an empty body. On a closed journal the
-signed-out request went to Login (td32). From the windows' "Preview",
+signed-out request went to Login (td32). Driven again at the head of
+pkp/pkp-lib#13940 (`a98f8cbce9`) and pkp/staticPages#96 (`6bc600970f`),
+before their merge: the Journal Manager and the Editor without "Permit
+changes to Settings" got the same blank tab, status 500, at either
+address, while the windows' "Preview" still opened the typed page. From the windows' "Preview",
 the Editor, the Production Editor, the Manager (OPS) and the Site
 Administrator got the unsaved page.
 
