@@ -1,6 +1,6 @@
 ---
 name: the-eidos-theme
-status: draft
+status: verified
 ---
 
 # The Eidos theme {OJS}
