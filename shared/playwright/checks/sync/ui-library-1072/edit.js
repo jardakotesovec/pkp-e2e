@@ -13,6 +13,7 @@
 //   e4  "Remote e12226" › "Edit" › "Save" unchanged: the window after
 //   e5  "Remote e12226" › "Edit", box unticked, "Save": the window after; its "Cancel"; menu
 //   e6  "Add galley" "PDF e12226" with a file; then › "Edit" › "Save": the window after
+//   e7  "PDF e12226" › "Edit", label "PDF renamed", "Save": the window after; the list
 //
 // Reset first:  npm run fleet-prep -- --feature rev12226 --dataset 2 --reset --apps ojs,ops
 // Run (main):   PROBE_FEATURE=rev12226 PROBE_AGENT=r PROBE_RUN=pr node bin/probe.js all shared/playwright/checks/sync/ui-library-1072/edit.js
@@ -117,6 +118,17 @@ forEachApp(async (app) => {
         fact('e6 edit file galley, after Save', w);
         if (w) await galleys.cancelWizard();
         await idle(page);
+
+        // e7: the no-wizard path hands the window's close data on (round 2): a rename of a
+        // galley with a file must still refresh the list
+        win = await galleys.openEdit('PDF e12226');
+        await win.type(win.labelBox(), 'PDF renamed');
+        await pressSave(win);
+        w = await after(page);
+        fact('e7 rename file galley, after Save', w);
+        if (w) await galleys.cancelWizard();
+        await idle(page);
+        fact('e7 list', await galleys.labels());
         fact('9 galleys', await galleys.labels());
     } finally {
         record(`e12226-facts-${run}`, facts);
