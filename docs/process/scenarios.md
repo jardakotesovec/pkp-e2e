@@ -205,11 +205,6 @@ a key built later is deleted from this list.
   (the checklist), `licenseUrl` (copied into a publication when it is
   published, so it must be set before a `published` seed), and an OJS
   issue's title (`issues[]` itself is built, its cover and description too).
-- Context: a navigation menu's custom page, `navigationMenuItems[]`
-  `{type: 'custom', path, title, content}` (Settings › Website › Setup ›
-  "Navigation" › "Add Item" with "Custom Page"), reached at
-  `{context}/{path}` with no menu placing it (U76 "About the Journal,
-  Privacy Statement, a custom page"; the claim check wrote the item's rows).
 - Context: a category's picture, `categories[].image` `{file, altText?}`
   (the "Add Category" window's "Image" upload; U76's category page shows
   it; uploaded on screen, `CategoriesPages.js` `uploadCover`).
@@ -225,6 +220,17 @@ a key built later is deleted from this list.
   which names a scratch submitter "{given} {family}" (U76's "Author Details"
   on Eidos's "Article" tab wait for them too; a seeded contributor already
   carries an empty `biography` row, so a write beside it replaces that row).
+- Submission (OJS): `published: true` with no issue (the "Schedule For
+  Publication" window's "Don't Assign To An Issue"), and `pages`; U76's
+  "Latest Publications" lists only such articles, published one by one
+  through the workflow screen until a key exists.
+- Submission: `reviewRounds[].authorResponse` (the editor's request, the
+  author's response, the editor's confirmation), a review's DOI,
+  `contributors[].affiliations` with a ROR id, `funders[]` with a grant,
+  and a version's `summaryOfChanges` (U76's public peer-review record and
+  "Article" tab; set by SQL on scratch rows in the U76 checks).
+- Context: `staticPages[]` (a "Static Pages" plugin page); site: `POST site`
+  `title` (the site's name, which U76 A47 needs unset or set).
 - Submission (OPS): `relationStatus` and `vorDoi`, the wizard's "For Readers"
   relation answer and its DOI; a reopened draft shows no answer ticked (U75
   A10), so a script sets them on screen and never ticks on a blank read.
@@ -1298,6 +1304,30 @@ URL or button label is a 400). The response lists `highlights` (`id`,
 `title`). Without the key a context has none, and an Eidos home page's
 "Highlights" block shows nothing.
 
+### `navigationMenuItems[]`
+
+Settings › Website › Setup › "Navigation" › "Add item" › "Save" per entry
+(U76; three apps), each `{title, path, content?, type?, menu?}`: a
+"Navigation Menu Type" "Custom Page" item (`type: 'custom'`, the default
+and the one type built; another type is a 400), "Title" (a string or a
+locale map, required in the primary locale), "Path" and "Content" (a
+rich-text box per language: typed text stored wrapped in a paragraph, a
+value starting with `<` as given; without it the page is empty). Run
+through the window's own form, so the rows are the screen's: the item
+(`NMI_TYPE_CUSTOM`, the path) with `title`, `content` and the empty
+`remoteUrl` and `queryParams` rows the window posts. The page opens at the
+context's address followed by the path (`{context}/reader-notes`, on Eidos
+too) whether or not a menu holds the item. `menu` (`primary` or `user`,
+the areas of the two menus every new context has) then places the item
+as the menu's window does when the item is dragged to the foot of
+"Assigned Menu Items" and "Save" is pressed: last at the top level of
+"Primary Navigation Menu" (or "User Navigation Menu"), so the journal's
+header menu shows it as a link after "About". Refused before the context
+exists: a path outside the window's pattern ("The path field must contain
+only alphanumeric characters plus '.', '/', '-', and '_'."), a path named
+twice, a missing title or path, another `menu`. The response lists
+`navigationMenuItems` (`id`, `path`, `menuId`, null without `menu`).
+
 ### `roles`
 
 A map from a role key (the keys of `users[].roles`, e.g. `sectionEditor`) to
@@ -1813,8 +1843,9 @@ name), `announcements` (id and title), `components` (`id`, `name`, `action`:
 `added`, `edited` or `removed`, in the order seeded), `taskTemplates` (`id`,
 `title`, `stage`, `action`: `added` or `edited`), `libraryFiles` (`id`,
 `name`, `type`, `fileName`, `originalFileName`, `publicAccess`, in the order
-seeded), `categories` (see `categories[]`) and, when seeded, `institutions`
-and `highlights` (see `highlights[]`); on OJS also `issues` (see `issues[]`) and, when seeded, `subscriptionTypes`
+seeded), `categories` (see `categories[]`) and, when seeded, `institutions`,
+`highlights` (see `highlights[]`) and `navigationMenuItems`; on OJS also
+`issues` (see `issues[]`) and, when seeded, `subscriptionTypes`
 and `subscriptions`.
 
 ## `POST scenarios/submission`

@@ -623,6 +623,7 @@ abstract class PKPContextScenarioBuilder
         $announcementTypePlans = $this->parseAnnouncementTypes($root, $primaryLocale);
         $announcementPlans = $this->parseAnnouncements($root, $primaryLocale, $announcementTypePlans);
         $highlightPlans = $this->parseHighlights($root, $primaryLocale);
+        $navigationItemPlans = $this->parseNavigationMenuItems($root, $primaryLocale);
         // institutions[] (U51 on a journal, U66 on every app), before the
         // overlay, whose OJS subscriptions name them.
         $this->institutionPlans = InstitutionSeeder::parse(
@@ -815,6 +816,14 @@ abstract class PKPContextScenarioBuilder
             $highlights[] = $this->addHighlight($context, $plan);
         }
 
+        // Settings › Website › Setup › "Navigation" › "Add item" › "Save"
+        // per entry, then, for `menu`, that menu's window with the item
+        // dragged into "Assigned Menu Items" › "Save" (U76).
+        $navigationMenuItems = [];
+        foreach ($navigationItemPlans as $plan) {
+            $navigationMenuItems[] = $this->addNavigationMenuItem($context, $plan);
+        }
+
         // The "Theme" tab's "Save", last: a manager sets the theme's
         // options on a journal that already has its issues (a default
         // reads them).
@@ -847,7 +856,7 @@ abstract class PKPContextScenarioBuilder
             'libraryFiles' => $libraryFiles,
             'categories' => $categories,
             'customRoles' => $customRoles,
-        ] + ($institutions !== [] ? ['institutions' => $institutions] : []) + ($highlights !== [] ? ['highlights' => $highlights] : []) + $overlay;
+        ] + ($institutions !== [] ? ['institutions' => $institutions] : []) + ($highlights !== [] ? ['highlights' => $highlights] : []) + ($navigationMenuItems !== [] ? ['navigationMenuItems' => $navigationMenuItems] : []) + $overlay;
     }
 
     /**
@@ -2090,6 +2099,149 @@ abstract class PKPContextScenarioBuilder
             $request = ApiCall::request(\Illuminate\Http\Request::class, 'POST', $plan['body'], [], $plan['specPath'], 'The "Add Highlight" panel would refuse this');
             $answer = ApiCall::answer($controller->add($request), $plan['specPath'], 'The "Add Highlight" panel refused this');
             return ['id' => (int) $answer['id'], 'title' => (string) ($plan['body']['title'][$context->getPrimaryLocale()] ?? '')];
+        } finally {
+            $restore();
+        }
+    }
+
+    /**
+     * The optional `navigationMenuItems[]` list (U76) → one plan per entry,
+     * each `{title, path, content?, type?, menu?}`: the "Navigation Menu
+     * Items" table's "Add item" window with "Navigation Menu Type" on
+     * "Custom Page" (`type: 'custom'`, the one type built), "Title" (a
+     * string or a locale map), "Path" and "Content" (a rich-text box per
+     * language: typed text stored wrapped in a paragraph, a value starting
+     * with "<" as given). `menu` names the area of a menu the new context
+     * already has (`primary`, `user`): the item is then dragged into that
+     * menu's "Assigned Menu Items", last at the top level, and the menu
+     * window saved. The window's own checks (the path pattern, a path used
+     * twice) run at the save; a path named twice in the list is refused
+     * here. Parse phase: shapes only.
+     *
+     * @return array<int, array{specPath: string, title: array, path: string, content: ?array, menu: ?string}>
+     */
+    protected function parseNavigationMenuItems(Spec $root, string $primaryLocale): array
+    {
+        $formLocales = array_values(array_unique(array_merge([$primaryLocale], (array) ($this->contextParams['supportedFormLocales'] ?? []))));
+        $localized = function (Spec $spec, string $key, bool $rich) use ($primaryLocale, $formLocales): ?array {
+            $raw = $spec->get($key);
+            if ($raw === null) {
+                return null;
+            }
+            $map = is_array($raw) ? $raw : [$primaryLocale => $raw];
+            if ($map === [] || array_is_list($map)) {
+                throw new SpecException("{$spec->path}.{$key}", "{$key} must be a string (the primary locale's box) or a locale map");
+            }
+            foreach ($map as $locale => $text) {
+                if (!is_string($text) || trim($text) === '') {
+                    throw new SpecException("{$spec->path}.{$key}.{$locale}", "{$key} must be non-empty text");
+                }
+                if (!in_array($locale, $formLocales, true)) {
+                    throw new SpecException("{$spec->path}.{$key}.{$locale}", "{$key} carries \"{$locale}\", which is not among the context's form locales (" . implode(', ', $formLocales) . ')');
+                }
+                if ($rich && !str_starts_with(ltrim($text), '<')) {
+                    $map[$locale] = "<p>{$text}</p>";
+                }
+            }
+            return $map;
+        };
+        $plans = [];
+        $paths = [];
+        foreach ($root->childList('navigationMenuItems') as $spec) {
+            $type = $spec->get('type', 'custom');
+            if ($type !== 'custom') {
+                throw new SpecException("{$spec->path}.type", 'type must be "custom" ("Custom Page", the one item type the key builds)');
+            }
+            if ($spec->get('title') === null) {
+                $spec->require('title');
+            }
+            $title = $localized($spec, 'title', false);
+            if (!isset($title[$primaryLocale])) {
+                throw new SpecException("{$spec->path}.title", "title needs a value in the primary locale \"{$primaryLocale}\" (the window's \"Title\" is required)");
+            }
+            $path = $spec->require('path');
+            if (!is_string($path) || $path === '') {
+                throw new SpecException("{$spec->path}.path", 'path must be the "Path" box as typed, a non-empty string');
+            }
+            if (!preg_match('/^[a-zA-Z0-9\/._-]+$/', $path)) {
+                // PKPNavigationMenuItemsForm::validate's own pattern.
+                throw new SpecException("{$spec->path}.path", 'The window would refuse this: "The path field must contain only alphanumeric characters plus \'.\', \'/\', \'-\', and \'_\'."');
+            }
+            if (isset($paths[$path])) {
+                throw new SpecException("{$spec->path}.path", "The path \"{$path}\" is already used by {$paths[$path]} (the window refuses it: \"This path already exists for another navigation menu item.\")");
+            }
+            $paths[$path] = $spec->path;
+            $menu = $spec->get('menu');
+            if ($menu !== null && !in_array($menu, ['primary', 'user'], true)) {
+                // The menus a new context gets: "Primary Navigation Menu"
+                // in "primary", "User Navigation Menu" in "user".
+                throw new SpecException("{$spec->path}.menu", 'menu must be the area of a menu a new context has: "primary" (Primary Navigation Menu) or "user" (User Navigation Menu)');
+            }
+            $plans[] = ['specPath' => $spec->path, 'title' => $title, 'path' => $path, 'content' => $localized($spec, 'content', true), 'menu' => $menu];
+            $spec->assertConsumed();
+        }
+        return $plans;
+    }
+
+    /**
+     * One custom page as its window's "Save" adds it
+     * (NavigationMenuItemsGridHandler::updateNavigationMenuItem: the app's
+     * NavigationMenuItemsForm run on the posted window through FormPost,
+     * the context forced on the router), then, for `menu`, the menu
+     * window's "Save" with the item last at the top level of "Assigned
+     * Menu Items" (PUT navigationMenus/{id} through
+     * PKPNavigationMenuController::edit via ApiCall, the body the window
+     * posts: its title, its area and the whole tree).
+     *
+     * @return array{id: int, path: string, menuId: ?int}
+     */
+    protected function addNavigationMenuItem(Context $context, array $plan): array
+    {
+        $restore = ContextFactory::forceRequestContext($context);
+        try {
+            $formLocales = (array) ($context->getSupportedFormLocales() ?: [$context->getPrimaryLocale()]);
+            $perLocale = fn (?array $values) => array_combine($formLocales, array_map(fn (string $locale) => $values[$locale] ?? '', $formLocales));
+            $form = new \APP\controllers\grid\navigationMenus\form\NavigationMenuItemsForm((int) $context->getId(), 0);
+            $itemId = (int) FormPost::run($form, [
+                'navigationMenuItemId' => '',
+                'title' => $perLocale($plan['title']),
+                'menuItemType' => \PKP\navigationMenu\NavigationMenuItem::NMI_TYPE_CUSTOM,
+                'path' => $plan['path'],
+                'content' => $perLocale($plan['content']),
+                'remoteUrl' => $perLocale(null),
+                'queryParams' => $perLocale(null),
+            ], $plan['specPath'], 'The "Add item" window would refuse this');
+            $menuId = null;
+            if ($plan['menu'] !== null) {
+                $menuDao = DAORegistry::getDAO('NavigationMenuDAO'); /** @var \PKP\navigationMenu\NavigationMenuDAO $menuDao */
+                $menu = $menuDao->getByArea((int) $context->getId(), $plan['menu'])[0] ?? null;
+                if (!$menu) {
+                    throw new SpecException("{$plan['specPath']}.menu", "The context has no menu in the area \"{$plan['menu']}\" (a new context's menus: \"primary\", \"user\")");
+                }
+                $menuId = (int) $menu->getId();
+                $assignmentDao = DAORegistry::getDAO('NavigationMenuItemAssignmentDAO'); /** @var \PKP\navigationMenu\NavigationMenuItemAssignmentDAO $assignmentDao */
+                $tree = [];
+                $lastRootSeq = -1;
+                foreach ($assignmentDao->getByMenuId($menuId)->toArray() as $assignment) {
+                    $parentId = $assignment->getParentId() ? (int) $assignment->getParentId() : null;
+                    $tree[] = ['menuItemId' => (int) $assignment->getMenuItemId(), 'seq' => (int) $assignment->getSequence(), 'parentId' => $parentId];
+                    if ($parentId === null) {
+                        $lastRootSeq = max($lastRootSeq, (int) $assignment->getSequence());
+                    }
+                }
+                $tree[] = ['menuItemId' => $itemId, 'seq' => $lastRootSeq + 1, 'parentId' => null];
+                $controller = ApiCall::controller(
+                    \PKP\API\v1\navigationMenus\PKPNavigationMenuController::class,
+                    [Application::ASSOC_TYPE_USER_ROLES => [Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_MANAGER]]
+                );
+                $request = ApiCall::request(\Illuminate\Http\Request::class, 'PUT', [
+                    'title' => $menu->getTitle(),
+                    'areaName' => $menu->getAreaName(),
+                    'menuTree' => $tree,
+                ], ['navigationMenuId' => $menuId], "{$plan['specPath']}.menu", 'The menu window\'s "Save" would be refused');
+                ApiCall::answer($controller->edit($request), "{$plan['specPath']}.menu", 'The menu window\'s "Save" was refused');
+            }
+            return ['id' => $itemId, 'path' => $plan['path'], 'menuId' => $menuId];
         } finally {
             $restore();
         }

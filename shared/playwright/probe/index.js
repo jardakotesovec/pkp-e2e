@@ -526,9 +526,12 @@ function watchNotices() {
  *
  * @param {object} app the bag from withApp
  * @param {{storageState?: object|string, headless?: boolean, record?: boolean}} [options]
- *   `record: false` attaches no response or console listener, so the run
+ *   `record: false` attaches no response or console listener, and `apiAs` on its pages records nothing, so the run
  *   record stays empty for a check that must leave no address behind.
  */
+/** Contexts opened with `launch(app, {record: false})`: `apiAs` records nothing for them either. */
+const unrecordedContexts = new WeakSet();
+
 async function launch(app, {storageState, headless = true, record: keepRecord = true} = {}) {
     if (!app || !app.baseURL) {
         throw new Error('probe: launch(app) needs the bag from withApp');
@@ -542,6 +545,9 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
         storageState: storageState || {cookies: [], origins: []},
     });
     await disableMotion(context);
+    if (!keepRecord) {
+        unrecordedContexts.add(context);
+    }
     if (keepRecord) {
         await context.exposeBinding('__probeNotice', ({page: source}, text) => {
             const entry = {at: new Date().toISOString(), text: String(text).slice(0, 300), url: source ? source.url() : null};
@@ -711,9 +717,26 @@ async function signIn(page, username, {password, origin = '', contextPath, remem
         await page.goto(`${origin}/index.php/${contextPath || 'index'}${urlLocale()}/login`);
     };
     await open();
-    if ((await loginPage.usernameInput.count()) === 0) {
+    const nameBox = page.locator('input#username, input[name="username"]');
+    if ((await nameBox.count()) === 0) {
         await signOut(page, {origin});
         await open();
+    }
+    if ((await loginPage.form.count()) === 0 && (await nameBox.count()) > 0) {
+        // A theme's own login panel (Eidos, U76) has no form#login: fill its
+        // boxes by name and press its submit, then wait to leave the page.
+        const form = page.locator('form:has(input[name="username"])').first();
+        await form.locator('input[name="username"]').fill(username);
+        await form.locator('input[name="password"]').fill(password || users.getPassword(username));
+        const box = form.locator('input[name="remember"]');
+        if (remember !== undefined && (await box.count()) > 0) {
+            await box.setChecked(remember);
+        }
+        await Promise.all([
+            page.waitForURL((url) => !/\/login(\/|$)/.test(url.pathname), {timeout: 30_000, waitUntil: 'commit'}),
+            form.locator('button[type="submit"], input[type="submit"]').first().click(),
+        ]);
+        return;
     }
     if (remember !== undefined) {
         await loginPage.setRememberMe(remember);
@@ -1406,7 +1429,7 @@ async function apiAs(page, method, path, body) {
         ...(body === undefined ? {} : {data: body}),
         failOnStatusCode: false,
     });
-    const record = currentRecord();
+    const record = unrecordedContexts.has(page.context()) ? null : currentRecord();
     if (record) {
         const status = response.status();
         const entry = {at: new Date().toISOString(), method, url, status, size: null, via: 'apiAs'};

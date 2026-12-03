@@ -308,10 +308,15 @@ Name" carries "* Required"; what each accepts and refuses is
     journal's top-level categories under "Browse By Category - Title" and
     "- Description": up to nine as cards with the category's description
     and "View Category", more than nine as a plain list of names. The
-    second shows, under the heading "Recent Issues", a slider of the ten
-    most recently published issues' covers, newest first (a drawn
-    placeholder for an issue without one), each opening its issue, with
-    "Previous slide", "Next slide" and dots. <sup>i</sup>
+    second shows, under the heading "Recent Issues", the ten most
+    recently published issues' covers side by side in a row, newest first
+    (a drawn placeholder for an issue without one), each opening its
+    issue. A window 1280 px wide shows a little over five of them. While
+    more issues are listed than the row shows, "Next slide" stands at the
+    row's right and moves the row on to the issues that did not fit;
+    while the row shows them all, as it does two, no arrow shows. At
+    1280 px the row has no dots under it, and no "Previous slide" shows
+    before the row has moved. <sup>i</sup>
 21. **"Latest Announcement" and "Highlights".** The first shows one
     announcement, the newest of those the home page lists under
     "Display on Homepage" ([Announcements](U12-announcements.md)), in a
@@ -328,9 +333,11 @@ Name" carries "* Required"; what each accepts and refuses is
 
 22. **Pages Eidos draws for an issue.** The issue page shows the issue's
     cover, "Vol. {n} No. {n}", year and title, its full-issue galleys as
-    buttons under that heading ("Full Issue PDF"), "Published: {date}",
-    its description cut after about ten lines with "Read More" (a shorter
-    one shows whole, with no "Read More"), then the articles grouped
+    buttons under that heading, each reading its galley's label, such as
+    "PDF", which a screen reader announces with the issue's name ("PDF of
+    Vol. 1 No. 2 (2025)"), then "Published: {date}", its description cut
+    after about ten lines with "Read More" (a shorter one shows whole,
+    with no "Read More"), then the articles grouped
     under their sections' names, each article with its title and authors.
     The issue page shows no "DOI" line for an issue that has one
     ⚠ [A20](#a20). <sup>j</sup>
@@ -413,7 +420,8 @@ Name" carries "* Required"; what each accepts and refuses is
     block to the page ⚠ [A62](#a62). A ticked block shows only for an
     article that has its value. Some blocks head their value with
     another word than their box: "Versions" shows as "Version", with a
-    "Version history" list of the published versions; "Peer Review" as
+    "Version history" list of the published versions, which a screen
+    reader announces as "Share" ⚠ [A75](#a75); "Peer Review" as
     "Reviewer Recommendations" (Rule 36); "Published" as "Posted", on
     every article, a version of record included ⚠ [A61](#a61).
     <sup>l</sup>
@@ -619,11 +627,11 @@ Name" carries "* Required"; what each accepts and refuses is
 50. **Registration.** "Create Account", "Sign up for a new account at
     {journal}.", the fields of Fields "The registration form"; on a
     journal whose Reviewer role allows it, "Would you be willing to review
-    submissions to this journal?" with "Yes, I would like to be contacted
-    with requests to review submissions to this journal." and
-    "Reviewing interests"; where several reviewer roles allow it, each
-    has its own box, "Yes, request the {role} role.", which gives that
-    role. Then come the boxes "Yes, I agree to have my data collected and
+    submissions to this journal?" with the box "Yes, I would like to be
+    contacted with requests to review submissions to this journal.";
+    ticking it shows "Reviewing interests" under it. Where several
+    reviewer roles allow it, each has its own box, "Yes, request the
+    {role} role.", which gives that role. Then come the boxes "Yes, I agree to have my data collected and
     stored according to the privacy statement." and "Yes, I would like to
     be notified of new publications and announcements.", and the buttons
     "Create Account" and "Login". A refused field shows its message under
@@ -714,13 +722,13 @@ Name" carries "* Required"; what each accepts and refuses is
       written (Settings bullet 25), the site-level Register page shows
       no consent box for it, and "Create Account" returns the same page
       with nothing said and no account made ⚠ [A43](#a43). <sup>u</sup>
-57. **The site's "Theme" tab.** The site's tab lists Eidos's fields
-    without "Homepage Image Position", "Issue Table of Contents", "Issue
-    Archives", the three "How to Submit" boxes and the two metadata
-    lists. It still offers "Browse By Category - Title" and "-
-    Description" and "Social Share Options", which change nothing on the
-    site's pages ⚠ [A51](#a51). A save there with every "Social Share
-    Options" box unticked shows "Saved" while the page's script fails
+57. **The site's "Theme" tab.** It lacks "Homepage Image Position",
+    "Issue Table of Contents", "Issue Archives", three "How to Submit"
+    boxes, both metadata lists and, until first saved, "About the Site
+    with Homepage Menu" and "List of Journals" (Rule 3). Its "Browse By
+    Category - Title", "- Description" and "Social Share Options" change
+    nothing on the site ⚠ [A51](#a51). Unticking every "Social Share
+    Options" box and saving shows "Saved" while its script fails
     [A57](#a57). <sup>u</sup>
 
 **For screen readers**
@@ -856,96 +864,695 @@ of other screens that change its pages.
 
 ## Canonical scenarios
 
-The scenarios run on scratch journals switched to Eidos, with ready
-accounts for the roles they name and throwaway readers where an account
-is created. <sup>s1</sup>
+Scenarios 1 to 10 run on scratch journals with throwaway accounts;
+scenario 11 changes the site's own theme as the Site Administrator, and
+scenario 12 reads the seeded press and preprint server with a ready
+account. The footnote holds the accounts, passwords and tooling recipe.
+<sup>s1</sup>
+
+1. **Switching a journal to Eidos and back**
+
+   Given: Journal Manager, and a visitor signed out in a second browser,
+   on a scratch journal "Coastal Studies" on the Default Theme, with the
+   "Journal Summary" "A journal of coastal studies." and no published
+   issue.
+
+   - **"Plugins"**: the Journal Manager opens Settings › Website ›
+     "Plugins": "Eidos" sits unticked under "Theme Plugins", and the
+     "Theme" list of Settings › Website › "Appearance" › "Theme" offers
+     "Default Theme" alone (Rule 1). Tick "Eidos" on "Plugins": the
+     visitor's home page, reloaded, still shows no "How to Submit" box
+     (Rules 1, 3).
+   - **"Theme", before "Save"**: back on "Appearance" › "Theme", the
+     "Theme" list now offers "Eidos". Choose it: at once, before any
+     save, the tab shows Eidos's fields, "Header" first with "Default"
+     chosen, then "Homepage Image Position" with "Above Header" chosen
+     (Rule 2; Fields). The block lists are not read before the first
+     save [A1](#a1).
+   - **"Save"**: press "Save": "Saved" shows (Rule 2). Reload the tab:
+     "Homepage Blocks" lists, top to bottom, "Latest Announcement",
+     "About the Journal with Homepage Menu", "How to Submit" and "Current
+     Issue (Table of Contents)" ticked, then "Highlights", "Current Issue
+     (Summary)", "Latest Publications", "Latest Publications by
+     Category", "Search", "Browse by Category" and "Recent Issues"
+     unticked (Rule 13).
+   - **The visitor's home page**: the visitor reloads the journal's home
+     page. The header shows "Coastal Studies" at the left and, at the
+     right, "Search" and the person icon, with the primary menu under
+     them (Rules 6, 9). The first press of Tab shows the first of the
+     skip links, which read "Skip to main content", "Skip to main
+     navigation menu", "Skip to login and user account menu" and "Skip
+     to site footer" (Rule 5). Between the header and the footer
+     the page shows "A journal of coastal studies." (the "About the
+     Journal with Homepage Menu" block), then the "How to Submit" box,
+     headed "Submissions", with "Read our author guidelines and learn how
+     to submit to Coastal Studies." and the button "How to Submit", and
+     nothing else: the journal has no announcement and no issue (Rules
+     13–17, 21).
+   - **The footer on its defaults**: the footer reads "Coastal Studies",
+     "A journal of coastal studies.", then "Privacy Policy" and
+     "Contact", the primary menu and the user menu, and last "Hosted
+     using Open Journal Systems by Public Knowledge Project." beside the
+     OJS mark, "Open Journal Systems" and "Public Knowledge Project" each
+     a link to PKP's site (Rule 12).
+   - **"How to Submit"**: the visitor presses the button "How to
+     Submit": the "Submissions" page opens with the box "Login or
+     Register to make a submission." (Rules 16, 43).
+   - **No published issue**: "Current" in the header's menu opens "No
+     Current Issue", with "This journal has not published any issues."
+     in a box (Rule 24); "Archives" opens "All Issues", reading "This
+     journal has not published any issues." (Rule 25).
+   - **Nothing sent**: the mail catcher holds no message to the Journal
+     Manager's address (Side effects).
+   - **Back to "Default Theme"**: the Journal Manager chooses "Boxed
+     Layout" under "Header" and presses "Save"; the visitor's reloaded
+     home page shows the account row on top, a thin line, then "Coastal
+     Studies" with the primary menu beside it (Rule 6). The Journal
+     Manager chooses "Default Theme" in the "Theme" list and presses
+     "Save": the visitor's reloaded home page has no "How to Submit" box
+     (Rules 3, 4).
+   - **Eidos again**: the Journal Manager chooses "Eidos" again:
+     "Header" shows "Boxed Layout", as last saved (Rule 4); the block
+     lists are not read before the save [A1](#a1). Press "Save" and
+     reload the tab: "Homepage Blocks" holds "Latest Announcement",
+     "About the Journal with Homepage Menu", "How to Submit" and "Current
+     Issue (Table of Contents)" ticked again (Rule 4). The visitor's
+     reloaded home page shows the "How to Submit" box under the boxed
+     header (Rules 4, 6).
+   - **Control**: the seeded journal, whose Plugins list leaves "Eidos"
+     unticked, still shows its home page with no "How to Submit" box
+     (Rule 1). <sup>s1</sup>
+
+2. **Choosing and ordering the home page's blocks**
+
+   Given: Journal Manager, and a visitor signed out in a second browser,
+   on a scratch journal on Eidos on its default blocks, with eight
+   published issues, none with a cover: "Vol. 1 No. 1 (2025)" and
+   "Vol. 1 No. 2 (2025)", the second the current one, with a description
+   of several sentences and the article "Storm Surges", and six older
+   issues, "Vol. 2 No. 1 (2024)" to "Vol. 2 No. 6 (2024)", published one
+   after the other in 2024; the articles "Tidal Patterns" (submitted
+   2025-03-01, in the category "Coasts") and "Coastal Dunes" (submitted
+   2025-05-01), both published without an issue; a "PDF" galley on each
+   article; the top-level categories "Coasts" ("Shores, bays and
+   tides.") and "Deserts" ("Dry lands.", with nothing in it); and two
+   highlights, "Annual Report" ("Our year in numbers.", button "Read the
+   Report") and "Call for Papers" ("Send us your work.", button "Submit
+   Now").
+
+   - **Ticking the blocks**: on Settings › Website › "Appearance" ›
+     "Theme" the Journal Manager ticks "Highlights", "Current Issue
+     (Summary)", "Latest Publications", "Latest Publications by
+     Category", "Search", "Browse by Category" and "Recent Issues" under
+     "Homepage Blocks", presses the up arrow of "How to Submit" twice,
+     types "Send Us Your Work" in "How to Submit - Title" and presses
+     "Save": "Saved" (Rule 2; Fields). Reloaded, the list reads "How to
+     Submit", "Latest Announcement", "About the Journal with Homepage
+     Menu", "Current Issue (Table of Contents)", then the seven blocks
+     just ticked in the order above (Rule 13).
+   - **The new order, with a block text changed**: the visitor's
+     reloaded home page shows the ticked blocks one under the other in
+     that order (Rule 14). It opens with the box headed "Send Us Your
+     Work" and its "How to Submit" button (Rule 16); "Latest
+     Announcement" leaves no trace, the journal having no announcement
+     (Rules 14, 21); "Current Issue (Table of Contents)" lists "Storm
+     Surges", labelled "Articles" (Rule 17).
+   - **"Highlights"**: the highlights show one at a time: "Annual Report"
+     with "Our year in numbers." and the button "Read the Report", and
+     "Call for Papers" with "Send us your work." and "Submit Now" (Rule
+     21). How the arrows and dots read on a picture is not judged
+     [A18](#a18).
+   - **"Current Issue (Summary)"**: a drawn placeholder for the cover,
+     "Vol. 1 No. 2" and 2025, the description as plain text cut to a few
+     lines with a fade at the bottom, and the buttons "View Latest Issue"
+     and "View All Issues" (Rule 17).
+   - **Articles published without an issue**: "Latest Publications"
+     shows "Latest Publications" over "Read our most recent articles or
+     browse every article in our back issues.", "back issues" a link,
+     then "Coastal Dunes" and "Tidal Patterns" in that order, each with
+     its section's name, "Articles", its title, its author and a download
+     button (Rule 18; Fields). "back issues" opens "All Issues" (Rule 18).
+   - **"Latest Publications by Category"**: a card "Coasts" with "Tidal
+     Patterns" and its date published, and "View Category"; a card
+     "Deserts" reading "Nothing has been published in this category yet."
+     (Rule 18).
+   - **"Search"**: under "Find an Article", type "Dunes" in "Search by
+     author, title or keyword" and press Enter: the search page opens,
+     the browser's tab reading "Search Results: Dunes" (Rules 19, 39).
+   - **"Browse by Category"**: "Browse by Category" over "Find articles
+     across our main areas of coverage or browse every article in our
+     back issues.", then the cards "Coasts" with "Shores, bays and
+     tides." and "Deserts" with "Dry lands.", each with "View Category"
+     (Rule 20; Fields).
+   - **"Recent Issues", more issues than the row shows**: last, under
+     the heading "Recent Issues", a row of drawn placeholders, one per
+     issue, newest first: "Vol. 1 No. 2 (2025)", "Vol. 1 No. 1 (2025)",
+     then "Vol. 2 No. 6 (2024)" down to "Vol. 2 No. 1 (2024)". In a window
+     1280 px wide the row does not show all eight: "Next slide" stands at
+     its right, with no "Previous slide" and no dots. Pressing "Next
+     slide" moves the row on to the issues that did not fit. The first
+     placeholder opens the page of "Vol. 1 No. 2 (2025)" (Rule 20).
+   - **A block unticked, then ticked again**: the Journal Manager
+     unticks "Highlights" and presses "Save". Reloaded, the list shows
+     "Highlights" below the ticked boxes, and the visitor's home page
+     has no highlight (Rules 13, 14). Tick it again and press "Save": the
+     visitor's home page shows the highlights last, under "Recent
+     Issues" (Rule 13).
+   - **Control**: "Storm Surges", published in an issue, is not in
+     "Latest Publications" (Rule 18). <sup>s1</sup>
+
+3. **The header, the homepage image and the colours**
+
+   Given: Journal Manager, and a visitor signed out in a second browser,
+   on a scratch journal "Coastal Studies" on Eidos with a logo, a
+   homepage image, the "Journal Summary" "A journal of coastal
+   studies.", the "Print ISSN" 0378-5955, the "Online ISSN" 2049-3630
+   and the "Page Footer" "Published by the Coastal Studies Society.";
+   and a second scratch journal, "Dry Lands", on Eidos with no logo and
+   the "Tagline" "Research from dry lands".
+
+   - **A logo and a homepage image on "Default"**: the visitor's home
+     page shows the logo at the left and the account row at the right;
+     under them the primary menu, with "ISSN" 0378-5955 and "eISSN"
+     2049-3630 at its right; the homepage image above the header's rows
+     (Rules 6, 8).
+   - **"Page Footer"**: the footer reads "Coastal Studies", then
+     "Published by the Coastal Studies Society." where the journal
+     summary would stand, then "ISSN" 0378-5955 and "eISSN" 2049-3630
+     (Rule 12).
+   - **"Tagline" with a logo**: the Journal Manager types "Coastal
+     research since 2025" in "Tagline" on Settings › Website ›
+     "Appearance" › "Theme" and presses "Save": "Saved". The visitor
+     reloads: the tagline stands beside the logo (Rule 7).
+   - **"Boxed Layout" and "Behind Header"**: the Journal Manager chooses
+     "Boxed Layout" under "Header" and "Behind Header" under "Homepage
+     Image Position" and presses "Save". The visitor reloads: "ISSN",
+     "eISSN" and the account row on top, then the logo with the
+     tagline and the primary menu beside them, the homepage image behind
+     the whole header (Rules 6–8).
+   - **"One Line" and "Below Header"**: the Journal Manager chooses "One
+     Line (logo and navigation menu on one line)" and "Below Header" and
+     presses "Save". The visitor reloads: the logo, the primary menu and
+     the account row on one line, with no "ISSN", no "eISSN" and no
+     tagline, and the homepage image under the header (Rules 6–8). "Above
+     Header" is never chosen with "One Line" [A3](#a3).
+   - **"Don't show the homepage image in the header"**: the Journal
+     Manager chooses it and presses "Save". The visitor reloads: the
+     header has no picture, and the home page's "About the Journal with
+     Homepage Menu" block shows the homepage image beside "A journal of
+     coastal studies." (Rules 8, 15).
+   - **"Primary Color" set to a dark colour**: the Journal Manager types
+     #1A1A1A in the box of "Primary Color" and presses "Save". The
+     visitor reloads: the header's logo and account row and the footer
+     stand on #1A1A1A, with white text (Rule 10).
+   - **"Advanced Mode"**: the Journal Manager chooses "Advanced Mode: Set
+     different colors for headers, footers, buttons, text, links and
+     more." under "Color Options Mode": "Primary Color" and "Accent
+     Color" leave the tab, and in their place show "Page Background
+     Color", "Page Text Color", "Page Link Color", "Header Background
+     Color", "Header Text Color", "Button Background Color", "Button Text
+     Color", "Block Background Color", "Block Text Color", "Footer
+     Background Color" and "Footer Text Color", in that order (Fields).
+     Type #0B3D2E in the box of "Footer Background Color" and press
+     "Save": the visitor's reloaded footer stands on #0B3D2E (Rule 10).
+     The header's and the blocks' colours are not read [A4](#a4).
+   - **Control**: the home page of "Dry Lands", which has no logo, shows
+     "Dry Lands" in its header and no "Research from dry lands" (Rule 7).
+     <sup>s1</sup>
+
+4. **A visitor reads an issue and an article**
+
+   Given: a visitor signed out, on a scratch journal "Coastal Studies" on
+   Eidos in English and French, with "Items per page" at 1, article DOIs
+   under the prefix 10.1234, and two published issues: "Vol. 1 No. 1
+   (2025)", holding "Storm Surges", and the current "Vol. 1 No. 2
+   (2025)", with a cover, the description "Papers from the spring
+   meeting.", a full-issue "PDF" galley and the article "Tidal Patterns"
+   (section "Articles") by Ana Ruiz, whose ORCID iD is verified, and Ben
+   Okafor, with the keywords "tides" and "estuaries", two references, a
+   "PDF" galley and downloads over the last months.
+
+   - **A signed-out visitor on the home page**: "Current Issue (Table of
+     Contents)" lists "Tidal Patterns", labelled "Articles" (Rule 17).
+     "DOIs" with 10.1234 stands at the right of the primary menu (Rule
+     6).
+   - **A journal with two languages**: the person icon's drop-down
+     starts with the journal's two languages by name, English marked as
+     the current one, then "Login or Register". Pressing the French one
+     reloads the page in French, French now marked; pressing English
+     brings English back (Rule 9).
+   - **The issue page**: "Current" opens the page of "Vol. 1 No. 2
+     (2025)": its cover, "Vol. 1 No. 2" and 2025, the button "PDF" under
+     that heading, which a screen reader announces as "PDF of Vol. 1 No.
+     2 (2025)", "Published:" with today's date, "Papers from the spring
+     meeting." whole with no "Read More", then "Articles"
+     with "Tidal Patterns", "Ana Ruiz" and "Ben Okafor" (Rules 22–24).
+     The full-issue button is not pressed [A22](#a22).
+   - **The archive, paged**: "Archives" opens "All Issues": "Showing 1-1
+     of 2 issues of Coastal Studies.", one issue with its cover or a
+     drawn placeholder, its volume, number and year, and "View Issue",
+     then the page links (Rules 25, 26). "Next" shows "Showing 2-2 of 2
+     issues of Coastal Studies." and the other issue (Rule 25).
+   - **The article's page**: on the issue's page press "Tidal Patterns":
+     the browser's tab reads "Tidal Patterns | Coastal Studies" (Rule
+     5). The page shows the title; on one line "Ana Ruiz" with a solid
+     ORCID icon, which links to her iD's ORCID page, and "Ben Okafor";
+     then "View author roles and details", and the "DOI" block with the
+     article's DOI under the authors (Rules 28, 31, 32). Beside the tabs
+     stand "Download", "Cite" and "Share", then the "Version" block with
+     its "Version history" list and the "Date submitted" block (Rules
+     31, 32); the block of the publication date is not read [A61](#a61).
+   - **The tabs**: "Article", "Metrics" and "Metadata", with no "Peer
+     Review" and no "Comments", the journal showing neither reviews nor
+     comments; the page opens on "Article" (Rule 33).
+   - **"Article" tab with references and "Author Details"**: "Abstract",
+     "References" with the two references, then "Author Details" with
+     "Ana Ruiz" and her ORCID icon and "Ben Okafor" by name alone (Rule
+     34). "View author roles and details" opens this tab at "Author
+     Details" (Rule 28).
+   - **A PDF galley's viewer**: "Download" opens the article's one
+     galley on its own page: a bar with a back arrow, "Tidal Patterns"
+     and "Download", then the PDF; the back arrow returns to the
+     article's page (Rules 29, 38). The bar's version notice is not read
+     [A23](#a23).
+   - **"Cite"**: "Cite" opens "How to Cite" with the citation; choosing
+     "Vancouver" in "Selected format" rewrites it in place, and "Copy to
+     clipboard" reads "Copied" (Rule 29).
+   - **"Share"**: "Share" lists "Email", "LinkedIn", "WhatsApp",
+     "Facebook", "Reddit", "X / Twitter", "Telegram" and "Copy to
+     clipboard", in that order; "Copy to clipboard" reads "Copied" (Rule
+     30).
+   - **"Metadata" and "Metrics" tabs**: "Metadata" shows the "Keywords"
+     block with "tides" and "estuaries", though neither metadata list
+     ticks "Keywords", and the page's address now ends in
+     "?section=metadata"; that address, reloaded, opens on "Metadata"
+     (Rules 33, 35). "Metrics" shows a line chart of the article's
+     downloads by month over the last twelve months (Rule 35); where its
+     line sits is not judged [A63](#a63).
+   - **A narrow window**: at 390 px wide the header shows "Coastal
+     Studies" and a menu button, which opens a panel with a "Search" box,
+     the primary menu, the two languages with "Login or Register", and
+     "Close", which closes it (Rule 9) [A9](#a9). On the article's page
+     the tabs are a bar of icons whose "Expand" lists "Article",
+     "Metrics" and "Metadata", and the "DOI" block stands after the
+     column's blocks (Rules 32, 33).
+   - **Control**: the page of "Vol. 1 No. 1 (2025)" lists "Storm Surges"
+     and not "Tidal Patterns" (Rule 22). <sup>s1</sup>
+
+5. **Issue and article display options**
+
+   Given: Journal Manager, and a visitor signed out in a second browser,
+   on a scratch journal on Eidos with two published issues, each with a
+   cover: "Vol. 1 No. 1 (2025)" and the current "Vol. 1 No. 2 (2025)",
+   which holds "Tidal Patterns", with a cover image of its own, the
+   keyword "tides" and a "PDF" galley, and "Storm Surges", with a "PDF"
+   and an "HTML" galley.
+
+   - **"Issue Table of Contents" on its default**: on the visitor's
+     "Current" neither article has a "Download" or a cover beside it
+     (Rule 27).
+   - **"Issue Table of Contents" on galleys**: the Journal Manager
+     chooses "Show a link to download galleys." under "Issue Table of
+     Contents" on Settings › Website › "Appearance" › "Theme" and
+     presses "Save": "Saved". On the visitor's reloaded issue page each
+     article has "Download": that of "Tidal Patterns" opens its PDF on
+     its own page, that of "Storm Surges" a list, "PDF" and "HTML" (Rule
+     27). The home page's "Current Issue (Table of Contents)" shows the
+     same "Download" links (Rules 17, 27).
+   - **"Issue Table of Contents" on covers**: the Journal Manager chooses
+     "Show the article cover image." and presses "Save": on the visitor's
+     reloaded issue page "Tidal Patterns" has its cover beside it, and
+     no article has "Download" (Rule 27).
+   - **"Issue Archives" on the gallery**: the Journal Manager chooses
+     "Show a gallery of issue cover images." under "Issue Archives" and
+     presses "Save": the visitor's "Archives" shows the two covers in a
+     grid, each with its volume, number and year under it, and no "View
+     Issue" (Rule 26).
+   - **"Issue Archives" on the short list**: the Journal Manager chooses
+     "Show short issue summaries with the volume, number, and title.
+     (Recommended for large back catalogs.)" and presses "Save":
+     "Archives" shows a narrow list, each issue's year, volume and number
+     with "View Issue" (Rule 26).
+   - **The metadata lists changed**: the Journal Manager ticks
+     "Keywords" under "Article Highlight Metadata", unticks "Date
+     submitted" under "Article Sidebar Metadata" and presses "Save". The
+     visitor's "Tidal Patterns" shows "Keywords" with "tides" under the
+     authors, the label beside the value, and its column beside the tabs
+     has no "Date submitted" (Rules 31, 32).
+   - **Control**: that column shows no "Keywords" block (Rule 32).
+     <sup>s1</sup>
+
+6. **An article's comments, an earlier version and a preview**
+
+   Given: Journal Manager, a Reader, Nora Reed (username "nreed",
+   password "nreednreed"), and a visitor signed out in a second browser,
+   on a scratch journal on Eidos with "Enable Public Comments" on; the
+   published article "Tidal Patterns", with two approved comments by
+   Nora Reed; "Storm Surges", published twice, its second version the
+   current one; and "Coastal Dunes", published, with a new version made
+   and not yet published.
+
+   - **"Comments" tab with public comments on**: the visitor's "Tidal
+     Patterns" shows the tabs "Article", "Comments" with 2 beside it,
+     "Metrics" and "Metadata" (Rule 33). Pressing "Comments" shows the
+     two comments and the form to add one (Rule 37;
+     [Reader comments & moderation](U14-reader-comments-and-moderation.md));
+     how their dates read is not judged [A34](#a34).
+   - **Signing in from "Comments"**: Nora Reed, signed out in her own
+     browser, opens the same tab, presses its link to sign in, types
+     "nreed" in "Username or Email" and "nreednreed" in "Password" and
+     presses "Login": she is back on the "Comments" tab (Rule 37).
+   - **An earlier version's page**: on "Storm Surges", the "Version"
+     block's "Version history" lists the two published versions;
+     choosing the first opens its page, carrying "This is an outdated
+     version published on {date}. Read the most recent version." with
+     the first version's date; "most recent version" opens the current
+     version's page (Rules 28, 31). The name a screen reader gives the
+     opened list is not read [A75](#a75), and the earlier version's
+     galleys are not opened [A66](#a66).
+   - **An editor's preview**: the Journal Manager opens "Coastal Dunes"
+     from the Dashboard and presses "Preview" in the workflow's header
+     ([Article landing page & reading](U13-article-landing-page-and-reading.md)):
+     the new version's page opens with the box "This is a preview and
+     has not been published. View submission" above it (Actors row 5;
+     Rule 28). The box under it is not read [A60](#a60).
+   - **Control**: the current version of "Storm Surges" carries no "This
+     is an outdated version…" box (Rule 28). <sup>s1</sup>
+
+7. **Search, categories and announcements**
+
+   Given: a visitor signed out, on a scratch journal on Eidos whose
+   "Homepage Blocks" also tick "Browse by Category", with announcements
+   on, "Display on Homepage" at 1, the introduction "News from the
+   editors." and one announcement, "Summer Workshop", with the short description
+   "Join us in July." and the text "The workshop runs for three days.";
+   the category "Coasts" ("Shores, bays and tides.") and its
+   sub-category "Estuaries", with nothing in it; and two published
+   articles, each with a "PDF" galley: "Tidal Patterns of Coastal Bays",
+   in "Coasts", and "Storm Surges on Coastal Dunes".
+
+   - **Announcements on with "Display on Homepage"**: the home page's
+     "Latest Announcement" shows a box with "Summer Workshop", its date
+     and "Read More" (Rule 21). "Read More" opens the announcement's
+     page: "Summer Workshop" and "The workshop runs for three days."
+     (Rule 41).
+   - **The announcements list**: the header's "Announcements"
+     ([Announcements](U12-announcements.md)) opens the list:
+     "Announcements", "News from the editors.", then "Summer Workshop",
+     its date, "Join us in July." and "Read More" (Rule 41).
+   - **The search page, no words**: "Search" in the header opens the page
+     headed "Search", reading "Search all articles or browse every
+     article in our back issues.", with the form: "Search by author,
+     title or keyword", "Advanced filters" with "Published After" and
+     "Published Before", each a "Year", "Month" and "Day" list, and
+     "Search" (Rule 39).
+   - **The search page, results**: type "Coastal" in "Search by author,
+     title or keyword" and press "Search": "2 Results" and "Showing 1-2
+     articles matching the phrase Coastal." over the two articles, each
+     with its title, its author and "Download"; under them "Change Your
+     Search" and the form, its button now "Search again"; the browser's
+     tab reads "Search Results: Coastal" (Rules 23, 39). The name a
+     screen reader gives the box is not read [A10](#a10).
+   - **The search page, no match**: type "Zebra" in place of "Coastal"
+     and press "Search again": a box reads "No matches were found for the
+     phrase Zebra." (Rule 39).
+   - **A category's page**: on the home page, "Browse by Category" shows
+     "Coasts" with "Shores, bays and tides." and "View Category" (Rule
+     20). "View Category" opens the page of "Coasts": its name, "Shores,
+     bays and tides.", "Subcategories" with "Estuaries", and "Showing
+     1-1 of 1 articles in this category." over "Tidal Patterns of Coastal
+     Bays" (Rule 40).
+   - **A sub-category, empty**: "Estuaries" opens its page, a link to
+     "Coasts" above its name, reading "Nothing has been published in this
+     category yet." with "Browse the full archive" (Rule 40).
+   - **Control**: the page of "Coasts" does not list "Storm Surges on
+     Coastal Dunes" (Rule 40). <sup>s1</sup>
+
+8. **The About pages and "Submissions"**
+
+   Given: an Author, Pia Moss, and a visitor signed out, on a scratch
+   journal "Coastal Studies" on Eidos with the "About the Journal" text
+   "Founded by coastal researchers.", the "Privacy Statement" "We keep
+   your data safe.", the mailing address "1 Harbour Road, Bergen", the
+   principal contact Mara Quinn (555-0100, mara.quinn@mail.test), the
+   support contact Sam Lee (555-0199, sam.lee@mail.test), an Editor, Ada
+   Lovelace of the University of Bergen, on the masthead, a former
+   Section Editor, Ben Carter of the University of Oslo, the section
+   "Articles" with the policy "Original research on coasts.", and the
+   custom page "Reader Notes" ("Notes for our readers.") at the path
+   "reader-notes"; and a second scratch journal on Eidos, "Dry Lands",
+   with "Disable Submissions" on, and its Journal Manager.
+
+   - **"About the Journal"**: the header's "About" menu
+     ([Journal identity & about pages](U07-journal-identity-and-about-pages.md))
+     › "About the Journal" shows its heading and "Founded by coastal
+     researchers." (Rule 42).
+   - **"Privacy Statement"**: the same menu's "Privacy Statement" shows
+     its heading and "We keep your data safe." (Rule 42).
+   - **A custom page**: the journal's address followed by "reader-notes"
+     opens "Reader Notes" with "Notes for our readers." (Rule 42).
+   - **"Contact"**: "Mailing Address" with "1 Harbour Road, Bergen";
+     "Principal Contact" with "Mara Quinn", 555-0100 and
+     mara.quinn@mail.test; "Support Contact" with "Sam Lee", 555-0199
+     and sam.lee@mail.test (Rule 44) [A70](#a70).
+   - **"Editorial Masthead"**: Ada Lovelace under her role, with the
+     current year in "({year} – current)" and "University of Bergen";
+     then "View the full editorial history." (Rule 45). The ORCID icons
+     are not read [A38](#a38).
+   - **"Editorial History"**: "View the full editorial history." opens
+     it: "This section lists past contributors.", then Ben Carter under
+     his former role, with "University of Oslo" (Rule 46) [A39](#a39).
+   - **"Submissions", signed out**: the "About" menu's "Submissions"
+     opens with the box "Login or Register to make a submission.", each
+     word a link, then "Articles" with "Original research on coasts."
+     and no "Make a new submission to the Articles section.", and the
+     "Privacy Statement" "We keep your data safe." (Rule 43). "Register"
+     is not pressed [A69](#a69).
+   - **"Submissions", signed in**: the Author, signed in, opens the same
+     page: "Articles" now carries "Make a new submission to the Articles
+     section.", and the box's "view your pending submissions" opens her
+     submissions list (Rule 43). The box's first link is not read
+     [A68](#a68).
+   - **"Submissions", not accepting**: on "Dry Lands" the visitor's
+     "Submissions" reads "This journal is not accepting submissions at
+     this time." alone, and so does its Journal Manager's, signed in
+     (Rule 43).
+   - **Control**: the "Submissions" page of "Coastal Studies" shows no
+     "This journal is not accepting submissions at this time." (Rule 43).
+     <sup>s1</sup>
+
+9. **Login, a password reset and registration**
+
+   Given: a Reader, Nora Reed (username "nreed", password "nreednreed",
+   email nreed@mail.test), and a visitor signed out, on a scratch
+   journal "Coastal Studies" on Eidos, open for registration.
+
+   - **Login**: the person icon › "Login or Register" opens Login as a
+     panel with no header, menus or footer: "Login", "Sign in to your
+     account at Coastal Studies.", "Coastal Studies" a link to the home
+     page, then "Username or Email", "Password" with "Forgot your
+     password?", "Keep me logged in" unticked, the "Login" button and
+     "Create Account" (Rules 9, 47, 48).
+   - **A refused sign-in**: type "nreed" in "Username or Email" and
+     "wrong-password" in "Password" and press "Login": the panel shows
+     its message in red above the fields (Rule 48).
+   - **Signed in: the account drop-down**: type "nreednreed" in
+     "Password" and press "Login". On the journal's pages the person
+     icon's drop-down now reads "Logged in as nreed" with "Logout", then
+     the user menu (Rule 9). Press "Logout".
+   - **"Reset Password"**: Login's "Forgot your password?" opens the
+     "Reset Password" panel: "Enter your account email address below and
+     an email will be sent with instructions on how to reset your
+     password.", "Registered user's email", the "Reset Password" button
+     and "Create Account" (Rule 49); whether it leads back to Login is
+     not read [A72](#a72). Type nreed@mail.test in "Registered user's
+     email" and press "Reset Password": a message panel with its title
+     and text, with no header, menus or footer (Rules 47, 53).
+   - **The form the password-reset email opens**: the mail catcher holds
+     an email to nreed@mail.test; its link opens "Reset Password", with
+     "New password", "Repeat new password" and "Save", under the
+     editorial header, the dark bar with "Coastal Studies", not as a
+     panel (Rule 47).
+   - **The registration form**: on Login, "Create Account" opens the
+     panel "Create Account", "Sign up for a new account at Coastal
+     Studies.": under "Profile" "Given Name", "Family Name",
+     "Affiliation" and "Country", and under "Login" "Email address",
+     "Username", "Password" and "Repeat password", each but "Family
+     Name" with "* Required"; then "Would you be willing to review
+     submissions to this journal?" with the box "Yes, I would like to be
+     contacted with requests to review submissions to this journal.",
+     unticked, and no "Reviewing interests"; then "Privacy Options" with
+     "Yes, I agree to have my data collected and stored according to the
+     privacy statement." and "Yes, I would like to be notified of new
+     publications and announcements."; then the buttons "Create Account"
+     and "Login" (Fields, "The registration form"; Rule 50).
+   - **A refused field**: press "Create Account" with every box empty:
+     "Given Name" shows its message under it (Rule 50).
+   - **Registration on a journal, the completion panel**: type "Rosa" in
+     "Given Name", "Lind" in "Family Name", "University of Oslo" in
+     "Affiliation", choose "Norway" in "Country", type
+     "rosa.lind@mail.test" in "Email address", "rosalind" in "Username"
+     and "Rosa-Lind-2026" in "Password" and "Repeat password", and tick
+     the reviewing box: "Reviewing interests" shows under it (Rule 50).
+     Tick the privacy box and press "Create Account": the
+     panel "Registration complete" reads "Thanks for registering! What
+     would you like to do next?" with "View Submissions", "Make a New
+     Submission", "Edit My Profile", "Manage Notifications" and "⟵ Back
+     to Coastal Studies" (Rule 52). "View Submissions" opens Rosa's
+     review assignments (Rule 52).
+   - **Registration, signed in**: Rosa, still signed in, opens the
+     registration page's address again: the same completion panel (Rule
+     52). She presses "Logout" in the person icon's drop-down.
+   - **Control**: a second registrant, opening "Create Account" from
+     Login and typing "Ivo", "Berg", "University of Oslo", "Norway",
+     "ivo.berg@mail.test", "iberg" and "Ivo-Berg-2026" in the same boxes, ticking the privacy box and
+     leaving the reviewing box unticked, gets the completion panel with
+     no "View Submissions" (Rule 52). <sup>s1</sup>
+
+10. **Activating an account**
+
+    Given: Lena Holm, who registered on a scratch journal "Coastal
+    Studies" on Eidos while account validation is on, with her
+    activation email in the mail catcher.
+
+    - **Account activation's page**: the email's link opens a panel,
+      with no header, menus or footer, holding "Confirm and activate
+      your account" and "Activate Account" (Rules 47, 52a). Its title is
+      not read [A73](#a73).
+    - **"Completed"**: pressing "Activate Account" shows "Completed" and
+      "Thank you for activating your account. You may now log in using
+      the credentials you supplied when you created your account." (Rule
+      52a).
+    - **The link opened again**: the same link, opened again, shows
+      "Invitation Unavailable" with "Login" and "Register" under the
+      editorial header, the dark bar with "Coastal Studies", not as a
+      panel (Rule 47).
+    - **Control**: the activation panel names no journal (Rule 47).
+      <sup>s1</sup>
+
+11. **Eidos as the site's theme**
+
+    Given: Site Administrator, and a visitor signed out in a second
+    browser, on an install whose site is named "Coastal Network" and uses
+    the Default Theme, with a scratch journal "Coastal Studies" on the
+    Default Theme whose "Journal Summary" reads "A journal of coastal
+    studies.".
+
+    - **The site's "Plugins"**: the Site Administrator ticks "Eidos"
+      under "Theme Plugins" on Administration › "Site Settings" ›
+      "Plugins" (Actors row 3).
+    - **The site's "Theme"**: on the page's "Appearance" › "Theme" the
+      Site Administrator chooses "Eidos": its fields show without
+      "Homepage Image Position", "Issue Table of Contents", "Issue
+      Archives", three "How to Submit" boxes and both metadata lists
+      [A51](#a51). Press "Save", reload the tab, tick "List of Journals"
+      under "Homepage Blocks" and save again: "Saved" (Rules 56, 57).
+    - **The site's home page**: the visitor opens the install's address
+      with no journal in it: under "All Journals" and "View the latest
+      research from our academic journals or search all journals.",
+      "Coastal Studies" with "A journal of coastal studies." and "View"
+      (Rules 55, 56). The page is read only once "List of Journals" is
+      ticked [A48](#a48); the "search all journals" link and what the
+      journal's entry lacks are not read [A49](#a49) [A50](#a50).
+    - **The site's Login and registration**: the person icon › "Login or
+      Register" opens the site's Login as a panel with no header, menus
+      or footer, and its "Create Account" opens registration as a panel
+      too (Rules 47, 55).
+    - **Control**: the home page of "Coastal Studies", whose own theme
+      is the Default Theme, shows no "How to Submit" box (Rules 1, 55).
+      <sup>s1</sup>
+
+12. **No Eidos on a press or a preprint server** {OMP OPS}
+
+    Given: Press Manager (Preprint Server Manager), on the seeded press
+    (the seeded preprint server).
+
+    - **"Plugins"**: Settings › Website › "Plugins" lists "Default Theme"
+      alone under "Theme Plugins" (Purpose, the absence paragraph).
+    - **"Theme"**: the "Theme" list of Settings › Website › "Appearance"
+      › "Theme" offers "Default Theme" and nothing else (Purpose, the
+      absence paragraph).
+    - **Control**: on the seeded journal the Journal Manager's Plugins
+      list carries "Eidos", unticked, under "Theme Plugins" (Rule 1).
+      <sup>s1</sup>
 
 ## Coverage
 
-| Who, state or setting | Class | Runs in | Why not |
-|-----------------------|-------|---------|---------|
-| Journal Manager ticking "Eidos", choosing it and saving (Actors rows 1–2; Rules 1–2) | main | planned | |
-| Editor or Production Editor doing the same (Actors rows 1–2) | variant | | Nothing new to test |
-| Site Administrator choosing Eidos from the Settings Wizard, offered only while it is ticked on the site's Plugins list (Actors row 2; Rule 2a) | state | | Rarely met |
-| A role with no Settings pages (Actors rows 1–2) | guard | | Owned by another feature |
-| A signed-out visitor reading the journal's pages (Actors row 4; Rules 5–46) | main | planned | |
-| A signed-in Journal Manager on the About pages, no "Edit" (Actors row 4; A41) | variant | | Register carries it |
-| An editor's preview of an unpublished version (Actors row 5; Rule 28; A60) | state | planned | |
-| Eidos chosen but not yet saved: the short block lists (Rule 3; A1) | variant | | Register carries it |
-| Back to "Default Theme", Eidos's options kept (Rule 4) | guard | planned | |
-| The page frame, skip links and the tab's title (Rule 5) | state | planned | |
-| A narrow window: the menu button and its panel (Rule 9) | state | planned | |
-| The narrow window's menu opened and closed, then a "Fixed Width" page widened (Rule 11; A55) | variant | | Register carries it |
-| Signed in: the account drop-down (Rule 9) | state | planned | |
-| A journal with two languages: the language links (Rule 9) | state | planned | |
-| The footer on its defaults (Rule 12) | main | planned | |
-| The home page on its default blocks (Rules 13–17, 21) | main | planned | |
-| A journal with no published issue: no current issue (Rules 17, 24) | state | planned | |
-| The issue page (Rules 22–23) | main | planned | |
-| The archive "All Issues", paged (Rule 25) | main | planned | |
-| The article page: title, authors, "Download", "Cite" (Rules 28–29) | main | planned | |
-| An article with no authors: "View author roles and details" still offered (Rule 28; A59) | variant | | Register carries it |
-| An earlier version's page and its outdated notice (Rule 28) | state | planned | |
-| An earlier version's "PDF" or "HTML" pressed on its page (Rule 38; A66) | variant | | Register carries it |
-| "Article" tab with references and "Author Details" (Rule 34) | main | planned | |
-| "Metadata" and "Metrics" tabs (Rule 35) | state | planned | |
-| "Peer Review" tab with public reviews, open and anonymous (Rule 36) | state | planned | |
-| "Peer Review" tab on an article never reviewed (Rule 33; A25) | variant | | Register carries it |
-| "Comments" tab with public comments on (Rules 33, 37) | state | planned | |
-| An "Author's Original" article with public comments on: no "Comments" tab (Rule 37; A65) | variant | | Register carries it |
-| A narrow window on an article: the tabs as icons with "Expand", the highlighted blocks after the sidebar's (Rules 32–33) | state | planned | |
-| A PDF galley's viewer (Rule 38) | state | planned | |
-| An HTML galley's viewer (Rule 38) | variant | | Nothing new to test |
-| The search page: no words, results, no match (Rule 39) | main | planned | |
-| A category's page, a sub-category, an empty category (Rule 40) | main | planned | |
-| A category's description for search engines (Rule 40; A67) | variant | | Register carries it |
-| The announcements list and an announcement (Rule 41) | main | planned | |
-| No announcement: the raw key (Rule 41; A9) | variant | | Register carries it |
-| "About the Journal", "Privacy Statement", a custom page (Rule 42) | main | planned | |
-| "Submissions" signed out, signed in, not accepting (Rule 43) | main | planned | |
-| "Submissions" with every section limited to editors: a Section Editor or Journal Manager gets the page (Rule 43) | variant | | Nothing new to test |
-| "Contact" (Rule 44) | main | planned | |
-| "Editorial Masthead" and "Editorial History" (Rules 45–46) | main | planned | |
-| The masthead with a reviewer holding a verified ORCID iD (Rule 45; A37) | guard | | Register carries it |
-| Login and a refused sign-in (Rules 47–48) | main | planned | |
-| Login and "Reset Password" with the spam check on (Settings bullet 23; Rule 51; A71) | guard | | Register carries it |
-| "Reset Password" and its sent message (Rules 49, 53) | state | planned | |
-| The form the password-reset email opens: the editorial header (Rule 47) | state | planned | |
-| "Reset Password" on a journal closed to registration: no link at all (Rule 49; A72) | variant | | Register carries it |
-| Registration on a journal, the completion panel (Rules 50, 52) | main | planned | |
-| Registration with the spam check on (Settings bullet 23; Rule 51; A42) | guard | | Register carries it |
-| Account activation's page, "Completed", and the link opened again (Rules 47, 52a; A73) | state | planned | |
-| A page Eidos does not draw: a static page, "Information" (Rule 54; A5) | variant | | Register carries it |
-| Site Administrator making Eidos the site's theme: the site's home, Login and Register drawn by Eidos once the site has a name (Actors row 3; Rules 55–57) | main | planned | |
-| The site with no name: its home page and search fail (Rule 55; A47) | variant | | Register carries it |
-| The site's "Recent Issues" and the other journal blocks ticked (Rule 56; A74) | variant | | Register carries it |
-| The site's "Theme" tab (Rule 57; A51) | variant | | Register carries it |
-| "Header" on "Boxed Layout" (Settings bullet 2; Rule 6) | state | planned | |
-| "Header" on "One Line" (Settings bullet 2; Rules 6–8) | state | planned | |
-| "Homepage Image Position" on "Behind Header", "Below Header" (Settings bullet 3; Rule 8) | state | planned | |
-| "Homepage Image Position" on "Don't show…": the picture in the About block (Settings bullet 3; Rule 15) | state | planned | |
-| "Tagline" set with a logo (Settings bullet 4; Rule 7) | state | planned | |
-| "Site Width" on "Fixed Width" (Settings bullet 5; Rule 11) | variant | | Nothing new to test |
-| "Issue Table of Contents" on galleys, on covers (Settings bullet 6; Rule 27) | state | planned | |
-| "Issue Archives" on the gallery, on the short list (Settings bullet 7; Rule 26) | state | planned | |
-| "Homepage Blocks": the other blocks ticked and the order changed (Settings bullet 8; Rules 13–21) | main | planned | |
-| Articles published without an issue, listed by "Latest Publications" (Rule 18; A58) | state | planned | |
-| The block texts changed (Settings bullet 9; Rules 16, 18–20) | variant | planned | |
-| "Article Highlight Metadata" and "Article Sidebar Metadata" changed (Settings bullet 10; Rules 31–32) | state | planned | |
-| "Homepage Blocks" or "Social Share Options" all unticked: the defaults come back (Settings bullets 8, 11; Rules 14, 30; A57) | variant | | Register carries it |
-| "Color Options Mode" on "Advanced Mode" (Settings bullet 12; Rule 10) | state | planned | |
-| "Primary Color" set to a dark colour (Settings bullet 12; Rule 10) | state | planned | |
-| The font lists (Settings bullet 13; Rule 11) | state | | No seed |
-| A logo and a homepage image set (Settings bullet 14; Rules 6–8) | state | planned | |
-| "Page Footer" and a "Sidebar" block (Settings bullet 15; Rule 12) | state | planned | |
-| "Print ISSN", "Online ISSN" and a DOI prefix (Settings bullet 17; Rules 6, 12) | state | planned | |
-| Menus in the "homepage" and "policy" areas (Settings bullet 18; Rules 12, 15) | state | | Rarely met |
-| "Publicly Show Reviewer Comments" on (Settings bullet 19; Rule 33) | state | planned | |
-| "Enable Public Comments" on (Settings bullet 20; Rule 33) | state | planned | |
-| Announcements on with "Display on Homepage" (Settings bullet 21; Rule 21) | state | planned | |
-| Subscriptions: a locked galley (Settings bullet 22; Rule 29; A24) | variant | | Register carries it |
-| "Crossmark" on: no box or block (Settings bullet 24; Rule 31; A62) | variant | | Register carries it |
-| A site privacy statement written: site registration (Settings bullet 25; Rule 56a; A43) | guard | | Register carries it |
+Left out of the scenarios above, by reason:
+
+- **Rarely met**:
+  - menus placed in the "homepage" and "policy" areas, shown in the
+    "About the Journal with Homepage Menu" block and the footer
+    (Settings bullet 18; Rules 12, 15)
+  - the Site Administrator choosing Eidos from a journal's Settings
+    Wizard, offered only while "Eidos" is ticked on the site's Plugins
+    list (Actors row 2; Rule 2a)
+- **Nothing new to test**:
+  - the Editor and the Production Editor ticking and choosing Eidos,
+    offered what the Journal Manager of scenario 1 is (Actors rows 1–2)
+  - an HTML galley's own page, the bar of scenario 4's PDF viewer
+    without "Download" (Rule 38)
+  - "Submissions" with every section limited to editors, where a
+    Section Editor or a Journal Manager gets the page scenario 8's
+    signed-in Author gets (Rule 43)
+  - "Site Width" on "Fixed Width…", which changes the header's and the
+    footer's width on very large screens alone (Settings bullet 5; Rule
+    11)
+  - "Recent Issues" with every issue in its row, where no arrow shows:
+    the row scenario 2 reads, less its "Next slide" (Rule 20)
+- **Register carries it**:
+  - A1 (the block lists before Eidos's first save and after a return to
+    the Default Theme; Rules 3, 4; scenario 1 passes both)
+  - A5 (a page Eidos has no design for, such as a static page or
+    "Information"; Rule 54)
+  - A7 (a "Sidebar" block standing in the footer; Settings bullet 15;
+    Rule 12)
+  - A9 (the empty announcements box's raw text key; Rule 41)
+  - A24 (a locked galley on a journal that requires subscriptions;
+    Settings bullet 22; Rule 29)
+  - A25 ("Peer Review" on an article never reviewed; Rule 33)
+  - A37 ("Editorial Masthead" listing a reviewer with a verified ORCID
+    iD; Rule 45)
+  - A41 (the signed-in Journal Manager's About pages without "Edit";
+    Actors row 4)
+  - A42 (registration with the spam check on; Settings bullet 23; Rule
+    51)
+  - A43 (site-level registration once a site "Privacy Statement" is
+    written; Settings bullet 25; Rule 56a)
+  - A47 (the site with no name: its home page and search; Rule 55)
+  - A51 (the site's "Theme" tab offering options that change nothing;
+    Rule 57; scenario 11 passes the tab)
+  - A55 (the narrow window's menu opened and closed, then a "Fixed
+    Width" page widened; Rule 11)
+  - A57 (every box of "Homepage Blocks" or "Social Share Options"
+    unticked; Settings bullets 8, 11; Rules 14, 30)
+  - A59 (an article with no authors offering "View author roles and
+    details"; Rule 28)
+  - A62 ("Crossmark" on; Settings bullet 24; Rule 31)
+  - A65 (an "Author's Original" article with public comments on; Rule
+    37)
+  - A66 (an earlier version's "PDF" or "HTML" pressed on its page; Rule
+    38; scenario 6 passes the page)
+  - A67 (a category's description for search engines; Rule 40)
+  - A71 (Login and "Reset Password" with the spam check on; Settings
+    bullet 23; Rule 51)
+  - A72 ("Reset Password" on a journal closed to registration; Rule 49)
+  - A74 (the site's "Recent Issues" and its other journal blocks
+    ticked; Rule 56)
+- **No seed**:
+  - "Publicly Show Reviewer Comments" on, with public reviews, open and
+    anonymous, on the "Peer Review" tab: a review confirmed with "Mark
+    as Complete" cannot be seeded yet (Settings bullet 19; Rules 33, 36)
+  - the font lists, offered only with the Google Fonts plugin, which
+    the test installs do not carry (Settings bullet 13; Rule 11)
+  - a category's picture on its page (Rule 40)
+  - "Author Details" with an author's biography and CRediT roles (Rule
+    34)
+- **Owned by another feature**:
+  - a role with no Settings pages, offered neither "Plugins" nor
+    "Theme" (Actors rows 1–2;
+    *[Journal identity & about pages](U07-journal-identity-and-about-pages.md)*,
+    scenario 2)
 
 ## Findings register
 
@@ -1007,6 +1614,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A71](#a71) | With the spam check on, nobody can sign in or reset a password | 🐞 | user-visible | — |
 | [A72](#a72) | "Reset Password" offers no way back to Login | 🐞 | minor | — |
 | [A73](#a73) | The activation page has an empty title, and "Completed" offers no way on | 🐞 | minor | — |
+| [A75](#a75) | Screen readers announce the "Version history" list as "Share" | 🐞 | minor | — |
 | [A2](#a2) | The homepage image shows in the header of every page | ❓ | minor | — |
 | [A6](#a6) | Crossref's "Cited by" and other plugin additions to the Default Theme's pages do not show | ❓ | user-visible | — |
 | [A7](#a7) | The "Sidebar" blocks stand in the footer of every page | ❓ | minor | — |
@@ -1671,6 +2279,15 @@ no way to tell them apart.
 Question: should the site's blocks name the journal? Lean: yes.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a74</sup>
 
+<a id="a75"></a>
+**A75 — Screen readers announce the "Version history" list as "Share"** · 🐞 · minor.
+On an article's page, pressing "Version history" in the "Version" block
+opens the list of published versions in a window that a screen reader
+announces as "Share", the "Share" button's name, in place of "Version
+history". A screen-reader user is told the share options have opened
+and then hears a list of versions.
+Since: 2026-12-01 (new) · Basis: test run. <sup>f-a75</sup>
+
 ---
 
 <a id="footnotes"></a>
@@ -1932,7 +2549,21 @@ issue; "Latest Publications" as Rule 18 (f-a58); the category cards and
 lists; the "Search" sentence for 0 to 35 articles and Enter opening the
 search page; "Recent Issues" with ten of eleven issues, newest first;
 "Latest Announcement" with title, date and "Read More" alone; the
-highlights' slider and its arrows at 390, 1280 and 1440 px.
+highlights' slider and its arrows at 390, 1280 and 1440 px. "Recent
+Issues" is a Swiper with `slidesPerView: 'auto'`
+(`plugins/themes/eidos/src/js/swiper.js`), whose overflow check marks the
+arrows and dots `swiper-button-lock` and hides them while every slide
+fits. From 1200 px wide, `recent-issues.css` hides the dots
+(`.swiper-pagination` `display: none`) and turns a disabled arrow
+(`swiper-button-disabled`, the first slide's "Previous slide") to
+`opacity: 0`, so that arrow stays in the page, invisible. Test run
+2026-12-03 (Rule 20), confirmed on a second run: at 1280 px with two
+issues, the list holding the slides "1 / 2" and "2 / 2" and no
+"Previous slide" or "Next slide" a reader can reach. Live-probed
+2026-12-03 (two runs; Rule 20) at 1280 px with eleven issues: ten
+slides, newest first, a little over five covers in view, "Next slide"
+at the row's right, no "Previous slide" or dots on screen, and "Next
+slide" pressed moving the row.
 
 <a id="fn-j"></a>
 **j — issues.** OJS `IssueHandler` with Eidos
@@ -1952,7 +2583,7 @@ Eidos's `templates/plugins/generic/pdfJsViewer/templates/display.blade`
 reads; the plugin logs "failed to handle the hook
 IssueHandler::view::galley" and the file is served for download.
 Live-probed 2026-12-03 (two runs each; Rules 22–27, Settings bullets
-6–7): the issue page with "Full Issue PDF" as a button under the
+6–7): the issue page with the full-issue galley as a button under the
 heading, a long description cut at 240 px with "Read More" and a
 one-line one whole; on the issue page, the home page's block, a category
 and the search results every article with title and authors and no
@@ -1964,7 +2595,12 @@ Table of Contents" choice as Rules 26–27 give them, one galley's
 with an issue's contents logs "Undefined variable $pubIdPlugins" and
 "foreach() argument must be of type array|object, null given", and every
 galley link "Undefined variable $labelledBy", the page answering 200
-with nothing wrong on screen (same runs).
+with nothing wrong on screen (same runs). The full-issue button's text
+is `getGalleyLabel()`, its `aria-label` `submission.representationOfTitle`
+with the issue's identification. Test run 2026-12-03 (Rule 22; scenario
+4), confirmed on a second run: the full-issue galley labelled "PDF"
+showing as the button "PDF", named "PDF of Vol. 1 No. 2 (2025)" for a
+screen reader, no "Full Issue PDF" on the page.
 
 <a id="fn-k"></a>
 **k — the article page.** OJS `ArticleHandler::view()` with Eidos
@@ -2157,7 +2793,13 @@ runs each; Fields "The registration form", Rule 50's reviewer boxes):
 the fields as listed, "* Required" on all but "Family Name", then the
 reviewing part and "Privacy Options"; with two reviewer roles open the
 boxes read "Yes, request the Reviewer role." and "Yes, request the
-{role} role." for the second, which gives that role. The spam check:
+{role} role." for the second, which gives that role. "Reviewing
+interests" is hidden by Eidos's `src/js/system/register.js`
+(`initReviewerInterests()`) while no `reviewerGroup` box is ticked. Test
+run 2026-12-03 (Rule 50; scenario 9), confirmed on a second run: the
+form reading "…review submissions to this journal. Privacy Options…"
+with no "Reviewing interests", which showed under the box once it was
+ticked. The spam check:
 `FormValidatorAltcha::addAltchaJavascript()` adds the widget's script
 with `addHeader('altcha', …)` in the default `frontend` context, and
 `components/system/layout.blade` loads
@@ -2189,13 +2831,97 @@ the four message panels of Rule 53. On the validation-variant server
 server run the check and go through.
 
 <a id="fn-s1"></a>
-**s1 — scenario setup.** A scratch journal from `POST scenarios/context`
-with the Eidos plugin enabled, Eidos chosen as its theme and its options
-seeded (keys to be built, see the Coverage rows), plus the keys each
-scenario names (`issues[]`, `categories[]`, `announcements[]`,
-`enablePublicComments`, `review`, `usage[]`); ready accounts from the
-roster (`admin`, the journal's manager), throwaway readers for
-registration.
+**s1 — scenario setup.** Scenarios 1 to 10 each run on their own scratch
+journals from `POST scenarios/context`, with throwaway `users[]`
+(password: the username twice; `manager` in every journal a Journal
+Manager acts on). A journal "on Eidos" is seeded with
+`plugins: {eidostheme: {enabled: true}}` and `theme: 'eidos'`, plus
+`themeOptions` for each option a given names; scenario 1's journal has
+neither and is switched on screen. A journal's name is `context.name`,
+its "Journal Summary" `context.description`. An Eidos journal's Login
+page is Eidos's panel, so a test signs its accounts in through the
+site's login (scenarios.md `theme`), except where a scenario signs in on
+the panel (scenarios 6 and 9). Articles are scratch submissions from
+`POST scenarios/submission` with `published: true` (and `issue`
+`{volume, number, year}` where an issue holds them),
+`galleys: [{label: 'PDF', file: 'article.pdf'}]` where a galley is
+named; issues come from `issues[]` with `published: true`, the last
+published one current. Images are the fixture `profile-image-400.png`.
+The mail catcher is Mailpit at `MAILPIT_URL`, scoped by recipient. "390
+px wide" is a 390 × 844 viewport; colours are read as the computed style
+(#1A1A1A is `rgb(26, 26, 26)`). Per scenario: Scenario 1: the control
+reads `publicknowledge` signed out (seed facts: "Eidos" unticked there).
+Scenario 2: `issues` "Vol. 2 No. 1 (2024)" to "Vol. 2 No. 6 (2024)"
+(`datePublished` 2024-01-15 to 2024-06-15, a month apart, listed first),
+"Vol. 1 No. 1 (2025)" (`datePublished: '2025-01-15'`) and "Vol. 1 No. 2
+(2025)" (`datePublished: '2025-06-15'`, a `description` of five
+sentences, listed last so it is current);
+"Storm Surges" into the second; "Tidal Patterns"
+(`dateSubmitted: '2025-03-01'`, `categories: ['coasts']`) and "Coastal
+Dunes" (`dateSubmitted: '2025-05-01'`) without `issue`;
+`categories: [{path: 'coasts', title: 'Coasts', description: 'Shores, bays and tides.'}, {path: 'deserts', title: 'Deserts', description: 'Dry lands.'}]`;
+`highlights: [{title: 'Annual Report', description: 'Our year in numbers.', urlText: 'Read the Report', url: …}, {title: 'Call for Papers', description: 'Send us your work.', urlText: 'Submit Now', url: …}]`.
+The category listing waits on queued jobs, so the test is in the serial
+project and calls `runJobs()` after seeding. Scenario 3: `logo` and
+`homepageImage` `{file: 'profile-image-400.png'}`,
+`printIssn: '0378-5955'`, `onlineIssn: '2049-3630'`, `pageFooter`; the
+second journal `themeOptions: {tagline: 'Research from dry lands'}` and
+no logo. Scenario 4: `context.supportedLocales: ['en', 'fr_CA']`,
+`itemsPerPage: 1`, `enableDois: true`, `doiPrefix: '10.1234'`,
+`enabledDoiTypes: ['publication']`, `doiCreationTime: 'publication'`,
+`plugins: {citationstylelanguageplugin: {enabled: true}}` (off on a
+scratch journal, seed facts); "Vol. 1 No. 2 (2025)" with `coverImage`,
+`description` and `galleys: [{label: 'PDF', file: 'article.pdf'}]`;
+"Tidal Patterns" submitted by an `author` "Ana" "Ruiz" with
+`author: {orcid: …, orcidIsVerified: true}`,
+`contributors: [{givenName: 'Ben', familyName: 'Okafor', email: …}]`,
+`keywords: ['tides', 'estuaries']`, `citationsRaw` of two lines and
+`usage: [{daysAgo: 40, fileViews: [3]}, {daysAgo: 10, fileViews: [2]}]`.
+Scenario 5: both issues with `coverImage`; "Tidal Patterns" with the
+version's `coverImage` and `keywords: ['tides']`; "Storm Surges" with
+`galleys: [{label: 'PDF', file: 'article.pdf'}, {label: 'HTML', file: 'article.html'}]`.
+Scenario 6: `enablePublicComments: true`; `users[]` `reader` "nreed"
+("Nora" "Reed"); "Tidal Patterns" with `userComments` of two entries by
+"nreed", `approved: true`; the second versions of "Storm Surges" and
+"Coastal Dunes" made on screen with the workflow's "Create New Version"
+(no key makes one, scenarios.md `galleys[]`), the first then published
+there. Scenario 7: `enableAnnouncements: true`,
+`announcementsIntroduction`, `numAnnouncementsHomepage: 1`,
+`announcements: [{title, descriptionShort, description}]`;
+`categories: [{path: 'coasts', title: 'Coasts', description: …, children: [{path: 'estuaries', title: 'Estuaries'}]}]`
+and the version's `categories: ['coasts']` on the first article;
+`themeOptions.homepageBlocks` the four defaults and "Browse by
+Category". The search index and the category listing are written by
+queued jobs: the serial project, `runJobs()` after seeding. Scenario 8:
+`about`, `privacyStatement`, `mailingAddress`, `context.contactName` and
+`contactEmail`, `contactPhone`, `supportName`, `supportEmail`,
+`supportPhone`;
+`sections: [{abbrev: 'ART', title: 'Articles', policy: 'Original research on coasts.'}]`;
+`users[]` `editor` "Ada" "Lovelace" and, with
+`roles: ['reader'], pastRoles: [{role: 'sectionEditor'}]`, "Ben"
+"Carter", each with an `affiliation`, and `author` "Pia" "Moss"; the
+custom page added on screen as `manager` (Settings › Website › Setup ›
+"Navigation" › "Add Item", "Custom Page", path `reader-notes`;
+scenarios.md "Field shapes not built yet"); the second journal with
+`disableSubmissions: true` and its own `manager`. Scenario 9: `users[]`
+`reader` "nreed" ("Nora" "Reed"); the typed addresses and usernames
+carry the test's tag (`rosa.lind.<tag>@mail.test`, `rosalind<tag>`) so
+that runs never collide. Scenario 10: the validation-variant server
+(`variants.validation`, harness.md): the journal seeded with the Eidos
+plugin enabled and no `theme`; "Lena" "Holm" registers through the
+Default Theme's page there (Eidos's registration would be refused by
+that server's spam check, A42), the activation email is read from
+Mailpit, and `manager` then chooses "Eidos" on the Theme tab before the
+link is opened. Scenario 11: `POST site` `title: 'Coastal Network'`, and
+the site's Plugins and Theme changed on screen as `admin` (password
+`admin`), no key setting them: the test is `@solo` in the serial project
+and, in a `finally`, chooses "Default Theme" on the site's Theme tab,
+unticks "Eidos" on the site's Plugins list and puts back `title: ""`
+(scenarios.md "Facts a suite meets"). The site's home page is
+`index.php/index`. Scenario 12: OMP and OPS `publicknowledge` as
+`manager.maya` (the Press Manager, the Preprint Server Manager); the
+control reads OJS `publicknowledge` as `manager.maya`; passwords as
+`docs/process/users.md` gives them.
 
 <a id="fn-t"></a>
 **t — pages not drawn.** Core pages Eidos has no Blade for: lib/pkp
@@ -2255,9 +2981,12 @@ Live-probed 2026-12-03 (two runs each; Rules 55–57, Actors row 3): as
 site's "Theme" and saved ("Saved"); with no site name the home and
 search pages 500, Login and Register 200; with a "Site Name" saved the
 home page, Login and Register drawn by Eidos; the site's "Homepage
-Blocks" with "Latest Announcement" and "About the Site with Homepage
-Menu" ticked, then "Highlights", "Latest Publications", "Search",
-"Recent Issues" and "List of Journals"; with every block ticked, "Recent
+Blocks", chosen and still unsaved and just after "Save", with
+"Latest Announcement" ticked, then "Highlights", "Latest Publications",
+"Search" and "Recent Issues" alone; the tab reopened, with "Latest
+Announcement" and "About the Site with Homepage Menu" ticked, then
+"Highlights", "Latest Publications", "Search", "Recent Issues" and
+"List of Journals"; with every block ticked, "Recent
 Issues" listing "Vol. 1 No. 1 (2025)" again and again and "Search"
 reading "Search our archive of more than 200 articles."; the site's tab
 as Rule 57 gives it, "Browse By Category - Title" and "Social Share
@@ -2828,6 +3557,15 @@ of two.
 **f-a74** — Note u. Live-probed 2026-12-03 (two runs): with every block
 ticked on the site, "Recent Issues" listing "Vol. 1 No. 1 (2025)" again
 and again, one per journal, with no journal's name.
+
+<a id="fn-f-a75"></a>
+**f-a75** — Note l. The "Version history" window is a reka-ui popover
+whose `aria-labelledby` points at `reka-popover-trigger-v-0`, an id
+that the "Share" button and the "Version history" button both carry, so
+the window takes the first one's name. Test run 2026-12-03 (Rule 31),
+and live-probed 2026-12-03 in a second run: "Version history"
+[expanded], then a dialog named "Share" holding the versions list and
+"Close"; both buttons with that id in the article page's markup.
 
 ## Reference — entry points & surfaces
 
