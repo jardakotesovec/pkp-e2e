@@ -1401,6 +1401,15 @@ trips.
   showed, and no successful `POST …/publications/{id}/version` came within 30 s. Not diagnosed. **Watch
   condition**: a second sighting.
 
+- **OJS U76 S6's current version's title not found after "most recent version"** (OJS, once, dispatch
+  [47099020526](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47099020526), 2026-12-03, branch
+  `rev-1203` (the U09 revision; nothing on it touches the Eidos theme), ojs 2/3; green on the retry). After
+  the outdated-version notice's "most recent version" link was clicked,
+  `expect(site.articleTitle).toHaveText(whole('Storm Surges'))`
+  (`apps/ojs/playwright/tests/U76-the-eidos-theme.spec.js:893`, S6 "an article's comments, an earlier
+  version and a preview") found no `h1.article-title` in 10 s. Not diagnosed (U76 shipped the same day).
+  **Watch condition**: a second sighting.
+
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
 One row per branch prepared for a developer's open OJS, OMP or OPS pull
