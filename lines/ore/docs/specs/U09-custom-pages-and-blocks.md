@@ -1351,11 +1351,11 @@ breadcrumbs "Home /" on the item preview); the Section Editor, the
 Assistant, the Author, the Reviewer, the Reader and a signed-out visitor
 got a blank tab, status 500 with an empty body. On a closed journal the
 signed-out request went to Login (td32). Driven again at the head of
-pkp/pkp-lib#13941 (`f554a74684`), before its merge: the Journal
-Manager and the Editor without "Permit changes to Settings" got the same
-blank tab, status 500, at the custom page preview's address, while the
-window's "Preview" still opened the typed page; the static page preview
-follows when `ore` takes pkp/staticPages#96. From the windows' "Preview",
+pkp/pkp-lib#13941 (`f554a74684`) with the Static Pages plugin at
+pkp/staticPages#96 (`6bc600970f`), the pointer `ore` takes with it,
+before their merge: the Journal Manager and the Editor without "Permit
+changes to Settings" got the same blank tab, status 500, at either
+address, while the windows' "Preview" still opened the typed page. From the windows' "Preview",
 the Editor, the Production Editor, the Manager (OPS) and the Site
 Administrator got the unsaved page.
 
