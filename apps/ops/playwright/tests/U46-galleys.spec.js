@@ -15,8 +15,6 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A1 🐞: the "Edit" window is found by its title, which nothing asserts.
- * - A3 🐞: the remote galley's menu is read for "Edit" and the absence of
- *   "More Information" only; its "Change File" is not asserted.
  * - A5 🐞: the ordering arrows are pressed by position; their names are
  *   never read.
  * - A7 🐞: no list order is read before an order is saved; S2 reads the
@@ -254,6 +252,16 @@ test.describe('galleys', () => {
         const reopened = await galleys.openChangeFile('HTML');
         await expect(reopened.componentSelect()).toBeVisible();
         await galleys.cancelWizard();
+        // Its "Edit" › "Save" asks for the file again; after the wizard's
+        // "Cancel" the row reads the new label, still plain text (Rules 2b,
+        // 6c).
+        win = await galleys.openEdit('HTML');
+        await win.type(win.labelBox(), 'HTML2');
+        const asked = await win.saveIntoWizard();
+        await expect(asked.componentSelect()).toBeVisible();
+        await galleys.cancelWizard();
+        await expect(galleys.row('HTML2')).toBeVisible();
+        await expect(galleys.nameLink('HTML2')).toHaveCount(0);
 
         // "Change File": the label stays "PDF", the link downloads the new
         // file (Rule 3).
@@ -312,14 +320,17 @@ test.describe('galleys', () => {
         await expect(galleys.row('PDF')).toBeVisible();
         await expect(galleys.row('PDF draft')).toHaveCount(0);
 
-        // Edit and save: the row reads "PDF2" and "French (Canada)" at
-        // once, with no notice (Rule 6).
+        // Edit and save: no upload wizard, and the row reads "PDF2" and
+        // "French (Canada)" at once, with no notice (Rules 6, 6c). The list
+        // refreshes only once no wizard is taken, so the wizard is read
+        // after the row.
         win = await galleys.openEdit('PDF');
         await win.type(win.labelBox(), 'PDF2');
         await win.chooseLocale(FRENCH);
         await win.save();
         await expect(galleys.languageCell('PDF2')).toHaveText(FRENCH);
         await expect(galleys.row('PDF')).toHaveCount(0);
+        await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
         await expectNoNotice(page);
 
         // "URL Path" refusals: each replaces the help line under the box
@@ -454,15 +465,13 @@ test.describe('galleys', () => {
         await expect(galleys.addButton()).toBeVisible();
         expect(await galleys.menuOffers('PDF')).toEqual(MENU_FULL);
 
-        // The remote galley: plain-text label and no "More Information"
-        // ("PDF" the control); its "Edit" holds the ticked box and the
+        // The remote galley: plain-text label, and a menu of "Edit" and
+        // "Delete" alone ("PDF" the control); its "Edit" holds the ticked box and the
         // address; the box swaps the boxes and empties the address;
         // "Cancel" keeps what was saved (Rules 4, 6a; Fields).
         await expect(galleys.nameLink('PDF')).toBeVisible();
         await expect(galleys.nameLink('Remote')).toHaveCount(0);
-        const remoteMenu = await galleys.menuOffers('Remote');
-        expect(remoteMenu).toContain('Edit');
-        expect(remoteMenu).not.toContain('More Information');
+        expect(await galleys.menuOffers('Remote')).toEqual(['Edit', 'Delete']);
         let win = await galleys.openEdit('Remote');
         await expect(win.remoteBox()).toBeChecked();
         await expect(win.remoteUrlBox()).toHaveValue(REMOTE_URL);

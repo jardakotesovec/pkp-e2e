@@ -62,9 +62,9 @@ with no galley shows the single line "No Items". <sup>d</sup> <sup>q5</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Name** | — | An icon for the file's type, then the galley's label. While the galley has a file, the label is a link that downloads the file; a galley with no file (a remote galley no file was uploaded to, Rule 4, or one whose upload was never finished, Rule 2b) shows the label as plain text. On a journal, a galley made by the Body Text's "Export" ([→ JATS & Body Text](U48-jats-and-body-text.md#export)) shows "Generated from text editor" after its label, and "Revision N" once its file has a second version, as in "HTML Generated from text editor Revision 2". <sup>d</sup> <sup>q1</sup> <sup>q20</sup> |
+| **Name** | — | An icon for the file's type, then the galley's label. While the galley has a file, the label is a link that downloads the file; a galley with no file (a remote galley, Rule 4, or one whose upload was never finished, Rule 2b) shows the label as plain text. On a journal, a galley made by the Body Text's "Export" ([→ JATS & Body Text](U48-jats-and-body-text.md#export)) shows "Generated from text editor" after its label, and "Revision N" once its file has a second version, as in "HTML Generated from text editor Revision 2". <sup>d</sup> <sup>q1</sup> <sup>q20</sup> |
 | **Language** | — | The name of the galley's language, such as "English". <sup>d</sup> |
-| **More Actions** | — | The "…" button at the end of the row, which opens the row menu: "Edit" or "View", "Change File", "More Information" and "Delete", as Actors offers them. A row with nothing to offer has no button. <sup>d</sup> |
+| **More Actions** | — | The "…" button at the end of the row, which opens the row menu: "Edit" or "View", "Change File", "More Information" and "Delete", as Actors offers them; a remote galley's row has no "Change File" (Rule 4). A row with nothing to offer has no button. <sup>d</sup> |
 
 <a id="galley-window"></a>
 **The "Create New Galley" window and the "Edit Metadata" tab.** "Add
@@ -80,7 +80,7 @@ the same fields in the "Edit Metadata" tab of the galley's window (Rule
 | **URL of remotely-hosted content** | No | Shown only while the box above is ticked. Any text is kept, whether or not it is a web address ⚠ [A6](#a6). <sup>f</sup> <sup>q9</sup> |
 | **URL Path** | No | Help: "An optional path to use in the URL instead of the ID." Shown only while the box above is unticked. Refusals in Rule 5; what it changes for readers in Side effects. <sup>g</sup> |
 | **Dependent Files** | — | Only in an HTML galley's "Edit" window, never in "Create New Galley": the list of images and style sheets the page needs, described in *[Submission files](U36-submission-files.md#dependent-files)*. <sup>f</sup> |
-| **Save** / **Cancel** | — | "Save" stores the fields and closes the window (Rules 2, 6); "Cancel" closes it and stores nothing. A read-only window greys "Save" and has no "Cancel" (Rule 7). <sup>f</sup> |
+| **Save** / **Cancel** | — | "Save" stores the fields and closes the window (Rules 2, 4, 6); "Cancel" closes it and stores nothing. A read-only window greys "Save" and has no "Cancel" (Rule 7). <sup>f</sup> |
 
 **The delete dialog.** Titled "Delete", with the text "Are you sure you
 wish to delete this item? This action cannot be undone." and the buttons
@@ -97,8 +97,8 @@ wish to delete this item? This action cannot be undone." and the buttons
 2. **Adding a galley.** "Add galley" opens "Create New Galley" (Fields).
    "Save" creates the galley, closes the window, and at once opens the
    upload wizard titled "Upload a File Ready for Publication" for the new
-   galley's file. Its first step asks for the file's component, as any
-   first upload does
+   galley's file; a remote galley gets no wizard (Rule 4). The wizard's
+   first step asks for the file's component, as any first upload does
    ([→ the upload wizard](U36-submission-files.md#upload-wizard)). After
    "Complete" the list shows the new row, its label a link to the file.
    <sup>e</sup> <sup>q6</sup>
@@ -112,7 +112,8 @@ wish to delete this item? This action cannot be undone." and the buttons
      moment "Save" was pressed. Closing or cancelling the wizard before a
      file is uploaded leaves a row whose label is plain text and whose menu
      offers "Edit", "Change File" and "Delete" but no "More Information".
-     "Change File" then starts the same first upload. <sup>e</sup> <sup>q7</sup>
+     "Change File" then starts the same first upload, and so does "Edit" ›
+     "Save" (Rule 6c). <sup>e</sup> <sup>q7</sup>
 3. **Replacing the file.** A row's "Change File" opens the upload wizard
    on the galley's current file; what the wizard shows and what "Cancel"
    and "Close" do there is
@@ -126,13 +127,17 @@ wish to delete this item? This action cannot be undone." and the buttons
 4. **Remote galleys.** A **remote galley** is one saved with "This galley
    will be available at a separate website." ticked: it points readers to
    the address in "URL of remotely-hosted content" and has no file. Its
-   "Save" in "Create New Galley" still opens the upload wizard, and its
-   row menu still offers "Change File" ⚠ [A3](#a3). Its row's label is
-   plain text until a file is uploaded to it. After "Change File" ›
-   "Complete" the label links to that file and the row menu adds "More
-   Information". Its "Edit" still shows the box ticked and the address,
-   and the reader's link still goes to the address. <sup>f</sup>
+   "Save" in "Create New Galley" closes the window and the list shows its
+   row; no upload wizard follows. The row's label is plain text, and its
+   menu offers "Edit" and "Delete" only, so no file can be added to it.
+   Its "Edit" shows the box ticked and the address. <sup>f</sup>
    <sup>p</sup> <sup>q8</sup>
+   - 4a. **A remote galley made local.** In its "Edit", unticking the box
+     and pressing "Save" empties the address and opens the upload wizard
+     at once, as for any galley without a file (Rule 6c). After the
+     wizard's "Cancel" the row offers "Edit", "Change File" and "Delete",
+     like any galley whose upload was never finished (Rule 2b).
+     <sup>e</sup> <sup>q8</sup>
 5. **URL Path is checked on "Save".** An empty box is fine. The window
    stays open, nothing is saved, and the reason replaces the help line
    under the box when the path: <sup>g</sup> <sup>q10</sup>
@@ -173,6 +178,12 @@ wish to delete this item? This action cannot be undone." and the buttons
      "Close" asks nothing: it closes the window at once, and the typed
      box is empty when the tab is opened again
      ⚠ [→ Identifiers A17](U44-identifiers.md#a17). <sup>h</sup>
+   - 6c. **A galley without a file.** On a galley that has no file and
+     no remote address (Rule 2b), "Save" closes the window and opens the
+     upload wizard "Upload a File Ready for Publication" at its first
+     step, as "Add galley" does (Rule 2). The wizard's "Cancel" closes it,
+     and the row shows the saved label at once. A galley with a file, or
+     a remote galley left remote, gets no wizard. <sup>e</sup> <sup>h</sup>
 7. **The read-only window.** On a preprint server, "View" opens the same
    window headed "View Galley", with every field greyed out, "Save"
    greyed out and no "Cancel"; its "Identifiers" tab is read-only as
@@ -317,8 +328,8 @@ wish to delete this item? This action cannot be undone." and the buttons
   publishing, and "Create New Version", whose copies Rule 11 describes.
 - **[Submission wizard](U21-submission-wizard.md)**: a preprint server's
   "Upload Files" step, where the Author adds the first galleys through
-  its own "Add File", on the older galley list that [A1](#a1) and
-  [A3](#a3) compare against.
+  its own "Add File", on the older galley list that [A1](#a1) compares
+  against.
 - **[Stage participants](U35-stage-participants.md)**: the assignment's
   "Permissions" box (Actors).
 - **[Article landing page & reading](U13-article-landing-page-and-reading.md)**:
@@ -390,7 +401,10 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      "HTML" whose label is plain text and whose menu offers "Edit",
      "Change File" and "Delete", with no "More Information". Its "Change
      File" opens the upload wizard at the same first step, asking for the
-     component; close it with its "Cancel" (Rule 2b).
+     component; close it with its "Cancel". Open its "Edit", replace the
+     label with "HTML2" and press "Save": the window closes and the upload
+     wizard opens at the same first step; close it with its "Cancel": the
+     row reads "HTML2", its label still plain text (Rules 2b, 6c).
    - **"Change File"**: on the "PDF" row press "Change File", attach
      "replacement.pdf" and go on to "Complete": the row still reads
      "PDF", and its link now downloads "replacement.pdf" (Rule 3).
@@ -418,8 +432,8 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      "PDF" (Rule 6a).
    - **Edit and save**: open "Edit" again, replace the label with "PDF2",
      choose "French (Canada)" in "Language" and press "Save": the window
-     closes, and the row reads "PDF2" and "French (Canada)" at once, with
-     no notice (Rule 6).
+     closes, no upload wizard opens, and the row reads "PDF2" and "French
+     (Canada)" at once, with no notice (Rules 6, 6c).
    - **"URL Path" refusals**: open the "PDF2" row's "Edit", type "pdf" in
      "URL Path" and press "Save": the window closes. Open the "HTML" row's
      "Edit" and press "Save" with each of these in "URL Path": "123"
@@ -470,9 +484,10 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      "PDF" row's menu offers "Edit", "Change File", "More Information"
      and "Delete" (Rule 10).
    - **The remote galley**: the "Remote" row's label is plain text and
-     its menu has no "More Information". Its "Edit" shows "This galley
-     will be available at a separate website." ticked, "URL of
-     remotely-hosted content" holding "https://example.org/paper", and no
+     its menu offers "Edit" and "Delete", with no "Change File" and no
+     "More Information". Its "Edit" shows "This galley will be available
+     at a separate website." ticked, "URL of remotely-hosted content"
+     holding "https://example.org/paper", and no
      "URL Path". Untick the box: the address box goes and "URL Path"
      appears. Tick it again: the address box is back, empty. Press the
      form's "Cancel" and open "Edit" again: the box is ticked and the
@@ -657,10 +672,15 @@ Left out of the scenarios above, by reason:
     `docs/issues/U46-A1-galley-edit-window-upload-heading.md`): a galley's
     "Edit" window is headed "Edit a Layout Galley", and "Change File" keeps
     "Upload a File Ready for Publication" [report 2026-10-02]
-  - the guard for A3 (issue report
-    `docs/issues/U46-A3-remote-galley-asked-for-file.md`): saving a galley
-    with "This galley will be available at a separate website." ticked
-    closes with no upload window, and its row offers no "Change File" [report 2026-10-02]
+  - a remote galley added with "Add galley": "Create New Galley" with
+    "This galley will be available at a separate website." ticked and
+    "https://example.org/paper" in "URL of remotely-hosted content" ›
+    "Save" closes the window with no upload wizard, and the list shows
+    the row (Rule 4; A3 retired) [report 2026-10-02]
+  - a remote galley made local: its "Edit" with the box unticked ›
+    "Save" opens the upload wizard at its first step, and after the
+    wizard's "Cancel" the row offers "Edit", "Change File" and "Delete"
+    (Rule 4a) [upstream 2026-12-03]
   - the guard for A6 (issue report
     `docs/issues/U46-A6-remote-galley-address-not-checked.md`): "Save" in a
     galley's window with "This galley will be available at a separate
@@ -692,8 +712,6 @@ Left out of the scenarios above, by reason:
     File" works; Actors row 2; scenario 7 passes it)
   - OPS3 (the preprint's Author offered "Change File" on a galley whose
     file someone else uploaded; Actors row 2)
-  - A3 (a remote galley sent to the upload wizard and offered "Change
-    File"; Rule 4)
   - A6 (any text kept as the remote address; Fields, the galley window)
   - A1 (the "Edit" window headed as an upload; Rule 6)
   - A7 (an edit moving a galley to the end of the list before any order
@@ -742,7 +760,6 @@ an entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A1](#a1) | A galley's "Edit" window is headed "Upload a File Ready for Publication", though it uploads nothing | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A3](#a3) | An editor saving a galley at a separate website is asked for a file and offered "Change File" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A4](#a4) | Changing the file of a new version's galley replaces the file readers download from the published version | 🐞 | high · crash: server · crash: script | issues (claude), 2026-10-02 — re-verified |
 | [A5](#a5) | The ordering arrows have no names for screen readers | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | A galley's separate-website box keeps an address typed without "https://", and readers' link lands on "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -769,23 +786,6 @@ galley list, which a preprint server's submission wizard still shows,
 heads the same window "Edit a Layout Galley". Since: 2024-09-19 (the
 rebuilt workflow's galley list) · Basis: probe, 2026-10-02.
 <sup>f-a1</sup>
-
-<a id="a3"></a>
-**A3 — An editor saving a galley at a separate website is asked for a file and offered "Change File"** · 🐞 · low.
-On a journal's or preprint server's "Galleys" page, an editor adds a
-galley that readers will find at another website: they tick "This galley
-will be available at a separate website.", give the address and press
-"Save". The upload window "Upload a File Ready for Publication" opens
-next and asks for a component and a file, as for a galley that needs
-one. The galley is already saved, and the window can be cancelled
-without harm, but nothing on screen says so. The galley's row keeps
-offering "Change File". A file uploaded there turns the row's label into
-a download link and adds "More Information", so the galley looks like a
-file galley in the list, while readers are still sent to the address and
-never get the file. The older galley list, which a preprint server's
-submission wizard still shows, asks no file for such a galley and offers
-none on its row. Since: 2024-09-19 · Basis: probe, 2026-10-02.
-<sup>f-a3</sup>
 
 <a id="a4"></a>
 **A4 — Changing the file of a new version's galley replaces the file readers download from the published version** · 🐞 · high · crash: server · crash: script.
@@ -984,6 +984,9 @@ replaced another way. Basis: probe, 2026-10-02. <sup>f-ops3</sup>
 <a id="a2"></a>
 **A2 — "Close" drops unsaved changes without asking** · ✅ · retired. Overturned: not a bug.
 
+<a id="a3"></a>
+**A3 — An editor saving a galley at a separate website is asked for a file and offered "Change File"** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12226).
+
 ---
 
 <a id="footnotes"></a>
@@ -1091,9 +1094,11 @@ galley row reads "<label> <language>".
 **e** — Adding: `galleyManagerStore.galleyAdd()` →
 `useGalleyManagerActions.galleyAdd()` opens the legacy `addGalley`
 operation titled `submission.layout.newGalley` "Create New Galley"; on
-close, when `closeData.dataChanged[0]` (the id that `updateGalley`
-returns through `DAO::getDataChangedEvent($galley->getId())`) is set, it
-calls `galleyChangeFile()` with that id, which opens
+close, `openUploadWizardIfNeeded()` reads `closeData.dataChanged[0]`
+(the id that `updateGalley` returns through
+`DAO::getDataChangedEvent($galley->getId())`), fetches the
+publication's galleys and, for a galley with neither `urlRemote` nor
+`submissionFileId`, calls `galleyChangeFile()`, which opens
 `FileUploadWizardHandler::startWizard` titled `submission.upload.proof`
 "Upload a File Ready for Publication" with `fileStage` proof, the galley
 as association, and `revisedFileId` + `revisionOnly` only when the galley
@@ -1102,8 +1107,12 @@ already has a `submissionFileId`; otherwise the wizard's
 (`submission.upload.noGenre` "Missing or invalid component!"). The
 wizard's close runs `triggerDataChange()`, reloading the list. The
 galley row is inserted by the form's `execute()` before the wizard
-opens. The legacy grid's `fetchRow()` instead raised its upload event
-only for a galley with neither `urlRemote` nor a file. OPS's legacy
+opens. The check on `urlRemote` and the file is the legacy grid's
+`fetchRow()` check, restored by pkp/ui-library#1072
+(pkp/pkp-lib#12226), read at the PR head `6f38a30f0d` before its merge;
+before it, any `dataChanged[0]` opened the wizard. The same PR has
+`useGalleyManagerConfig.getItemActions()` leave "Change File" off a
+galley with a `urlRemote`. OPS's legacy
 grid titles the same operation `common.addFile` "Add File" (the
 submission wizard's list); the workflow page uses the ui-library's
 "Add galley" / "Create New Galley" on both apps.
@@ -1172,6 +1181,19 @@ on for `galley`, or a pub-id plugin with
 `isObjectTypeEnabled('Representation')`), `submission.identifiers`
 "Identifiers". `updateGalley()` answers with a data-changed event; the
 list reloads through `triggerDataChange()`; no notification is sent.
+Since pkp/ui-library#1072 (pkp/pkp-lib#12226) the "Edit" window's close
+runs the same `openUploadWizardIfNeeded()` as "Add galley" (note e);
+"View" does not. Driven 2026-12-03 (Rules 2b, 6c), OJS and OPS
+`main` with `lib/ui-library` at the PR head `6f38a30f0d`, before its
+merge, on PKP's default dataset as `dbarnes`, kept check
+`shared/playwright/checks/sync/ui-library-1072/edit.js`: a galley added
+without a file and left so, renamed "Bare renamed" in "Edit" › "Save",
+got the wizard at "1. Upload File" (tabs "1. Upload File", "2. Review
+Details", "3. Confirm"), and after its "Cancel" the list read "Bare
+renamed"; a remote galley saved unchanged, and a galley with a file
+saved and renamed "PDF renamed", got no wizard and the list showed the
+new label. At `main`'s ui-library `c72c154f` (OJS) the renamed galley
+without a file got no wizard.
 Live-probed 2026-09-24 (Rules 2a, 6a), OJS and OPS: after a typed
 label, or the remote box ticked, the header "Close" asked the same
 question as a tab switch, in "Edit" and in "Create New Galley"; "OK"
@@ -1355,7 +1377,8 @@ Manager, the unassigned Editor, the assigned Production Editor, Section
 Editor and Guest Editor (both with "Permissions" unticked), Layout
 Editor, Designer, Indexer, Proofreader and `admin` each got "Order",
 "Add galley" and the row menu "Edit", "Change File", "More Information",
-"Delete" ("Edit", "Change File", "Delete" on a remote galley), and each
+"Delete" ("Edit", "Change File", "Delete" on a remote galley; "Edit",
+"Delete" since pkp/pkp-lib#12226, note q8), and each
 one's "Edit" › "Save" held after a reload. The Section Editor, the
 Layout Editor and the Production Editor also added a galley with a file,
 saved an order, changed a file and deleted a galley; each held after a
@@ -1413,14 +1436,29 @@ uploading left an "Unfinished" row with a plain-text label and the menu
 the component list.
 
 <a id="fn-q8"></a>
-**q8** — Live-probed 2026-09-24 (Rule 4; A3), OJS and OPS: ticking
-the box hid "URL Path" and emptied it. "Save" with
-"https://example.org/paper" opened the upload wizard; closed without a
-file, the row "Remote" was plain text with "Edit", "Change File",
-"Delete". After "Change File" › a PDF › "Complete" the label linked to
-the file and the menu added "More Information", while "Edit" still
-showed the box ticked and the address. Once published, the reader's
-"Remote" link redirected to https://example.org/paper.
+**q8** — Live-probed 2026-09-24 (Rule 4), OJS and OPS: ticking
+the box hid "URL Path" and emptied it, "Edit" showed the box ticked and
+the address, and once published the reader's "Remote" link redirected
+to https://example.org/paper. Driven 2026-12-03 (Rules 4, 4a), OJS and
+OPS `main` with `lib/ui-library` at the PR head `6f38a30f0d`
+(pkp/ui-library#1072, pkp/pkp-lib#12226), before its merge, on PKP's
+default dataset as `dbarnes` (OJS submission 5, OPS preprint 1; kept
+checks `shared/playwright/checks/issues/remote-galley-asked-for-file/walk.js`
+and `shared/playwright/checks/sync/ui-library-1072/edit.js`): "Create
+New Galley" with the box ticked and an address › "Save" closed with no
+window after it, the galley stored with its address and no file; the
+row's label was plain text and its menu read "Edit", "Delete". On OPS
+the preprint, then posted, listed the remote galley, whose link
+answered a redirect (302) to the address. A galley with a file added
+the same way still got the upload wizard, and its row kept "Change
+File" and "More Information". "Edit" on a remote galley › "Save" with
+the box still ticked opened no wizard; with the box unticked it opened
+the wizard at "1. Upload File", the stored address was emptied, and
+after the wizard's "Cancel" the menu read "Edit", "Change File",
+"Delete". The same checks at `main`'s ui-library `c72c154f`, before
+the change (OJS), opened the wizard after the remote "Save", offered
+"Change File" on the remote row, and opened no wizard after the
+remote galley was made local.
 
 <a id="fn-q9"></a>
 **q9** — Live-probed 2026-09-24 (Fields; A6), OJS and OPS:
@@ -1551,18 +1589,6 @@ its own "Upload File". A preprint server's submission wizard, which
 still shows the legacy grid, headed its "Edit" "Edit a Layout Galley"
 and its add window "Add File".
 Issue report: [pkp-e2e#622](https://github.com/jardakotesovec/pkp-e2e/issues/622) ([docs/issues/U46-A1-galley-edit-window-upload-heading.md](../issues/U46-A1-galley-edit-window-upload-heading.md)).
-
-<a id="fn-f-a3"></a>
-**f-a3** — `galleyAdd()` chains `galleyChangeFile()` on any
-`dataChanged[0]`; `getItemActions()` adds "Change File" with no check of
-`urlRemote`. The legacy grid (`ArticleGalleyGridHandler::fetchRow()`
-raising `uploadFile` only for a galley with neither `urlRemote` nor a
-file; `ArticleGalleyGridRow` adding its upload action only when
-`!urlRemote`) did both checks. The reader's redirect to `urlRemote`
-(note p) wins over any file. Live-probed 2026-09-24 (note q8); the
-submission wizard's legacy grid on OPS opened no upload wizard for a
-remote galley and gave its row "Edit" and "Delete" only.
-Issue report: [pkp-e2e#623](https://github.com/jardakotesovec/pkp-e2e/issues/623) ([docs/issues/U46-A3-remote-galley-asked-for-file.md](../issues/U46-A3-remote-galley-asked-for-file.md)).
 
 <a id="fn-f-a4"></a>
 **f-a4** — Note m. The earlier version's galley file keeps

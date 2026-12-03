@@ -573,6 +573,26 @@ class GalleyWindow extends BasePage {
     }
 
     /**
+     * Press "Save" in a galley's "Edit" on a galley with no file and no
+     * remote address: the window closes and the upload wizard opens at its
+     * first step (Rule 6c). The two share a title (A1), so the close is
+     * read from the galley form going, not the window's name. Returns the
+     * open wizard.
+     */
+    async saveIntoWizard() {
+        const answered = this.page.waitForResponse(
+            (r) => r.url().includes('update-galley') && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        await this.saveButton().click();
+        await answered;
+        await expect(this.page.locator('form[id$="GalleyForm"]')).toHaveCount(0, {timeout: 30_000});
+        const wizard = galleyUploadWizard(this.page);
+        await wizard.expectOpen();
+        return wizard;
+    }
+
+    /**
      * Press "Save" on a form the server refuses: waits for the POST and the
      * re-rendered form; the window stays open.
      */

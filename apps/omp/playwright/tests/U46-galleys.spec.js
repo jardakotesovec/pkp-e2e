@@ -13,7 +13,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1, A3, A4, A5, A6, A7, OJS1, OPS1, OPS2, OPS3: all on the "Galleys"
+ * - A1, A4, A5, A6, A7, OJS1, OPS1, OPS2, OPS3: all on the "Galleys"
  *   page or its window, which a press does not have.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
