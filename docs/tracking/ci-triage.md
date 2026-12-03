@@ -81,8 +81,6 @@ Not regressions. The response is a targeted rerun and a dated tally on
 the line (a line keeps its last three, and a class that is fixed and unseen for three weeks is deleted); a real investigation starts when the class's watch condition
 trips.
 
-- **OMP U01 S12 page error "reading 'serialize'" in the first browser** (OMP). The read `expect(failures, 'no request failed on the server and no page script failed').toEqual([])` (`apps/omp/playwright/tests/U01-login-and-sessions.spec.js`, end of S12) received `"first browser: page error Cannot read properties of undefined (reading 'serialize')"`, green on retry: pkp/omp hook run 43478905202 (`main` 9b55d2cf3b) and run 43436165740 (the `13789` PR check), both 2026-11-13, shard 1/3. **Diagnosed 2026-11-17** (housekeeping, `.reports/flake-1117/u01s12/`): app defect, worked around (app-changes row 24). The served `js/pkp.min.js` (2026-08-27) lacks pkp/pkp-lib#13490's guard: its TinyMCE `deactivate` handler (`pkp.min.js:170`) calls `getContent()` on an editor that has not started. S12's English-only scratch press has no multilingual popover on "Contact", which rules out the other unguarded function (#13381's `isIncomplete_()`). Not made red by timing: 16 runs under a 4 s `-fr_CA-` hold, a 3 s hold on every editor frame and CPU ×6 with a 2 s hold, all green. A lever that dispatches `deactivate` on a started editor with its serializer removed (`lever-throw.js`) gives the CI message from that frame: red 3/3 before, green 3/3 after. Fix: OMP U01's `watchFailures` (S11, S12) records that one error, when its stack names `pkp.min.js`, as an `app-defect` annotation with the bundle's frames, and `freshPage` raises `Error.stackTraceLimit` so the frame shows. **Watch condition**: a U01 `app-defect` annotation whose frames are not `pkp.min.js:170`, or the same page error on another suite; delete this entry when the bundles are rebuilt.
-
 - **U15 S1 the search label measured below the box's top** (OJS, serial). `SearchPage.expectLabelAboveBox()` (`apps/ojs/playwright/pages/SearchPages.js:129`) read the label's bottom at 426.9 against the box's top + 1 at 409.9, green on retry (9.2 s): a layout read before the page settled. Sighted once: pkp-e2e dispatch [43469962200](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43469962200) (2026-11-13, the PR review of pkp/pkp-lib#13552, which touches only the users grid's role filter), ojs 3/3. Watch: a second sighting → wait for the label and box to hold still (two equal reads) before comparing. **Second sighting 2026-11-30** (tripped, red on both tries): pkp-e2e push run [46367831140](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46367831140) (`main` at the housekeeping session's commits), OJS shard 1/3, `SearchPages.js:129` from `serial/U15-search.spec.js:151`: label bottom 444.9 against 427.9, the retry another pair (expected ≤ 339.97); green in the next push run [46402992052](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46402992052). No change in the day's range touches the search page. **Diagnosed 2026-12-01** (housekeeping, `.reports/flake-1201/u15s1/`): a race in the test's own flow. The header link's click does not wait for the theme's `css?name=stylesheet`, and unstyled, the label and box share one line (the label's bottom 18 px below the box's top, every position pushed down by the unstyled header). The 2026-11-30 retry's trace has the label read before the sheet arrived (444.875) and the box after (338.97). Lever `PLAYWRIGHT_HOLD_URL='css\?name=stylesheet' PLAYWRIGHT_HOLD_MS=1500`: red 10/10 before, green 10/10 after. Fix: `expectLabelAboveBox()` calls `stylesApplied()` first (patterns.md parallel lesson 16, now also naming plain-function readers and polls); 13 other reader-page layout and style readers gained the same wait (`AppearancePages.js` `PublicLook`, `ReaderCommentsPages.js`, `CustomContentPages.js`, `SubscriptionsPages.js`, `SearchEngineMetadataPages.js`, OMP `CatalogPages.js`). U15 at `--repeat-each 5`, 8 workers: 50/50; the callers' files green once on OJS, OMP, OPS (U60 S8 left to CI). **Watch condition**: a U15 S1 red after the fix.
 
 - **U11 S4 "highlights in a second language" reads another highlight's title** (OJS). The assertion on the French titles (`apps/ojs/playwright/tests/U11-highlights.spec.js:542`) expected `["Call for papers", "Appel à contributions"]` and received `["Call for papers", "Second call"]`; green on retry. Sighted once: pkp/ojs `main` hook run 41257374494 (2026-11-01, `bc4a83e9db`, shard 2/3). Not diagnosed. **Watch condition**: a second sighting on CI; then a diagnostician (a list read before the second language's save landed, or another test's highlight in the same journal).
@@ -670,24 +668,6 @@ trips.
   the "Announcement type added." notice not found
   (`alone-ojs-serial-solo.log`, `alone-ojs-U12S6.log`). **Watch
   condition**: a second sighting of any; then read its trace. The U12 S6 sightings in the `<app>-serial` projects run alone after the finals (U10, U47, U50, U51, U53 sessions) were the solo project running beside the serial one under a combined `--no-deps` command, now refused by the config (2026-09-26). First sighting the same day of OMP U39 S2 "the Publisher Library on the Settings tab": the 180 s test timeout waiting on a "Press Library" row in the OMP final, green alone (`.reports/U47/final-run-omp.log`, `alone-omp-reds.log`). Again 2026-09-25 (U50 session, Mac): U12 S6 red in the `<app>-serial` project run alone after the finals on all three apps ("Announcement type added." not found), green alone right after on all three (`.reports/U50/alone-{ojs,omp,ops}-serial-solo.log`, `alone2-{ojs,omp,ops}-U12S6.log`). Again 2026-09-25 (U51 session, Mac): OPS U12 S6 red in `ops-serial` run alone after the OPS final ("Announcement type removed." not found), green alone right after (`.reports/U51/alone-ops-serial-solo.log`, `alone2-ops-U12S6.log`). Again 2026-09-26 (U53 session, Mac, reset databases, auto workers): OJS U12 S6 red in `ojs-serial` run alone after the OJS final ("Announcement type added." not found), green alone right after (`.reports/U53/alone-ojs-serial-solo.log`, `alone2-ojs-U12S6.log`).
-- **U09 S6's formatted box stuck under TinyMCE's "Loading..." throbber:
-  an app defect, not a race** (OPS 2026-09-25, the box holding "Welc";
-  OPS 2026-09-27 on the VM, the custom block's English box, the click
-  intercepted until the 180 s timeout; the same code on OJS and OMP).
-  **Mechanism found 2026-09-28** (`.reports/flake-s28/u09s6-throbber/diagnosis.md`):
-  in a legacy window with a second form language, pkp's `deactivate`
-  handler (`SiteHandler.js`) calls `getContent()` on the French editor
-  before it has loaded; the error ends the English editor's start-up
-  after `initialized` and before the throbber is hidden, so the box never
-  takes input (U09's register, crash: script). Lever
-  `PLAYWRIGHT_IFRAME_HOLD='-fr_CA-'` with `PLAYWRIGHT_IFRAME_HOLD_MS=3000`:
-  stuck 12/12 on the probe servers, 0/12 with the handler guarded in the
-  page (the upstream fix's shape); S6 red 4/4 OJS, 4/4 OPS, 2/2 OMP under
-  it. No workaround (it would hide the defect): `RichTextBox` now fails
-  within 30 s naming the stuck editor; the U09 file `--repeat-each 5` at
-  eight workers green 35/35 per app. **Watch condition**: a red naming a
-  stuck editor is this defect (rerun); delete the entry when the handler
-  is guarded upstream: CI loads the apps' committed `js/pkp.min.js`, so that is the app's bundle rebuild after pkp/pkp-lib#13490 (`main`) / #13491 (3.5) merge, not the pkp-lib merge itself (PR review 2026-10-14). The pkp-lib side merged 2026-10-14 (`689e7ec1a5`; 3.5 `4045d9241e`); app PRs with the rebuilt bundle were asked of @blesildaramirez by @asmecher on pkp/pkp-lib#13489. **Owed at each app's rebuild** (the sync that reads it): `checks/sync/pkp-lib-13490/stuck-editors.js` at the tip with `enable_minified = On` (`sides.sh` `head-min` side) reads the English box ready; then delete this row (U09 A20 retired 2026-11-13 on `main`'s source scripts). 3.5 took its rebuild on 2026-10-14 (ojs `71d1fe2046`, omp `a9ef737b7`, ops `c8824b4088`, each bundle differing from the last only by the guard): `stuck-editors.js` at the 3.5 OJS tip, `enable_minified = On`, dataset fleet, read both boxes ready, no stuck round in 8 (daily sync 2026-10-15, `.reports/r13489-3_5/tip1015/`); `main`'s bundles are not rebuilt yet. Sighted 2026-11-25, green on the retry: dispatch run [45625945435](https://github.com/jardakotesovec/pkp-e2e/actions/runs/45625945435) (companion `13877-main`, the PR review of pkp/pkp-lib#13877 round 3), OMP U09 S6, the English "content" box. Sighted 2026-12-01, green on the retry: the configurations run [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846) (OPS U09 S6 "a server in two languages", `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MariaDB, shard 2/3, the English "blockContent" box, `RichTextBox` named it stuck). Sighted 2026-12-02, green on the retry: the configurations run [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775) (OPS U09 S6, `U09-custom-pages-and-blocks.spec.js:788`, PHP 8.2 MySQL, shard 2/3, the English "content" box named stuck); `main`'s bundles still not rebuilt (OJS `js/pkp.min.js` last built 2026-08-27).
 - **Two contexts adding French at the same moment: one save answers 500**
   (found 2026-09-26 by the C fixer, 5 of 42 concurrent French
   scratch-context seedings on OJS and OPS, `.reports/flake-s26/fixC/diagnosis.md`
@@ -1134,13 +1114,7 @@ trips.
   2026-11-13, run 43340246182; again on 2026-11-19 and 2026-11-20, runs
   44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
   serial file and on MySQL: the same 1213 deadlock, all green on the
-  retry); the last three sightings: in the configurations run
-  [46551074846](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46551074846)
-  (2026-12-01, all green on the retry): OJS U04 S11 (serial, PHP 8.2
-  MariaDB, `DELETE FROM journal_settings`), OMP U04 S12 (serial, PHP 8.2
-  MariaDB, `DELETE FROM press_settings`) and, outside a serial file, OMP
-  U65 S4 (`U65-editorial-statistics.spec.js:685`, PHP 8.2 MySQL,
-  `UPDATE presses SET seq`); again in the dispatch
+  retry); the last three sightings: in the dispatch
   [46812081894](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46812081894)
   (2026-12-02, PHP 8.2 MySQL, branch `hk1202`): OMP U65 S4
   (`U65-editorial-statistics.spec.js:681`), green on the retry, its
@@ -1148,7 +1122,10 @@ trips.
   [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775)
   (2026-12-02, PHP 8.2 MariaDB, both serial, green on the retry): OJS
   U04 S11 (`DELETE FROM journal_settings`) and OMP U04 S12
-  (`DELETE FROM press_settings`). The run's "Database log" step holds both sides of each
+  (`DELETE FROM press_settings`); again in the configurations run
+  [47009035500](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47009035500)
+  (2026-12-03, PHP 8.2 MariaDB, both serial, green on the retry): OJS
+  U04 S8 and U04 S12 (`DELETE FROM journal_settings`, journals 3 and 5). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1376,7 +1353,7 @@ trips.
   sighting on CI; then a diagnostician (whether the press landed, or the
   wizard's last request was slow to answer).
 
-- **OJS U29 S4's reviewer step 1 without its "Competing Interests" block in 10 s** (OJS, once,
+- **U29 S4's reviewer wizard without the guidance S4 set** (OJS step 1's "Competing Interests" block, OMP step 2's guidelines; first
   pkp-e2e push run
   [46819106718](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46819106718),
   2026-12-02, branch `hk1202b`, ojs 1/3; green on the retry).
@@ -1384,7 +1361,13 @@ trips.
   (`apps/ojs/playwright/tests/U29-review-setup-and-review-forms.spec.js:439`) read
   `#reviewStep1Form` with the request text and the submission's details but no "Competing Interests"
   heading. Nothing on the branch touches the review wizard. Not diagnosed. **Watch condition**: a
-  second sighting.
+  second sighting. **Second sighting 2026-12-03** (tripped; diagnosis owed to the housekeeping
+  session): the nightly [47028604721](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47028604721)
+  (`main` `ea375bf9`), OMP shard 3/3, green on the retry: the same S4 ("guidance reaches the reviewer",
+  `apps/omp/playwright/tests/U29-review-setup-and-review-forms.spec.js:450`), this time step 2:
+  `#reviewStep2Form` read "This publisher has not set any reviewer guidelines." where the press's
+  guidelines were expected. Both reads: the reviewer's wizard rendered without the guidance S4 set up
+  just before it (whether the settings save landed before the reviewer's page loaded is the first question).
 
 - **OMP U03 S13's refused password save without its "Errors occurred processing this form" notice in 10 s** (OMP,
   solo project, once, pkp-e2e push run
@@ -1402,6 +1385,21 @@ trips.
   (`apps/omp/playwright/tests/U06-user-invitations.spec.js:1237`, S12 "the invitation greets the newcomer by
   the name in the press's language"). Nothing in the run's changes touches invitations. Not diagnosed.
   **Watch condition**: a second sighting.
+
+- **OJS U20 S8's "has been enabled" notice not attached in 10 s** (OJS, once, configurations run
+  [47009035500](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47009035500), 2026-12-03, PHP 8.2
+  MariaDB, ojs 3/3; green on the retry). After the Google Analytics settings window's "OK" answered 200,
+  `expect(analytics.notice(X.enabledNotice(X.plugins.googleAnalytics))).toBeAttached()`
+  (`apps/ojs/playwright/tests/U20-search-engine-metadata-and-analytics.spec.js:785`) found no
+  `.pkpNotification` "The plugin "Google Analytics Plugin" has been enabled." Not the "Error" window class
+  above (the window opened and saved). Not diagnosed. **Watch condition**: a second sighting.
+- **OMP U69 S6's new version's POST not answered in 30 s** (OMP, once, configurations run
+  [47009035500](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47009035500), 2026-12-03, PHP 8.2
+  MariaDB, omp 2/3; green on the retry). `createNewVersion()`
+  (`apps/omp/playwright/pages/PublicationPages.js:100`, from `U69-monograph-landing-page.spec.js:856`, S6
+  "An older version beside the current one"): the "Create New Version" dialog and its "Publication Stage"
+  showed, and no successful `POST …/publications/{id}/version` came within 30 s. Not diagnosed. **Watch
+  condition**: a second sighting.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 

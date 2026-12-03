@@ -848,18 +848,10 @@ test.describe('user profile', () => {
             // box was held and then started (`waitForSlowSignature`).
             await waitForSlowSignature(page, released);
             expect(await slowFramesReleased(page)).toBeGreaterThanOrEqual(3);
-            // App defect worked around (T-omp-1, proposed app-changes row):
-            // the A24 fix (pkp/pkp-lib#13381) is in lib/pkp's source, but
-            // the served js/pkp.min.js predates it, so the errors still
-            // come. The read is left out and the errors recorded until each
-            // app's bundle is rebuilt with #13381; then this becomes
-            // expect(scriptErrors).toEqual([]).
-            if (scriptErrors.length > 0) {
-                testInfo.annotations.push({
-                    type: 'app-defect',
-                    description: `T-omp-1: ${scriptErrors.length} script error(s) on Contact while "Signature" was slow: ${scriptErrors.join(' | ')}`,
-                });
-            }
+            // No script error through all three (the retired A24's guard,
+            // pkp/pkp-lib#13381, served since the bundle rebuild of
+            // pkp/pkp-lib#13933, 2026-12-03).
+            expect(scriptErrors, 'no script error on Contact while "Signature" was slow').toEqual([]);
 
             // The cancelled message's "confirm" link is dead (Rule 6f).
             await page.goto(firstLinks.confirm);

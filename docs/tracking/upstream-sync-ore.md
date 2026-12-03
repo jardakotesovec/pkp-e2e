@@ -14,8 +14,8 @@ below) plus the U03 S4 skip of `68975b4f`. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `bd4bcae3d0` | 2026-12-02 | claude (daily upstream session, VM s1) |
-| pkp-lib | `92182b1c75` (the branch tip, the merge of pkp/pkp-lib#13918; ojs at its head `ac5aefb507`); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-12-02 | claude (daily upstream session, VM s1) |
+| ojs | `7061685aa5` | 2026-12-03 | claude (daily upstream session, VM s1) |
+| pkp-lib | `95d62b5f42` (the branch tip, pkp/pkp-lib#13935 for #13933; ojs at it); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-12-03 | claude (daily upstream session, VM s1) |
 
 The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U14 A6 retired, U30 and U26 follow pkp/ui-library#981), its specs brought to the present template by script: the Planned lists dropped, retired entries one line. CI from the folder at the same OJS commit as the branch's last run, the same counts (run 43259507107 against 43211539187: 543 + 38 + 33 passed, 1 skipped).
 
@@ -57,8 +57,14 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
   branch. Leaves when pkp-lib `ore` has the interface (then the bump
   is safe) or `ore` takes a crossref branch.
 
-
 ## Read log
+
+- **2026-12-03 (daily session, VM s1) — ojs `ore` `bd4bcae3d0..7061685aa5` (2), pkp-lib `ore` `92182b1c75..95d62b5f42` (1), ui-library `ore` `8b799900`: no commits. Read in full; baselines advanced.**
+  - pkp-lib `95d62b5f42` (pkp/pkp-lib#13935 for #13933) `=main 05f169ef7e`, `git range-diff` `=` the reviewed `e232b46fe2`; ojs `38a83b50cc` (the bundle, the reviewed blob of ojs#6155) and `7061685aa5` (pointer bump, tree-equal to the PR's head) → the PR review's `ore` half (2026-12-02) is the read: no regression, security none. `main` took no pkp-e2e change for the change itself; the U03 / OMP U01 bundle follow-ups of today touch root suites `lines/ore/` never had (its U03 has no annotation workaround). The `ore` bundle carries #13381's guard but not #13490's (`ore` has no port of it; its `deactivate` handler unguarded): noted, nothing for the folder.
+  - Runs: pkp/ojs hook [47085191735](https://github.com/pkp/ojs/actions/runs/47085191735) at `7061685aa5` green; nightly `ojs-ore` in [47028604721](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47028604721) (the old tip) green. No dispatch needed: the hook ran the current tip with pkp-e2e `main`, and today's commits leave `lines/ore/` alone.
+  - Carried findings: no regression confirmed on `main` today. Open rows: no code they rest on moved; none re-run.
+  - Shared submodules: `node bin/ore-shared-check.js`: crossref `4557b97..2eacd68` still ahead (the "Open" case, not re-posted; pkp/pkp-lib#13932 and pkp/ojs#6150 still open); the other 14 level or `ore` ahead.
+  - Security: none routed.
 
 - **2026-12-02 — PR review round 1 of pkp/pkp-lib#13933 into `ore` (VM s0; `main`'s entry in `upstream-sync.md`): pkp-lib #13935 `e232b46fe2` (the `main` diff) and ojs#6155 (the bundle, byte-identical to a rebuild; the committed file was 8 pieces behind its sources). CI 46943038245 3/3 green. Not merged; baselines not advanced.**
 - **2026-12-02 — PR review of pkp/pkp-lib#13912 into `ore` (asked in the thread, VM s0; `main`'s half in `upstream-sync.md`): pkp-lib#13932 `c05dcb87d9` (bozana `ore`, on the tip `92182b1c75`: `HasMetadataBlocks` of pkp/pkp-lib#13242, one file) and ojs#6150 `177c90133c` (on the tip `bd4bcae3d0`: `lib/pkp` to `c05dcb87d9`, `plugins/generic/crossref` `4557b97..251022b`, i.e. `main`'s `2eacd68` (#13242, read on `main` 2026-12-02) and #13912's `38bda04`, `251022b`). Not merged; baselines not advanced.**
@@ -122,12 +128,6 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 - **2026-11-19 (daily session, VM s2) — ojs `ore` `37103b950c`, pkp-lib `ore` `5795cb49a3`, ui-library `ore` `b48195c3`: no commits since the 2026-11-18 baselines (`git ls-remote` against pkp). Baselines stay.**
   - Runs: pkp/ojs `ore` hook [44145502210](https://github.com/pkp/ojs/actions/runs/44145502210) at `37103b950c` green; the nightly `ojs-ore` job of [44451259836](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44451259836) 3/3 green at the same OJS tip and pkp-e2e `821c48b5` (no `lines/ore/` change since), so no dispatch.
   - Carried findings: no regression confirmed on `main` today; pkp/pkp-lib#13593 and #13562 still have no `ore` port. Security: none routed.
-
-- **2026-11-18 (daily session, VM s1) — ojs `ore` `4359df21be..37103b950c` (1, pointer bump); pkp-lib `ore` `9353b8232f..5795cb49a3` (1: `=main f74e5044c4`, uploader names include disabled users, same `git patch-id`); ui-library `ore` `b48195c3`: no commits. Read in full; baselines advanced.**
-  - Runs: pkp/ojs `ore` hook [44145502210](https://github.com/pkp/ojs/actions/runs/44145502210) at `37103b950c` green; the nightly `ojs-ore` job of [44230290411](https://github.com/jardakotesovec/pkp-e2e/actions/runs/44230290411) 3/3 green at the same OJS tip and pkp-e2e `239e013ee5` (no `lines/ore/` change since), so no dispatch.
-  - `5795cb49a3` → `main`'s read of today stands; `main` accommodated nothing for it, so nothing to carry.
-  - Carried findings: no regression confirmed on `main` today. pkp/pkp-lib#13593 (merged on `main` today) has no `ore` port yet, asked in the thread.
-  - Security: none routed.
 
 - **2026-11-13 (merge step asked in the thread, VM s1) — pkp/pkp-lib#13803's `ore` port: pkp-lib `ore` `356d223ea0..1a48c2f5b9` (2: `71039b4cf5`, the branch commit of pkp/pkp-lib#13602 read this morning as its PR head `356d223ea0`, the same tree; `1a48c2f5b9`, pkp/pkp-lib#13809, ewhanson); ojs `ore` `9dffdeb147..27f8c99480` (1: pkp/ojs#6081, the pointer bump to `9ef8d877b6`, the PR head, the same tree as `1a48c2f5b9`); ui-library `3f904483` unchanged. Not PR-reviewed before the merge; it is `main`'s patch. Read in full; baselines advanced.**
   - pkp-lib `1a48c2f5b9` (`=main e9d749cb30`, pkp/pkp-lib#13804; same patch-id): `returnToDone` guarded by `DecisionWritePolicy` for `RETURN_TO_DONE` in place of `DecisionAllowedPolicy`. `main` filed the fault as U24 A15 and retired it the same day (`10b1c51b`); the ore copy of U24 never carried A15 (filed after the branch point), so nothing retires there: note m gains the `ore` fix sentence.

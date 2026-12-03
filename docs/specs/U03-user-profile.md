@@ -1123,12 +1123,6 @@ Left out of the scenarios above, by reason:
     details" ([OPS3](#ops3)): the guard the issue report
     (`docs/issues/U03-OPS3-server-roles-save-erases-interests.md`)
     proposes, once fixed [report 2026-10-15]
-  - scenario 5's "No script error while "Signature" is slow" as a check
-    that fails the suites on an error: waits for each application to
-    rebuild its minified scripts with the fix, since the suites serve
-    those and they still log the retired [A24](#a24)'s error three
-    times (at the tab's opening, after the save, after "Cancel"); until
-    then the suites only record the errors [report 2026-11-12]
   - after a password change in one browser, a tab press and a "Save" in
     the other browser's Profile page landing on the Login page with no
     script error ([A25](#a25); Rule 10b): the check the issue report
@@ -2562,29 +2556,28 @@ every formatted-text frame whose id holds `-fr_CA-` for 3 seconds (the
 report was deleted on retirement:
 `git show 296f5da0^:docs/issues/U03-A24-profile-contact-save-script-error.md`);
 the test waits about 4 seconds after the tab's opening, the request's
-save and its "Cancel", and collects the uncaught page errors through
-them. "No script error" holds where the app serves its source scripts,
+save and its "Cancel", collects the uncaught page errors through them
+and fails on any (`expect(scriptErrors).toEqual([])`); the hold's
+controls are asserted too (`window.__u03HeldFrames` rises at each
+step). "No script error" holds where the app serves its source scripts,
 as a default `main` install does (`config.TEMPLATE.inc.php`:
-`enable_minified = Off`): A24's retirement walk of 2026-11-11 saw none
-there. The test installs and CI serve each app's committed
-`js/pkp.min.js` instead (`enable_minified = On`,
-`shared/playwright/make-test-config.js`), last rebuilt on `main` on
-2026-08-27 (ojs `fcf2f00807`, omp `aba3ce08b`, ops `3829458df3`),
-before `pkp/pkp-lib#13381`'s guard (lib/pkp `e2078ce20e`); its
-`MultilingualInputHandler.isIncomplete_()` still calls `getContent()`
-on the French editor before it has started. Test runs of 2026-11-12,
-all three apps: three page errors "Cannot read properties of undefined
-(reading 'serialize')", one at the tab's opening, one after the save,
-one after "Cancel", each from that function in the bundle; on screen
-the tab worked throughout (the notice, "Cancel" with "Your changes have
-been saved.", the old address editable), and the hold acted at each
-step (`window.__u03HeldFrames` rose each time). Until each app's `main`
-bundle is rebuilt with the guard, the suites attach those errors as an
-`app-defect` annotation instead of failing, the hold's controls still
-asserted; `stable-3_5_0` rebuilt its bundles with the guard on
-2026-11-10. The same unrebuilt bundle still lacks the guard of
-[Custom pages & blocks A20](U09-custom-pages-and-blocks.md#a20)
-(`pkp/pkp-lib#13490`), retired on `main`'s source scripts.
+`enable_minified = Off`; A24's retirement walk of 2026-11-11), and in
+the committed `js/pkp.min.js` the test installs and CI serve
+(`enable_minified = On`, `shared/playwright/make-test-config.js`): on
+`main` each app's bundle was rebuilt on 2026-12-03 (pkp/ojs#6151,
+pkp/omp#2605, pkp/ops#1540, for `pkp/pkp-lib#13933`) and carries
+`pkp/pkp-lib#13381`'s guard, by which
+`MultilingualInputHandler.isIncomplete_()` reads the textarea while the
+French editor has not started (read in the three bundles that day);
+`stable-3_5_0` rebuilt its bundles with it on 2026-11-10. Before the
+rebuild the 2026-08-27 bundle lacked the guard, and test runs of
+2026-11-12 logged three page errors "Cannot read properties of
+undefined (reading 'serialize')" in all three apps (at the tab's
+opening, after the save, after "Cancel") while the tab worked on
+screen. Test runs of 2026-12-03 on reset fleets, three repeats per app
+with the check restored (`.reports/sync/s1203/u03s5-ojs.log`,
+`.reports/sync/s1203/u03s5-omp.log`,
+`.reports/sync/s1203/u03s5-ops.log`): no script error.
 Scenario 6: a scratch user seeded `roles: ['reader']` in the first scratch
 context, then a second `POST scenarios/context` naming the same username with
 `roles: ['reader']`, which enrols it there too (seed-facts, 2026-09-04); the
