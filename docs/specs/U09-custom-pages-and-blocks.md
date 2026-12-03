@@ -751,38 +751,53 @@ the footnote. <sup>y</sup>
 
    Given: Journal Manager, working in English, on a scratch journal
    whose primary language is English, with French ticked under "UI" and
-   "Forms" and "Custom Block Manager" enabled, and a visitor, signed out,
-   in a second browser.
+   "Forms" and "Custom Block Manager" enabled, every French "Content" box
+   taking about 3 seconds to start in the Journal Manager's browser, and
+   a visitor, signed out, in a second browser.
 
    - **The boxes**: on Settings › Website › "Setup" › "Navigation" press
      "Add item" and choose "Custom Page": "Title" and "Content" each have
-     an English and a French box (Settings bullet 4). Type "Our page" in
-     the English "Title", "our-page" in "Path" and "Welcome." in the
-     English "Content", leave the French boxes empty, and press "Save".
+     an English and a French box (Settings bullet 4).
+   - **The English "Content" box beside a slow French one, from "Add
+     item"**: at once, while the French "Content" box is still starting,
+     press the English one and type "Welcome.": the press and the text
+     reach it then, with no "Loading..." spinner over it (the retired
+     [A20](#a20); Settings bullet 4). Then type "Our page" in the English
+     "Title" and "our-page" in "Path", leave the French boxes empty, and
+     press "Save".
    - **French visitor, English texts**: the visitor opens {journal
      address}/fr_CA/our-page, the page in French: it reads "Our page"
      and "Welcome." (Rule 3).
-   - **French texts added**: press the "Settings" arrow of "Our page",
-     then "Edit"; type "Notre page" in the French "Title" and "Bienvenue."
-     in the French "Content", and press "Save". The visitor reloads the
-     French address: "Notre page" and "Bienvenue." (Rule 3).
-   - **The block's primary name**: open "Manage Custom Blocks" on the
-     "Custom Block Manager" row of Settings › Website › "Plugins" ›
-     "Installed Plugins" and press "Add Block": "Block Name" and
-     "Content" each have an English and a French box (Settings bullet
-     4). Type "Nos partenaires" in the French "Block Name" alone and
-     press "Save": "This field is required." shows under the English box
-     (Rule 26).
+   - **The English "Content" box beside a slow French one, from
+     "Edit"**: press the "Settings" arrow of "Our page", then "Edit";
+     while the French "Content" box is still starting, press the English
+     one: it holds "Welcome." and the press reaches it then, with no
+     "Loading..." spinner over it (the retired [A20](#a20)).
+   - **French texts added**: in the same window type "Notre page" in the
+     French "Title" and "Bienvenue." in the French "Content", and press
+     "Save". The visitor reloads the French address: "Notre page" and
+     "Bienvenue." (Rule 3).
+   - **The block window**: open "Manage Custom Blocks" on the "Custom
+     Block Manager" row of Settings › Website › "Plugins" › "Installed
+     Plugins" and press "Add Block": "Block Name" and "Content" each have
+     an English and a French box (Settings bullet 4).
+   - **The English "Content" box beside a slow French one, in "Add
+     Block"**: at once, while the French "Content" box is still starting,
+     press the English one and type "Partner list": the press and the
+     text reach it then, with no "Loading..." spinner over it (the
+     retired [A20](#a20)).
+   - **The block's primary name**: in the same window type "Nos
+     partenaires" in the French "Block Name" alone and press "Save":
+     "This field is required." shows under the English box (Rule 26).
    - **The block in two languages**: in the same window, with "Nos
-     partenaires" still in the French "Block Name", type "Our Partners"
-     in the English "Block Name", "Partner list" in the English "Content"
-     and "Liste des partenaires" in the French "Content", tick "Show the
-     name of this block above the block content." and press "Save"; on
-     Settings ›
-     Website › "Appearance" › "Setup" tick "our-partners (Custom Block)"
-     in "Sidebar" and press "Save". The visitor reloads the French
-     address: the sidebar shows "Nos partenaires" above "Liste des
-     partenaires" (Rules 20, 21).
+     partenaires" still in the French "Block Name" and "Partner list" in
+     the English "Content", type "Our Partners" in the English "Block
+     Name" and "Liste des partenaires" in the French "Content", tick
+     "Show the name of this block above the block content." and press
+     "Save"; on Settings › Website › "Appearance" › "Setup" tick
+     "our-partners (Custom Block)" in "Sidebar" and press "Save". The
+     visitor reloads the French address: the sidebar shows "Nos
+     partenaires" above "Liste des partenaires" (Rules 20, 21).
    - **Control**: the visitor opens {journal address}/en/our-page, the
      page in English: "Our page" and "Welcome.", with "Our Partners"
      above "Partner list" in the sidebar (Rules 3, 21).
@@ -891,7 +906,6 @@ Left out of the scenarios above, by reason:
   - a BMP dropped and one pasted into a custom page's "Content": each refused with its notice and gone from the box, the saved page holding no embedded picture (A17; the guard its issue report names) [report 2026-10-01]
   - a change made only in "Content" of the static page window and of the block window, then the back arrow: the question "The data on this form has changed. Do you wish to continue without saving?" (A19; the guard its issue report names) [report 2026-10-01]
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
-  - with English and French as form languages and the French "Content" box slow to start, the English "Content" box taking the click and the text with no "Loading..." spinner left over it, in the block window, the "Custom Page" item window (from "Add item" and from "Edit") and the static page window {OJS OMP} (the guard of the retired [A20](#a20); Settings bullet 4): waits for each application to rebuild its minified scripts with the fix, since the suites serve those, and with them the box still stays under the spinner [report 2026-10-01]
   - a placed custom block's "Custom Block Manager" unticked, then a "Page Footer" saved on "Appearance" › "Setup" without a refusal (A15; the guard its issue report names) [report 2026-10-01]
   - a preview's address typed by a section editor, an author or a signed-out visitor: the access-denied page, or Login (A7; the guard its issue report names) [report 2026-10-01]
   - a picture over the server's file limit, and one over its request limit, chosen in "Insert/edit image": each refused with "Files larger than {size} can not be uploaded." and no server error (A18; the guard its two issue reports name) [report 2026-10-01]
@@ -909,6 +923,7 @@ Left out of the scenarios above, by reason:
   - "Preview" in an interface language whose boxes are empty, showing the primary language's texts (Rule 7)
   - a static page listed by its primary-language title for a manager working in another language {OJS OMP} (Rule 10)
   - the static page window's line on a journal with more than one language under "UI", its address carrying "/en/" {OJS OMP} (Fields)
+  - with English and French as form languages and the French "Content" box slow to start, the English "Content" box of the static page window {OJS OMP} taking the click and the text with no "Loading..." spinner left over it: the same formatted-text editor as the "Custom Page" item window's and the block window's, which scenario 6 opens that way (Fields "The formatted text boxes"; Settings bullet 4; the retired [A20](#a20))
   - an item at "search" taking the header's "Search", "search/search" still opening the Search page (Rules 6, 6a)
   - the block window's close control asking after a "Block Name" change, and Escape asking once that box has been left (Rule 30a)
   - the browser's "Leave site?" question when another address is opened with a changed "Path", "Title" or "Block Name", or with "Show Name" ticked (Rule 30b)
@@ -2039,26 +2054,37 @@ upload limit (A18); the stored files stay on the install, as nothing
 removes them. 6 — `context.supportedLocales` and
 `context.supportedFormLocales` `['en', 'fr_CA']`, `plugins:
 {customblockmanagerplugin: {enabled: true}}`; the French page is the
-page's address with the `fr_CA` segment. The test installs and CI serve
-each app's committed `js/pkp.min.js` (`enable_minified = On`,
-`shared/playwright/make-test-config.js`), on `main` still the
-2026-08-27 build, without the guard `pkp/pkp-lib#13490` (`689e7ec1a5`)
-put into `lib/pkp/js/controllers/SiteHandler.js`; a default `main`
-install loads that source script instead (`config.TEMPLATE.inc.php`
-ships `enable_minified = Off`). So the retired [A20](#a20) can still
-come up in 6. Test runs 2026-11-13 (OJS, OMP, OPS on `main`, two runs
-each; scratch journals in English and French; the French editor's
-frame held 3 s as by the harness lever `PLAYWRIGHT_IFRAME_HOLD='-fr_CA-'`;
-`shared/playwright/checks/U09/K13a/k13a.js`): with the bundle, the
-English "Content" box stayed under the "Loading..." spinner, the press
-on it intercepted and "Cannot read properties of undefined (reading
-'serialize')" logged twice as a page error, in 4 of 4 held openings of
-the block window, the "Custom Page" item window from "Add item" and
-from "Edit", and the static page window (OJS, OMP); with the source
-scripts (a dataset fleet), none of the 264 openings of a run, over the
-three apps, held, CPU-slowed or not, stuck or logged an error. The
-suites take no workaround: a stuck box fails its test with a message
-naming it.
+page's address with the `fr_CA` segment; the French "Content" box is
+made slow to start by an init script in the Journal Manager's browser
+context that holds, for 3 s, the `load` listeners of every
+formatted-text frame whose id holds `-fr_CA-` (the mechanism of the
+harness lever `PLAYWRIGHT_IFRAME_HOLD='-fr_CA-'` with
+`PLAYWRIGHT_IFRAME_HOLD_MS=3000`, harness.md, and of U03 scenario 5's
+hold), with a count of the held frames, rising at each of the three
+openings, as the control that the hold acted. The test installs and CI
+serve each app's committed `js/pkp.min.js` (`enable_minified = On`,
+`shared/playwright/make-test-config.js`), where a default `main`
+install loads the source scripts (`config.TEMPLATE.inc.php` ships
+`enable_minified = Off`). On `main` that bundle was rebuilt on
+2026-12-03 (pkp/ojs#6151, pkp/omp#2605, pkp/ops#1540, for
+`pkp/pkp-lib#13933`) and carries the guard `pkp/pkp-lib#13490`
+(`689e7ec1a5`) put into `lib/pkp/js/controllers/SiteHandler.js`, read
+in all three bundles that day, so the retired [A20](#a20) no longer
+comes up in 6. Its 2026-08-27 predecessor lacked the guard: in test
+runs of 2026-11-13 with the French editor's frame held 3 s
+(`shared/playwright/checks/U09/K13a/k13a.js`) it left the English
+"Content" box under the "Loading..." spinner with "Cannot read
+properties of undefined (reading 'serialize')" logged in 4 of 4 held
+openings, where the source scripts stuck in none of 264. Live-probed
+2026-12-03 (OJS `main`, lib/pkp `05f169ef7e`, a dataset fleet with
+`enable_minified = On`,
+`shared/playwright/checks/sync/pkp-lib-13490/stuck-editors.js`;
+`.reports/r13489/tip-min/stuck-editors-05f169ef7e-min-ojs.json`): 8 of
+8 openings of the "Custom Page" item's "Edit" window had both
+"Content" boxes (English, French) started, no spinner and no page
+error; with the French frame's load held, the English box started
+during the hold and both after it, no page error. The suites take no
+workaround: a stuck box fails its test with a message naming it.
 Each block scenario has a
 scratch journal of its own, a choice made while a custom block, once
 made, could not be deleted on the test installs (A14, fixed upstream

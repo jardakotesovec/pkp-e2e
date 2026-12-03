@@ -36,7 +36,11 @@
  * other scenario runs on a scratch server with a throwaway Preprint Server
  * Manager (footnote y): S3 adds a Reader; S6 seeds English and French
  * under "UI" and "Forms" (`context.supportedLocales`,
- * `supportedFormLocales`) and "Custom Block Manager" enabled (`plugins`);
+ * `supportedFormLocales`) and "Custom Block Manager" enabled (`plugins`),
+ * and makes every French "Content" box slow to start in the manager's
+ * browser with an init script on that context (footnote y: the 3 s hold
+ * of the `load` listeners of `-fr_CA-` frames, as U03 S5), whose count of
+ * held frames is the control that it acted at each opening;
  * S4 ticks the plugin on screen, as the scenario does; its page-leave
  * questions are read by the dialog's type (`beforeunload`), never by words
  * the application does not own. Each block lives
@@ -113,6 +117,83 @@ async function seedServer(opsApi, tag, extra = {}) {
 /** A page of an actor's own signed-in browser context. */
 async function actorPage(asUser, username) {
     return (await asUser(username)).newPage();
+}
+
+/**
+ * S6's "every French 'Content' box taking about 3 seconds to start"
+ * (footnote y; the retired A20's snippet, as U03 S5's
+ * `holdFrenchEditorFrames()`), added to the manager's browser context as an
+ * init script. It holds the `load` listeners of every formatted-text frame
+ * whose id holds `-fr_CA-` for 3 seconds and changes nothing else;
+ * `window.__u09HeldFrames` counts the frames it held on the page, the
+ * control that the hold acted.
+ */
+function holdFrenchEditorFrames() {
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, opts) {
+        if (type === 'load' && this instanceof HTMLIFrameElement && /-fr_CA-/.test(this.id) && typeof fn === 'function') {
+            const frame = this;
+            window.__u09HeldFrames = (window.__u09HeldFrames || 0) + 1;
+            return add.call(
+                this,
+                type,
+                (event) => {
+                    const late = new Proxy(event, {
+                        get: (e, k) =>
+                            k === 'composedPath'
+                                ? () => [frame]
+                                : k === 'target' || k === 'currentTarget'
+                                  ? frame
+                                  : typeof e[k] === 'function'
+                                    ? e[k].bind(e)
+                                    : e[k],
+                    });
+                    setTimeout(() => fn.call(frame, late), 3000);
+                },
+                opts
+            );
+        }
+        return add.call(this, type, fn, opts);
+    };
+}
+
+/** How many French frames the slow-start script has held on this page so far (a navigation starts it at 0). */
+async function heldFrenchFrames(page) {
+    return page.evaluate(() => window.__u09HeldFrames || 0);
+}
+
+/** Whether a formatted-text box's editor has started (TinyMCE `initialized`); no editor yet is not started. */
+async function editorStarted(page, box) {
+    const id = await box.id();
+    return page.evaluate((i) => {
+        const editor = window.tinymce && window.tinymce.get(i);
+        return Boolean(editor && editor.initialized);
+    }, id);
+}
+
+/**
+ * The English "Content" box beside a slow French one (the retired A20's
+ * guard): pressed right after its window opened and, with `text`, typed
+ * into (`RichTextBox.type`, which fails a covered or stuck box with words
+ * naming it); without, pressed and focused. Then, at that moment: the
+ * French editor not started yet (the control that the press fell inside
+ * the hold), the window's opening held a new French frame, and no
+ * "Loading..." throbber over the English box, its press not intercepted.
+ */
+async function expectEnglishBoxBesideSlowFrench(page, english, french, heldBefore, {text, label}) {
+    if (text) {
+        await english.type(text);
+    } else {
+        await english.reveal();
+        await english.clickBody();
+        await english.expectFocused();
+    }
+    expect(await editorStarted(page, french), `${label}: the French "Content" editor had not started yet at the press`).toBe(false);
+    expect(await heldFrenchFrames(page), `${label}: the opening held a new French frame`).toBeGreaterThan(heldBefore);
+    const throbber = (await english.container()).locator('.tox-throbber');
+    await expect(throbber, `${label}: the English box's throbber is in place`).toHaveCount(1);
+    await expect(throbber, `${label}: no "Loading..." throbber over the English box`).toBeHidden();
+    expect(await english.stuck(), `${label}: the English editor is not stuck`).toBe(false);
 }
 
 /** A server-relative address. */
@@ -792,24 +873,38 @@ test.describe('custom pages & blocks', () => {
             context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
             plugins: {customblockmanagerplugin: {enabled: true}},
         });
-        const page = await actorPage(asUser, manager);
+        // Every French "Content" box slow to start in the manager's browser,
+        // from its first page on (footnote y).
+        const managerContext = await asUser(manager);
+        await managerContext.addInitScript(holdFrenchEditorFrames);
+        const page = await managerContext.newPage();
         const nav = new NavigationTab(page, tag, {locale: 'en'});
         const reader = new PublicContent(visitor);
         const french = address(tag, '/our-page', 'fr_CA');
         const english = address(tag, '/our-page', 'en');
 
         // The boxes: an English and a French "Title" and "Content" (Settings
-        // bullet 4); the English texts alone saved.
+        // bullet 4).
         await nav.goto();
+        let held = await heldFrenchFrames(page);
         await nav.addItem();
         let item = new CustomPageWindow(page);
         await item.chooseType('Custom Page');
         const langs = await item.languages();
         expect(langs.titles.sort()).toEqual(['title[en]', 'title[fr_CA]']);
         expect(langs.contents.sort()).toEqual(['content[en]', 'content[fr_CA]']);
+
+        // The English "Content" box beside a slow French one, from "Add
+        // item": pressed and typed into while the French box is still
+        // starting, so before "Title" and "Path" (the retired A20; Settings
+        // bullet 4).
+        await expectEnglishBoxBesideSlowFrench(page, item.content('en'), item.content('fr_CA'), held, {text: 'Welcome.', label: '"Add item"'});
+        await expect.poll(() => item.content('en').text()).toBe('Welcome.');
+
+        // The boxes (cont.): the English "Title" and "Path"; the English
+        // texts alone saved, the French boxes left empty.
         await item.titleInput('en').fill('Our page');
         await item.pathInput.fill('our-page');
-        await item.content('en').type('Welcome.');
         await item.blur();
         let saved = await item.save();
         expect(saved.body && saved.body.status).toBe(true);
@@ -820,9 +915,17 @@ test.describe('custom pages & blocks', () => {
         await expect(reader.pageTitle).toHaveText('Our page');
         expect(await reader.bodyText()).toBe('Our page Welcome.');
 
-        // French texts added: the French visitor reads them (Rule 3).
+        // The English "Content" box beside a slow French one, from "Edit":
+        // it holds "Welcome." and takes the click while the French box is
+        // still starting (the retired A20).
+        held = await heldFrenchFrames(page);
         await nav.editItem('Our page');
         item = new CustomPageWindow(page);
+        await expectEnglishBoxBesideSlowFrench(page, item.content('en'), item.content('fr_CA'), held, {label: '"Edit"'});
+        expect(await item.content('en').text()).toBe('Welcome.');
+
+        // French texts added, in the same window: the French visitor reads
+        // them (Rule 3).
         await item.typeTitle('fr_CA', 'Notre page');
         await item.content('fr_CA').type('Bienvenue.');
         await item.blur();
@@ -833,13 +936,22 @@ test.describe('custom pages & blocks', () => {
         await expect(reader.pageTitle).toHaveText('Notre page');
         expect(await reader.bodyText()).toBe('Notre page Bienvenue.');
 
-        // The block's primary name: English and French boxes; the French
-        // name alone is refused under the English box (Settings bullet 4;
-        // Rule 26).
+        // The block's primary name: English and French boxes (Settings
+        // bullet 4).
         const plugins = new PluginsTab(page, tag, {locale: 'en'});
         await plugins.goto();
         const blocks = await plugins.openBlockManager();
+        held = await heldFrenchFrames(page);
         const block = await blocks.addBlock();
+
+        // The English "Content" box beside a slow French one, in "Add
+        // Block": pressed and typed into while the French box is still
+        // starting, so before the "Block Name" refusal (the retired A20).
+        await expectEnglishBoxBesideSlowFrench(page, block.content('en'), block.content('fr_CA'), held, {text: 'Partner list', label: '"Add Block"'});
+        await expect.poll(() => block.content('en').text()).toBe('Partner list');
+
+        // The block's primary name (cont.): the French name alone is refused
+        // under the English box (Rule 26).
         await expect(block.nameInput('en')).toHaveCount(1);
         await expect(block.nameInput('fr_CA')).toHaveCount(1);
         await expect(block.form.locator('textarea[name="blockContent[en]"]')).toHaveCount(1);
@@ -847,10 +959,12 @@ test.describe('custom pages & blocks', () => {
         await block.typeName('fr_CA', 'Nos partenaires');
         expect(await block.saveRefused(block.nameInput('en'), REQUIRED)).toBe(false);
 
-        // The block in two languages, named, placed: the French visitor reads
+        // The block in two languages, named, placed: with "Nos partenaires"
+        // and "Partner list" still in the window, the French visitor reads
         // "Nos partenaires" above "Liste des partenaires" (Rules 20, 21).
+        await expect(block.nameInput('fr_CA')).toHaveValue('Nos partenaires');
+        expect(await block.content('en').text()).toBe('Partner list');
         await block.nameInput('en').fill('Our Partners');
-        await block.content('en').type('Partner list');
         await block.content('fr_CA').type('Liste des partenaires');
         await block.setShowName(true);
         expect(await block.save()).toBe(200);
