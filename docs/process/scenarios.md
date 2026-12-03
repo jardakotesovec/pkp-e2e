@@ -155,7 +155,9 @@ a key built later is deleted from this list.
   "Upload" is refused on a round where revisions were not requested);
   `reviewRounds[].reviewers[].status: 'complete'` (the editor-confirmed "Mark
   as Complete" state the minimum-reviews count needs; `completed` is the
-  reviewer's submit); the remaining `files[].list` words, "Draft Files" and
+  reviewer's submit; with the context's
+  `review: {defaultReviewMode: 'open', defaultReviewPublicVisibility: true}`
+  it is also U76's public review on Eidos's "Peer Review" tab); the remaining `files[].list` words, "Draft Files" and
   "Copyedited Files" (Copyediting; `list` seeds "Submission Files" and
   "Production Ready Files" only); `commentsForEditor`;
   `reviewRounds[].reviewers[].responseDue` and `reviewDue` (`YYYY-MM-DD`, past
@@ -199,11 +201,18 @@ a key built later is deleted from this list.
   Planned "Immediately…" items).
 - Context passthroughs: `notifyAllAuthors` (Settings › Workflow › Emails
   "Notify All Authors"), `reviewerRecommendations[]` (Settings › Workflow ›
-  Review "Reviewer Recommendations"), the remaining submission-intake settings
-  (the checklist and the privacy statement), `licenseUrl` (copied into a
-  publication when it is published, so it must be set before a `published`
-  seed), and an OJS issue's title or description (`issues[]` itself is built,
-  its cover too).
+  Review "Reviewer Recommendations"), the remaining submission-intake setting
+  (the checklist), `licenseUrl` (copied into a publication when it is
+  published, so it must be set before a `published` seed), and an OJS
+  issue's title (`issues[]` itself is built, its cover and description too).
+- Context: a navigation menu's custom page, `navigationMenuItems[]`
+  `{type: 'custom', path, title, content}` (Settings › Website › Setup ›
+  "Navigation" › "Add Item" with "Custom Page"), reached at
+  `{context}/{path}` with no menu placing it (U76 "About the Journal,
+  Privacy Statement, a custom page"; the claim check wrote the item's rows).
+- Context: a category's picture, `categories[].image` `{file, altText?}`
+  (the "Add Category" window's "Image" upload; U76's category page shows
+  it; uploaded on screen, `CategoriesPages.js` `uploadCover`).
 - Context passthrough: `enableArticleNumber` (Settings › Workflow › Submission
   › "Metadata", "Enable article number metadata"): the "Metadata" publication
   page offers "Article Number" only with it ticked; the submission key
@@ -213,7 +222,9 @@ a key built later is deleted from this list.
   screen.
 - Submission: `contributors[].biography` and `contributors[].roles` (a "Bio
   Statement", a role other than "Author"); set in the Contributors window,
-  which names a scratch submitter "{given} {family}".
+  which names a scratch submitter "{given} {family}" (U76's "Author Details"
+  on Eidos's "Article" tab wait for them too; a seeded contributor already
+  carries an empty `biography` row, so a write beside it replaces that row).
 - Submission (OPS): `relationStatus` and `vorDoi`, the wizard's "For Readers"
   relation answer and its DOI; a reopened draft shows no answer ticked (U75
   A10), so a script sets them on screen and never ticks on a blank read.
@@ -495,11 +506,16 @@ box.
 ### `categories[]`
 
 `categories[]` (the three apps): the bootstrap payload's shape and seeding
-code, each `{path, title?, children[]?}`, `children` a nested list of the same
-shape (subcategories, to any depth). Each category is created the way Settings
+code, each `{path, title?, description?, children[]?}`, `children` a nested
+list of the same shape (subcategories, to any depth). `description` (U76) is
+the window's "Description", a string (the primary locale) or a locale map,
+stored as the rich-text box stores typed text (`<p>…</p>`; a value starting
+with `<` as given), and posted with the "Save" as the window posts it; an
+empty text or a locale the forms lack is a 400. Without it there is no
+description row, as before. Each category is created the way Settings
 › Journal (Press, Server) › "Categories" › "Add Category" › "Save" creates it
-with "Name" and "Path" filled and the rest of the window left as it opens (no
-description, no cover image, no "Editorial Assignments", the "Order of …" list
+with "Name" and "Path" filled (and "Description" when given) and the rest of
+the window left as it opens (no cover image, no "Editorial Assignments", the "Order of …" list
 on "Publication date (newest first)"); a child the way the parent row's "More
 Actions" › "Add" does. `title` is a string (under the primary locale) or a
 locale map, default the path; an empty string reads as absent. Refusals (400,
@@ -543,6 +559,11 @@ only and answers 400 on the others.
   public files for the primary locale. `altText` is the box the issue's "Edit"
   › "Issue Data" tab shows beside the stored cover. A published article with
   no cover of its own shows its issue's cover on its page.
+- `description` (U76): the form's "Description", a string (the primary
+  locale) or a locale map over the journal's form languages, stored as the
+  rich-text box stores typed text (`<p>…</p>`; a value starting with `<` as
+  given); the other languages' boxes stay empty as before. An empty text or
+  another locale is a 400.
 - `datePublished` (`YYYY-MM-DD`): the form's "Date Published" box (stored as
   that day at midnight). "Publish Issue" keeps it and stamps today only when
   the box is empty, so issues seeded `published` carry the dates given; the
@@ -1214,6 +1235,69 @@ renders nothing, so seed it with
 `plugins: {makesubmissionblockplugin: {enabled: true}}`. Applies to the three
 apps alike; a fresh context has no block placed. Not a list of strings: a 400.
 
+### `pageFooter`, `additionalHomeContent`, `about`, `privacyStatement`
+
+The rich-text boxes a public page prints (U76; three apps): "Page Footer"
+(Settings › Website › Appearance › "Setup"), "Additional Content" (the same
+tab's "Advanced"), "About the Journal" ("About the Press", "About the
+Server"; Settings › Journal (Press, Server) › "Masthead") and "Privacy
+Statement" (Settings › Website › Setup › "Privacy Statement"). Each a string
+(the primary locale's box) or a locale map over the context's form
+languages, saved as the tab's "Save" saves it (the same PUT, each key its
+own row): what the editor holds for typed text, the text wrapped in a
+paragraph, so `about: 'About words'` stores `<p>About words</p>`, as typing
+"About words" does; a value starting with `<` is stored as given. An empty
+text, a locale the forms lack or a non-string is a 400. A new context
+stores the install's default privacy statement, which the key replaces.
+Parity fact: the "Setup" tab's "Save" also posts its "Sidebar" empty,
+storing an empty list where a seed leaves no row; neither places a block.
+
+### `contactAffiliation`, `mailingAddress`, `contactPhone`, `supportName`, `supportEmail`, `supportPhone`
+
+The remaining boxes of Settings › Journal (Press, Server) › "Contact"
+(U76; three apps; the principal contact's "Name" and "Email" are
+`context.contactName` and `context.contactEmail`): the principal contact's
+"Phone", "Affiliation" (a box per language: a string or a locale map) and
+"Mailing Address" (a plain text area: line breaks kept), and the technical
+support contact's "Name", "Email" and "Phone". Stored as typed, each its own
+row; `supportEmail` is refused as the tab refuses it ("This is not a valid
+email address."), and an empty value or a non-string is a 400. There is no
+"Title" box on the tab, so `contactTitle` is an unknown key.
+
+### `disableSubmissions`
+
+Settings › Workflow › Submission › "Disable Submissions", its one box
+(U76; three apps): `true` ticked (stored 1, as the tab's "Save" posts
+`disableSubmissions=true`), `false` unticked, a new context's state. A
+non-boolean is a 400.
+
+### `logo`, `homepageImage`
+
+The "Logo" and "Homepage Image" boxes of Settings › Website › Appearance ›
+"Setup" (U76; three apps), each `{file, altText?}`: `file` an image fixture
+basename (`profile-image-400.png`; anything but an image is a 400, as the
+box takes images only), `altText` the "Alternate text" box the tab shows
+under the picture (empty without it). Uploaded and saved as the tab does:
+the file uploaded as a temporary file of the acting manager (the seeding
+`admin`), then posted with the tab's "Save" as `{temporaryFileId, altText}`
+under the primary locale, which the context service moves into the
+context's public files as `pageHeaderLogoImage_{locale}.png` /
+`homepageImage_{locale}.png`, storing name, width, height, upload date and
+alternate text.
+
+### `highlights[]`
+
+Settings › Website › Setup › "Highlights" › "Add Highlight" › "Save" per
+entry (U76; three apps), in list order, each
+`{title, url, urlText, description?}`: "Title", "URL", "Button Label" and
+"Description" (a rich-text box: typed text stored wrapped in a paragraph,
+as above). The per-language boxes take a string (the primary locale) or a
+locale map; no "Image" (an entry carries none). Run through the panel's own
+`POST highlights` action, so its checks are the seed's (a missing title,
+URL or button label is a 400). The response lists `highlights` (`id`,
+`title`). Without the key a context has none, and an Eidos home page's
+"Highlights" block shows nothing.
+
 ### `roles`
 
 A map from a role key (the keys of `users[].roles`, e.g. `sectionEditor`) to
@@ -1409,28 +1493,82 @@ ticked box. The window reopens with the seeded boxes, and the placed block
 "Series" line. The key writes the `enabled` row and the audit-log line too,
 which the window does not.
 
+### `theme`
+
+`theme` (U76): the "Theme" list of Settings › Website › Appearance ›
+"Theme", the theme's directory as the list's option value (`'eidos'`, OJS
+only: OMP and OPS install the "Default Theme" alone and answer 400 naming
+their themes). The list offers only the themes ticked on the context's
+Plugins list, so the theme's plugin goes in the same request,
+`plugins: {eidostheme: {enabled: true}}` (without it a 400 says so); the
+`plugins` key alone ticks Eidos and leaves the journal on the Default
+Theme. Naming the theme every new context already has (`'default'`) is a
+400: leave the key out. Saved as choosing the theme and pressing the tab's
+"Save" saves it, last in the build: the tab posts the theme and every one
+of its options as it shows them (`themeOptions` below replacing the given
+ones), through the same `editTheme` action, so Eidos's 33 option rows are
+stored at their shown values (an empty "Tagline" as `{"en":null}`) beside
+its `enabled` row, and the journal's `themePluginPath` reads `eidos`.
+Parity fact: an Eidos journal's Login page is Eidos's panel (no
+`form#login`), so a probe or test signs in through the site's
+`index/login` (the kit's `signIn()` without `contextPath`), never the
+journal's.
+
 ### `themeOptions`
 
 `themeOptions` (three apps): Settings › Website › Appearance › "Theme", a map
-from an option of the context's theme (a scratch context always has the
-"Default Theme") to its value, e.g. `{displayStats: 'bar'}` ("Usage statistics
-display options": `none` "Do not display submission usage statistics chart for
-reader.", the default, `bar` "Use bar type of the chart for usage statistics
-display.", `line` "Use line type of the chart for usage statistics display.").
-A choice list takes one of its values, a group of boxes a list of them, a
+from an option of the theme the context will have (the `theme` key's choice,
+else the "Default Theme") to its value, e.g. `{displayStats: 'bar'}` ("Usage
+statistics display options": `none` "Do not display submission usage
+statistics chart for reader.", the default, `bar` "Use bar type of the chart
+for usage statistics display.", `line` "Use line type of the chart for usage
+statistics display."). A choice list takes one of its values, a group of
+boxes a non-empty list of them in the order the tab lists them ticked, a
 single box (`useHomepageImageAsHeader`, the summary box) `true` or `false`, a
-text box a string; an option the theme lacks and any other value are 400s
-naming the theme's options. Saved as the tab's "Save" saves: the tab posts
-every option of the theme as it shows them, the changed ones replaced (a box
-as `"true"` / `"false"`), so the options the seed does not name are stored at
-their shown value too (`typography notoSans`, `baseColour #1E6292`, …), as
-after a by-hand save; applied last in the build. Parity fact: a journal's
-"Journal Content Organization" shows (and so stores) "Include the current
-issue's table of contents" once the journal has an issue and "Include recent
-most published articles" before, so a seed with `issues[]` stores the first,
-as a manager saving the tab after creating them would. A fresh context has no
-row for any option: the tab shows the defaults (`displayStats` none, no
-chart), so every chart scenario seeds `themeOptions` on a scratch context.
+colour a `#RRGGBB` code (the picker's box reverts anything else), a text box
+a string, and a box per language (Eidos's `tagline` and block texts) a string
+(the primary locale) or a locale map over the form languages; an option the
+theme lacks and any other value are 400s naming the theme's options. An empty
+list is a 400: the tab posts every box unticked as an empty value, which the
+save stores as no row, so the field reads its default again (U76 K4-4, the
+"Social Share Options" and "Homepage Blocks" alike; leave the key out). Saved
+as the tab's "Save" saves: the tab posts every option of the theme as it shows
+them, the changed ones replaced (a box as `"true"` / `"false"`, an empty box
+as null), so the options the seed does not name are stored at their shown
+value too (`typography notoSans`, `baseColour #1E6292`, …), as after a
+by-hand save; applied last in the build. Parity fact: a journal's "Journal
+Content Organization" shows (and so stores) "Include the current issue's
+table of contents" once the journal has an issue and "Include recent most
+published articles" before, so a seed with `issues[]` stores the first, as a
+manager saving the tab after creating them would. A fresh context has no row
+for any option: the tab shows the defaults (`displayStats` none, no chart),
+so every chart scenario seeds `themeOptions` on a scratch context.
+
+Eidos's options (with `theme: 'eidos'`), by the tab's labels: `header`
+("Header": `default`, `boxed` "Boxed Layout", `line` "One Line…"),
+`homepageImagePosition` (`above`, `behind`, `below`, `none` "Don't show…"),
+`tagline` ("Tagline", per language), `siteWidth` (`full`, `fixed`),
+`issueToc` ("Issue Table of Contents": `none`, `galleys`, `covers`),
+`issueArchives` (`default`, `covers` the gallery, `list` the short list),
+`homepageBlocks` ("Homepage Blocks", `homepage-blocks.<id>` values:
+`announcement`, `highlights`, `latest-articles`, `search`, `recent-issues`,
+`about`, `how-to-submit`, `issue-toc` and the others the tab lists; default
+announcement, about, how-to-submit, issue-toc), the block texts
+`howToSubmitTitle`, `howToSubmitText`, `howToSubmitAction`,
+`latestArticlesTitle`, `latestArticlesDescription`, `searchBlockTitle`,
+`searchBlockDescription`, `browseByCategoryTitle`,
+`browseByCategoryDescription` (per language), `highlightArticleMetadata` and
+`sidebarArticleMetadata` (`metadata-blocks.<id>` lists), `shareOptions`
+(`email`, `linkedin`, `whatsapp`, `facebook`, `reddit`, `x`, `telegram`,
+`copy`), `colorMode` (`default` "Simple Mode", `advanced`), `primaryColor`,
+`accentColor` and the eleven advanced colours (`pageBackgroundColor` …
+`footerTextColor`). The lists accept the boxes the tab offers once Eidos is
+the journal's theme: a tab still built under the Default Theme offers short
+"Homepage Blocks" and metadata lists (U76 A1), and a by-hand change of them
+in that first save drops the boxes it does not show (ticking "Search" there
+stored announcement and search alone), so a list naming the longer set is
+the state a manager reaches with a second save, stored row for row as that
+save stores it.
 
 ### `components`
 
@@ -1675,8 +1813,8 @@ name), `announcements` (id and title), `components` (`id`, `name`, `action`:
 `added`, `edited` or `removed`, in the order seeded), `taskTemplates` (`id`,
 `title`, `stage`, `action`: `added` or `edited`), `libraryFiles` (`id`,
 `name`, `type`, `fileName`, `originalFileName`, `publicAccess`, in the order
-seeded), `categories` (see `categories[]`) and, when seeded, `institutions`;
-on OJS also `issues` (see `issues[]`) and, when seeded, `subscriptionTypes`
+seeded), `categories` (see `categories[]`) and, when seeded, `institutions`
+and `highlights` (see `highlights[]`); on OJS also `issues` (see `issues[]`) and, when seeded, `subscriptionTypes`
 and `subscriptions`.
 
 ## `POST scenarios/submission`

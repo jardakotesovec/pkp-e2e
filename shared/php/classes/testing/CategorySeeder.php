@@ -11,7 +11,7 @@
  *
  * @brief The `categories[]` list of both context endpoints, the bootstrap
  * seed and the scratch context (U10): each entry {path*, title?,
- * children[]?}, a category of Settings › <Journal|Press|Server> ›
+ * description? (U76), children[]?}, a category of Settings › <Journal|Press|Server> ›
  * "Categories", its children the subcategories added from the row's "More
  * Actions" › "Add". The screen's "Add Category" › "Save" posts `title`,
  * `path`, an empty `description` and the "Order of …" list's default
@@ -81,10 +81,33 @@ class CategorySeeder
             throw new SpecException("{$spec->path}.title", "The title needs a value in the primary locale \"{$primaryLocale}\" (the window's \"Name\" is required)");
         }
 
+        // `description` (U76): the window's "Description", a rich-text box
+        // per form language, stored as its editor holds typed text, wrapped
+        // in a paragraph ("<p>…</p>"); a value starting with "<" is stored
+        // as given. Without it the window posts the box empty (no row).
+        $description = null;
+        if ($spec->has('description')) {
+            $raw = $spec->get('description');
+            $description = is_array($raw) ? $raw : [$primaryLocale => $raw];
+            if ($description === [] || array_is_list($description)) {
+                throw new SpecException("{$spec->path}.description", 'A category description is a string (the primary locale\'s box) or a locale map');
+            }
+            foreach ($description as $locale => $text) {
+                if (!is_string($text) || trim($text) === '') {
+                    throw new SpecException("{$spec->path}.description.{$locale}", 'A category description is non-empty text (an empty box is the key left out)');
+                }
+                if (!in_array($locale, $formLocales, true)) {
+                    throw new SpecException("{$spec->path}.description", "The description carries \"{$locale}\", which is not among the context's form locales (" . implode(', ', $formLocales) . ')');
+                }
+                $description[$locale] = str_starts_with(ltrim($text), '<') ? $text : "<p>{$text}</p>";
+            }
+        }
+
         return [
             'specPath' => $spec->path,
             'path' => $path,
             'title' => $title,
+            'description' => $description,
             'children' => array_map(
                 fn (Spec $child) => self::parseOne($child, $primaryLocale, $formLocales, $seen),
                 $spec->childList('children')
@@ -111,6 +134,9 @@ class CategorySeeder
             'title' => $plan['title'],
             'sortOption' => Repo::submission()->getDefaultSortOption(),
         ];
+        if (!empty($plan['description'])) {
+            $props['description'] = $plan['description'];
+        }
         // stable-3_5_0 takes (object, props, allowedLocales, primaryLocale); main takes the context.
         $errors = (new \ReflectionMethod(Repo::category(), 'validate'))->getNumberOfParameters() === 4
             ? Repo::category()->validate($category, $props, $context->getData('supportedFormLocales'), $context->getData('primaryLocale'))
@@ -122,6 +148,9 @@ class CategorySeeder
         $category->setData('title', $props['title']);
         $category->setData('parentId', $parentId);
         $category->setData('sortOption', $props['sortOption']);
+        if (isset($props['description'])) {
+            $category->setData('description', $props['description']);
+        }
         $categoryId = Repo::category()->add($category);
 
         $created = [['id' => $categoryId, 'path' => $plan['path'], 'parentId' => $parentId]];

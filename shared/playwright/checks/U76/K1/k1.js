@@ -17,7 +17,7 @@
 // seeds its own scratch journals; the state file is outFile('k1-state.json')):
 //   PROBE_RUN=r1 PROBE_NOTES_FEATURE=U76 PROBE_FEATURE=U76 PROBE_AGENT=ccK1 node bin/probe.js ojs shared/playwright/checks/U76/K1/k1.js
 //   PROBE_RUN=r1 PROBE_FEATURE=U76 PROBE_AGENT=ccK1 node bin/probe.js omp shared/playwright/checks/U76/K1/k1.js   (and ops: phase "control" only)
-//   PHASES=seed,plugins,choose,roles,back,brand,header,noLogo,account,frame,colours,width,footer,access,register,site
+//   PHASES=seed,plugins,choose,roles,back,brand,header,noLogo,account,frame,colours,width,footer,menus,refuse,preview,adminJournal,access,register,site
 //   (default: all on OJS, "control" on OMP and OPS; later phases read the state
 //   file the seed phase wrote). "site" ticks Eidos on the site's own Plugins
 //   list, reads the site's "Theme" tab and unticks it again: run it in one run
@@ -29,7 +29,7 @@ const {forEachApp, launch, signIn, signOut, record, shot, loc, note, idle, tag, 
 const L = require('./lib');
 const {T, sleep, flat, ctxUrl, snap, openTab, themePanel, fieldByLabel, formFields, brief, saveForm, themeSelect, chooseTheme, openPlugins, themeRows, rowLoc, pressBox, frame, visit, uploadImage} = L;
 
-const OJS_ALL = ['seed', 'plugins', 'choose', 'roles', 'back', 'brand', 'header', 'noLogo', 'account', 'frame', 'colours', 'width', 'footer', 'access', 'register'];
+const OJS_ALL = ['seed', 'plugins', 'choose', 'roles', 'back', 'brand', 'header', 'noLogo', 'account', 'frame', 'colours', 'width', 'footer', 'menus', 'refuse', 'preview', 'adminJournal', 'access', 'register'];
 const REPO = path.resolve(__dirname, '../../../../..');
 const PNG = path.join(REPO, 'apps/ojs/playwright/fixtures/files/profile-image-400.png');
 const log = (...a) => console.log('[u76k1]', ...a);
@@ -536,13 +536,17 @@ forEachApp(async (app) => {
             await loc(page, 'Eidos header: "Search" link', page.locator('.header-utility-menu').getByRole('link', {name: /Search/}));
             out.signedOut = await openAccount('70-B-account-signed-out');
             // press "Français"
-            const fr = page.locator('.header-utility-menu .user-options').getByRole('link', {name: /Fran/}).first();
-            if (await fr.count()) {
+            await page.goto(ctxUrl(app, B, '')); await idle(page);
+            await page.locator('.header-utility-menu-icon').first().click(); await sleep(700);
+            const fr = page.locator('.header-utility-menu .user-options').getByRole('link', {name: /fran/i}).first();
+            out.frLink = await fr.count();
+            if (out.frLink) {
                 await fr.click(); await page.waitForLoadState('load'); await idle(page);
                 out.afterFrench = {url: page.url(), lang: await page.evaluate(() => document.documentElement.lang), raw: await rawKeys(page)};
                 await L.snap(page, '71-B-after-francais', {afterFrench: out.afterFrench});
                 out.signedOutFr = await openAccount('72-B-account-french');
-                const en = page.locator('.header-utility-menu .user-options').getByRole('link', {name: /English/}).first();
+                await page.locator('.header-utility-menu-icon').first().click(); await sleep(700);
+                const en = page.locator('.header-utility-menu .user-options').getByRole('link', {name: /English|anglais/i}).first();
                 if (await en.count()) { await en.click(); await page.waitForLoadState('load'); await idle(page); }
                 out.afterEnglish = {url: page.url(), lang: await page.evaluate(() => document.documentElement.lang)};
             }
@@ -588,14 +592,16 @@ forEachApp(async (app) => {
                 out.afterClose = await page.evaluate(() => ({open: document.getElementById('header-mobile-dropdown').dataset.open, bodyClass: document.body.className, font: getComputedStyle(document.body).fontFamily}));
             }
             await L.snap(page, '77-B-narrow-menu-closed', {afterClose: out.afterClose});
-            // the narrow skip link to the menu
+            // the narrow skip link to the menu: press the mobile one alone
             await page.goto(ctxUrl(app, B, '')); await idle(page);
-            await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
-            out.narrowTab2 = await page.evaluate(() => ({text: document.activeElement.innerText, href: document.activeElement.getAttribute('href')}));
-            await page.keyboard.press('Enter'); await sleep(400);
-            out.narrowSkipNav = await page.evaluate(() => ({hash: location.hash, focused: (document.activeElement.outerHTML || '').slice(0, 120)}));
+            const sk = page.locator('a.skip-link-mobile-only').first();
+            out.narrowSkipLink = {count: await sk.count(), href: await sk.getAttribute('href').catch(() => null), targetExists: await page.evaluate(() => !!document.getElementById('header-mobile-dropdown-button'))};
+            if (out.narrowSkipLink.count) {
+                await sk.focus(); await page.keyboard.press('Enter'); await sleep(500);
+                out.narrowSkipNav = await page.evaluate(() => ({url: location.href, focused: (document.activeElement.outerHTML || '').slice(0, 120)})).catch((e) => ({error: flat(e.message, 100)}));
+            }
             record('78-account', out);
-            log('account', JSON.stringify({trigger: out.trigger, so: out.signedOut, fr: out.afterFrench && [out.afterFrench.lang, out.afterFrench.raw.length], si: out.signedIn, panel: out.panel, close: out.afterClose, skip: [out.narrowTab2, out.narrowSkipNav]}));
+            log('account', JSON.stringify({trigger: out.trigger, so: out.signedOut, fr: out.afterFrench && [out.afterFrench.lang, out.afterFrench.raw.length], si: out.signedIn, panel: out.panel, close: out.afterClose, skip: [out.narrowSkipLink, out.narrowSkipNav]}));
         } finally { await v.close(); }
     }
 
@@ -611,12 +617,18 @@ forEachApp(async (app) => {
                 await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
                 for (let i = 0; i < 5; i++) {
                     await page.keyboard.press('Tab'); await sleep(150);
-                    tabs.push(await page.evaluate(() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return {text: (a.innerText || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60), href: a.getAttribute('href'), onScreen: r.width > 2 && r.height > 2 && r.top >= 0}; }));
+                    tabs.push(await page.evaluate(() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return {text: (a.innerText || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60), href: a.getAttribute('href'), onScreen: r.width > 2 && r.height > 2 && r.top >= 0, el: (a.outerHTML || '').replace(/\s+/g, ' ').slice(0, 160)}; }));
                 }
                 out[k] = {title: f.title, h1: f.h1, skipLinks: f.skipLinks, tabs, header: !!f.header, footer: !!f.footer, main: !!f.main};
                 log('frame', k, JSON.stringify({title: f.title, h1: f.h1, tabs: tabs.map((t) => t.text)}));
             }
             await shot(page, '81-B-after-tabs').catch(() => {});
+            // the home page reached through the header's logo link
+            await page.goto(article(B, st.itemB)); await idle(page);
+            await page.locator('.header-desktop-context a').first().click(); await page.waitForLoadState('load'); await idle(page);
+            out.homeViaLogo = {url: page.url(), title: await page.title()};
+            await L.snap(page, '80b-B-home-via-logo-link', {homeViaLogo: out.homeViaLogo});
+            log('frame home via logo', JSON.stringify(out.homeViaLogo));
             record('82-frame', out);
         } finally { await v.close(); }
     }
@@ -694,6 +706,17 @@ forEachApp(async (app) => {
                     return {header: r('header.header-desktop'), headerInner: r('.header-desktop-inner-content'), headerRow: r('.header-desktop-row'), nav: r('.header-desktop-nav-main'), footer: r('footer.footer'), footerInner: r('.footer-inner'), main: r('main'), body: document.body.className};
                 });
                 out[k] = {save: [save.status, save.saved], w, font: f.bodyColour.font, h1Font: f.h1Font, buttonFont: f.buttonFont, loaded: f.loadedFonts};
+                if (k === 'fixed') {
+                    // the narrow menu opened and closed, then the window widened again: does "Fixed Width" still hold?
+                    await v.page.setViewportSize({width: 390, height: 844}); await sleep(400);
+                    await v.page.locator('.header-mobile-button').click(); await sleep(600);
+                    await v.page.locator('#header-mobile-dropdown [data-mobile-menu-close]').first().focus();
+                    await v.page.keyboard.press('Enter'); await sleep(600);
+                    await v.page.setViewportSize({width: 2560, height: 1200}); await sleep(600);
+                    out.fixedAfterMenu = await v.page.evaluate(() => { const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return {x: Math.round(b.x), w: Math.round(b.width)}; }; return {header: r('header.header-desktop'), footer: r('footer.footer'), body: document.body.className}; });
+                    await shot(v.page, '100b-B-width-fixed-after-narrow-menu').catch(() => {});
+                    log('width fixed after narrow menu', JSON.stringify(out.fixedAfterMenu));
+                }
                 log('width', k, JSON.stringify(out[k]));
             }
             panel = await reopenTheme(page, B);
@@ -753,6 +776,116 @@ forEachApp(async (app) => {
             record('113-footer', out);
             log('footer', JSON.stringify({home: out.home && {kids: out.home.kids.map((k) => k.text.slice(0, 60)), policy: out.home.policy, meta: out.home.metadata, sidebar: out.home.sidebar, btm: out.home.btm, desc: out.home.description}, reveal: out.reveal, targets: out.targets, about: out.aboutSystem, pf: out.withPageFooter && out.withPageFooter.description}));
         } finally { await close(); await v.close(); }
+    }
+
+    // ---- menus: Settings bullet 18, Rule 12's "policy" area --------------------
+    if (on('menus')) {
+        const {page, close} = await launch(app);
+        const v = await launch(app);
+        try {
+            const out = {};
+            const openNav = async (ctx) => {
+                await page.goto(ctxUrl(app, ctx, '/management/settings/website#setup/navigationMenus')); await idle(page);
+                await page.locator('table[id^="component-grid-navigationmenus-navigationmenusgrid-"]').first().waitFor({timeout: T});
+                await idle(page); await sleep(400);
+            };
+            const win = () => page.locator('[role="dialog"]:visible').filter({has: page.locator('[data-cy="navigation-menu-editor"]')}).first();
+            const openMenu = async (title) => {
+                await page.locator('table[id^="component-grid-navigationmenus-navigationmenusgrid-"]:visible').first().getByRole('link', {name: title, exact: true}).first().click();
+                await page.locator('[data-cy="navigation-menu-editor"]:visible').first().waitFor({timeout: T});
+                await idle(page); await sleep(600);
+            };
+            const areas = async () => win().locator('select[name="areaName"]').evaluate((sel) => ({value: sel.value, options: [...sel.options].map((o) => `${o.value}=${o.text}`)}));
+            // control: the Default Theme's areas on publicknowledge, read only (Cancel)
+            await signIn(page, 'manager.maya');
+            await openNav('publicknowledge');
+            await openMenu('User Navigation Menu');
+            out.defaultThemeAreas = await areas();
+            await win().getByRole('button', {name: 'Cancel', exact: true}).click(); await sleep(500);
+            await signIn(page, mB);
+            await openNav(B);
+            await openMenu('User Navigation Menu');
+            out.eidosAreas = await areas();
+            await L.snap(page, '115-B-user-menu-window', {areas: out.eidosAreas});
+            await win().locator('select[name="areaName"]').selectOption('policy');
+            await win().getByRole('button', {name: 'Save', exact: true}).click(); await sleep(1500); await idle(page);
+            const f = await visit(v.page, ctxUrl(app, B, ''), '116-B-footer-user-menu-in-policy');
+            out.withPolicyMenu = {policy: f.footer && f.footer.policy, menus: f.footer && f.footer.menus, header: f.header && f.header.utility};
+            await openNav(B);
+            await openMenu('User Navigation Menu');
+            await win().locator('select[name="areaName"]').selectOption('user');
+            await win().getByRole('button', {name: 'Save', exact: true}).click(); await sleep(1500); await idle(page);
+            const f2 = await visit(v.page, ctxUrl(app, B, ''), '117-B-footer-user-menu-back');
+            out.back = {policy: f2.footer && f2.footer.policy, menus: f2.footer && f2.footer.menus};
+            record('118-menus', out);
+            log('menus', JSON.stringify(out));
+        } finally { await close(); await v.close(); }
+    }
+
+    // ---- refuse: Fields preamble "None of the fields refuses a value" -------------
+    if (on('refuse')) {
+        const {page, close} = await launch(app);
+        const v = await launch(app);
+        try {
+            const out = {};
+            let panel = await managerOnTheme(page, A, mA);
+            await fieldByLabel(panel, /^Tagline/).locator('input[type=text]').first().fill('x'.repeat(600));
+            await fieldByLabel(panel, /^How to Submit - Title/).locator('input[type=text]').first().fill('');
+            out.typedColour = await colour(panel, /^Primary Color/, 'not a colour');
+            out.save = await saveForm(page, panel);
+            await L.snap(page, '119-A-odd-values-saved', {save: out.save});
+            panel = await reopenTheme(page, A);
+            out.reload = brief(await formFields(panel)).filter((x) => /Tagline|How to Submit - Title|Primary Color/.test(x)).map((x) => x.slice(0, 120));
+            const f = await visit(v.page, ctxUrl(app, A, ''), '119b-A-home-odd-values');
+            out.home = {status: f.status, vars: f.inlineBodyStyle.map((t) => t.slice(0, 200)), tagline: f.header && f.header.tagline};
+            // restore
+            await fieldByLabel(panel, /^Tagline/).locator('input[type=text]').first().fill('K1 tagline with no logo');
+            await fieldByLabel(panel, /^How to Submit - Title/).locator('input[type=text]').first().fill('Submissions');
+            await colour(panel, /^Primary Color/, '#F4F1EA');
+            out.restore = await saveForm(page, panel);
+            record('119c-refuse', out);
+            log('refuse', JSON.stringify(out));
+        } finally { await close(); await v.close(); }
+    }
+
+    // ---- preview: Actors row 5 (the preview notice for an unpublished version) --
+    if (on('preview')) {
+        const {page, close} = await launch(app);
+        const v = await launch(app);
+        try {
+            const out = {};
+            const sub = await app.api.createSubmission({tag: `${B}y`, context: B, submitter: mB, title: `K1 unpublished ${B}`});
+            out.sub = sub.submissionId;
+            await signIn(page, mB);
+            const f = await visit(page, article(B, sub.submissionId), '119d-B-preview-as-manager');
+            out.manager = {status: f.status, eidos: f.eidos, notice: flat(await page.locator('.notice, [class*="notice"]').first().innerText().catch(() => null), 200), h1: f.h1};
+            const g = await visit(v.page, article(B, sub.submissionId), '119e-B-preview-as-visitor');
+            out.visitor = {status: g.status, title: g.title, h1: g.h1};
+            record('119f-preview', out);
+            log('preview', JSON.stringify(out));
+        } finally { await close(); await v.close(); }
+    }
+
+    // ---- adminJournal: Actors rows 1–2 for the Site Administrator, in the journal's own Settings ----
+    if (on('adminJournal')) {
+        const {page, close} = await launch(app);
+        try {
+            const t = tag('u76k1s');
+            const ctx = await app.api.createContext({tag: t, context: {name: `U76 K1 S ${t}`, acronym: 'K1S'}});
+            const r = {ctx: t, id: ctx.contextId};
+            await signIn(page, 'admin', {password: 'admin'});
+            await openPlugins(page, app, t);
+            r.rows = await themeRows(page);
+            r.tick = await pressBox(page, EIDOS_ROW);
+            const panel = await reopenTheme(page, t);
+            r.select = await themeSelect(panel);
+            await chooseTheme(panel, 'Eidos');
+            r.save = await saveForm(page, panel);
+            await L.snap(page, '119g-admin-journal-theme-saved', {r});
+            r.reload = (await themeSelect(await reopenTheme(page, t))).value;
+            record('119h-admin-journal', r);
+            log('adminJournal', JSON.stringify({rows: r.rows.rows.map((x) => `${x.name}:${x.checked}`), tick: r.tick.after, sel: r.select.options, save: [r.save.status, r.save.saved], reload: r.reload}));
+        } finally { await close(); }
     }
 
     // ---- access: Actors row 4, td3 --------------------------------------------

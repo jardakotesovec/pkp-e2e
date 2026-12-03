@@ -622,6 +622,7 @@ abstract class PKPContextScenarioBuilder
         $libraryFilePlans = LibraryFileSeeder::parse($root, true);
         $announcementTypePlans = $this->parseAnnouncementTypes($root, $primaryLocale);
         $announcementPlans = $this->parseAnnouncements($root, $primaryLocale, $announcementTypePlans);
+        $highlightPlans = $this->parseHighlights($root, $primaryLocale);
         // institutions[] (U51 on a journal, U66 on every app), before the
         // overlay, whose OJS subscriptions name them.
         $this->institutionPlans = InstitutionSeeder::parse(
@@ -630,7 +631,9 @@ abstract class PKPContextScenarioBuilder
             array_values(array_unique(array_merge([$primaryLocale], (array) ($contextParams['supportedFormLocales'] ?? []))))
         );
         $overlayPlan = $this->parseOverlay($root);
-        $themeOptionsPlan = $this->parseThemeOptions($root);
+        $imagePlans = $this->parseSetupImages($root);
+        $themePlan = $this->parseTheme($root, $pluginPlans);
+        $themeOptionsPlan = $this->parseThemeOptions($root, $themePlan ?? $this->defaultThemePluginPath());
         $bulkEmailsPlan = $this->parseBulkEmails($root, array_column($customRolePlans, 'key'));
         // usage[] (U64): the context's home page visits of past days.
         $usagePlans = PKPUsageStatsSeeder::parse($root, 'usage', ['views']);
@@ -688,6 +691,20 @@ abstract class PKPContextScenarioBuilder
         // with the context's form locales, then PKPContextService::edit
         // writes.
         $formSettings = ($reviewSettings ?? []) + $intakeSettings['settings'];
+        // Appearance › "Setup" "Logo" / "Homepage Image" (U76): each file
+        // uploaded as the form's upload box uploads it (a temporary file of
+        // the acting manager, the seeding admin), then posted with the
+        // form's other fields as {temporaryFileId, altText} under the
+        // primary locale; PKPContextService::edit moves it into the
+        // context's public files, as the form's save does.
+        if ($imagePlans !== []) {
+            $admin = Repo::user()->getByUsername('admin', true);
+            foreach ($imagePlans as $setting => $plan) {
+                $temporaryFile = LibraryFileSeeder::upload($plan['fixture'], $admin);
+                $formSettings[$setting] = [$context->getPrimaryLocale() => ['temporaryFileId' => $temporaryFile->getId(), 'altText' => $plan['altText']]];
+                $intakeSettings['specKeys'][$setting] = $plan['specKey'];
+            }
+        }
         if (array_key_exists('sidebar', $formSettings)) {
             $this->loadBlockPlugins($context, $touchedPlugins);
         }
@@ -791,11 +808,18 @@ abstract class PKPContextScenarioBuilder
             $announcements[] = $this->addAnnouncement($context, $plan, $typeIds);
         }
 
+        // Settings › Website › Setup › "Highlights" › "Add Highlight" ›
+        // "Save" per entry (U76), in list order.
+        $highlights = [];
+        foreach ($highlightPlans as $plan) {
+            $highlights[] = $this->addHighlight($context, $plan);
+        }
+
         // The "Theme" tab's "Save", last: a manager sets the theme's
         // options on a journal that already has its issues (a default
         // reads them).
-        if ($themeOptionsPlan !== null) {
-            $this->applyThemeOptions($context, $themeOptionsPlan);
+        if ($themePlan !== null || $themeOptionsPlan !== null) {
+            $this->applyThemeOptions($context, $themeOptionsPlan ?? [], $themePlan);
         }
 
         // Reader visits of past days (U64): the home page's, then the app
@@ -823,7 +847,7 @@ abstract class PKPContextScenarioBuilder
             'libraryFiles' => $libraryFiles,
             'categories' => $categories,
             'customRoles' => $customRoles,
-        ] + ($institutions !== [] ? ['institutions' => $institutions] : []) + $overlay;
+        ] + ($institutions !== [] ? ['institutions' => $institutions] : []) + ($highlights !== [] ? ['highlights' => $highlights] : []) + $overlay;
     }
 
     /**
@@ -924,17 +948,98 @@ abstract class PKPContextScenarioBuilder
     }
 
     /**
-     * The optional `themeOptions` map (U13) → the options of the context's
-     * theme (Settings › Website › Appearance › "Theme") to set, e.g.
-     * `{displayStats: 'bar'}`. A scratch context always has the install's
-     * theme, the default theme (the context schema's default), whose
-     * options the map names: each a key of the theme's own options
-     * (ThemePlugin::getOptionsConfig) and, for a list of choices
-     * (FieldOptions), one of its values (a radio) or a list of them (the
-     * boxes). Parse phase: the theme's option list is read, nothing is
-     * written. Returns [option name => value], or null without the key.
+     * The optional `logo` and `homepageImage` keys (U76) → the Settings ›
+     * Website › Appearance › "Setup" image fields "Logo"
+     * (pageHeaderLogoImage) and "Homepage Image" (homepageImage), each
+     * `{file, altText?}`: `file` an image fixture basename (anything but an
+     * image is a 400, as the upload box accepts images only), `altText` the
+     * "Alternate text" box the form shows under a stored image (empty when
+     * left out, as the form posts it). Saved under the primary locale.
+     * Parse phase: the fixtures are resolved, nothing is written.
+     *
+     * @return array<string, array{fixture: array, altText: string, specKey: string}>
      */
-    protected function parseThemeOptions(Spec $root): ?array
+    protected function parseSetupImages(Spec $root): array
+    {
+        $schema = app()->get('schema')->get('context'); /** @var \stdClass $schema */
+        $plans = [];
+        foreach (['logo' => 'pageHeaderLogoImage', 'homepageImage' => 'homepageImage'] as $key => $setting) {
+            $spec = $root->child($key);
+            if ($spec === null) {
+                continue;
+            }
+            isset($schema->properties->{$setting}) || throw new SpecException($key, "{$key} is not a setting of this app's context schema");
+            $fixture = LibraryFileSeeder::resolveFixture((string) $spec->require('file'), "{$key}.file");
+            $mimeType = \PKP\core\PKPString::mime_content_type($fixture['path'], pathinfo($fixture['file'], PATHINFO_EXTENSION));
+            if (!(new \APP\file\PublicFileManager())->getImageExtension($mimeType)) {
+                throw new SpecException("{$key}.file", "{$key}.file must be an image (gif, jpg, png, webp, svg); \"{$fixture['file']}\" is {$mimeType}");
+            }
+            $altText = $spec->get('altText', '');
+            if (!is_string($altText)) {
+                throw new SpecException("{$key}.altText", "{$key}.altText must be a string (the \"Alternate text\" box)");
+            }
+            $spec->assertConsumed();
+            $plans[$setting] = ['fixture' => $fixture, 'altText' => $altText, 'specKey' => $key];
+        }
+        return $plans;
+    }
+
+    /**
+     * The optional `theme` key (U76) → the directory of the theme the
+     * context's Settings › Website › Appearance › "Theme" list is set to
+     * (e.g. `eidos`), or null without the key. The list offers the theme
+     * plugins ticked on the context's Plugins list; a new context has the
+     * install's theme alone ticked and chosen, so another theme needs its
+     * plugin enabled by the `plugins` key of the same request
+     * (`plugins: {eidostheme: {enabled: true}}`), and naming the theme a
+     * new context already has is refused (the key left out is that state).
+     * Parse phase: the installed themes are read, nothing is written.
+     *
+     * @param array<int, array{key: string, plugin: Plugin, enabled: bool, settings: array}> $pluginPlans
+     */
+    protected function parseTheme(Spec $root, array $pluginPlans): ?string
+    {
+        if (!$root->has('theme')) {
+            return null;
+        }
+        $value = $root->get('theme');
+        $installed = [];
+        foreach (PluginRegistry::loadCategory('themes') as $theme) {
+            $installed[$theme->getDirName()] = $theme;
+        }
+        if (!is_string($value) || !isset($installed[$value])) {
+            throw new SpecException('theme', 'theme must be the directory of an installed theme plugin, the "Theme" list\'s option value (this app\'s: ' . implode(', ', array_keys($installed)) . ')');
+        }
+        if ($value === $this->defaultThemePluginPath()) {
+            throw new SpecException('theme', "theme \"{$value}\" is the theme every new context already has chosen; leave the key out");
+        }
+        $pluginKey = strtolower($installed[$value]->getName());
+        $ticked = array_filter($pluginPlans, fn (array $plan) => strtolower($plan['key']) === $pluginKey && $plan['enabled'] === true);
+        if ($ticked === []) {
+            throw new SpecException('theme', "The \"Theme\" list offers only the themes ticked on the Plugins list: give plugins: {{$pluginKey}: {enabled: true}} in the same request");
+        }
+        return $value;
+    }
+
+    /**
+     * The optional `themeOptions` map (U13; U76 for a theme chosen by
+     * `theme`) → the options of the theme the context will have
+     * (Settings › Website › Appearance › "Theme") to set, e.g.
+     * `{displayStats: 'bar'}`: the `theme` key's choice, else the install's
+     * theme, the default theme (the context schema's default). Each key is
+     * an option of that theme (ThemePlugin::getOptionsConfig); a list of
+     * choices (FieldOptions) takes one of its values (a radio) or a
+     * non-empty list of them (the boxes: an empty list is posted as an
+     * empty string, which the save stores as no row, so the field reads
+     * its default again); a single box a boolean; a colour (FieldColor) a
+     * "#RRGGBB" code, the picker's own form; a list (FieldSelect) one of
+     * its values; a text box a string, or for a per-language box
+     * (isMultilingual) a string under the primary locale or a locale map
+     * over the context's form locales. Parse phase: the theme's option
+     * list is read, nothing is written. Returns [option name => value], or
+     * null without the key.
+     */
+    protected function parseThemeOptions(Spec $root, string $themePath): ?array
     {
         if (!$root->has('themeOptions')) {
             return null;
@@ -943,8 +1048,12 @@ abstract class PKPContextScenarioBuilder
         if (!is_array($raw) || $raw === [] || array_is_list($raw)) {
             throw new SpecException('themeOptions', 'themeOptions must be a map of theme option name to value, e.g. {"displayStats": "bar"}');
         }
-        $theme = $this->themePlugin($this->defaultThemePluginPath(), 'themeOptions');
-        $options = $theme->getOptionsConfig();
+        $theme = $this->themePlugin($themePath, 'themeOptions');
+        $options = $themePath === $this->defaultThemePluginPath()
+            ? $theme->getOptionsConfig()
+            : $this->themeOptionsAsChosen($theme);
+        $primaryLocale = (string) ($this->contextParams['primaryLocale'] ?? 'en');
+        $formLocales = array_values(array_unique(array_merge([$primaryLocale], (array) ($this->contextParams['supportedFormLocales'] ?? []))));
         $plan = [];
         foreach ($raw as $name => $value) {
             $option = $options[$name] ?? throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} is not an option of the \"{$theme->getDisplayName()}\" (its options: " . implode(', ', array_keys($options)) . ')');
@@ -955,22 +1064,85 @@ abstract class PKPContextScenarioBuilder
                     throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} is a single box: true (ticked) or false");
                 }
             } elseif ($option instanceof \PKP\components\forms\FieldOptions) {
-                $allowed = array_column($option->options, 'value');
+                // Eidos builds some lists from a registry (a Collection).
+                $allowed = array_column(collect($option->options)->values()->all(), 'value');
                 $values = $option->type === 'radio' ? [$value] : $value;
                 if (!is_array($values) || !array_is_list($values)) {
                     throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} is a list of boxes: give a list of their values (" . json_encode($allowed) . ')');
+                }
+                if ($values === []) {
+                    throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} cannot be an empty list: the tab posts every box unticked as an empty value, which the save stores as no row, so the field reads its default again (leave the key out for that state)");
                 }
                 foreach ($values as $one) {
                     if (!in_array($one, $allowed, true)) {
                         throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} must be " . ($option->type === 'radio' ? 'one of ' : 'a list of ') . json_encode($allowed));
                     }
                 }
+                if (count(array_unique($values, SORT_REGULAR)) !== count($values)) {
+                    throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} names a box twice; the tab ticks each box once");
+                }
+            } elseif ($option instanceof \PKP\components\forms\FieldSelect) {
+                $allowed = array_column(collect($option->options)->values()->all(), 'value');
+                if (!in_array($value, $allowed, true)) {
+                    throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} must be one of " . json_encode($allowed));
+                }
+            } elseif ($option instanceof \PKP\components\forms\FieldColor) {
+                if (!is_string($value) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $value)) {
+                    throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} is a colour: a \"#RRGGBB\" code, as the picker's box holds it (it reverts anything else)");
+                }
+            } elseif ($option->isMultilingual) {
+                $map = is_array($value) ? $value : [$primaryLocale => $value];
+                if ($map === [] || array_is_list($map)) {
+                    throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} is a box per language: a string (the primary locale's) or a locale map");
+                }
+                foreach ($map as $locale => $text) {
+                    if (!is_string($text)) {
+                        throw new SpecException("themeOptions.{$name}.{$locale}", "themeOptions.{$name}.{$locale} must be a string (the box's text)");
+                    }
+                    if (!in_array($locale, $formLocales, true)) {
+                        throw new SpecException("themeOptions.{$name}.{$locale}", "themeOptions.{$name} carries \"{$locale}\", which is not among the context's form locales (" . implode(', ', $formLocales) . ')');
+                    }
+                }
+                $value = $map;
             } elseif (!is_string($value)) {
                 throw new SpecException("themeOptions.{$name}", "themeOptions.{$name} must be a string (the box's text)");
             }
             $plan[(string) $name] = $value;
         }
         return $plan;
+    }
+
+    /**
+     * A theme's options as its "Theme" tab offers them once the theme is
+     * the context's own (U76): some of Eidos's lists ("Homepage Blocks",
+     * the two metadata lists) are built from the request's block
+     * registries, which hold a context's blocks (not the site's) and the
+     * active theme's own blocks. Parse phase, before the context exists:
+     * a stand-in context carrying the theme and the new context's languages
+     * stands on the router, with fresh registries on the template manager,
+     * while the theme registers its options; everything is put back after.
+     *
+     * @return array<string, \PKP\components\forms\Field>
+     */
+    protected function themeOptionsAsChosen(\PKP\plugins\ThemePlugin $theme): array
+    {
+        $standIn = Application::getContextDAO()->newDataObject();
+        $standIn->setData('themePluginPath', $theme->getDirName());
+        $standIn->setData('primaryLocale', (string) ($this->contextParams['primaryLocale'] ?? 'en'));
+        $standIn->setData('supportedFormLocales', array_values(array_unique(array_merge([(string) ($this->contextParams['primaryLocale'] ?? 'en')], (array) ($this->contextParams['supportedFormLocales'] ?? [])))));
+        $templateMgr = \APP\template\TemplateManager::getManager(Application::get()->getRequest());
+        $registries = [$templateMgr->homepageBlocks, $templateMgr->metadataBlocks];
+        $restore = ContextFactory::forceRequestContext($standIn);
+        try {
+            $templateMgr->homepageBlocks = new \APP\view\HomepageBlocksRegistry();
+            $templateMgr->metadataBlocks = new \APP\view\MetadataBlocksRegistry();
+            $theme->options = [];
+            $theme->init();
+            return $theme->getOptionsConfig();
+        } finally {
+            [$templateMgr->homepageBlocks, $templateMgr->metadataBlocks] = $registries;
+            $restore();
+        }
     }
 
     /** The theme a new context gets: the context schema's themePluginPath default. */
@@ -984,11 +1156,17 @@ abstract class PKPContextScenarioBuilder
      * The installed theme plugin of that directory, its options registered
      * (a theme registers its options in init(), which the request's theme
      * loading runs only for the active theme of a request's context; the
-     * Theme form runs it for every theme, PKPThemeForm::__construct).
+     * Theme form runs it for every theme, PKPThemeForm::__construct). The
+     * themes enabled for $contextId are loaded first (the Theme form's
+     * PluginRegistry::loadCategory('themes', true) inside the context's
+     * request); at parse, before the context exists, the installed themes.
      */
-    protected function themePlugin(string $pluginPath, string $specKey): \PKP\plugins\ThemePlugin
+    protected function themePlugin(string $pluginPath, string $specKey, ?int $contextId = null): \PKP\plugins\ThemePlugin
     {
-        foreach (PluginRegistry::loadCategory('themes', true) as $theme) {
+        $themes = $contextId === null
+            ? PluginRegistry::loadCategory('themes')
+            : PluginRegistry::loadCategory('themes', true, $contextId);
+        foreach ($themes as $theme) {
             if ($theme->getDirName() === $pluginPath) {
                 if ($theme->getOptionsConfig() === []) {
                     $theme->init();
@@ -1000,52 +1178,72 @@ abstract class PKPContextScenarioBuilder
     }
 
     /**
-     * The "Theme" tab's "Save" (U13): the form posts the theme and every
-     * option of it, each as the form shows it (the stored value, else the
-     * option's default) and as a form-encoded post carries it (a box's
-     * true / false as "true" / "false", a list's values as strings), with
-     * the changed ones replaced; the body goes through
-     * PKPContextController::editTheme itself (ApiCall, the context forced
-     * on the router as the Settings page's request has it, the admin's
-     * roles set directly): the theme's validateOptions, saveOption per
-     * option, the template and CSS caches cleared. The options are
-     * registered again under the context first, since a default can
-     * depend on it (a journal's "Journal Content Organization" reads
-     * whether the journal has an issue), as the tab builds them.
+     * The "Theme" tab's "Save" (U13; U76 with `theme`): the tab posts the
+     * theme the list shows (the `theme` key's choice, else the context's
+     * own) and every option of that theme, each as the form shows it (the
+     * stored value, else the option's default; a per-language box carries
+     * every form locale of the context, an empty one as ""), as a
+     * form-encoded post carries it (a box's true / false as "true" /
+     * "false", a list's values as strings), with the given ones replaced;
+     * the body goes through PKPContextController::editTheme itself
+     * (ApiCall, the context forced on the router as the Settings page's
+     * request has it, the admin's roles set directly): a changed theme is
+     * stored through PKPContextService::edit and its init() run, then the
+     * theme's validateOptions, saveOption per option, the template and CSS
+     * caches cleared. The options are registered again under the context
+     * first, since a default can depend on it (a journal's "Journal Content
+     * Organization" reads whether the journal has an issue; Eidos's block
+     * texts are in the context's primary locale), as the tab builds them.
      */
-    protected function applyThemeOptions(Context $context, array $plan): void
+    protected function applyThemeOptions(Context $context, array $plan, ?string $chosenTheme = null): void
     {
         $restore = ContextFactory::forceRequestContext($context);
         try {
-            $theme = $this->themePlugin((string) $context->getData('themePluginPath'), 'themeOptions');
+            $themePath = $chosenTheme ?? (string) $context->getData('themePluginPath');
+            $theme = $this->themePlugin($themePath, $chosenTheme === null ? 'themeOptions' : 'theme', (int) $context->getId());
             $theme->options = [];
             $theme->init();
             $stored = $theme->getOptionValues($context->getId());
+            // An empty box arrives as null: the API's request pipeline turns
+            // a form-encoded empty string into null (a by-hand save of an
+            // empty "Tagline" stores {"en":null}, U76 parity).
             $asPosted = function (mixed $value) use (&$asPosted): mixed {
                 return match (true) {
                     is_bool($value) => $value ? 'true' : 'false',
                     is_int($value), is_float($value) => (string) $value,
                     is_array($value) => array_map($asPosted, $value),
+                    $value === '' => null,
                     default => $value,
                 };
             };
-            $body = ['themePluginPath' => $context->getData('themePluginPath')];
+            $formLocales = (array) ($context->getSupportedFormLocales() ?: [$context->getPrimaryLocale()]);
+            $body = ['themePluginPath' => $themePath];
             foreach ($theme->getOptionsConfig() as $name => $option) {
-                $body[$name] = $asPosted(array_key_exists($name, $plan) ? $plan[$name] : ($stored[$name] ?? $option->default));
+                $value = array_key_exists($name, $plan) ? $plan[$name] : ($stored[$name] ?? $option->default ?? $option->getEmptyValue());
+                if ($option->isMultilingual) {
+                    // FormComponent::getFieldConfig: one value per form
+                    // locale, a missing one as the field's empty value.
+                    $value = is_array($value) ? $value : [];
+                    foreach ($formLocales as $locale) {
+                        $value[$locale] ??= $option->getEmptyValue();
+                    }
+                }
+                $body[$name] = $asPosted($value);
             }
             $controller = ApiCall::controller(
                 \PKP\API\v1\contexts\PKPContextController::class,
                 [Application::ASSOC_TYPE_USER_ROLES => [Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_MANAGER]]
             );
+            $specKey = $chosenTheme === null ? 'themeOptions' : 'theme';
             $request = ApiCall::request(
                 \Illuminate\Http\Request::class,
                 'PUT',
                 $body,
                 ['contextId' => $context->getId()],
-                'themeOptions',
+                $specKey,
                 'The "Theme" tab\'s "Save" would be refused'
             );
-            ApiCall::answer($controller->editTheme($request), 'themeOptions', 'The "Theme" tab\'s "Save" was refused');
+            ApiCall::answer($controller->editTheme($request), $specKey, 'The "Theme" tab\'s "Save" was refused');
         } finally {
             $restore();
         }
@@ -1818,6 +2016,82 @@ abstract class PKPContextScenarioBuilder
             if ($plugin->getCategory() === 'generic' && $plugin->getEnabled($context->getId())) {
                 $plugin->register('generic', $plugin->getPluginPath(), $context->getId());
             }
+        }
+    }
+
+    /**
+     * The optional `highlights[]` list (U76) → one plan per entry, each
+     * `{title, url, urlText, description?}`: the "Add Highlight" panel's
+     * "Title" (a one-line rich-text box), "URL", "Button Label" and
+     * "Description" (a rich-text box, stored as its editor holds typed text,
+     * wrapped in a paragraph; a value starting with "<" as given). The
+     * per-language boxes take a string (the primary locale) or a locale map
+     * over the context's form locales. No "Image": an entry carries none.
+     * Parse phase: shapes only; the panel's own checks run at the save.
+     *
+     * @return array<int, array{specPath: string, body: array}>
+     */
+    protected function parseHighlights(Spec $root, string $primaryLocale): array
+    {
+        $formLocales = array_values(array_unique(array_merge([$primaryLocale], (array) ($this->contextParams['supportedFormLocales'] ?? []))));
+        $plans = [];
+        foreach ($root->childList('highlights') as $spec) {
+            $body = [];
+            foreach (['title' => true, 'urlText' => true, 'description' => false] as $key => $required) {
+                $raw = $required ? $spec->require($key) : $spec->get($key);
+                if ($raw === null) {
+                    continue;
+                }
+                $map = is_array($raw) ? $raw : [$primaryLocale => $raw];
+                if ($map === [] || array_is_list($map)) {
+                    throw new SpecException("{$spec->path}.{$key}", "{$key} must be a string (the primary locale's box) or a locale map");
+                }
+                foreach ($map as $locale => $text) {
+                    if (!is_string($text) || trim($text) === '') {
+                        throw new SpecException("{$spec->path}.{$key}.{$locale}", "{$key} must be non-empty text");
+                    }
+                    if (!in_array($locale, $formLocales, true)) {
+                        throw new SpecException("{$spec->path}.{$key}.{$locale}", "{$key} carries \"{$locale}\", which is not among the context's form locales (" . implode(', ', $formLocales) . ')');
+                    }
+                    if ($key === 'description' && !str_starts_with(ltrim($text), '<')) {
+                        $map[$locale] = "<p>{$text}</p>";
+                    }
+                }
+                $body[$key] = $map;
+            }
+            $url = $spec->require('url');
+            if (!is_string($url) || trim($url) === '') {
+                throw new SpecException("{$spec->path}.url", 'url must be the "URL" box as typed, a non-empty string');
+            }
+            $body['url'] = $url;
+            $spec->assertConsumed();
+            $plans[] = ['specPath' => $spec->path, 'body' => $body];
+        }
+        return $plans;
+    }
+
+    /**
+     * One highlight as the panel's "Save" adds it: POST highlights, run
+     * through HighlightsController::add itself (ApiCall, the context forced
+     * on the router as the Settings page's request has it): the schema's
+     * string conversion, the next sequence, Repo::highlight()->validate
+     * and ->add.
+     *
+     * @return array{id: int, title: string}
+     */
+    protected function addHighlight(Context $context, array $plan): array
+    {
+        $restore = ContextFactory::forceRequestContext($context);
+        try {
+            $controller = ApiCall::controller(
+                \PKP\API\v1\highlights\HighlightsController::class,
+                [Application::ASSOC_TYPE_USER_ROLES => [Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_MANAGER]]
+            );
+            $request = ApiCall::request(\Illuminate\Http\Request::class, 'POST', $plan['body'], [], $plan['specPath'], 'The "Add Highlight" panel would refuse this');
+            $answer = ApiCall::answer($controller->add($request), $plan['specPath'], 'The "Add Highlight" panel refused this');
+            return ['id' => (int) $answer['id'], 'title' => (string) ($plan['body']['title'][$context->getPrimaryLocale()] ?? '')];
+        } finally {
+            $restore();
         }
     }
 
@@ -2796,6 +3070,87 @@ abstract class PKPContextScenarioBuilder
             }
             $settings[$key] = $value;
             $specKeys[$key] = $key;
+        }
+
+        // U76: the context texts a public page shows. Each a box of one of
+        // the shared (lib/pkp) settings forms, posted by its "Save" with the
+        // form's other fields; each key writes its row alone, through the
+        // same PUT contexts/{id} save (saveFormSettings), the schema's rules
+        // checked at parse. A rich-text box (FieldRichTextarea) stores what
+        // its editor holds, so typed text is stored wrapped in a paragraph
+        // ("<p>…</p>"): a bare string is wrapped the same way, a value
+        // starting with "<" is stored as given. Per-language boxes take a
+        // string (the primary locale) or a locale map over the context's
+        // form locales.
+        //   pageFooter             Website › Appearance › "Setup", "Page Footer" (rich, per language)
+        //   additionalHomeContent  Website › Appearance › "Advanced", "Additional Content" (rich, per language)
+        //   about                  <Context> › "Masthead", "About the Journal" ("…Press", "…Server"; rich, per language)
+        //   privacyStatement       Website › Setup › "Privacy Statement" (rich, per language)
+        //   contactAffiliation     <Context> › "Contact", the principal contact's "Affiliation" (per language)
+        //   mailingAddress         the same tab's "Mailing Address" (a plain text area)
+        //   contactPhone, supportName, supportEmail, supportPhone   the same tab's "Phone" and the technical
+        //                          support contact's "Name", "Email", "Phone" (plain boxes)
+        $formLocales = array_values(array_unique(array_merge([$primaryLocale], (array) ($this->contextParams['supportedFormLocales'] ?? []))));
+        $texts = [
+            'pageFooter' => [true, true],
+            'additionalHomeContent' => [true, true],
+            'about' => [true, true],
+            'privacyStatement' => [true, true],
+            'contactAffiliation' => [false, true],
+            'mailingAddress' => [false, false],
+            'contactPhone' => [false, false],
+            'supportName' => [false, false],
+            'supportEmail' => [false, false],
+            'supportPhone' => [false, false],
+        ];
+        foreach ($texts as $key => [$rich, $multilingual]) {
+            if (!$root->has($key)) {
+                continue;
+            }
+            $hasProperty($key) || throw new SpecException($key, "{$key} is not a setting of this app's context schema");
+            $value = $root->get($key);
+            $wrap = fn (string $text) => ($rich && $text !== '' && !str_starts_with(ltrim($text), '<')) ? "<p>{$text}</p>" : $text;
+            if ($multilingual) {
+                $map = is_array($value) ? $value : [$primaryLocale => $value];
+                if ($map === [] || array_is_list($map)) {
+                    throw new SpecException($key, "{$key} must be a string (the primary locale's box) or a locale map");
+                }
+                foreach ($map as $locale => $text) {
+                    if (!is_string($text) || trim($text) === '') {
+                        throw new SpecException("{$key}.{$locale}", "{$key}.{$locale} must be a non-empty string (an empty box is the key left out)");
+                    }
+                    if (!in_array($locale, $formLocales, true)) {
+                        throw new SpecException("{$key}.{$locale}", "{$key} carries \"{$locale}\", which is not among the context's form locales (" . implode(', ', $formLocales) . ')');
+                    }
+                    $map[$locale] = $wrap($text);
+                }
+                $value = $map;
+            } else {
+                if (!is_string($value) || trim($value) === '') {
+                    throw new SpecException($key, "{$key} must be a non-empty string, the box as typed (an empty box is the key left out)");
+                }
+                $validator = \PKP\validation\ValidatorFactory::make([$key => $value], [$key => (array) ($schema->properties->{$key}->validation ?? [])]);
+                if ($validator->fails()) {
+                    throw new SpecException($key, "The Contact form would refuse this: {$key} " . implode(' ', $validator->errors()->get($key)));
+                }
+            }
+            $settings[$key] = $value;
+            $specKeys[$key] = $key;
+        }
+
+        // U76: Settings › Workflow › Submission › "Disable Submissions", its
+        // one box "Disable Submissions" (PKPDisableSubmissionsForm's
+        // FieldOptions over the schema's boolean, default false), posted as
+        // "true" / "false" and stored 1 / 0 by the save. Shared by the three
+        // apps.
+        if ($root->has('disableSubmissions')) {
+            $hasProperty('disableSubmissions') || throw new SpecException('disableSubmissions', 'disableSubmissions is not a setting of this app\'s context schema');
+            $value = $root->get('disableSubmissions');
+            if (!is_bool($value)) {
+                throw new SpecException('disableSubmissions', 'disableSubmissions must be a boolean (true: the "Disable Submissions" box ticked, false: unticked, a new context\'s state)');
+            }
+            $settings['disableSubmissions'] = $value;
+            $specKeys['disableSubmissions'] = 'disableSubmissions';
         }
 
         $doi = $this->parseDoiSettings($root);

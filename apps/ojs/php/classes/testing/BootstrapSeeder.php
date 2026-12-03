@@ -234,6 +234,29 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 }
                 $coverImage = ['fixture' => $fixture, 'altText' => $altText];
             }
+            // `description` (U76, the context scenario only): the "Create
+            // Issue" form's "Description" box, a rich-text box per form
+            // language, so typed text is stored as its editor holds it,
+            // wrapped in a paragraph ("<p>…</p>"); a value starting with
+            // "<" is stored as given. A string is the primary locale's.
+            $description = null;
+            if ($withCover && $spec->has('description')) {
+                $raw = $spec->get('description');
+                $map = is_array($raw) ? $raw : [($formLocales[0] ?? 'en') => $raw];
+                if ($map === [] || array_is_list($map)) {
+                    throw new SpecException("{$spec->path}.description", 'description must be a string (the primary locale\'s box) or a locale map');
+                }
+                foreach ($map as $locale => $text) {
+                    if (!is_string($text) || trim($text) === '') {
+                        throw new SpecException("{$spec->path}.description.{$locale}", 'description must be non-empty text (an empty box is the key left out)');
+                    }
+                    if (!in_array($locale, (array) $formLocales, true)) {
+                        throw new SpecException("{$spec->path}.description.{$locale}", "description carries \"{$locale}\", which is not among the journal's form languages (" . implode(', ', (array) $formLocales) . ')');
+                    }
+                    $map[$locale] = str_starts_with(ltrim($text), '<') ? $text : "<p>{$text}</p>";
+                }
+                $description = $map;
+            }
             // `datePublished` (U50, the context scenario only): the form's
             // "Date Published" box, typed as its date picker fills it
             // (YYYY-MM-DD; IssueForm::validate's date_format:Y-m-d). Kept by
@@ -305,6 +328,7 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 'published' => $published,
                 'coverImage' => $coverImage,
                 'datePublished' => $datePublished,
+                'description' => $description,
                 'galleys' => $galleys,
                 'access' => $access,
                 'usage' => $usage,
@@ -362,7 +386,7 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 // form's per-locale boxes, posted empty ("Title" unticked).
                 foreach ($context->getSupportedFormLocales() ?: [$context->getPrimaryLocale()] as $locale) {
                     $issue->setData('title', '', $locale);
-                    $issue->setData('description', '', $locale);
+                    $issue->setData('description', $plan['description'][$locale] ?? '', $locale);
                 }
             }
             Repo::issue()->add($issue);

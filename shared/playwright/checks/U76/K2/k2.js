@@ -23,8 +23,13 @@
 // read by every later phase. The highlight picture (1600 × 600, dark, text at
 // its four edges) is drawn by the script itself into outFile('hl-1600x600.png').
 //
-// Phases (OJS): seed, deftheme, switch, defaults13, blocks, all, toc, texts,
-//   howto, about, ann, a9, counts, catlist, settings; (all apps) control.
+// Phases (OJS), in run order: seed, deftheme, hlform, switch, defaults13,
+//   blocks, all, toc, texts, howto, about, ann, a9, counts, cont (ten
+//   articles published without an issue through the workflow screen, with
+//   the suite's PublicationMetadataPages.js; CONT_N changes the number),
+//   contorder, longdesc, catlist, settings; (all apps) control. A run with
+//   no PHASES runs them all, a new scratch state each time; a phase re-run
+//   alone reads the run's scratch file and may change its journals' state.
 // No assertions: every screen is recorded with screen()/shot(); the console
 // lines and the *-facts records carry what the report cites.
 const fs = require('fs');
@@ -396,6 +401,20 @@ forEachApp(async (app) => {
             fact('deftheme', {h1, h2, ...dflt, homeMainStart: flat(h.s.text.main, 600)});
         });
 
+        // ============================================================ hlform: what "Add Highlight" says about the picture (A18's last sentence); "Cancel"
+        if (on('hlform')) await sect('hlform', async () => {
+            await asUser(mgr(A));
+            await openWebsite(page, app, A.path, 'setup', 'Highlights');
+            await page.locator('.highlightsListPanel').getByRole('button', {name: 'Add Highlight', exact: true}).click();
+            const dlg = page.locator('[role="dialog"]:visible').last();
+            await dlg.locator('.pkpFormPage__footer').waitFor({timeout: T});
+            await idle(page); await sleep(500);
+            const s = await snap(page, 'hf-01-add-highlight-window');
+            const image = await dlg.locator('.pkpFormField').filter({hasText: /Image/}).first().innerText().catch(() => null);
+            await dlg.getByRole('button', {name: 'Cancel', exact: true}).click().catch(() => {});
+            fact('hlform', {image: flat(image, 400), dialog: flat(s.text.dialog, 1200)});
+        });
+
         // ============================================================ switch: choose Eidos on every scratch journal (the "Theme" list, "Save")
         if (on('switch')) await sect('switch', async () => {
             for (const key of ['A', 'Z', 'S1', 'S9', 'B']) {
@@ -762,7 +781,7 @@ forEachApp(async (app) => {
             panel = await openTheme(page, app, A.path);
             await blocksField(panel).locator('input[value="homepage-blocks.about"]').check(); out.retickSave = await saveTheme(page, panel);
             // a menu in the "homepage" area (Setup › Navigation › "Add Menu")
-            try {
+            if (!A.menuDone) try {
                 await nav.openNav(page, app, A.path, 'en');
                 await page.getByRole('link', {name: 'Add Menu', exact: true}).click();
                 await nav.waitMenuWindow(page);
@@ -776,15 +795,18 @@ forEachApp(async (app) => {
                 if (first) out.assigned = await nav.assignTop(page, first.title);
                 await snap(page, 'ab-05-add-menu-homepage-area');
                 out.menuSave = await nav.saveMenu(page);
+                A.menuDone = true; save();
             } catch (e) { out.menuError = flat(e.message, 300); }
             out.menu = await aboutRead('ab-06-home-menu-visitor');
             // the homepage image and a page footer (Appearance › Setup), then "Don't show…"
             await asUser(mgr(A));
             await openWebsite(page, app, A.path, 'appearance', 'Setup');
-            const setupForm = page.locator('[role="tabpanel"]#appearance form').filter({hasText: 'Homepage Image'}).first();
-            const imgField = setupForm.locator('.pkpFormField').filter({hasText: 'Homepage Image'}).first();
+            const setupForm = page.locator('[role="tabpanel"]#appearance form').filter({hasText: 'Page Footer'}).first();
+            const imgField = setupForm.locator('.pkpFormField').filter({hasText: /Homepage Image/i}).first();
             const up = page.waitForResponse((r) => /temporaryFiles/.test(r.url()) && r.request().method() === 'POST', {timeout: T}).catch(() => null);
-            await imgField.locator('input[type=file]').first().setInputFiles(path.join(FIX, 'figure.png'));
+            await imgField.waitFor({timeout: T}).catch(() => {});
+            out.fileInputs = await page.locator('input[type=file]').evaluateAll((els) => els.map((e) => e.id));
+            await page.locator('input[type=file][id*="homepageImage"]').first().setInputFiles(path.join(FIX, 'figure.png'));
             out.imgUpload = (await up)?.status() ?? null;
             await idle(page); await sleep(800);
             await imgField.locator('input.pkpFormField--uploadImage__altTextInput, input[type=text]').first().fill('K2 homepage image').catch(() => {});
@@ -912,6 +934,14 @@ forEachApp(async (app) => {
             const N = Number(process.env.CONT_N || 10);
             A.cont = A.cont || [];
             await asUser(mgr(A));
+            {
+                const panel = await openTheme(page, app, A.path);
+                const f = await readBlocksField(panel);
+                if (!f.options.find((o) => o.value === 'homepage-blocks.latest-articles').checked) {
+                    await blocksField(panel).locator('input[value="homepage-blocks.latest-articles"]').check();
+                    out.tickLatest = await saveTheme(page, panel);
+                }
+            }
             for (let i = A.cont.length; i < N; i++) {
                 const r = await app.api.createSubmission({tag: `${A.tag}c${i}`, context: A.path, submitter: `${A.tag}au`, title: `K2 Issueless ${WORDS[i]} ${i}`,
                     submitted: true, section: i % 2 ? 'REV' : 'ART', galleys: [{label: 'PDF', file: 'article.pdf'}]});
@@ -941,6 +971,47 @@ forEachApp(async (app) => {
                 if (await back.count()) { await back.first().click(); await idle(page); const s = await snap(page, 'co-03-back-issues-pressed'); out.back = {url: page.url(), title: s.title}; }
             }
             fact('cont', out);
+        });
+
+        // ============================================================ contorder: two issueless articles, the earlier-submitted one published last:
+        // which tops "Latest Publications" (publication date or submission date)?
+        if (on('contorder')) await sect('contorder', async () => {
+            const out = {};
+            const {PublicationScreen} = require(path.join(app.suiteDir, 'pages', 'PublicationMetadataPages.js'));
+            await asUser(mgr(A));
+            const early = await app.api.createSubmission({tag: `${A.tag}oe`, context: A.path, submitter: `${A.tag}au`, title: 'K2 Order Submitted First', submitted: true, dateSubmitted: '2020-01-01', galleys: [{label: 'PDF', file: 'article.pdf'}]})
+                .catch(() => app.api.createSubmission({tag: `${A.tag}oe2`, context: A.path, submitter: `${A.tag}au`, title: 'K2 Order Submitted First', submitted: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}));
+            await sleep(1500);
+            const late = await app.api.createSubmission({tag: `${A.tag}ol`, context: A.path, submitter: `${A.tag}au`, title: 'K2 Order Submitted Second', submitted: true, galleys: [{label: 'PDF', file: 'article.pdf'}]});
+            for (const id of [late.submissionId, early.submissionId]) {
+                const pub = new PublicationScreen(page, A.path);
+                await pub.gotoWorkflow(id); await pub.openEntry('Title & Abstract'); await pub.publish();
+                await sleep(1500);
+            }
+            out.dates = sql(app, `SELECT s.submission_id, s.date_submitted, p.date_published FROM submissions s JOIN publications p ON p.publication_id = s.current_publication_id WHERE s.submission_id IN (${early.submissionId}, ${late.submissionId})`);
+            await visitor();
+            await home(page, app, A.path, 'cor-01-home-order-visitor');
+            out.latest = await page.locator('.homepage-block-latest-articles-list-item h3').allInnerTexts();
+            fact('contorder', out);
+        });
+
+        // ============================================================ longdesc: "Current Issue (Summary)" with a long description (the other end of A17's axis)
+        if (on('longdesc')) await sect('longdesc', async () => {
+            const cur = (A.issues || []).find((i) => String(i.number) === '2');
+            await asUser(mgr(A));
+            {
+                const panel = await openTheme(page, app, A.path);
+                const box = blocksField(panel).locator('input[value="homepage-blocks.issue-summary"]');
+                if (!(await box.isChecked())) { await box.check(); await saveTheme(page, panel); }
+            }
+            const long = Array.from({length: 14}, (_, k) => `<p>Paragraph ${k + 1} of a long issue description, with <strong>bold</strong> words in it.</p>`).join('');
+            sql(app, `UPDATE issue_settings SET setting_value = '${long}' WHERE issue_id = ${cur.id} AND locale = 'en' AND setting_name = 'description'`);
+            await visitor();
+            await home(page, app, A.path, 'ld-01-home-long-description-visitor');
+            const d = await page.evaluate(() => { const e = document.querySelector('section.homepage-block-issue-summary .issue-summary-description'); if (!e) return null; const r = e.getBoundingClientRect(); return {box: [Math.round(r.width), Math.round(r.height)], scrollH: e.scrollHeight, html: e.innerHTML.slice(0, 200), strong: e.querySelectorAll('strong').length}; });
+            await page.locator('section.homepage-block-issue-summary').screenshot({path: outFile('ld-issue-summary-1280.png')}).catch(() => {});
+            sql(app, `UPDATE issue_settings SET setting_value = '<p>A one-line issue description.</p>' WHERE issue_id = ${cur.id} AND locale = 'en' AND setting_name = 'description'`);
+            fact('longdesc', d);
         });
 
         // ============================================================ catlist: B, ten top-level categories and eleven issues (Rule 20)

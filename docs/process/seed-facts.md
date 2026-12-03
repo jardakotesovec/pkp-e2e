@@ -192,7 +192,8 @@ validation-variant server (harness.md) covers the config-file settings.
   only on the validation variant at `basePort + 90` (8090/8190/8290), which
   serves the same install through `config.test.validation.inc.php` (harness.md
   "The validation-variant server"): no captcha and no "Registration awaiting
-  verification" on a worker server; both on the variant.
+  verification" on a worker server; both on the variant, whose ALTCHA check
+  also covers Login and "Reset Password".
 - Security audit logging is off: `[logs] log_audit` is commented out in the
   test configuration, as in `config.TEMPLATE.inc.php`, so a site "Security"
   save writes no audit line; `password_timeout` is commented out the same way.
@@ -285,8 +286,10 @@ validation-variant server (harness.md) covers the config-file settings.
   once the site's box is ticked and is unticked too; "Institutions" needs
   both. The exception is an OJS journal whose payments are enabled (U08 Rule
   30).
-- `plugins/themes/` holds only `default`, so the site's "Theme" list offers
-  "Default Theme" alone; at the install state the tab shows Noto Sans and
+- `plugins/themes/` holds only `default` on OMP and OPS; OJS also holds
+  `eidos`, unticked on the site's Plugins list and on every journal's
+  (`publicknowledge` included), so each "Theme" list offers "Default Theme"
+  alone until "Eidos" is ticked (U76); at the install state the tab shows Noto Sans and
   `#1E6292`. The site's "Sidebar" offers "Language Toggle Block" alone,
   unticked; the site's "Web Feed Plugin" arrives unticked and the site's feed
   address answers "404 Not Found". The site's plugin settings are stored with
@@ -689,6 +692,9 @@ validation-variant server (harness.md) covers the config-file settings.
   Review") names them, a galley's file aside; OPS refuses both (400). A seeded
   author file shows on "Submission Files" under its fixture name with its
   component.
+- A `contributors[]` entry is stored with empty "biography" and
+  "organizationName" rows in the submission's language, so a template that
+  tests for the setting's presence finds one.
 - A scratch context never receives an automatic editor assignment, from a
   section or a category: a submission sent through the wizard gets none, and
   the managers get "A new submission needs an editor to be assigned". Only
