@@ -17,6 +17,8 @@ and no CI follows this branch. `main`'s baselines are in
 
 ## Read log
 
+- **2026-12-03 — PR review round 1 of pkp/pkp-lib#12226 into 3.5 (VM s1; `main`'s entry in `upstream-sync.md`): pkp/ui-library#1071 `0965897cf0` (one commit on the tip `2174c7e22f`, the apps' pointer) and the pointer bumps pkp/ojs#6156 `78d70a66bb`, pkp/omp#2609 `f35bb40f1e`, pkp/ops#1544 `9eccd91302`. OJS and OPS walked with the bundle at the head: the issue fixed, and `main`'s item 1 absent (3.5's store refreshes whatever the close data). CI 47076122499 9/9 green at the app PRs (the line's suite is U26 alone). Nothing outstanding on 3.5. Not merged; baselines not advanced.**
+
 - **2026-12-02 — PR review round 1 of pkp/pkp-lib#13933 into 3.5 (VM s0; `main`'s entry in `upstream-sync.md`): pkp-lib #13936 `f122c12fe5` (the `main` diff, `GetContent` only) and the bundles ojs#6152, omp#2606, ops#1541 (byte-identical to a rebuild; the base build reproduces the committed file, so the new file holds this change only). CI 46942953753 9/9 green at the app PRs. Not merged; baselines not advanced.**
 - **2026-12-02 (daily session, VM s1) — ojs `39e61ecc49`, omp `ba09404403`, ops `36393b60f6`, pkp-lib `d83a74de22`, ui-library `2174c7e22f`: no new commits (`bin/line-range.js` per repo, the branches fetched). Baselines stand.**
   - Carried from `main`: no regression confirmed on `main` today; the open stable-line regression rows rest on no code that moved; none re-run.
