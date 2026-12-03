@@ -593,6 +593,23 @@ from the menu belongs to its own feature.
       nothing ⚠ [OPS6](#ops6).
     - 20d. The older addresses of Rule 2a turn them away on this
       submission. <sup>r</sup>
+<a id="no-editor"></a>
+21. **A stage with no editor assigned.** When nobody is assigned to the
+    submission in an editor role (every Editor's and Section Editor's
+    row removed from "Participants"), each stage entry still opens, and
+    its decision area depends on the reader:
+    - 21a. A Journal Manager or Editor who is not assigned finds the
+      stage's decision buttons as on any other submission ("Send To
+      Production" and "Move to Review" on Copyediting; "Post the
+      preprint" and "Decline Submission" on a preprint server's
+      Production), and may record them
+      ([→ who records a decision](U34-editorial-decision-recording.md#page)).
+    - 21b. A Section Editor who reaches the stage only through another
+      assignment (assigned to the submission as its Copyeditor) finds no
+      decision button and no sentence in their place. Nothing on the
+      stage says that an editor must be assigned before decisions can
+      be recorded ⚠ [A16](#a16).
+    <sup>[f-a16](#fn-a16)</sup>
 
 ## Side effects
 
@@ -1279,6 +1296,9 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - Rule 21: on a submission with no editor assigned, the decision
+    buttons for an unassigned Journal Manager and the empty decision
+    area for a Section Editor assigned only as Copyeditor [request 2026-12-03]
   - the guard for A14 (issue report
     `docs/issues/U24-A14-recommending-editor-return-to-workflow-refused.md`):
     a recommending editor opening a published submission offered no
@@ -1365,6 +1385,8 @@ Left out of the scenarios above, by reason:
     Author, and the decision refused; Rule 20c)
   - A14 ("Return to Workflow" offered to a recommending editor and
     refused on "Confirm"; Actors row 9, Rule 18a)
+  - A16 (no decision button and no sentence for a Section Editor on a
+    stage with no editor assigned; Rule 21b)
   - OMP3 (a press keeping "Identifiers" after the plugin is turned off;
     Settings)
   - OPS2 (a preprint declined at Production landing on "Title &
@@ -1423,6 +1445,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A4](#a4) | A manager who also reviews a submission gets its workflow with every stage marked inaccessible | ❓ | latent | — |
 | [A7](#a7) | A submission published straight from the Submission stage shows no status box on "Submission" or "Copyediting" while in Done | ❓ | minor | — |
 | [A8](#a8) | A Site Administrator without Journal Manager in the journal opens every submission's workflow with Section Editor left, and none with Reader left | ❓ | latent | claim check (claude), 2026-09-28 — narrowed: a role-less administrator does not occur |
+| [A16](#a16) | A Section Editor who reaches a stage with no editor assigned through another role finds no decision buttons and no word on why | ❓ | minor | regression check (claude), 2026-12-03 |
 | [OMP2](#omp2) | A press lists the "Media" page without Production access; a journal and a preprint server require it | ❓ | minor | — |
 | [OPS2](#ops2) | A declined preprint's workflow lands on "Title & Abstract", not on the stage holding "Revert Decline" | ❓ | minor | — |
 | [OPS4](#ops4) | A preprint server's author opening their own draft's panel gets an "Error" dialog over an otherwise open panel | ❓ | minor | — |
@@ -1685,6 +1708,26 @@ posted preprint fails to load before any button is drawn.
 No release carries the fault: it is on `main` only, since 2026-06-09,
 and ships with the next release unless fixed.
 Basis: probe, 2026-11-13. <sup>[f-a14](#fn-a14)</sup>
+
+<a id="a16"></a>
+**A16 — A Section Editor on a stage with no editor assigned finds no decision buttons and no word on why** · ❓ · minor.
+A Section Editor who is assigned to a submission only in another role
+(as its Copyeditor, say) opens a stage while no editor is assigned to
+the submission. The decision area is empty: no button, and no sentence
+in its place. Up to 3.3 the stage said "Assign an editor to enable the
+editorial decisions for this stage." to a manager or Section Editor in
+that state. Since 3.4 a manager who is not assigned gets the decision
+buttons instead and may record them (Rule 21a), which leaves the
+sentence to this rare reader. 3.4 showed it only on a preprint
+server's posted preprint, where assigning a Moderator enables no
+decision. The sentence (`editor.submission.decision.noDecisionsAvailable`)
+is still in every language's file, and nothing shows it since 3.5.
+Question: should the stage tell a reader with an editor's role why
+it offers no decision, or should the unused sentence go? Lean: let the
+sentence go. The manager, the usual reader of this state, can decide
+without an assignment, and the Section Editor's case needs a role the
+default roles do not combine.
+Basis: probe, 2026-12-03. <sup>[f-a16](#fn-a16)</sup>
 
 ### OMP
 
@@ -1949,6 +1992,9 @@ Issue report: [pkp-e2e#1041](https://github.com/jardakotesovec/pkp-e2e/issues/10
 <a id="fn-a14"></a>
 **f-a14** — Live-probed 2026-11-11 (Actors row "Return to Workflow", Rule 18a; OJS, PKP's default dataset as installed, two runs on a reset install): `sberardo`, assigned to submission 1 (resting in Done) as Section editor with "Only allowed to recommend", was offered "View", "Activity Log", "Library", "Return to Workflow"; the dialog read "Return to Workflow" / "Return this submission to the workflow stage it occupied before it was moved to Done." with "Confirm" then "Cancel"; "Cancel" changed nothing (same header and stage after a reload); "Confirm" sent `POST api/v1/submissions/1/decisions` `{"decision":34}`, answered 401 `editor.submission.workflowDecision.disallowedDecision` (the key `DecisionAllowedPolicy` denies with, note f-a13), shown as the "Error" window "You do not have permission to record this decision on this submission." with one "OK"; after "OK" the header was unchanged, the stage stayed 6 (Done) with no decision recorded, and after a reload the bubble read "Published" with "Return to Workflow" still offered. No server error: the server log holds the 401 line only. Controls on the same submission: `dbuskins` (Section editor, no limit) and `dbarnes` (Journal editor) returned it (200, stage 6 → 5); `sberardo` then saw "Preview", "Activity Log", "Library" and no "Return to Done". The button follows the Done branch of `Schema::getAvailableEditorialDecisions()` (note m). Not tried on OMP or OPS: OMP's default data holds one recommend-only assignment (`minoue` on book 6, in Internal Review) and OPS's none, so neither has one on a published item.
 Issue report: [pkp-e2e#1093](https://github.com/jardakotesovec/pkp-e2e/issues/1093) ([docs/issues/U24-A14-recommending-editor-return-to-workflow-refused.md](../issues/U24-A14-recommending-editor-return-to-workflow-refused.md)).
+
+<a id="fn-a16"></a>
+**f-a16** — The decision area is `workflowConfigEditorial{OJS,OMP,OPS}.js` (ui-library), which adds each button with `addItemIf(…, isDecisionAvailable(submission, …))` and nothing when none is available. `isDecisionAvailable()` reads `submission.availableEditorialDecisions`, which pkp-lib `Schema::getAvailableEditorialDecisions()` fills only when `checkDecisionPermissions()` finds the reader's non-recommend-only manager or sub-editor assignment on the stage, or, unassigned, a manager-level group. The sentence's last renderer, `templates/workflow/editorialLinkActions.tpl` (`{elseif !$editorsAssigned && …}`), was unreachable from 3.5's Vue page; pkp/pkp-lib#10766 (`fca196cf22` on `main`, `0daad598b6` on `stable-3_5_0`) removed `PKPWorkflowHandler::editorDecisionActions()`, and `aa21077eb7` the template. On 3.4 that template's first branch, `{if count($decisions) || count($recommendations)}`, is taken whenever the stage has decisions, and since pkp/pkp-lib#7631 (`f75706ba57`, 2022-01-18, for pkp/pkp-lib#7265) `$decisions` is `getStageDecisionTypes($stageId)` whether an editor is assigned or not; on 3.3 the decisions were built only `if (!empty($editorsStageAssignments) …)`. The recommending editor's sentence `editor.submission.recommendation.noDecidingEditors` moved to `WorkflowRecommendOnlyControls.vue` and still shows (U34 note p). Live-probed 2026-12-03 on `main`, `stable-3_5_0` and `stable-3_4_0`, PKP's default test dataset (pkp/datasets `994f19cf`), with every manager-level and Section Editor assignment removed from the submission and `dbuskins` given the Copyeditor role and assigned as Copyeditor (written in the database); kept check `shared/playwright/checks/U24/A16/walk.js`. OJS submission 3 and OMP submission 1 (Copyediting): the unassigned Journal / Press Manager `rvaca` got "Send To Production" and "Move to Review" (3.5 and 3.4 "Send To Production" and "Cancel Copyediting"), `dbuskins` an empty decision area, on all three lines, and no sentence anywhere. OPS preprint 1 (Production, queued): `rvaca` got "Post the preprint" and "Decline Submission" on all three lines. OPS preprint 2 (posted): `main` no button, 3.5 "Post the preprint", 3.4 the sentence "Assign an editor to enable the editorial decisions for this stage." in the decision box, the one place it showed.
 
 <a id="fn-omp2"></a>
 **f-omp2** — Note h: `useWorkflowNavigationConfigOMP.js::getPublicationItemsEditorial()` pushes `media` before the settings-gated pages and outside the `permissions.canAccessProduction` block; `…OJS.js` and `…OPS.js` push it inside that block. Live-probed 2026-09-02: `assistant.rita` as Funding Coordinator on a monograph in External Review Round 1 saw "Title & Abstract", "Contributors", "Chapters", "Metadata", "Publication Formats", "Media", "References", "Funding" and no "Catalog Entry" or "Permissions & Disclosure"; the same role on a journal article in Review Round 1 saw "Title & Abstract", "Contributors", "Metadata", "References", "Funding", "JATS XML" and no "Media".

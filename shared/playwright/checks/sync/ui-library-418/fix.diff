@@ -1,0 +1,13 @@
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -1168,6 +1168,10 @@
+         $usersIterator = Repo::user()->getCollector()
+             ->filterByContextIds([$context->getId()])
+             ->assignedTo($submission->getId(), $stageId)
++            // Everyone assigned, a disabled account or an ended role included: the assignment stays until
++            // an editor removes it, and this list is where the Participants panel offers that
++            ->filterByStatus(\PKP\user\Collector::STATUS_ALL)
++            ->filterByUserUserGroupStatus(\PKP\userGroup\relationships\enums\UserUserGroupStatus::STATUS_ALL)
+             ->getMany();
+ 
+         $map = Repo::user()->getSchemaMap();

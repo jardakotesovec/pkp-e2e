@@ -363,6 +363,17 @@ levels and a comma two roles of one level. <sup>d</sup>
       (Settings) gets none. <sup>l</sup> <sup>td12</sup>
     - 12e. An automatic assignment carries its role's recommend-only
       setting and metadata default (Rule 4) ⚠ [A13](#a13). <sup>l</sup>
+<a id="disabled"></a>
+13. **A disabled account or an ended role.** An assignment stays when the
+    person's account is disabled (Settings › Users & Roles › "Disable
+    User") or their role in the journal ends, until an editor removes it.
+    The panel then leaves their row out on every stage of the assignment,
+    so nothing offers "Edit", "Notify" or "Remove" for it ⚠ [A19](#a19).
+    Once the account is enabled again (or the role restored), the row is
+    back as it was. "Assign" does not offer a disabled person in any role.
+    The discussions they are in keep naming them
+    ([→ disabled participants](U37-tasks-and-discussions.md#disabled-participants)).
+    <sup>[f-a19](#fn-a19)</sup>
 
 ## Side effects
 
@@ -995,6 +1006,10 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - the guard for A19 (the regression report on pkp/ui-library#418,
+    note f-a19): a participant's account disabled, the panel read on
+    each stage of the assignment with the row listed, then "Remove" on
+    it and the assignment gone (Rule 13) [report 2026-12-03]
   - the guard for A6 (issue report
     `docs/issues/U35-A6-assign-editor-message-gives-no-task.md`):
     "Assign" with "Assign Editor", the new editor's Tasks panel holding
@@ -1074,6 +1089,7 @@ Left out of the scenarios above, by reason:
   - A15 (two footers on the Submission stage's "Assign Editor" email; Side effects; scenario 1 marks it)
   - A16 (the "Do not send me an email…" box on "Discussion added." ignored; Side effects)
   - A18 (the leave-page box on leaving the page after the role list was changed without "Search" and "Cancel" closed "Assign Participant", with or without a refused "OK" before it; Rule 6c)
+  - A19 (a disabled participant, or one whose role ended, left off the panel while still assigned; Rule 13)
   - OJS1 (the automatic email naming "Send to Review"; Rule 12b; scenario 8 marks it)
   - OMP1 (no "Assign Editor" on a press's Internal Review; Rule 5c)
   - OPS2 ("Assign Editor" leaving "Message" as it was on a preprint server; Rule 5d)
@@ -1111,6 +1127,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A15](#a15) | The Submission stage's "Assign Editor" message ends "This is an automated message from…" instead of the editor's signature | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A16](#a16) | A message sent with "Notify" is emailed to a participant who opted out of emails for new discussions | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | After "Cancel" closes "Assign Participant", reloading or leaving the page raises the browser's leave-page box | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [A19](#a19) | A participant whose account is disabled, or whose role ended, drops off the Participants panel while still assigned | 🐞 | medium | regression report (claude), 2026-12-03 |
 | [OJS1](#ojs1) | A journal's "Editor Assigned" email tells the editor to select "Send to Review"; the button reads "Send for Review" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP1](#omp1) | A press's Internal Review offers no "Assign Editor" message in "Assign Participant" and "Notify" | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
 | [OPS2](#ops2) | On a preprint server, choosing the predefined message "Assign Editor" leaves "Message" unfilled | 🐞 | low · crash: server | issues (claude), 2026-10-06 — re-verified |
@@ -1350,6 +1367,19 @@ nothing. The same happens when "OK" was pressed first and
 refused: the editor picked a person, then a role that person does not
 hold, and "OK" showed the window's form again before "Cancel" closed it.
 Basis: probe, 2026-10-21. <sup>[f-a18](#fn-a18)</sup>
+
+<a id="a19"></a>
+**A19 — A participant whose account is disabled, or whose role ended, drops off the Participants panel while still assigned** · 🐞 · medium.
+A manager disables an account in Settings › Users & Roles ("Disable
+User"), or unticks the person's role there. The person is still
+assigned to the submissions they worked on, and an editor opening one
+expects to see them on the "Participants" panel, with "Edit", "Notify"
+and "Remove", as 3.4 showed them. Instead the panel leaves them out on
+every stage. The editor has no row to end the assignment with, and
+"Assign" does not offer the person either. The discussions they are in
+still name them. Enabling the account again brings the row back, so
+the way round is to enable, "Remove", and disable again.
+Since: 3.5.0 (pkp/ui-library#418, pkp/pkp-lib#7495) · Basis: probe, 2026-12-03. <sup>[f-a19](#fn-a19)</sup>
 
 ### OJS
 
@@ -1614,6 +1644,9 @@ Issue report: [pkp-e2e#336](https://github.com/jardakotesovec/pkp-e2e/issues/336
 <a id="fn-a18"></a>
 **f-a18** — Live-probed 2026-10-09 (Rule 6c; all three apps, as the Journal / Press / Preprint Server Manager of a scratch context, on the Submission stage's panel, Production on the preprint server; four runs on OJS, three each on OMP and OPS; kept check `shared/playwright/checks/U46/I09/i09.js`, phase `assign`): "Section editor" ("Series editor", "Moderator") chosen in the role list, "Search", a person chosen, "Author" chosen in the role list with no "Search", "OK" (the form shown again on the first role, nobody assigned, no notice: A4's second case), "Cancel" (the window closed, no dialog), then `page.reload()`: a `beforeunload` dialog in every run, with no text of the application's own; accepted, the page reloaded and the panel's rows were as before. Controls, each ending in a reload that raised no dialog: "OK" with nobody chosen on an untouched window, then "Cancel" (the same runs); "OK" with nobody chosen, then a person chosen under a searched role and "OK", which assigned (the same runs, and once per run as the assigned Section editor / Series editor / Moderator); the same role, "Search" and person, then "Cancel" with no "OK" (two runs per app); the role and "Search" alone, then "Cancel" (two runs per app). No response of 400 or more and no page error in any run. Not driven: another address in place of the reload; the sequence as an assigned Section Editor; "OK" with nobody chosen after the role list or "Search" was used; a second "Assign" opened before the reload. Walked 2026-10-21 (Rule 6c; the whole entry; OJS, OMP and OPS on `main` and `stable-3_5_0`, PKP's default test dataset, as `dbarnes` on the Submission stage's panel of OJS submission 4, OMP submission 3 and OPS submission 1; kept check `shared/playwright/checks/issues/assign-participant-cancel-reload-leave-box/walk.js`): "Assign", "Section editor" ("Series editor", "Moderator") chosen with no "Search", "Cancel" (the window closed, no dialog), then a reload: one `beforeunload` dialog with no text of the application's own; accepted, the page reloaded with the panel's four rows unchanged, and a second reload raised none. The refused-"OK" sequence above, run the same way, gave the same. With `MODE=leave`, on `main` on the three apps, after "Assign", the role and "Cancel": closing the workflow (Escape) and following the side menu's "Start A New Submission", the browser's back button, and closing the tab each ran the page's `beforeunload`; 3.5 was walked by reload only. Control: the role, "Search", then "Cancel" and a reload: no dialog. No response of 400 or more and no page error. Cause, read in the code on both lines: the people list's own filter form (`templates/controllers/grid/users/userSelect/searchUserFilter.tpl`) is bound to `AddParticipantFormHandler` without `trackFormChanges: false`, unlike every other grid filter, so a change of the role list runs `FormHandler.formChange()` and `SiteHandler.registerUnsavedFormElement_()` lists it; only its "Search" submit sends `unregisterChangedForm`, while "Cancel" (`FormHandler::cancelForm()` › `unregisterForm()`) releases `#addParticipantForm` alone; after a refused "OK" the redrawn window brings a new filter and the old one stays listed; `SiteHandler.pageUnloadHandler_()` asks while one is listed, and a page load starts an empty list. The option was dropped by pkp/pkp-lib 2dbe15f07c (pkp/pkp-lib#7894, 2022); restoring it, tried on `main` on the three apps, removed both dialogs. The galley window (*Galleys*) does not share it: a refused "Save", "Cancel" and a reload raised no dialog in the same probe.
 Issue report: [pkp-e2e#1055](https://github.com/jardakotesovec/pkp-e2e/issues/1055) ([docs/issues/U35-A18-assign-participant-cancel-reload-leave-box.md](../issues/U35-A18-assign-participant-cancel-reload-leave-box.md)).
+
+<a id="fn-a19"></a>
+**f-a19** — The panel (ui-library `ParticipantManager`, `participantManagerStore.js`) lists `GET submissions/{id}/participants/{stageId}`, which pkp-lib `PKPSubmissionController::getParticipants()` builds with `Repo::user()->getCollector()->filterByContextIds()->assignedTo()`: the collector's default `$status = STATUS_ACTIVE` leaves out `users.disabled` accounts, and its default `$userUserGroupStatus = STATUS_ACTIVE` (applied with the context filter) leaves out a user whose `user_user_groups.date_end` has passed, which Users & Roles' role untick writes on 3.5 and `main` (`UserForm::execute()` › `endAssignments()`). The 3.4 grid (`StageParticipantGridHandler::loadCategoryData()`) read the stage assignments unfiltered. Live-probed 2026-12-03 on `main`, `stable-3_5_0` and `stable-3_4_0`, all three apps, PKP's default test dataset (pkp/datasets `994f19cf`), as `dbarnes`; kept check `shared/playwright/checks/sync/ui-library-418/walk.js`: OJS submission 2 (Review Round 1) with `sberardo`, OMP submission 6 (Internal Review) and OPS preprint 1 (Production) with `dbuskins`. After "Disable User" the panel and its request left the person out, the `stage_assignments` row stayed, "Assign" › the role › "Search" did not list them, the discussion "Editor Recommendation" (OJS, OMP) still listed them under "Participants", and "Enable User" brought the row back; on 3.4 the participants grid kept listing them while the discussion's "Participants" dropped them. `ended-role.js` (OJS `main`): with the role's `date_end` set in the database the panel's request left `minoue` out, and listed her again once cleared. Regression report `docs/reports/2026-12-03-ui-library-418.md`; its `fix.diff` (`filterByStatus(STATUS_ALL)` and `filterByUserUserGroupStatus(STATUS_ALL)` in `getParticipants()`) tried on `main`: the row stayed, its menu offered "Edit", "Notify", "Login As" and "Remove", and "Remove" deleted the assignment.
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS `locale/en/emails.po` `emails.editorAssign.body`: "…please forward the submission to the review stage by selecting \"Send to Review\" and then assign reviewers by clicking \"Add Reviewer\"."; the decision's label is lib/pkp `editor.submission.decision.sendExternalReview` "Send for Review" (no OJS override). OMP's app body names "Send to Internal Review", OMP's `editor.submission.decision.sendInternalReview` label. Live-probed 2026-09-22 (journal and press): the received email and Settings › Workflow › Emails › "Editor Assigned (Auto)" say "Send to Review"; the Submission stage's button reads "Send for Review" for the Editor and the Section Editor; the press's email and button both read "Send to Internal Review".
