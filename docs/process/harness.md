@@ -1236,7 +1236,9 @@ other slots run beside it).
   Failure artifacts are per shard (`playwright-artifacts-<app>-<n>`) and
   include `.server-logs/`; each pass writes `test-results/{app,serial,solo}/`,
   and a green shard with a flaky test uploads them too, so a flake's failed
-  attempt leaves its `error-context.md`.
+  attempt leaves its `error-context.md`, beside an `asUser-page-<n>.aria.yml`
+  for every page of an `asUser()` context (iframes included), which the
+  error context does not snapshot.
 - The latest run of `e2e-tests.yml` on an app repo's `main` is the
   authoritative "is the app's tip red?" answer:
   `gh run list -R pkp/<app> --workflow e2e-tests.yml --branch main`, then

@@ -144,7 +144,7 @@ const test = base.test.extend({
         await use(await ensureAuthStateFor(browser, user, {baseURL}));
     },
 
-    asUser: async ({browser, baseURL}, use) => {
+    asUser: async ({browser, baseURL}, use, testInfo) => {
         const openedContexts = [];
         await use(async (username) => {
             const storageState = await ensureAuthStateFor(browser, username, {baseURL});
@@ -153,6 +153,12 @@ const test = base.test.extend({
             openedContexts.push(context);
             return context;
         });
+        if (testInfo.status !== testInfo.expectedStatus) {
+            // Playwright's error-context.md snapshots `page` only: keep what
+            // every asUser page showed at the failure (iframes included), so
+            // a CI red of a second-context step can be read without a trace.
+            await writeAsUserSnapshots(openedContexts, testInfo);
+        }
         await Promise.all(openedContexts.map((context) => context.close().catch(() => {})));
     },
 
@@ -166,5 +172,29 @@ const test = base.test.extend({
         await use(new PkpMail());
     },
 });
+
+async function writeAsUserSnapshots(contexts, testInfo) {
+    const fs = require('fs');
+    let n = 0;
+    for (const context of contexts) {
+        for (const page of context.pages()) {
+            n += 1;
+            let text;
+            try {
+                const aria = await page.locator('body').ariaSnapshot({timeout: 3000});
+                text = `# ${page.url()}\n${aria}\n`;
+            } catch (error) {
+                text = `# ${page.url()}\n(no snapshot: ${String(error.message || error).split('\n')[0]})\n`;
+            }
+            try {
+                const file = testInfo.outputPath(`asUser-page-${n}.aria.yml`);
+                fs.mkdirSync(require('path').dirname(file), {recursive: true});
+                fs.writeFileSync(file, text);
+            } catch {
+                // the output folder is gone (the run is ending): nothing to keep
+            }
+        }
+    }
+}
 
 module.exports = {test, expect: base.expect};
