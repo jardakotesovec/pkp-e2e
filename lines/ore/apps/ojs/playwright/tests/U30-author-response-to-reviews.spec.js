@@ -56,6 +56,7 @@ const ALEX = 'Alex Author';
 const BEA = 'Bea Author';
 const ROUND_1_HEADING = 'Workflow: Review (Round 1)';
 const ADVANCED_SENTENCE = 'The submission has been advanced to the next round of review';
+const TASKS_AND_DISCUSSIONS = 'Review Tasks & Discussions';
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -272,6 +273,37 @@ async function authorSubmitResponse(page, card, {text, onBehalfOf, reposition = 
     await window.expectClosed();
 }
 
+/**
+ * Send a request from the signed-in page's console (footnote s): the page's
+ * own API address and CSRF token, `fetch` inside the page, so the session is
+ * the role's own. Returns the answer's status and its JSON (or null).
+ */
+async function consoleRequest(page, method, path, body) {
+    await page.waitForFunction(
+        () => Boolean(window.pkp && window.pkp.currentUser && window.pkp.currentUser.csrfToken && window.pkp.context && window.pkp.context.apiBaseUrl),
+        null,
+        {timeout: 30_000}
+    );
+    return page.evaluate(
+        async ({method, path, body}) => {
+            const base = window.pkp.context.apiBaseUrl.replace(/\/$/, '');
+            const response = await fetch(`${base}/${path}`, {
+                method,
+                headers: {'X-Csrf-Token': window.pkp.currentUser.csrfToken, 'Content-Type': 'application/json'},
+                body: body === undefined ? undefined : JSON.stringify(body),
+            });
+            let json = null;
+            try {
+                json = await response.json();
+            } catch {
+                // not JSON
+            }
+            return {status: response.status, json};
+        },
+        {method, path, body}
+    );
+}
+
 /** Open the workflow "Activity Log & Notes" modal and wait for its grid. */
 async function openActivityLog(page) {
     await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
@@ -477,7 +509,7 @@ test.describe('author response to reviews', () => {
     test('S3: the editor edits, deletes, and the author answers again', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {submissionId, title} = await seedReviewedRound(ojsApi, tag, {
+        const {submissionId, reviewRoundId, title} = await seedReviewedRound(ojsApi, tag, {
             reviewers: [{username: 'reviewer.julia', status: 'completed'}],
         });
 
@@ -536,7 +568,32 @@ test.describe('author response to reviews', () => {
         await expect(table.moreActions(ALEX)).toHaveCount(0);
         await expect(table.requestResponseButton()).toBeEnabled();
 
-        // The author may answer again with no new request.
+        // The delete forgot the request (Rule 11): the author's round shows
+        // no card; the stage's "Review Tasks & Discussions" heading is the
+        // positive control that the stage rendered.
+        await gotoReady(authorPage, () => authorWorkflow.gotoAuthor(submissionId));
+        await expect(
+            authorPage.getByRole('dialog').first().getByRole('heading', {name: TASKS_AND_DISCUSSIONS, exact: true})
+        ).toBeVisible({timeout: 30_000});
+        await authorCard.expectAbsent();
+
+        // A new request is accepted and mailed; a further one while it stands
+        // is refused from the console (Rule 4a) and mails nothing.
+        const authorMail = 'author.alex@mail.test';
+        const requestPage2 = new RequestAuthorResponsePage(managerPage, JOURNAL);
+        await sendRequestViaUi(managerPage, table, requestPage2);
+        await expect
+            .poll(() => pkpMail.count({to: authorMail, contains: title, subject: REQUEST_SUBJECT}), {timeout: 30_000})
+            .toBe(2);
+        const again = await consoleRequest(
+            managerPage,
+            'POST',
+            `reviews/${submissionId}/${reviewRoundId}/authorResponse/requestResponse`,
+            {subject: REQUEST_SUBJECT, body: 'Please respond to the reviews.', locale: 'en'}
+        );
+        expect(again.status, `a request while one stands answered ${again.status}`).toBe(409);
+
+        // The card is back, and the author answers again.
         await gotoReady(authorPage, () => authorWorkflow.gotoAuthor(submissionId));
         await authorCard.expectStatus(/Respond to Reviews/i);
         await expect(authorCard.submitButton()).toBeVisible();
@@ -546,18 +603,16 @@ test.describe('author response to reviews', () => {
         });
         await authorCard.expectStatus(STATUS.submittedBy(ALEX));
 
-        // Exactly one request email; the "Notifications" list unchanged.
-        expect(await pkpMail.count({to: 'author.alex@mail.test', contains: title, subject: REQUEST_SUBJECT})).toBe(1);
+        // Exactly two request emails: the refused one sent nothing.
+        expect(await pkpMail.count({to: authorMail, contains: title, subject: REQUEST_SUBJECT})).toBe(2);
 
         // The editor sees the second response; the activity log holds the
-        // request email row and none for the response's edit/delete.
+        // two request email rows and none for the response's edit/delete.
         await managerWorkflow.gotoEditorial(submissionId);
         await table.expectStatus(ALEX, STATUS.submittedBy(ALEX));
         await expect(table.moreActions(ALEX)).toBeVisible();
         const log = await openActivityLog(managerPage);
-        await expect(
-            log.getByRole('row').filter({hasText: REQUEST_EMAIL_ROW}).first()
-        ).toBeVisible({timeout: 30_000});
+        await expect(log.getByRole('row').filter({hasText: REQUEST_EMAIL_ROW})).toHaveCount(2, {timeout: 30_000});
         await expect(log.getByRole('row').filter({hasText: 'reworked the analysis'})).toHaveCount(0);
     });
 
