@@ -46,6 +46,7 @@
  */
 const {expect} = require('@playwright/test');
 const {stubRegistrySearch} = require('./FundingPages.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 exports.stubRegistrySearch = stubRegistrySearch;
 
@@ -431,6 +432,20 @@ exports.ContributorsScreen = class ContributorsScreen {
     /** The TinyMCE body of a rich-text panel field (first = primary language). */
     richBody(dialog, labelRe) {
         return this.field(dialog, labelRe).frameLocator('iframe').first().locator('body');
+    }
+
+    /**
+     * Type `text` into a rich-text panel field once its TinyMCE is
+     * `initialized`: text typed before the init is wiped and never saved
+     * (shared/playwright/support/richtext.js).
+     */
+    async typeRich(dialog, labelRe, text) {
+        const frame = this.field(dialog, labelRe).locator('iframe').first();
+        await expect(frame).toBeAttached({timeout: 30_000});
+        await waitForEditorReady(this.page, await editorIdOf(frame));
+        const body = frame.contentFrame().locator('body');
+        await body.click();
+        await body.fill(text);
     }
 
     /**

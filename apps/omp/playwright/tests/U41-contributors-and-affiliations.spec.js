@@ -71,6 +71,7 @@
  * hard-coded sleeps. Everything runs in the parallel `omp` project.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {
     ContributorsScreen,
@@ -279,7 +280,11 @@ async function addDiscussion(page, {name, participantUsername, message}) {
     const participantBox = modal.getByRole('checkbox', {name: new RegExp(participantUsername)});
     await expect(participantBox).toBeVisible({timeout: 30_000});
     await participantBox.check();
-    const body = modal.frameLocator('iframe').first().locator('body');
+    // The message box's editor is ready before the first key, or its init
+    // wipes the text (shared/playwright/support/richtext.js).
+    const messageFrame = modal.locator('iframe').first();
+    await waitForEditorReady(page, await editorIdOf(messageFrame));
+    const body = messageFrame.contentFrame().locator('body');
     await body.click();
     await body.fill(message);
     const saved = page.waitForResponse(
@@ -1567,9 +1572,7 @@ test.describe('Contributors & affiliations (U41)', () => {
         await screen.fillPersonFields(dialog, {country: 'Canada'});
         await screen.setRole(dialog, 'Translator', true);
         await screen.addTypedInstitution(dialog, inst);
-        const bioBody = screen.richBody(dialog, /^Bio Statement/);
-        await bioBody.click();
-        await bioBody.fill(bio);
+        await screen.typeRich(dialog, /^Bio Statement/, bio);
         await screen.addCreditRole(dialog, 'Conceptualization', 'Lead');
         await screen.savePanel(dialog);
         await screen.addContributor({
@@ -1826,9 +1829,7 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(screen.jumpToNextError(dialog)).toBeVisible();
 
         // A statement saves: the panel closes.
-        const ciBody = screen.richBody(dialog, /^Competing Interests/);
-        await ciBody.click();
-        await ciBody.fill(statement);
+        await screen.typeRich(dialog, /^Competing Interests/, statement);
         await screen.savePanel(dialog);
 
         // The setting off: the field is gone from the form (bounded by

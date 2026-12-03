@@ -263,8 +263,7 @@ async function openCardWindow(page, card, which = 'submit', {reposition = null} 
 async function authorSubmitResponse(page, card, {text, onBehalfOf, reposition = null}) {
     const window = await openCardWindow(page, card, 'submit', {reposition});
     await expect(window.submitButton()).toBeDisabled();
-    await window.body().click();
-    await window.body().pressSequentially(text);
+    await window.typeBody(text);
     await window.authorCheckbox(onBehalfOf).check();
     await expect(window.submitButton()).toBeEnabled();
     await window.submitButton().click();
@@ -508,8 +507,7 @@ test.describe('author response to reviews', () => {
             // Submit a response: greyed until both a body and an author box.
             const submitWindow = await openCardWindow(page, card, 'submit');
             await expect(submitWindow.submitButton()).toBeDisabled();
-            await submitWindow.body().click();
-            await submitWindow.body().pressSequentially('We added a control group.');
+            await submitWindow.typeBody('We added a control group.');
             await expect(submitWindow.submitButton()).toBeDisabled();
             await submitWindow.authorCheckbox(ALEX).check();
             await expect(submitWindow.submitButton()).toBeEnabled();
@@ -523,8 +521,7 @@ test.describe('author response to reviews', () => {
             await expect(viewWindow.intro()).toContainText(
                 'This response cannot be edited by authors.'
             );
-            await viewWindow.body().click();
-            await viewWindow.body().pressSequentially(' More.');
+            await viewWindow.typeBody(' More.');
             await viewWindow.authorCheckbox(ALEX).uncheck();
             await expect(viewWindow.submitButton()).toBeDisabled();
             await viewWindow.cancel();
@@ -698,8 +695,7 @@ test.describe('author response to reviews', () => {
         const window = await openCardWindow(beaPage, beaCard, 'submit');
         await expect(window.authorCheckbox(ALEX)).toBeVisible();
         await expect(window.authorCheckbox(BEA)).toHaveCount(0);
-        await window.body().click();
-        await window.body().pressSequentially('We will add the control group.');
+        await window.typeBody('We will add the control group.');
         await window.authorCheckbox(ALEX).check();
         await expect(window.submitButton()).toBeEnabled();
         await window.submitButton().click();

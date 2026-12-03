@@ -42,6 +42,7 @@
  * shared singletons.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {getEmail} = require('../../../../shared/playwright/data/users.js');
 const {
     decisionButton,
@@ -234,10 +235,10 @@ async function emailReviewer(page, row, {subject, body}) {
     const subjectInput = emailModal.locator('input[name="subject"]');
     await expect(subjectInput).toBeVisible({timeout: 20_000});
     await subjectInput.fill(subject);
-    const bodyFrame = page
-        .frameLocator('iframe[id^="message"]')
-        .last()
-        .locator('body');
+    // The message editor is ready before the first key (shared/playwright/support/richtext.js).
+    const messageIframe = page.locator('iframe[id^="message"]').last();
+    await waitForEditorReady(page, await editorIdOf(messageIframe));
+    const bodyFrame = messageIframe.contentFrame().locator('body');
     await bodyFrame.click();
     await bodyFrame.fill(body);
     await emailModal.getByRole('button', {name: 'Send Email'}).click();

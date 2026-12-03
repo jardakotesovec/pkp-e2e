@@ -35,6 +35,7 @@
  */
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {AO} = require('../../../../shared/playwright/support/version-stage.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -139,6 +140,16 @@ function field(page, labelRe) {
 /** The TinyMCE body of a rich-text field (first = submission-language column). */
 function richBody(page, labelRe) {
     return field(page, labelRe).frameLocator('iframe').first().locator('body');
+}
+
+/**
+ * Wait until that rich-text field's TinyMCE is `initialized`: text typed
+ * before its init is wiped and never saved (shared/playwright/support/richtext.js).
+ */
+async function richReady(page, labelRe) {
+    const frame = field(page, labelRe).locator('iframe').first();
+    await expect(frame).toBeAttached({timeout: 30_000});
+    await waitForEditorReady(page, await editorIdOf(frame));
 }
 
 /**
@@ -696,6 +707,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
             managerPage.getByRole('heading', {name: 'Publication: Title & Abstract'})
         ).toBeVisible({timeout: 30_000});
         await expectStatus(managerPage, 'Unpublished');
+        await richReady(managerPage, /^Abstract/);
         const abstractBody = richBody(managerPage, /^Abstract/);
         await abstractBody.click();
         await abstractBody.fill(`V2 abstract ${tag}`);
@@ -958,6 +970,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
             managerPage.getByRole('heading', {name: 'Publication: Title & Abstract'})
         ).toBeVisible({timeout: 30_000});
         await expectStatus(managerPage, 'Unpublished');
+        await richReady(managerPage, /^Abstract/);
         const abstractBody = richBody(managerPage, /^Abstract/);
         await abstractBody.click();
         await abstractBody.fill(`V2 abstract ${tag}`);
@@ -990,6 +1003,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
         const updateType = field(managerPage, /^Update Type/).locator('select').first();
         await expect(updateType.locator('option:checked')).toHaveText('New Version');
         await updateType.selectOption({label: 'Correction'});
+        await richReady(managerPage, /^Summary of Changes/);
         const summaryBody = richBody(managerPage, /^Summary of Changes/);
         await summaryBody.click();
         await summaryBody.fill('Figure 2 corrected.');

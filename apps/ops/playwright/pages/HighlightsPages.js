@@ -35,6 +35,7 @@
  * shared/playwright/checks/U11/ hold the same locators).
  */
 const {expect} = require('@playwright/test');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 const T = 30_000;
 
@@ -329,6 +330,9 @@ const HighlightPanel = class HighlightPanel {
     async richBody(field) {
         const frame = field.locator('iframe').first();
         await expect(frame).toBeVisible({timeout: T});
+        // contenteditable comes before the editor's init, which wipes what
+        // was typed earlier: wait for `initialized` (shared/playwright/support/richtext.js).
+        await waitForEditorReady(this.page, await editorIdOf(frame));
         const body = frame.contentFrame().locator('body');
         await expect(body).toHaveAttribute('contenteditable', 'true', {timeout: T});
         return body;

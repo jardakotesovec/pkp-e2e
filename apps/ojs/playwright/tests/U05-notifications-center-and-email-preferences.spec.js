@@ -38,6 +38,7 @@
  * toast's 5-second lifetime read from `Page.vue`).
  */
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {
     ProfilePage,
@@ -254,7 +255,11 @@ async function addDiscussion(managerPage, {name, opener, participantUsername, me
     await expect(modal.getByRole('checkbox', {name: /e-?mail/i})).toHaveCount(0);
     await expect(modal.getByText(/e-?mail/i)).toHaveCount(0);
     await participantBox.check();
-    const body = modal.frameLocator('iframe').first().locator('body');
+    // The message box's editor is ready before the first key, or its init
+    // wipes the text (shared/playwright/support/richtext.js).
+    const messageFrame = modal.locator('iframe').first();
+    await waitForEditorReady(managerPage, await editorIdOf(messageFrame));
+    const body = messageFrame.contentFrame().locator('body');
     await body.click();
     await body.fill(message);
     const saved = managerPage.waitForResponse(

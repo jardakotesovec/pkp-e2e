@@ -34,6 +34,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {closeMenu} = require('../../../../shared/playwright/support/menus.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 /** Status-cell wordings (Rule 2). Read case-insensitively — the "Ready…" cell
  * is title-cased by CSS (innerText "Ready To Invite Author", DOM "Ready to
@@ -274,13 +275,40 @@ exports.AuthorResponseWindow = class AuthorResponseWindow extends BasePage {
         await expect(this.modal()).toHaveCount(0, {timeout: 30_000});
     }
 
+    /** The rich-text "Author Response" box's iframe (TinyMCE `<id>_ifr`, the window's first: the primary locale's). */
+    bodyFrame() {
+        return this.modal().locator('iframe').first();
+    }
+
     /** The rich-text "Author Response" body (TinyMCE, first iframe of the window). */
     body() {
-        return this.modal().frameLocator('iframe').first().locator('body');
+        return this.bodyFrame().contentFrame().locator('body');
+    }
+
+    /**
+     * Wait until the body's TinyMCE editor is `initialized`. The window's
+     * title and buttons render before the editor has its content
+     * stylesheets; keys typed into the body before then are wiped by the
+     * editor's init and never reach the form, so "Submit Response" / "Save"
+     * stays greyed for good (patterns.md "UI realities": every TinyMCE box
+     * is ready before the first key; .reports/flake-1203/u30-submit-response).
+     */
+    async bodyReady() {
+        await expect(this.bodyFrame()).toBeAttached({timeout: 30_000});
+        await waitForEditorReady(this.page, await editorIdOf(this.bodyFrame()));
+    }
+
+    /** Type text into the body at the caret (after the editor is ready). */
+    async typeBody(text) {
+        await this.bodyReady();
+        const body = this.body();
+        await body.click();
+        await body.pressSequentially(text);
     }
 
     /** Replace the body text cleanly (Meta/Ctrl+A then type — Rule 8, pB note). */
     async fillBody(text) {
+        await this.bodyReady();
         const body = this.body();
         await body.click();
         await this.page.keyboard.press('ControlOrMeta+A');

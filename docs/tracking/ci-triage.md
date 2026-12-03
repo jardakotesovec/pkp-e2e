@@ -907,8 +907,24 @@ trips.
   empty new round" (`:1033`, from `:1083`), the same
   `authorSubmitResponse` line (`:269`): "Submit Response" disabled
   for the 10 s. Its `error-context.md` is in the run's artifact
-  `playwright-artifacts-ojs-2-php8.3-mysql`. Diagnosis owed (the
-  housekeeping session).
+  `playwright-artifacts-ojs-2-php8.3-mysql`. **Diagnosed 2026-12-03**
+  (housekeeping, `.reports/flake-1203/u30-submit-response/`): a race in
+  the test's own flow. The window's title and buttons render before its
+  TinyMCE editor starts, and its body is already typable; text typed in
+  that gap never reaches the form (it hears only the editor's change
+  events), and the editor's start empties the box, so "Submit Response"
+  stays disabled. A `--trace on` run under the lever shows the text in
+  the body before the editor started and gone at the failure. Lever
+  `PLAYWRIGHT_HOLD_URL` on the editor's `content.css` for 4 s: S8 red 5/5
+  and the file 10/14 red (S2, S3, S4, S6, S8) before, 14/14 and 5/5
+  green after. Fix: `AuthorResponseWindow` (`apps/ojs/playwright/pages/AuthorResponsePages.js`)
+  gains `bodyReady()` (`waitForEditorReady`, `support/richtext.js`) and
+  `typeBody()`, `fillBody()` waits too, and every typing site of the
+  file goes through them; the file ×5 at eight workers 35/35. The same
+  shape elsewhere (a TinyMCE body typed with no wait for its editor) was
+  swept the same morning (the diagnosis's table). **Watch condition**:
+  a U30 "Submit Response" red after the fix; then the failed attempt's
+  `body` read (CI traces only the retry).
 
 - **OMP U53 S1's first row read "Press editor" for the Site
   Administrator** (OMP, once, pkp-e2e push run 38735135797 on `main` at

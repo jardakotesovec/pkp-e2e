@@ -562,11 +562,13 @@ no cleanup fixture.
 - **Every TinyMCE box is ready before the first key.** In a Vue form or a
   legacy one, text typed before the editor is `initialized` is wiped, or
   the save posts nothing for it, and a read-back right after an early
-  fill still passes. Wait with `waitForEditorReady(page, id)`
-  (`shared/playwright/support/richtext.js`). Editors of every wizard step
-  and hidden tab start with the page, not when shown; one a choice
-  reveals is waited for after that choice. The shared
-  `ReviewSettingsPages.typeRichText` and `ReviewerPages.typeInto` do it.
+  fill still passes. The body is editable, and its window's title and
+  buttons drawn, before the editor starts, so neither is readiness: a
+  "Submit" still disabled after typing is the usual sign. Wait with
+  `waitForEditorReady(page, id)` (`shared/playwright/support/richtext.js`),
+  inside the page object that types. Editors of every wizard step and
+  hidden tab start with the page, not when shown; one a choice reveals is
+  waited for after that choice.
 - **Reviewer-select copies the email template into TinyMCE client-side.** An
   uninitialized editor loses the body, and the save 500s on a null message.
   `ReviewStagePages`'s `addReviewer` waits for the editor first.

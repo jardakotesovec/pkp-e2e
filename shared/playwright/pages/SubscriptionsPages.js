@@ -68,6 +68,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForEditorReady, editorIdOf} = require('../support/richtext.js');
 const {pastCloseWindow, questionDialog, answerQuestion} = require('./IdentifiersPages.js');
 
 const T = 30_000;
@@ -845,8 +846,10 @@ class PoliciesForm extends BasePage {
 
     /** Type into "Subscription Information" (TinyMCE; the editor must be up first). */
     async typeInformation(text) {
-        const frame = this.panel.frameLocator('iframe').first();
-        const body = frame.locator('body');
+        const iframe = this.panel.locator('iframe').first();
+        await expect(iframe).toBeAttached({timeout: T});
+        await waitForEditorReady(this.page, await editorIdOf(iframe));
+        const body = iframe.contentFrame().locator('body');
         await expect(body).toBeVisible({timeout: T});
         await body.click();
         await body.fill(text);

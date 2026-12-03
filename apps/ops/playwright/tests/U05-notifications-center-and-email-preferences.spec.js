@@ -61,6 +61,7 @@
  * would leave the "needs an editor" rows in place (note s4).
  */
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {ProfilePage, SAVED_MESSAGE} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
@@ -336,7 +337,11 @@ async function addDiscussion(managerPage, {name, participantUsername, ownUsernam
     await expect(modal.getByRole('checkbox', {name: /e-?mail/i})).toHaveCount(0);
     await expect(modal.getByRole('radio', {name: /e-?mail/i})).toHaveCount(0);
     await participantBox.check();
-    const body = modal.frameLocator('iframe').first().locator('body');
+    // The message box's editor is ready before the first key, or its init
+    // wipes the text (shared/playwright/support/richtext.js).
+    const messageFrame = modal.locator('iframe').first();
+    await waitForEditorReady(managerPage, await editorIdOf(messageFrame));
+    const body = messageFrame.contentFrame().locator('body');
     await body.click();
     await body.fill(message);
     const saved = managerPage.waitForResponse(

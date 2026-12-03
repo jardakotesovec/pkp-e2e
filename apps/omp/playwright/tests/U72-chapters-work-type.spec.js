@@ -54,6 +54,7 @@
  * project.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {
     WORK_TYPES,
     PUBLICATION_DATES,
@@ -145,7 +146,11 @@ async function addDiscussion(page, {name, participantUsername, message}) {
     const participantBox = modal.getByRole('checkbox', {name: new RegExp(participantUsername)});
     await expect(participantBox).toBeVisible({timeout: 30_000});
     await participantBox.check();
-    const body = modal.frameLocator('iframe').first().locator('body');
+    // The message box's editor is ready before the first key, or its init
+    // wipes the text (shared/playwright/support/richtext.js).
+    const messageFrame = modal.locator('iframe').first();
+    await waitForEditorReady(page, await editorIdOf(messageFrame));
+    const body = messageFrame.contentFrame().locator('body');
     await body.click();
     await body.fill(message);
     const saved = page.waitForResponse(
