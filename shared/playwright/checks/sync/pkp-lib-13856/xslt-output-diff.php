@@ -9,6 +9,8 @@
  *  - OMP's native export of a publication format: a Product node through
  *    plugins/importexport/native/onixProduct2NativeXml.xsl
  *    (PublicationFormatNativeXmlFilter), with markup-like and non-ASCII text.
+ * Works on every branch (main, 3.5, 3.4, 3.3: the class file, the code-list
+ * format and the constants differ).
  * Usage: php xslt-output-diff.php <omp checkout> <base ref> <pr ref>
  * Prints one line per input and a final "identical: n/n".
  */
@@ -17,15 +19,27 @@ if (!$prRef) { fwrite(STDERR, "usage: php xslt-output-diff.php <omp> <base ref> 
 chdir($omp);
 
 function loadVariant(string $ref, string $ns): string {
-    $src = shell_exec('git -C lib/pkp show ' . escapeshellarg("$ref:classes/xslt/XSLTransformer.php"));
-    if (!$src) { fwrite(STDERR, "cannot read XSLTransformer.php at $ref\n"); exit(2); }
-    $src = str_replace('namespace PKP\xslt;', "namespace $ns;", $src);
-    $src = str_replace('use PKP\config\Config;', '', $src);
-    $src = str_replace('use PKP\file\FileManager;', '', $src);
-    $src = "<?php namespace $ns; class Config { static function getVar(\$s, \$k) { return null; } } class FileManager { function fileExists(\$f) { return file_exists(\$f); } } ?>" . $src;
+    // main, 3.5, 3.4: classes/xslt/XSLTransformer.php (namespaced); 3.3: .inc.php (global, define()d constants)
+    $src = null;
+    foreach (['classes/xslt/XSLTransformer.php', 'classes/xslt/XSLTransformer.inc.php'] as $path) {
+        $src = shell_exec('git -C lib/pkp show ' . escapeshellarg("$ref:$path") . ' 2>/dev/null');
+        if ($src) break;
+    }
+    if (!$src) { fwrite(STDERR, "cannot read XSLTransformer at $ref\n"); exit(2); }
+    $src = preg_replace('/^<\?php/', '', $src);
+    // 3.5 and 3.4 end with an `if (!PKP_STRICT_MODE) class_alias(...)` block for old callers: not needed here
+    $src = preg_replace('/\nif \(!PKP_STRICT_MODE\) \{.*\z/s', "\n", $src);
+    $src = str_replace('namespace PKP\xslt;', '', $src);
+    $src = str_replace(['use PKP\config\Config;', 'use PKP\file\FileManager;', 'use DOMDocument;', 'use XSLTProcessor;'], '', $src);
+    $src = "<?php namespace $ns; use DOMDocument; use XSLTProcessor;\n"
+        . "class Config { static function getVar(\$s, \$k) { return \$k === 'client_charset' ? 'utf-8' : null; } }\n"
+        . "class FileManager { function fileExists(\$f) { return file_exists(\$f); } }\n"
+        . "function import(\$c) {}\n" . $src;
     $tmp = tempnam(sys_get_temp_dir(), 'xslt');
     file_put_contents($tmp, $src);
+    $level = error_reporting(E_ALL & ~E_WARNING & ~E_DEPRECATED); // 3.3's define() runs once per variant
     require $tmp;
+    error_reporting($level);
     unlink($tmp);
     $flags = [];
     preg_match_all('/->load(?:XML)?\([^)]*\)/', $src, $flags);
@@ -42,7 +56,7 @@ function run(string $cls, array $params, $xml, int $xmlType, string $xsl): strin
     $t = new $cls();
     $t->setParameters($params);
     $t->setRegisterPHPFunctions(true);
-    return (string) $t->transform($xml, $xmlType, $xsl, $cls::XSL_TRANSFORMER_DOCTYPE_FILE, $cls::XSL_TRANSFORMER_DOCTYPE_STRING);
+    return (string) $t->transform($xml, $xmlType, $xsl, 2, 1); // FILE = 2, STRING = 1 on every branch
 }
 function compare(string $label, string $a, string $b): void {
     global $total, $same;
@@ -52,9 +66,13 @@ function compare(string $label, string $a, string $b): void {
     echo sprintf("%-60s %s (%d bytes)\n", $label, $ok ? 'same' : 'DIFFERENT', strlen($b));
 }
 
-foreach (glob('locale/*/ONIX_BookProduct_Codelists.xml') as $file) {
-    preg_match_all('/<CodeListNumber>(\d+)<\/CodeListNumber>/', file_get_contents($file), $m);
-    $lists = array_unique($m[1]);
+// main and 3.5: ONIX_BookProduct_Codelists.xml, lists by number; 3.4 and 3.3: ONIX_BookProduct_CodeLists.xsd, lists by name
+foreach (array_merge(glob('locale/*/ONIX_BookProduct_Codelists.xml'), glob('locale/*/ONIX_BookProduct_CodeLists.xsd')) as $file) {
+    $text = file_get_contents($file);
+    preg_match_all('/<CodeListNumber>(\d+)<\/CodeListNumber>/', $text, $m);
+    $lists = $m[1];
+    if (!$lists) { preg_match_all('/xs:simpleType name="(List\d+)"/', $text, $m); $lists = $m[1]; }
+    $lists = array_unique($lists);
     $diff = [];
     $bytes = 0;
     foreach ($lists as $n) {
