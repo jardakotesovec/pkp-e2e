@@ -2656,7 +2656,6 @@ submission `Collector` (`filterByCategoryIds()`), which matches
 released version has it (code; `main` only). Live-probed 2026-12-04:
 note td18. First seen 2026-12-02 on OJS and OPS while driving another
 feature (Article landing page & reading).
-Team report: `docs/reports/2026-12-04-pkp-lib-8920-category-page.md` (the upstream session confirmed it 2026-12-04 on `main` in the three apps, twice each; introduced by pkp/pkp-lib#12199).
 
 <a id="fn-pr13242"></a>
 **pr13242** — Driven at the PR heads of pkp/pkp-lib#13242 (pkp-lib

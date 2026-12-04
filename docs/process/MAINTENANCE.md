@@ -59,7 +59,9 @@ The scheduled prompt only points here; this section is the day's order.
 3. Run the upstream-sync loop (below) to the end, including deleting what
    is resolved and advancing the baselines, and work the "Leads" that
    other sessions handed over in `upstream-sync.md` (each becomes a
-   report, a register entry or is dismissed, and its line is deleted).
+   report, a register entry or is dismissed, and its line is deleted;
+   a regression report only when the change that brought it is in a
+   range being read, sync loop step 5 "Only new changes").
 4. Check the latest `e2e-tests.yml` run on each app's `main` (harness.md
    "CI") and triage anything red against `ci-triage.md` before calling it
    new. A daily check also catches a red nobody has reported yet. Then
@@ -695,7 +697,17 @@ The apps move; the suite follows. The baselines live in
    deleted once the team has acted on it (RUNBOOK "What goes where"); the
    row and the register entry keep the pointer. Nothing unconfirmed
    reaches the report or the tags, because a false regression report costs
-   more than a missed one. If a shipped suite
+   more than a missed one. **Only new changes** (maintainer,
+   2026-12-04): a regression report and its tagged post are for a change
+   in the range being read, the day's or a PR review's. A fault found
+   later whose introducing change was already on the branch before the
+   daily read reached it (a lead from another session, something met
+   in passing; pkp/pkp-lib#12199's category page, merged in January,
+   was the case) is a bug like any other, however it compares with the
+   last release: a 🐞 register entry whose footnote names the
+   introducing commit, and its pkp-e2e issue through "Issue reports"
+   (the housekeeping session's queue), with no report under
+   `docs/reports/`, no "Open regressions" row and no tags. If a shipped suite
    should have caught it, the missing check is a **Planned** item in the
    owning spec. A confirmed security weakness follows RUNBOOK "What goes
    where" whatever branch carries it: the reader routes it
