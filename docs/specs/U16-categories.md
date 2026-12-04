@@ -41,8 +41,8 @@ with the access-denied page. Readers need no account. <sup>b</sup>
 |--------|--------------------|
 | **Build the category tree** (Settings › Journal › "Categories": "Add Category", a row's "More Actions" › "Add", "Edit" and "Delete Category"; Rules 1–7) | • whoever opens the Settings pages; nobody else <sup>b</sup> |
 | **Place a version in categories** (the "Categories" field of the Publication Settings page {OJS}, "Preprint entry" {OPS} or "Catalog Entry" {OMP}; Rule 16) | • whoever the workflow shows that page to and who may edit the version: [Workflow screen & stage access](U24-workflow-screen-and-stage-access.md#publication-tabs) (Rule 10 there) and [Publication metadata](U40-publication-metadata.md#edit-gate) <sup>f</sup> |
-| **Pick categories while submitting** (the wizard's "For the Editors" step; "For Readers" on a preprint server) | • the submitting Author, while the journal asks for categories (Settings bullet 1) and has at least one ([Submission wizard](U21-submission-wizard.md#steps)) <sup>f</sup> |
-| **Be assigned automatically to a new submission** (Rule 18) | • each user ticked under the category's "Editorial Assignments", when a submission arrives carrying that category, and only on the install's first journal; on any other journal or press nobody is assigned [A13](#a13)<br>• on a preprint server: nobody; the window offers no one to tick ⚠ [OPS1](#ops1) <sup>k</sup> |
+| **Pick categories while submitting** (the wizard's "For the Editors" step; "For Readers" on a preprint server) | • the submitting Author, while the journal's "Categories" setting is "Yes" (Settings bullet 1) and it has categories ([Submission wizard](U21-submission-wizard.md#steps)) <sup>f</sup> |
+| **Be assigned automatically to a new submission** (Rule 18) | • each user ticked under the category's "Editorial Assignments", when a submission arrives carrying that category, and only on the first journal created; on any other journal or press nobody is assigned [A13](#a13)<br>• on a preprint server: nobody; the window offers no one to tick ⚠ [OPS1](#ops1) <sup>k</sup> |
 | **Browse by category** (the category pages, the "Browse" block; Rules 8–15) | • any visitor, signed in or not; on a journal that requires visitors to sign in, a signed-out visitor gets the Login page ([Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rule 22) <sup>g</sup> |
 | **Choose what the press's "Browse" block lists** {OMP} (Settings › Website › "Plugins", "Browse Block" › "Settings"; Rule 15) | • whoever opens the Settings pages <sup>h</sup> |
 
@@ -224,11 +224,12 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
 
 **The category's page**
 
-8. **What the page lists.** The page lists the published articles placed
-   in this category itself; an article placed only in one of its
-   sub-categories is not listed on it ⚠ [A3](#a3). A scheduled article
-   {OJS} and a submission still in the workflow are never listed.
-   <sup>l</sup> <sup>td14</sup>
+8. **What the page lists.** The page lists every published article that
+   any of its published versions places in this category itself, not
+   only its current version (Rule 8b); an article placed only in one of
+   its sub-categories is not listed on it ⚠ [A3](#a3). A scheduled
+   article {OJS} and a submission still in the workflow are never listed.
+   <sup>l</sup> <sup>td14</sup> <sup>td18</sup>
    - 8a. **Joining and leaving.** A published article joins the page once
      the site's background jobs have run after its publication (by hand on
      a test install), the same refresh that makes it findable in search
@@ -237,6 +238,26 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
      article's own page already names the category. An unpublished article
      ("Unpublish"; "Unpost" on a preprint server) leaves the page at once.
      <sup>l</sup> <sup>td14</sup>
+   - 8b. **An article with several versions.** An article's own page shows
+     its current version and names that version's categories, but the
+     category pages count every published version. After a new version
+     is published without a category its earlier version had ("Create
+     New Version";
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
+     Rule 11), that category's page still lists the article, and the
+     summary's title opens the article's page, which names only the new
+     version's categories ⚠ [A27](#a27). Only unpublishing the earlier version takes
+     the article off that page (Rule 8c). <sup>l</sup> <sup>td18</sup>
+   - 8c. **Publishing or unpublishing a version.** Publishing a new
+     version of a listed article ("Publish"; "Post" on a preprint server)
+     takes the article off the pages of all its categories, its earlier
+     version's and its new version's alike ("0 Items" when nothing else
+     is listed), until the site's background jobs have run; then it is
+     listed on each of them again (Rule 8b). Unpublishing ("Unpublish"; "Unpost") only an
+     earlier version, while a later one stays published, takes the
+     article off every category page at once, the current version's
+     included; once the jobs have run it is listed again, on the current
+     version's categories alone. <sup>l</sup> <sup>td18</sup>
 9. **Paging, and the empty page.** The list shows as many articles as the
    journal's "Items per page" and then pages: under the list, "{first} -
    {last} of {total} items" and the page numbers, as the lists of
@@ -338,9 +359,10 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     - 16b. **Saving the choice.** On the Publication Settings, "Preprint
       entry" and "Catalog Entry" pages the choice is stored only by the
       page's own "Save", and it belongs to the version shown. Moving to
-      another page of the version, or reloading, with categories chosen
-      and not saved asks nothing and shows "Selected: None" on return.
-      <sup>f</sup> <sup>td4</sup>
+      another page of the version, or reloading, with the choice changed
+      and not saved asks nothing and, on return, the field shows the
+      version's saved categories again ("Selected: None" when none were
+      saved). <sup>f</sup> <sup>td4</sup> <sup>td18</sup>
     - 16c. **An unscheduled article** {OJS}. On a journal with at least
       one issue, the Publication Settings page of an article not yet
       scheduled also holds "Issue Assignment"; with no issue chosen there,
@@ -369,15 +391,16 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     and its limits are [Submission wizard](U21-submission-wizard.md)'s and
     [Stage participants](U35-stage-participants.md)'s (Rule 12 there).
     <sup>k</sup>
-    - 18a. **Only on the install's first journal.** On any other journal
+    - 18a. **Only on the first journal created.** On any other journal
       or press nobody is assigned ⚠ [A13](#a13). With an editor ("Eve
       Editor") ticked, the tab's "Assigned To" reading her name, a
       submission sent through the wizard with the category picked
       ("Categories Arts" on the "Review" step) arrives with the author
-      alone among its participants; the ticked editor gets no email and her dashboard
-      reads "Assigned to me (0)", and the managers get "A new submission
-      needs an editor to be assigned: "{title}"". On a journal the
-      section's editors are not assigned either. <sup>td13</sup>
+      alone among its participants; the ticked editor gets no email, her
+      dashboard reading "Assigned to me (0)", and the managers get the
+      email "A new submission needs an editor to be assigned: "{title}"".
+      On a journal the section's editors are not assigned either.
+      <sup>td13</sup>
     - 18b. **Only on arrival.** Only the categories the author picked in
       the wizard count: a category an editor adds later, on the
       Publication Settings page, assigns nobody, and changing the ticks
@@ -395,11 +418,13 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
 - A submission arriving with a category is meant to assign that
   category's "Editorial Assignments" editors and send what an automatic
   assignment sends ([Stage participants](U35-stage-participants.md), Rule
-  12); on any journal but the install's first it assigns and sends
+  12); on any journal but the first created it assigns and sends
   nothing (Rule 18a, [A13](#a13)). <sup>k</sup> <sup>td13</sup>
 - An article's place on a category page follows the search index's
-  background refresh after publication (Rule 8a;
-  [Search](U15-search.md), Side effects). <sup>l</sup>
+  background refresh after each publication, a new version's included:
+  until it runs, an article whose new version was just published is off
+  every category page it was on (Rules 8a, 8c; [Search](U15-search.md), Side effects).
+  <sup>l</sup>
 
 ## Settings that modify behavior
 
@@ -413,7 +438,7 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
    the author picks are meant to bring their editors (Rule 18,
    [A13](#a13)). <sup>m</sup>
 2. **"Editorial Assignments"** {OJS OMP} (a category's window; nothing
-   ticked). A ticked user: Rule 18, on the install's first journal only
+   ticked). A ticked user: Rule 18, on the first journal created only
    ([A13](#a13)). <sup>k</sup>
 3. **"Order of articles"** (a category's window; "Publication date (newest
    first)"). Another choice: Rule 10. <sup>i</sup>
@@ -708,6 +733,11 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      under "Issue Assignment" (Rule 16c).
    - **Saved**: press the page's "Save", then reload the page: the two
      chips are back (Rule 16b).
+   - **A saved category removed, not saved**: press "Remove Arts" on the
+     "Arts" chip, open "Title & Abstract" in the side menu, then
+     "Publication Settings" ("Catalog Entry", "Preprint entry") again:
+     nothing asks, and the field holds both chips again, "Arts" and
+     "Applied Science > Computer Science > Computer Vision" (Rule 16b).
    - **The filter** (Journal Manager): on the Dashboard's "Active
      submissions", press "Filters", choose "Arts" under "Categories" and
      apply the filter (see
@@ -715,8 +745,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      scenario 5): the article is listed. With "Computer Vision" alone it
      is listed; with its parent "Applied Science" alone it is not (Rule
      17).
-   - **Control**: the same "Arts" filter, applied before the page's
-     "Save", did not list the article (Rule 17). <sup>s</sup>
+   - **Control**: the same "Arts" filter, applied before "The field",
+     did not list the article (Rule 17). <sup>s</sup>
 
 4. **The author picks categories while submitting**
 
@@ -801,7 +831,10 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: Journal Manager and a visitor, signed out, on a scratch journal
    with the category "Science", in which "Sun Study", "Moon Study" and,
-   after the jobs last ran, "Late Study" were published.
+   after the jobs last ran, "Late Study" were published, and the
+   category "Oceans", in which "Star Study" was published, with a second
+   version of "Star Study", not yet published, placed in "Oceans" like
+   the first (a new version that leaves a category is [A27](#a27)).
 
    - **Before the jobs run**: the visitor opens "Science"'s page (page
      loads run no jobs): it reads "2 Items" ("2 Titles" on a press) and
@@ -815,6 +848,24 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
      scenario 3). The visitor reloads "Science"'s page at once: it reads
      "2 Items" ("2 Titles") and no longer lists "Moon Study" (Rule 8a).
+   - **A new version published**: the visitor opens "Oceans"'s page: it
+     lists "Star Study". Journal Manager: open "Star Study"'s workflow,
+     open its second version from the side menu and publish it
+     ("Publish"; "Post" on a preprint server; see
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
+     scenario 5). The visitor reloads "Oceans"'s page at once: it reads
+     "0 Items" ("0 Titles" on a press) and lists no article. Run the
+     site's background jobs; the visitor reloads the page: it lists "Star
+     Study" again (Rule 8c; Side effects).
+   - **The earlier version unpublished** (Journal Manager): open "Star
+     Study"'s first version from the side menu and unpublish it
+     ("Unpublish"; "Unpost"; see
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
+     scenario 3), its second version staying published. The visitor
+     reloads "Oceans"'s page at once: it reads "0 Items" ("0 Titles") and
+     lists no article. Run the site's background jobs; the visitor
+     reloads the page: it lists "Star Study" again, placed there now by
+     its second version alone (Rules 8, 8c).
    - **Control**: "Sun Study" stayed listed throughout (Rule 8).
      <sup>s</sup>
 
@@ -899,7 +950,7 @@ Left out of the scenarios above, by reason:
     (Z-A)" over three items, the page following each ([A2](#a2)): the
     guard the issue report proposes [report 2026-10-02]
   - a category's ticked editor assigned to a new submission on a journal
-    or press other than the install's first ([A13](#a13)): the guard the
+    or press other than the first created ([A13](#a13)): the guard the
     issue report proposes [report 2026-10-02]
   - {OPS} a server's category naming a moderator, and a preprint in it
     assigned to them ([OPS1](#ops1)): the guard the issue report proposes [report 2026-10-02]
@@ -947,7 +998,7 @@ Left out of the scenarios above, by reason:
   - A11 (the tab's arrows from the keyboard and for a screen reader;
     Rule 3a; scenario 1 presses them with a pointer)
   - A13 (editors ticked under "Editorial Assignments" on any journal or
-    press but the install's first, where nobody is assigned; Rule 18a)
+    press but the first created, where nobody is assigned; Rule 18a)
   - A14 (a category added on the Publication Settings page after the
     submission arrived, or its ticks changed later; Rule 18b)
   - A16 (the window's "Close" or Escape with an unsaved change; Fields,
@@ -967,6 +1018,8 @@ Left out of the scenarios above, by reason:
   - A24 (a damaged PNG as a category's "Cover Image"; Fields, "Cover
     Image")
   - A25 (a category's picture kept without its file ending; Rule 12)
+  - A27 (a new version published without a category its earlier version
+    had, the article still listed on that category's page; Rule 8b)
   - a press's "Cover Image Max Width" and "Cover Image Max Height"
     changed, and the small copy made to them (Settings bullet 6)
   - OMP3 (the press's "Browse" for a screen reader; Fields, the "Browse"
@@ -977,7 +1030,7 @@ Left out of the scenarios above, by reason:
     tick; Fields; scenario 1 passes it)
 - **No seed**:
   - editors ticked under a category's "Editorial Assignments" assigned
-    when a submission arrives in it, on the install's first journal
+    when a submission arrives in it, on the first journal created
     (Actors row 4; Rule 18; Settings bullet 2): that journal is the
     shared seeded one, which the scenarios only read, and every other
     journal assigns nobody (A13)
@@ -1024,7 +1077,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A10](#a10) | A journal's "Browse" block with no category shows "Categories" over an empty list | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | On the Categories tab, keyboard users cannot open a category's sub-categories, and the arrows are misnamed | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A screen reader announces the "Select Categories" window's arrow column as "##common.expand##" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A13](#a13) | A category's "Editorial Assignments" assign nobody on any journal or press but the install's first | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A13](#a13) | A category's "Editorial Assignments" assign nobody on any journal or press but the first created | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A16](#a16) | A name changed and closed without saving comes back in the same category's next "Edit" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | A file that is not a picture, put in any image upload box, leaves a broken preview and a request for "[object Event]" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A18](#a18) | The box where a manager types a category's name to delete it has no name for a screen reader | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1035,6 +1088,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | — |
 | [A25](#a25) | A category's picture is stored as a file with no ending ("8-category", not "8-category.png"), and the full-size picture is offered under that name | 🐞 | minor | — |
 | [A26](#a26) | On MySQL and MariaDB, a category with no name in the reader's language heads every category list {OJS OMP OPS} | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A27](#a27) | A category's page keeps listing an article whose current version left the category | 🐞 | user-visible | — |
 | [OMP2](#omp2) | A press's "Browse" block lists sub-categories in one alphabetical run, not under their parents | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP3](#omp3) | A press's "Browse" block title is not a heading, so screen-reader users cannot reach it by heading | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP4](#omp4) | A press's "Browse" block with nothing to list still shows as an empty box | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
@@ -1182,21 +1236,21 @@ The window opens from every "Categories" field: the dashboard's
 Basis: probe, 2026-10-02. <sup>f-a12</sup>
 
 <a id="a13"></a>
-**A13 — Category editors are assigned only on the install's first journal** · 🐞 · medium.
+**A13 — Category editors are assigned only on the first journal created** · 🐞 · medium.
 A manager ticks editors under a category's "Editorial Assignments",
 expecting them to be assigned to every new submission that arrives in
-that category. On any journal or press but the install's first, nobody
+that category. On any journal or press but the first created, nobody
 is: the submission arrives with the author alone among its participants,
 the ticked editor gets no email and never sees it, and the managers get
 the needs-an-editor email instead. It is the same fault as the section's
 automatic assignment
 ([Submission wizard A8](U21-submission-wizard.md#a8)), which works on
-the install's first journal only.
+the first journal created only.
 Basis: probe, 2026-10-02. <sup>f-a13</sup>
 
 <a id="a14"></a>
 **A14 — A category added after arrival brings no editors** · ❓ · minor.
-Where the automatic assignment works (the install's first journal,
+Where the automatic assignment works (the first journal created,
 [A13](#a13)), only the categories on the submission when it arrives
 count: a category an editor adds later on the Publication Settings page
 assigns nobody, and changing a category's ticks changes nothing for
@@ -1358,6 +1412,19 @@ the primary language only. Every category is still listed and opens.
 The fix is a few lines in the one shared query that orders every
 category list, hence small.
 Since: 2025-05-12 (pkp/pkp-lib#10404) · Basis: probe, 2026-11-16 (MySQL 8.0, MariaDB 10.11). <sup>f-a26</sup>
+
+<a id="a27"></a>
+**A27 — A category's page keeps listing an article whose current version left the category** · 🐞 · user-visible.
+An editor publishes a new version of an article without a category its
+earlier version had, "Oceans" for one, and expects the article to leave
+"Oceans"'s page. Once the background jobs have run, the page still
+lists the article and counts it, while the article's page,
+which the summary's title opens, names only the new version's
+categories. A visitor browsing "Oceans" lands on an article that no
+longer claims to belong there, and the editor can take it off only by
+unpublishing the earlier version. Released versions list an article by
+its current version's categories alone: regression, not choice.
+Since: 2026-01-09 · Basis: probe, 2026-12-04; the regression, code reading. <sup>f-a27</sup>
 
 ### OMP
 
@@ -1842,6 +1909,13 @@ until then, while the item's own page already named the category.
 Live-probed 2026-09-25 (Rules 8, 8a; Side effects): note td14. The drain
 that listed a late item ran one `UpdateSubmissionSearchJob`; an unpublished
 item left the page with no job run.
+Because the filter takes any published version, an earlier version's
+categories still list the article (Rule 8b, A27). Publishing a version,
+and unpublishing one, goes through `DatabaseEngine::update()`, which
+deletes the submission's `submissions_fulltext` rows before it queues
+`UpdateSubmissionSearchJob`, so the article is off every category page
+until the job runs (Rule 8c). Live-probed 2026-12-04 (Rules 8–8c; Side
+effects): note td18.
 
 <a id="fn-m"></a>
 **m** — "Categories" radio: `PKPMetadataSettingsForm`
@@ -1925,8 +1999,13 @@ offered no "For the Editors" to press (steps not yet reached, U21 Rule
 `categories: ['physics']` and no `published`; on OMP the seeded
 `publicknowledge` press is only read (its seven categories are in
 seed-facts; its counts vary with earlier runs, so no count is read
-there). Scenario 6: "Sun Study" and "Moon Study" seeded and the jobs run,
-then "Late Study" seeded without a run; "Unpublish" pressed on screen.
+there). Scenario 6: "Sun Study" and "Moon Study" seeded in `science`
+and "Star Study" in `oceans`, and "Star Study"'s second version made
+with the header's "Create New Version" (no key makes one, scenarios.md),
+which carries the categories over (note td4); then the jobs run, then
+"Late Study" seeded without a run; both "Unpublish" presses and the
+second version's publish are made on screen, and each "Run the site's
+background jobs" step is a `runJobs()`.
 Scenario 7 {OJS OPS}: `context.supportedLocales` and
 `supportedFormLocales` `['en', 'fr_CA']`, `title` maps `{en, fr_CA}`
 ("Mathematics" `en` alone); the plugin and the sidebar box ticked on
@@ -2116,7 +2195,10 @@ submission in the workflow was not listed. An article unpublished on
 screen ("Unpublish", OPS "Unpost", confirming "Are you sure you don't
 want this to be published?" / "…posted?") left the list before any job
 ran. The seeded "Applied Science" read "0 Items" while "Engineering"
-listed items.
+listed items, on a fleet the suites had published into; on a fresh
+fleet, where no seeded item sits in a category (seed-facts "Install
+defaults"), both read "0 Items" ("0 Titles"), re-read 2026-12-04 (note
+td18).
 
 <a id="fn-td15"></a>
 **td15** — Walked 2026-10-02 (Rule 12a; A22), OJS and OPS on `main`,
@@ -2183,6 +2265,38 @@ MariaDB all three opened "Science". An unknown path answered the bare
 404 page on every database. The "Go to Path" and "Jump to next error"
 buttons were not pressed; links after a case-only change were not read.
 
+<a id="fn-td18"></a>
+**td18** — Live-probed 2026-12-04 (Rules 8–8c, 16b; Side effects; A3,
+A27), OJS, OMP and OPS on `main`, two runs each on scratch contexts as a
+throwaway manager, pages read signed out, with
+`shared/playwright/checks/U16/INC1204/inc1204.js`. "Leaver Study",
+published in "Oceans", got a new version ("Create New Version"); on its
+entry page ("Publication Settings", "Catalog Entry", "Preprint entry")
+"Remove Oceans", "Rivers" chosen, the page's "Save" (200; the chip
+"Remove Rivers", also after a reload), then published (OPS posted; 200).
+With its `UpdateSubmissionSearchJob` pending, "Oceans" and "Rivers" both
+read "0 Items" ("0 Titles"); after the drain both read "1 Items" ("1
+Titles") and listed it, the summary's title opening the article's page,
+whose category links named "Rivers" alone. The earlier version's page
+(`…/version/<publicationId>`) named "Oceans" under "This is an outdated
+version published on 2026-12-04. Read the most recent version."; the
+workflow's two entry pages showed "Oceans" and "Rivers"; both
+publications status 3. The earlier version then unpublished
+("Unpublish", OPS "Unpost"; 200; the later one still status 3): with
+the job pending, "Oceans" and "Rivers" read "0 Items" and the article's
+page named "Rivers"; after the drain "Oceans" read "0 Items" and
+"Rivers" "1 Items". Before saving the new version, "Remove Oceans"
+pressed, then the side menu's "Title & Abstract" and the entry page
+again: no dialog and no window, the field back at "Selected: Oceans"
+with its chip. Rules 8 and 8a held again on a scratch "Science" with the
+sub-category "Physics": a Physics-only item on "Physics" alone; a late
+item missing from list and count ("2 Items") until its one job ran ("3
+Items") while its page named "Science"; an item unpublished with its
+job pending gone at once; OJS a scheduled item (status 5) and, on every
+app, a workflow item absent, their addresses answering "404 Not Found".
+The seeded "Applied Science" and "Engineering" read "0 Items" ("0
+Titles") on the fresh fleet.
+
 <a id="fn-f-a1"></a>
 **f-a1** — `catalogCategory.tpl` (all three apps) tests `{if
 empty($results)}`, and `$results` is the `LengthAwarePaginator`
@@ -2206,7 +2320,7 @@ Issue report: [pkp-e2e#597](https://github.com/jardakotesovec/pkp-e2e/issues/597
 descendants); the same in stable-3_5_0's collector call
 (`filterByCategoryIds([$category->getId()])`). Nested categories arrived
 with pkp/pkp-lib#10404 (lib/pkp `198595800a`, 2025-05-12).
-Live-probed 2026-09-25: note td14.
+Live-probed 2026-09-25: note td14; re-held 2026-12-04: note td18.
 
 <a id="fn-f-a4"></a>
 **f-a4** — Note j. Live-probed 2026-09-25: note j.
@@ -2528,6 +2642,20 @@ Issue report: [pkp-e2e#594](https://github.com/jardakotesovec/pkp-e2e/issues/594
 <a id="fn-f-a26"></a>
 **f-a26** — Live-probed 2026-11-13 on the `mysql` line (MySQL 8.0.46, PHP 8.3; OJS `3c99722dc8`, OPS `c74e5bf190`, pkp-lib `ad75b174f0`) and the `mariadb` line (MariaDB 10.11), each from a reset install, with `shared/playwright/checks/issues/category-without-translation-listed-first-mysql/walk.js` on OJS and OPS: a scratch context with English and French, "Arts"/"Beaux-arts", "Zoology"/"Animaux", "Science"/"Sciences" (under it "Physics"/"Physique", "Botany"/"Botanique", "Topology" in English only) and "Mathematics" in English only; "Browse Block" enabled and placed in the sidebar. In French the block read "Mathematics", "Animaux", "Beaux-arts", "Sciences" and the "Sciences" page's "Subcategories" "Topology", "Botanique", "Physique" (PostgreSQL: "Mathematics" and "Topology" last). The configurations run [43340246182](https://github.com/jardakotesovec/pkp-e2e/actions/runs/43340246182) reds OJS and OPS U16 S7 the same way on PHP 8.2 MySQL, PHP 8.2 MariaDB and PHP 8.3 MySQL. Code: `PKP\category\Collector::getQueryBuilder()` left-joins the `title` setting in `Locale::getLocale()` only and orders by `COALESCE(category_settings.setting_value) ASC`, a COALESCE of one argument (no fallback), so a category with no name in that language sorts as NULL: first on MySQL and MariaDB, last on PostgreSQL (note i). Since `198595800a` (pkp/pkp-lib#10404, 2025-05-12); on `ore` too (pkp-lib `356d223ea0`); 3.5 and 3.4 order by `seq` and the tree (code). OMP by code: its lists use the same Collector. Two fixes tried on the `mysql` line (beside the script): `fix.diff`, a category with no name in the language last, which makes every database list as PostgreSQL does (OJS and OPS U16 S7 pass); `fix-shown-name.diff`, sorted by the name shown (the primary language's where the page's is missing), which places "Mathematics" alphabetically on every database and so changes Rule 2 on PostgreSQL too.
 Issue report: [pkp-e2e#1098](https://github.com/jardakotesovec/pkp-e2e/issues/1098) ([docs/issues/U16-A26-category-without-translation-listed-first-mysql.md](../issues/U16-A26-category-without-translation-listed-first-mysql.md)).
+
+<a id="fn-f-a27"></a>
+**f-a27** — Note l. `PKPCatalogHandler::category()` (lib/pkp, shared by
+the three apps) asks the search builder since pkp/pkp-lib#8920 (lib/pkp
+`ce23e18e83`, "Convert catalog handler to search toolset", 2026-01-09);
+`DatabaseEngine::buildQuery()` keeps a submission when any of its
+publications with status published has a `publication_categories` row
+for the category. The article's page names the current publication's
+categories. stable-3_5_0's category page filtered through the
+submission `Collector` (`filterByCategoryIds()`), which matches
+`s.current_publication_id` against `publication_categories`, so no
+released version has it (code; `main` only). Live-probed 2026-12-04:
+note td18. First seen 2026-12-02 on OJS and OPS while driving another
+feature (Article landing page & reading).
 
 <a id="fn-pr13242"></a>
 **pr13242** — Driven at the PR heads of pkp/pkp-lib#13242 (pkp-lib

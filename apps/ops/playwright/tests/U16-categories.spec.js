@@ -470,6 +470,21 @@ test.describe('categories', () => {
         await expect(picker.removeButton('Arts')).toBeVisible();
         await expect(picker.removeButton(CV_LINE)).toBeVisible();
 
+        // A saved category removed, not saved: "Remove Arts" takes the chip
+        // off (the Computer Vision chip, read the same way, stays); leaving
+        // for "Title & Abstract" and back asks nothing, and both saved chips
+        // are back (Rule 16b).
+        await picker.removeButton('Arts').click();
+        await expect(picker.removeButton('Arts')).toHaveCount(0, {timeout: T});
+        await expect(picker.removeButtons()).toHaveCount(1);
+        await expect(picker.removeButton(CV_LINE)).toBeVisible();
+        await screen.openPage('Title & Abstract');
+        await screen.openPage('Preprint entry');
+        await expect(picker.removeButtons()).toHaveCount(2, {timeout: T});
+        await expect(picker.removeButton('Arts')).toBeVisible();
+        await expect(picker.removeButton(CV_LINE)).toBeVisible();
+        expect(asked).toEqual([]);
+
         // The filter (Rule 17): "Arts" and "Computer Vision" list the
         // preprint, its parent "Applied Science" does not.
         await filterBy('Arts', 'Arts');

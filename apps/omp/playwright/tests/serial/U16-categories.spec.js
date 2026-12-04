@@ -12,6 +12,8 @@
  *   under "All Books"), never the missing page links.
  * - A12, A18 🐞: S2 types in the delete dialog's box by its place and never
  *   reads the "Select Categories" window's arrow column heading.
+ * - A19, A27 🐞: S6 reads "Oceans" after the jobs by its list, never by a
+ *   "1 Titles" count, and its second version keeps "Oceans".
  * Spec: docs/specs/U16-categories.md
  *
  * Why serial: a category page lists the books the search index holds,
@@ -27,7 +29,9 @@
  * (the "Catalog Entry" page's field) and `published` by a throwaway
  * Author, S5 `itemsPerPage` and a submitted "Draft Theory" left in the
  * workflow; S5 also reads the seeded press's "Applied Science" (no count).
- * S2's delete and S6's "Unpublish" are pressed on screen. The visitor is a
+ * S2's delete is pressed on screen; in S6 "Star Study"'s second version is
+ * made with "Create New Version" (no key makes one), and its "Publish" and
+ * both "Unpublish" presses are made on screen. The visitor is a
  * browser context with an empty storage state (patterns.md, parallel
  * lesson 8). Every absence is read settled and paired with a positive
  * control taken the same way (M4, M6); S2's mailbox silence is bounded by
@@ -49,9 +53,11 @@ const {
 } = require('../../../../../shared/playwright/pages/CategoriesPages.js');
 const {EditorialDashboardPage} = require('../../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {TasksPanel} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
-const {unpublishFromWorkflow} = require('../../pages/PublicationPages.js');
+const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
+const {unpublishFromWorkflow, createNewVersion, publishShownVersion} = require('../../pages/PublicationPages.js');
 
 const T = 30_000;
+const ENTRY = {entry: 'Catalog Entry'};
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -343,9 +349,31 @@ test.describe('Categories (queue-drained category pages)', () => {
     test('S6: An article joins and leaves a category\'s page @solo', async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s6', testInfo);
-        const {manager} = await seedPress(ompApi, tag, {categories: [{path: 'science', title: 'Science'}]});
+        const {manager} = await seedPress(ompApi, tag, {
+            categories: [
+                {path: 'science', title: 'Science'},
+                {path: 'oceans', title: 'Oceans'},
+            ],
+        });
         await seedBook(ompApi, tag, 1, 'Sun Study', ['science']);
         const moon = await seedBook(ompApi, tag, 2, 'Moon Study', ['science']);
+        const star = await seedBook(ompApi, tag, 4, 'Star Study', ['oceans']);
+
+        // Given: "Star Study"'s second version, made with "Create New Version",
+        // carries "Oceans" over (footnote td4): its "Catalog Entry" page shows
+        // the "Oceans" chip before it is published.
+        const page = await (await asUser(manager)).newPage();
+        const frame = new WorkflowPage(page, tag);
+        const catalogEntry = new PublicationEntryPage(page, tag, ENTRY);
+        await frame.gotoEditorial(star.submissionId, {menuKey: `publication_${star.publicationId}_titleAbstract`});
+        const star2 = await createNewVersion(page);
+        await frame.gotoEditorial(star.submissionId, {menuKey: `publication_${star2}_catalogEntry`});
+        await expect(catalogEntry.heading()).toBeVisible({timeout: T});
+        const picker = new CategoryPicker(page);
+        await expect(picker.label()).toBeVisible({timeout: T});
+        await expect(picker.removeButtons()).toHaveCount(1);
+        expect(await picker.chipLines()).toEqual(['Oceans']);
+
         runJobs();
         const late = await seedBook(ompApi, tag, 3, 'Late Study', ['science']);
         const cat = new CategoryPage(visitor, tag);
@@ -371,7 +399,6 @@ test.describe('Categories (queue-drained category pages)', () => {
 
         // Unpublished (Press Manager): the page reloaded at once reads "2
         // Titles" without "Moon Study" (Rule 8a).
-        const page = await (await asUser(manager)).newPage();
         const entry = new PublicationEntryPage(page, tag, {entry: 'Title & Abstract'});
         await entry.goto(moon.submissionId);
         await unpublishFromWorkflow(page);
@@ -380,7 +407,44 @@ test.describe('Categories (queue-drained category pages)', () => {
         await expect(cat.itemTitles()).toHaveCount(2);
         expect(await titles()).toEqual(['Late Study', 'Sun Study']);
 
+        // A new version published: "Oceans" lists "Star Study"; the second
+        // version published from its own page, the page reloaded at once
+        // reads "0 Titles" and lists no book; after the jobs it lists "Star
+        // Study" again, judged by the list, never by a "1 Titles" count
+        // (A19) (Rule 8c).
+        await cat.goto('oceans');
+        await expect(cat.itemTitles()).toHaveCount(1);
+        expect(await titles()).toEqual(['Star Study']);
+        await frame.gotoEditorial(star.submissionId, {menuKey: `publication_${star2}_titleAbstract`});
+        await expect(entry.heading()).toBeVisible({timeout: T});
+        await publishShownVersion(page);
+        await cat.reload();
+        await expect(cat.count()).toHaveText('0 Titles');
+        await expect(cat.itemTitles()).toHaveCount(0);
+        runJobs();
+        await cat.reload();
+        await expect(cat.itemTitles()).toHaveCount(1);
+        expect(await titles()).toEqual(['Star Study']);
+
+        // The earlier version unpublished (Press Manager): its first version
+        // opened from its own page and unpublished, the second staying
+        // published; the page reloaded at once reads "0 Titles" and lists no
+        // book; after the jobs it lists "Star Study" again, by its second
+        // version alone (Rules 8, 8c).
+        await frame.gotoEditorial(star.submissionId, {menuKey: `publication_${star.publicationId}_titleAbstract`});
+        await expect(entry.heading()).toBeVisible({timeout: T});
+        await unpublishFromWorkflow(page);
+        await cat.reload();
+        await expect(cat.count()).toHaveText('0 Titles');
+        await expect(cat.itemTitles()).toHaveCount(0);
+        runJobs();
+        await cat.reload();
+        await expect(cat.itemTitles()).toHaveCount(1);
+        expect(await titles()).toEqual(['Star Study']);
+
         // Control: "Sun Study" stayed listed throughout (Rule 8).
+        await cat.goto('science');
         await expect(cat.item('Sun Study')).toHaveCount(1);
+        expect(await titles()).toEqual(['Late Study', 'Sun Study']);
     });
 });

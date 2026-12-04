@@ -19,8 +19,10 @@
  * Seeding: scratch journals with throwaway accounts (the username twice as
  * password), as footnote s says: `categories[]`, the articles'
  * `categories` and `published` by a throwaway Author, S5 `itemsPerPage`
- * and a submitted "Draft Theory" left in the workflow. S2's delete and S6's
- * "Unpublish" are pressed on screen. The visitor is a browser context with
+ * and a submitted "Draft Theory" left in the workflow. S2's delete, S6's
+ * "Unpublish" presses, "Star Study"'s second version ("Create New
+ * Version", no key makes one) and its publish are pressed on screen, and
+ * each jobs step is a runJobs(). The visitor is a browser context with
  * an empty storage state (patterns.md, parallel lesson 8). Every absence is
  * read settled and paired with a positive control taken the same way (M4,
  * M6); S2's mailbox silence is bounded by a "Reset Password" mail the
@@ -32,7 +34,7 @@ const {CategoriesTab, CategoryPicker, CategoryPage} = require('../../../../../sh
 const {ArticleLandingPage} = require('../../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {EditorialDashboardPage} = require('../../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {TasksPanel} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
-const {PublicationScreen} = require('../../pages/PublicationMetadataPages.js');
+const {PublishScreen} = require('../../pages/PublishSchedulePages.js');
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -77,6 +79,27 @@ async function seedArticle(ojsApi, tag, n, title, categories, {published = true}
         categories,
         ...(published ? {published: true} : {}),
     });
+}
+
+/** A seeded article's two versions in the side menu (U49: an untouched "Create New Version" after 1.0). */
+const V1 = 'Version of Record 1.0';
+const V2 = 'Version of Record 1.1';
+
+/**
+ * Publish the version shown: its "Publish" opens the "Review Publishing
+ * Details" panel (confirmed as it arrives, no issues here) or, for a
+ * version whose details stand, the confirmation window directly
+ * (screen-notes ccI1204); either way the window's "Publish" is pressed.
+ */
+async function publishShownVersion(pub) {
+    const confirmation = pub.confirmationDialog('Are you sure you want to publish this?');
+    const panel = await pub.pressPublish({or: confirmation});
+    if (panel) {
+        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
+    }
+    await expect(confirmation.getByText(V2).first()).toBeVisible({timeout: 30_000});
+    await pub.confirmPublish(confirmation, 'Publish');
+    await pub.expectStatus('Published');
 }
 
 /** The category links an article's page names under "Categories". */
@@ -285,9 +308,31 @@ test.describe('Categories (queue-drained category pages)', () => {
     test('S6: An article joins and leaves a category\'s page @solo', async ({asUser, ojsApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s6', testInfo);
-        const {manager} = await seedJournal(ojsApi, tag, {categories: [{path: 'science', title: 'Science'}]});
+        const {manager} = await seedJournal(ojsApi, tag, {
+            categories: [
+                {path: 'science', title: 'Science'},
+                {path: 'oceans', title: 'Oceans'},
+            ],
+        });
         await seedArticle(ojsApi, tag, 1, 'Sun Study', ['science']);
         const moon = await seedArticle(ojsApi, tag, 2, 'Moon Study', ['science']);
+        const star = await seedArticle(ojsApi, tag, 4, 'Star Study', ['oceans']);
+
+        // The given: "Star Study"'s second version, made with "Create New
+        // Version", carries "Oceans" over (footnote td4): its entry page
+        // shows the one chip before it is published (A27 is never
+        // asserted: the version keeps its category).
+        const page = await (await asUser(manager)).newPage();
+        const pub = new PublishScreen(page, tag);
+        const picker = new CategoryPicker(page);
+        await pub.gotoWorkflow(star.submissionId);
+        await pub.confirmVersionDialog(await pub.openCreateVersionDialog());
+        await pub.openVersionEntry(V2, 'Publication Settings');
+        await expect(picker.label()).toBeVisible();
+        await expect(picker.removeButton('Oceans')).toBeVisible();
+        await expect(picker.removeButtons()).toHaveCount(1);
+        await pub.expectStatus('Unpublished');
+
         runJobs();
         const late = await seedArticle(ojsApi, tag, 3, 'Late Study', ['science']);
         const cat = new CategoryPage(visitor, tag);
@@ -313,8 +358,6 @@ test.describe('Categories (queue-drained category pages)', () => {
 
         // Unpublished (Journal Manager): the page reloaded at once reads "2
         // Items" without "Moon Study" (Rule 8a).
-        const page = await (await asUser(manager)).newPage();
-        const pub = new PublicationScreen(page, tag);
         await pub.gotoWorkflow(moon.submissionId);
         await pub.openEntry('Title & Abstract');
         await pub.unpublish();
@@ -323,7 +366,42 @@ test.describe('Categories (queue-drained category pages)', () => {
         await expect(cat.itemTitles()).toHaveCount(2);
         expect(await titles()).toEqual(['Late Study', 'Sun Study']);
 
+        // A new version published: "Oceans" lists "Star Study"; the second
+        // version published (Journal Manager), the page reloaded at once
+        // reads "0 Items" and lists nothing; after the jobs it lists "Star
+        // Study" again, read by its list, never by a count (A19; Rule 8c).
+        await cat.goto('oceans');
+        await expect(cat.heading()).toHaveText('Oceans');
+        await expect(cat.itemTitles()).toHaveText(['Star Study']);
+        await pub.gotoWorkflow(star.submissionId);
+        await pub.openVersionEntry(V2, 'Title & Abstract');
+        await publishShownVersion(pub);
+        await cat.reload();
+        await expect(cat.count()).toHaveText('0 Items');
+        await expect(cat.items()).toHaveCount(0);
+        runJobs();
+        await cat.reload();
+        await expect(cat.itemTitles()).toHaveText(['Star Study']);
+
+        // The earlier version unpublished (Journal Manager), the second
+        // staying published: "Oceans" reloaded at once reads "0 Items" and
+        // lists nothing; after the jobs it lists "Star Study" again, by its
+        // second version alone (Rules 8, 8c).
+        await pub.openVersionEntry(V1, 'Title & Abstract');
+        await pub.expectStatus('Published');
+        await pub.unpublishVersion();
+        await pub.openVersionEntry(V2, 'Title & Abstract');
+        await pub.expectStatus('Published');
+        await cat.reload();
+        await expect(cat.count()).toHaveText('0 Items');
+        await expect(cat.items()).toHaveCount(0);
+        runJobs();
+        await cat.reload();
+        await expect(cat.itemTitles()).toHaveText(['Star Study']);
+
         // Control: "Sun Study" stayed listed throughout (Rule 8).
-        await expect(cat.item('Sun Study')).toHaveCount(1);
+        await cat.goto('science');
+        await expect(cat.itemTitles()).toHaveCount(2);
+        expect(await titles()).toEqual(['Late Study', 'Sun Study']);
     });
 });

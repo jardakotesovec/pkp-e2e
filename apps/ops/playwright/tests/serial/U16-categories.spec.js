@@ -26,31 +26,40 @@
  *   dialog, never by a name.
  * - A12 🐞: S2 never reads the "Select Categories" window's arrow column
  *   heading.
- * - A19 🐞: no count read here is "1 Items".
- * - A1 🐞, A3 ❓, A5 ❓: no page read here is empty, lists a sub-category's
- *   preprints under its parent or is a third-level category's.
+ * - A19 🐞: no count read here is "1 Items"; S6 reads "Oceans" with one
+ *   preprint by its list alone.
+ * - A27 🐞: S6's second version keeps the category its first had.
+ * - A1 🐞: S6's empty "Oceans" page is read by "0 Items" and no preprint,
+ *   never by the missing empty-category message.
+ * - A3 ❓, A5 ❓: no page read here lists a sub-category's preprints under
+ *   its parent or is a third-level category's.
  *
  * Seeding: scenario endpoints only (footnote s). Each scenario runs on its
  * own scratch preprint server (`u16s<n>opw…`) with a throwaway Preprint
  * Server Manager (`…mg`) and Author (`…au`), the username twice as
  * password; categories from `categories[]`, posted preprints from `POST
  * scenarios/submission` (`categories`, `published: true`), S5's "Items per
- * page" from `itemsPerPage`. The visitor is the fixture `page` (no user is
- * set in this file); the manager gets its own `asUser` context. Every
+ * page" from `itemsPerPage`. S6's second version of "Star Study" is made on
+ * screen with "Create New Version" (no key makes one), which carries its
+ * category over; its post and both "Unpost" presses are on screen too.
+ * The visitor is the fixture `page` (no user is set in this file); the
+ * manager gets its own `asUser` context. Every
  * absence is a settled read paired with a positive control taken the same
  * way; S2's "no email" is bounded by a "Password Reset Confirmation" the
  * test sends each address afterwards (the addresses are the test's own).
  * Page objects: shared/playwright/pages/CategoriesPages.js (the tab, the
  * delete dialog, the picker's "Select Categories" window, the category
  * page), ArticleLandingPages (the preprint's own page), NotificationsPages
- * (the header's Tasks count) and the OPS dashboard and publication pages.
+ * (the header's Tasks count), WorkflowPage (the loaded version) and the OPS
+ * dashboard and publication pages (the version made, posted, unposted).
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
 const {ArticleLandingPage} = require('../../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {TasksPanel} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
 const {EditorialDashboardPage} = require('../../pages/EditorialDashboardPage.js');
-const {openWorkflow, unpostPreprint} = require('../../pages/PublicationPages.js');
+const {openWorkflow, unpostPreprint, createNewVersion, openPublicationPage, postPreprint: postOnScreen} = require('../../pages/PublicationPages.js');
+const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
 const {CategoriesTab, CategoryPicker, CategoryPage} = require('../../../../../shared/playwright/pages/CategoriesPages.js');
 
 const T = 30_000;
@@ -265,9 +274,29 @@ test.describe('categories (serial)', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s6', testInfo);
-        const {manager} = await seedServer(opsApi, tag, {categories: [{path: 'science', title: 'Science'}]});
+        const {manager} = await seedServer(opsApi, tag, {
+            categories: [
+                {path: 'science', title: 'Science'},
+                {path: 'oceans', title: 'Oceans'},
+            ],
+        });
         await postPreprint(opsApi, tag, 'sun', 'Sun Study', ['science']);
         const moon = await postPreprint(opsApi, tag, 'moon', 'Moon Study', ['science']);
+        const star = await opsApi.createSubmission({tag: `${tag}star`, context: tag, submitter: `${tag}au`, title: 'Star Study', categories: ['oceans'], published: true});
+        const managerPage = await (await asUser(manager)).newPage();
+        const picker = new CategoryPicker(managerPage);
+
+        // The given's second version of "Star Study", made on screen with
+        // "Create New Version" (no key makes one): it carries "Oceans" over
+        // (footnote td4), read on its own "Preprint entry" page before it is
+        // posted.
+        await openWorkflow(managerPage, tag, star.submissionId);
+        await new WorkflowPage(managerPage, tag).expectVersionLoaded();
+        const second = await createNewVersion(managerPage);
+        await openPublicationPage(managerPage, tag, star.submissionId, second.id, {entry: 'preprintEntry', heading: 'Preprint: Preprint entry'});
+        await expect(picker.removeButton('Oceans')).toBeVisible({timeout: T});
+        await expect(picker.removeButtons()).toHaveCount(1);
+
         runJobs();
         const late = await postPreprint(opsApi, tag, 'late', 'Late Study', ['science']);
         const category = new CategoryPage(page, tag, WORD);
@@ -292,7 +321,6 @@ test.describe('categories (serial)', () => {
 
         // Unposted (Preprint Server Manager): the page drops "Moon Study" at
         // once (Rule 8a).
-        const managerPage = await (await asUser(manager)).newPage();
         await openWorkflow(managerPage, tag, moon);
         await unpostPreprint(managerPage);
         await category.goto('science');
@@ -300,7 +328,42 @@ test.describe('categories (serial)', () => {
         await expect(category.itemTitles()).toHaveCount(2);
         expect(await titlesSorted(category)).toEqual(['Late Study', 'Sun Study']);
 
+        // A new version posted: "Oceans" lists "Star Study"; once the second
+        // version is posted the page reads "0 Items" and lists nothing at
+        // once, and lists "Star Study" again after the jobs, read by its list
+        // alone (Rule 8c; Side effects; A19 not read).
+        await category.goto('oceans');
+        await expect(category.heading()).toHaveText('Oceans');
+        await expect(category.itemTitles()).toHaveText(['Star Study']);
+        await openPublicationPage(managerPage, tag, star.submissionId, second.id, {entry: 'preprintEntry', heading: 'Preprint: Preprint entry'});
+        await postOnScreen(managerPage);
+        await category.goto('oceans');
+        await expect(category.heading()).toHaveText('Oceans');
+        await expect(category.count()).toHaveText(/^\s*0 Items\s*$/);
+        await expect(category.itemTitles()).toHaveCount(0);
+        runJobs();
+        await category.goto('oceans');
+        await expect(category.itemTitles()).toHaveText(['Star Study']);
+
+        // The earlier version unposted, the second staying posted: "0 Items"
+        // and no preprint at once, "Star Study" listed again after the jobs,
+        // placed there by its second version alone (Rules 8, 8c; A19 not
+        // read).
+        await openPublicationPage(managerPage, tag, star.submissionId, star.publicationId);
+        await unpostPreprint(managerPage);
+        await openPublicationPage(managerPage, tag, star.submissionId, second.id);
+        await expect(managerPage.getByRole('button', {name: 'Unpost', exact: true})).toBeVisible({timeout: T});
+        await category.goto('oceans');
+        await expect(category.heading()).toHaveText('Oceans');
+        await expect(category.count()).toHaveText(/^\s*0 Items\s*$/);
+        await expect(category.itemTitles()).toHaveCount(0);
+        runJobs();
+        await category.goto('oceans');
+        await expect(category.itemTitles()).toHaveText(['Star Study']);
+
         // Control: "Sun Study" stayed listed throughout (Rule 8).
+        await category.goto('science');
         await expect(category.item('Sun Study')).toHaveCount(1);
+        expect(await titlesSorted(category)).toEqual(['Late Study', 'Sun Study']);
     });
 });

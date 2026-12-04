@@ -24,7 +24,7 @@
  * - A9 🐞: S1 asserts that "my arts" is refused with a message under
  *   "Path", never the message's words.
  * - A11 🐞: S1 presses the arrows with the pointer only.
- * - A12, A16, A17, A19 🐞, A3, A4, A5, A14 ❓: no test reaches those
+ * - A12, A16, A17 🐞, A3, A4, A5, A14 ❓: no test reaches those
  *   states or reads those parts.
  * - A2, A6, A7, A8, A13 🐞: no test sets another order, follows the
  *   picture or reads its alternate text, types a "/" path, or submits
@@ -514,6 +514,19 @@ test.describe('Categories', () => {
         await expect(picker.label()).toBeVisible({timeout: 30_000});
         await expect(picker.removeButtons()).toHaveCount(2);
         expect((await picker.chipLines()).sort()).toEqual(['Arts', CV].sort());
+
+        // A saved category removed, not saved: "Remove Arts" leaves one chip;
+        // away to "Title & Abstract" and back, nothing asks and both saved
+        // chips are back (Rule 16b).
+        await picker.removeButton('Arts').click();
+        await expect(picker.removeButtons()).toHaveCount(1);
+        expect(await picker.chipLines()).toEqual([CV]);
+        await entry.openPage('Title & Abstract');
+        await entry.openPage();
+        await expect(picker.label()).toBeVisible();
+        await expect(picker.removeButtons()).toHaveCount(2);
+        expect((await picker.chipLines()).sort()).toEqual(['Arts', CV].sort());
+        expect(browserDialogs).toEqual([]);
 
         // The filter (Press Manager): "Arts" lists the book, "Computer
         // Vision" alone lists it, its parent "Applied Science" alone does

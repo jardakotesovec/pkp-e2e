@@ -21,6 +21,8 @@
  *   its name.
  * - A12, A16, A17, A19, A20 🐞, A3, A4, A5, A14 ❓: no test reaches
  *   those states or reads those parts.
+ * - A27 🐞: serial S6's new version keeps "Oceans"; no test publishes a
+ *   version that leaves a category.
  * - A2, A6, A7, A8, A10, A13 🐞: no test sets another order, follows the
  *   picture, reads its alternate text, types a "/" path, places the block
  *   on a journal without categories, or submits with an editor ticked.
@@ -423,8 +425,8 @@ test.describe('Categories', () => {
         });
         const managerPage = await actorPage(asUser, manager);
 
-        // Control: the "Arts" filter, applied before the page's "Save", does
-        // not list the article (Rule 17); the empty list is its read.
+        // Control: the "Arts" filter, applied before "The field", does not
+        // list the article (Rule 17); the empty list is its read.
         let dash = await filterByCategory(managerPage, tag, 'Arts', 'Arts');
         await expect(dash.emptyState()).toBeVisible();
         await expect(dash.row(title)).toHaveCount(0);
@@ -514,6 +516,20 @@ test.describe('Categories', () => {
         await expect(picker.label()).toBeVisible({timeout: 30_000});
         await expect(picker.removeButtons()).toHaveCount(2);
         expect((await picker.chipLines()).sort()).toEqual(['Arts', CV].sort());
+
+        // A saved category removed, not saved: "Remove Arts" leaves one
+        // chip (the removal took), then "Title & Abstract" and the page
+        // again: nothing asks, and both saved chips are back (Rule 16b).
+        await picker.removeButton('Arts').click();
+        await expect(picker.removeButtons()).toHaveCount(1);
+        expect(await picker.chipLines()).toEqual([CV]);
+        await pub.openEntry('Title & Abstract');
+        await pub.openEntry('Publication Settings');
+        await expect(picker.label()).toBeVisible();
+        await expect(picker.removeButton('Arts')).toBeVisible();
+        await expect(picker.removeButtons()).toHaveCount(2);
+        expect((await picker.chipLines()).sort()).toEqual(['Arts', CV].sort());
+        expect(browserDialogs).toEqual([]);
 
         // The filter (Journal Manager): "Arts" lists the article, "Computer
         // Vision" alone lists it, its parent "Applied Science" alone does
