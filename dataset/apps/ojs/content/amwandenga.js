@@ -9,6 +9,13 @@
 const pkp = require('../../../lib/pkp.js');
 const ojs = require('../ojs.js');
 
+const AUTHOR = {
+    username: 'amwandenga',
+    givenName: 'Alan',
+    familyName: 'Mwandenga',
+    affiliation: 'University of Cape Town',
+    country: 'ZA',
+};
 const TITLE = 'Signalling Theory Dividends: A Review Of The Literature And Empirical Evidence';
 const ABSTRACT =
     'The signaling theory suggests that dividends signal future prospects of a firm. However, recent empirical evidence from the US and the Uk does not offer a conclusive evidence on this issue. There are conflicting policy implications among financial economists so much that there is no practical dividend policy guidance to management, existing and potential investors in shareholding. Since corporate investment, financing and distribution decisions are a continuous function of management, the dividend decisions seem to rely on intuitive evaluation.';
@@ -39,13 +46,7 @@ const FILES = [
 ];
 
 async function run(b) {
-    await pkp.register(b, {
-        username: 'amwandenga',
-        givenName: 'Alan',
-        familyName: 'Mwandenga',
-        affiliation: 'University of Cape Town',
-        country: 'ZA',
-    });
+    await pkp.register(b, AUTHOR);
     const sub = await b.step('amwandenga starts a submission', 'amwandenga', (s) => pkp.startSubmission(b, s, {section: 'Articles', title: TITLE}));
     const {id, publicationId} = sub;
     await b.step('amwandenga uploads 5 files', 'amwandenga', async (s) => {
@@ -233,12 +234,49 @@ async function permissions(b) {
 
 module.exports = {
     stages: [
-        {name: 'amwandenga', run},
-        {name: 'amwandenga-review', run: review},
-        {name: 'amwandenga-edit', run: edit},
-        {name: 'amwandenga-author', run: authorEdits},
-        {name: 'amwandenga-publish', run: publishIt},
-        {name: 'amwandenga-version', run: version},
-        {name: 'amwandenga-permissions', run: permissions},
+        {
+            name: 'amwandenga',
+            submission: {author: AUTHOR.username, title: TITLE, ends: 'Done, published (2 versions)'},
+            story:
+                'The fullest submission: published, with a second, unpublished version. `amwandenga` submits through the wizard with five files ' +
+                '(article text, data sets, other files) and co-author Amina Mansour.',
+            run,
+        },
+        {
+            name: 'amwandenga-review',
+            story:
+                '`dbarnes` sends it for review to `jjanssen`, `amccrae` and `agallego` and accepts it before any of them responds; ' +
+                'he assigns copyeditor `svogt`, sends it to Production and assigns layout editor `shellier` and proofreader `skumar`.',
+            run: review,
+        },
+        {
+            name: 'amwandenga-edit',
+            story:
+                'He edits the publication: the title becomes prefix "The", title "Signalling Theory Dividends" and a subtitle; two keywords, ' +
+                'pages 71-98 and a URL path; a second author, Nicolas Riouf; a PDF galley.',
+            run: edit,
+        },
+        {
+            name: 'amwandenga-author',
+            story: 'He lets `amwandenga` change the metadata.',
+            run: authorEdits,
+        },
+        {
+            name: 'amwandenga-publish',
+            story: 'He publishes it in Vol. 1 No. 2 (2014).',
+            run: publishIt,
+        },
+        {
+            name: 'amwandenga-version',
+            story:
+                'He makes version 2 (a minor version), retitled "The Signalling Theory Dividends Version 2", the author renamed "Mwandenga Version 2", ' +
+                'the galley relabelled "PDF Version 2"; he publishes it and unpublishes it again, so version 1 stays the published one.',
+            run: version,
+        },
+        {
+            name: 'amwandenga-permissions',
+            story: 'Last, `sberardo` becomes recommend-only, without the right to edit the metadata.',
+            run: permissions,
+        },
     ],
 };

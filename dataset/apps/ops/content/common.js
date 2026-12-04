@@ -54,4 +54,14 @@ async function submitAndPost(b, key) {
     await post(b, await find(b, DATA[key].author.familyName, DATA[key].title));
 }
 
-module.exports = {EDITOR, DATA, short, submitWithApi, find, post, submitAndPost};
+/**
+ * A content spec as a stage of the script: `key` (the author's username in
+ * data.js) names it, the submission it makes (author, title) is read from
+ * data.js; `ends` and `story` describe it (lib/describe.js).
+ */
+function spec(key, {ends, story}, run) {
+    const d = DATA[key];
+    return {name: key, story, submission: {author: d.author.username, title: d.title, ends}, run};
+}
+
+module.exports = {EDITOR, DATA, short, submitWithApi, find, post, submitAndPost, spec};

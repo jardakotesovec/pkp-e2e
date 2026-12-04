@@ -9,6 +9,7 @@
 'use strict';
 const pkp = require('../../lib/pkp.js');
 const {saveSection} = require('../../lib/ojs-ops.js');
+const {roster, categoryList} = require('../../lib/describe.js');
 
 const CONTEXT = 'publicknowledge';
 const SUMMARY = 'The Public Knowledge Preprint Server is a preprint service on the subject of public access to science.';
@@ -125,10 +126,32 @@ async function submissionGroups(b) {
     }
 }
 
+/** The setup's stages, in the suite's order, each with what it leaves (lib/describe.js). */
+const stages = [
+    {
+        name: 'context',
+        story:
+            '`admin` creates the preprint server `publicknowledge`, "Public Knowledge Preprint Server", in English (primary) and French, ' +
+            'French also for forms and submissions; the settings wizard and the server settings give it its description, a search description ' +
+            'and a custom meta tag, acronym JPKPKP, a mailing address, and Ramiro Vaca as contact and support.',
+        run: context,
+    },
+    {
+        name: 'users',
+        story: `\`admin\` invites the server's team, and each accepts through the invitation mail: ${roster(USERS)}. Authors register later, each before their preprint.`,
+        run: users,
+    },
+    {
+        name: 'submission-groups',
+        story:
+            '`admin` makes `dbuskins` and `sberardo` the moderators of the Preprints section, so both are assigned to every preprint ' +
+            `(\`minoue\` moderates none), and adds ${CATEGORIES.length} categories: ${categoryList(CATEGORIES)}. No preprint is put in one.`,
+        run: submissionGroups,
+    },
+];
+
 module.exports = {
     CONTEXT,
     USERS,
-    context,
-    users,
-    submissionGroups,
+    stages,
 };

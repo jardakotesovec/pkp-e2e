@@ -13,6 +13,13 @@
 const pkp = require('../../../lib/pkp.js');
 const {editorial, upload} = require('./common.js');
 
+const AUTHOR = {
+    username: 'zzedd',
+    givenName: 'Zayan',
+    familyName: 'Zedd',
+    affiliation: 'Rajshahi University of Engineering and Technology',
+    country: 'BD',
+};
 const TITLE = 'Transformative Impact of AI Tools on Modern Education: Opportunities, Challenges, and Future Directions';
 const ABSTRACT =
     '<p>The integration of artificial intelligence (AI) tools into educational systems is reshaping pedagogical practices, offering unprecedented opportunities for personalized learning, administrative efficiency, and scalable access to quality education. This study examines the multifaceted impact of AI technologies—such as adaptive learning platforms, automated grading systems, and natural language processing (NLP)-driven tutoring tools—on students, educators, and institutions. By analyzing current applications and case studies, we highlight AI’s capacity to tailor instruction to individual learner needs, reduce educators’ administrative burdens, and provide real-time feedback. Emerging evidence suggests that AI-enhanced tools like virtual tutors and chatbots can bridge gaps in resource-limited settings, fostering inclusivity and engagement.</p>';
@@ -38,13 +45,7 @@ async function reviewerSuggestions(b, on) {
 
 async function submit(b) {
     await reviewerSuggestions(b, true);
-    await pkp.register(b, {
-        username: 'zzedd',
-        givenName: 'Zayan',
-        familyName: 'Zedd',
-        affiliation: 'Rajshahi University of Engineering and Technology',
-        country: 'BD',
-    });
+    await pkp.register(b, AUTHOR);
     const {id, publicationId} = await b.step('zzedd starts a monograph', 'zzedd', (s) => pkp.startSubmission(b, s, {title: TITLE, options: {workType: 'Monograph'}}));
     await b.step('zzedd uploads the file', 'zzedd', async (s) => {
         await s.get(b.url(`en/submission?id=${id}`));
@@ -80,7 +81,7 @@ async function submit(b) {
 }
 
 async function review(b) {
-    const w = await editorial(b, 'zzedd', {title: TITLE, author: {familyName: 'Zedd'}});
+    const w = await editorial(b, 'zzedd', {title: TITLE, author: AUTHOR});
     const id = w.id;
     // Sent to internal review and that round cancelled: the cancelled round
     // is deleted, its decision kept (decision ids and the round's id count it).
@@ -130,7 +131,24 @@ async function review(b) {
 
 module.exports = {
     stages: [
-        {name: 'zzedd', run: submit},
-        {name: 'zzedd-review', run: review},
+        {
+            name: 'zzedd',
+            submission: {author: AUTHOR.username, title: TITLE, ends: 'Review, round 1: waiting for reviews'},
+            story:
+                'The reviewer suggestions book. `admin` switches reviewer suggestions on; `zzedd` submits a monograph through the wizard, ' +
+                'in no series, with one file, volume editor Nargis Parvin and nine reviewer suggestions: three people without an account ' +
+                '(Jhon Doe, Lisset Von, Rajek Sharif) and six users.',
+            run: submit,
+        },
+        {
+            name: 'zzedd-review',
+            story:
+                '`dbarnes` sends it to internal review and cancels that round, then sends it to external review and adds nine reviewers in each ' +
+                'way the screen offers: `jdoe` and `lvon` as new accounts made from their suggestions, `agallego` from her suggestion, ' +
+                '`alzacharia` and `gfavio` from the reviewer list, `gcox` and `shellier` enrolled as external reviewers from their suggestions, ' +
+                '`rsharif` as a new account typed in, `cturner` enrolled from the user list. None has responded; the three new accounts must ' +
+                'change their password. `admin` then switches reviewer suggestions off.',
+            run: review,
+        },
     ],
 };

@@ -10,6 +10,13 @@
 'use strict';
 const pkp = require('../../../lib/pkp.js');
 
+const AUTHOR = {
+    username: 'zzedd',
+    givenName: 'Zayan',
+    familyName: 'Zedd',
+    affiliation: 'Rajshahi University of Engineering and Technology',
+    country: 'BD',
+};
 const TITLE = 'Transformative Impact of AI Tools on Modern Education: Opportunities, Challenges, and Future Directions';
 const ABSTRACT =
     '<p>The integration of artificial intelligence (AI) tools into educational systems is reshaping pedagogical practices, offering unprecedented opportunities for personalized learning, administrative efficiency, and scalable access to quality education. This study examines the multifaceted impact of AI technologies—such as adaptive learning platforms, automated grading systems, and natural language processing (NLP)-driven tutoring tools—on students, educators, and institutions. By analyzing current applications and case studies, we highlight AI’s capacity to tailor instruction to individual learner needs, reduce educators’ administrative burdens, and provide real-time feedback. Emerging evidence suggests that AI-enhanced tools like virtual tutors and chatbots can bridge gaps in resource-limited settings, fostering inclusivity and engagement.</p>';
@@ -83,13 +90,7 @@ async function reviewerSuggestions(b, on) {
 
 async function submit(b) {
     await reviewerSuggestions(b, true);
-    await pkp.register(b, {
-        username: 'zzedd',
-        givenName: 'Zayan',
-        familyName: 'Zedd',
-        affiliation: 'Rajshahi University of Engineering and Technology',
-        country: 'BD',
-    });
+    await pkp.register(b, AUTHOR);
     const {id, publicationId} = await b.step('zzedd starts a submission', 'zzedd', (s) => pkp.startSubmission(b, s, {section: 'Articles', title: TITLE}));
     await b.step('zzedd uploads the file', 'zzedd', async (s) => {
         await s.get(b.url(`en/submission?id=${id}`));
@@ -192,7 +193,22 @@ async function review(b) {
 
 module.exports = {
     stages: [
-        {name: 'zzedd', run: submit},
-        {name: 'zzedd-review', run: review},
+        {
+            name: 'zzedd',
+            submission: {author: AUTHOR.username, title: TITLE, ends: 'Review, round 1: waiting for reviews'},
+            story:
+                'The reviewer suggestions submission. `admin` switches reviewer suggestions on; `zzedd` submits through the wizard with co-author ' +
+                'Nargis Parvin and nine reviewer suggestions: three people without an account (Jhon Doe, Lisset Von, Rajek Sharif) and six users.',
+            run: submit,
+        },
+        {
+            name: 'zzedd-review',
+            story:
+                '`dbarnes` sends it for review and adds nine reviewers in each way the screen offers: `jdoe` and `lvon` as new accounts made from ' +
+                'their suggestions, `jjanssen` from her suggestion, `phudson` and `amccrae` from the reviewer list, `skumar` and `shellier` ' +
+                'enrolled as reviewers from their suggestions, `rsharif` as a new account typed in, `cturner` enrolled from the user list. ' +
+                'None has responded; the three new accounts must change their password. `admin` then switches reviewer suggestions off.',
+            run: review,
+        },
     ],
 };

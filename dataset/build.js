@@ -5,6 +5,7 @@
  * Build PKP's default test dataset on a fresh, not yet installed app:
  *
  *   node dataset/build.js <ojs|omp|ops> [--from <stage>] [--to <stage>] [--list]
+ *   node dataset/build.js <ojs|omp|ops> --describe [--write]
  *
  * configured by the environment pkp's CI exports for its Cypress data run:
  *
@@ -17,30 +18,39 @@
  * The app's script (apps/<app>/script.js) is a list of stages run in
  * order; --from and --to run a slice of it, for development against an
  * install whose database holds the stages before (README.md).
+ * --describe prints the app's overview (every stage's story, a table of
+ * the submissions; lib/describe.js) without building anything; --write
+ * puts it in apps/<app>/README.md, and a build refuses to start while
+ * that page differs from what --describe prints.
  * One progress line per step, a total at the end; the first fault stops
  * the build with exit 1.
  */
 'use strict';
 const path = require('path');
 const {Builder} = require('./lib/pkp.js');
+const describe = require('./lib/describe.js');
 
 function usage(message) {
     if (message) console.error(`dataset/build.js: ${message}`);
     console.error('usage: node dataset/build.js <ojs|omp|ops> [--from <stage>] [--to <stage>] [--list]');
+    console.error('       node dataset/build.js <ojs|omp|ops> --describe [--write]');
     process.exit(2);
 }
 
 async function main() {
     const argv = process.argv.slice(2);
-    const opts = {app: null, from: null, to: null, list: false};
+    const opts = {app: null, from: null, to: null, list: false, describe: false, write: false};
     for (let i = 0; i < argv.length; i++) {
         if (argv[i] === '--from') opts.from = argv[++i];
         else if (argv[i] === '--to') opts.to = argv[++i];
         else if (argv[i] === '--list') opts.list = true;
+        else if (argv[i] === '--describe') opts.describe = true;
+        else if (argv[i] === '--write') opts.write = true;
         else if (argv[i].startsWith('-')) usage(`unknown option ${argv[i]}`);
         else opts.app = argv[i];
     }
     if (!['ojs', 'omp', 'ops'].includes(opts.app)) usage();
+    if (opts.write && !opts.describe) usage('--write goes with --describe');
     let script;
     try {
         script = require(path.join(__dirname, 'apps', opts.app, 'script.js'));
@@ -53,6 +63,17 @@ async function main() {
     if (opts.list) {
         console.log(names.join('\n'));
         return;
+    }
+    if (opts.describe) {
+        if (opts.write) console.log(`wrote ${path.relative(process.cwd(), describe.writePage(opts.app, script))}`);
+        else process.stdout.write(describe.describe(opts.app, script));
+        return;
+    }
+    if (!describe.pageIsCurrent(opts.app, script)) {
+        console.error(
+            `dataset/build.js: dataset/apps/${opts.app}/README.md does not match the scripts; regenerate it with: node dataset/build.js ${opts.app} --describe --write`,
+        );
+        process.exit(2);
     }
     for (const n of [opts.from, opts.to]) if (n && !names.includes(n)) usage(`no stage "${n}"; --list shows them`);
     const first = opts.from ? names.indexOf(opts.from) : 0;

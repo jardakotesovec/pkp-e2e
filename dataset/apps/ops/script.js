@@ -3,7 +3,9 @@
  *
  * The OPS dataset, stage by stage, in the order of the data suite's specs
  * (cypress/tests/data/: 10-ApplicationSetup, then 60-content A–Z), so
- * every id comes out as in the dataset that suite built.
+ * every id comes out as in the dataset that suite built. Each stage
+ * carries its `story`, and each that makes a submission its `submission`
+ * (lib/describe.js; `--describe` prints them, README.md beside this file).
  */
 'use strict';
 const pkp = require('../../lib/pkp.js');
@@ -19,18 +21,17 @@ module.exports = {
     stages: [
         {
             name: 'install',
+            story: 'OPS installed with English and French (Canada); the site administrator is `admin`.',
             run: (b) =>
                 pkp.install(b, {
                     adminEmail: 'pkpadmin@mailinator.com',
                     additionalLocales: ['fr_CA'],
                 }),
         },
-        {name: 'context', run: setup.context},
-        {name: 'users', run: setup.users},
-        {name: 'submission-groups', run: setup.submissionGroups},
-        {name: 'ccorino', run: specs.ccorino},
-        {name: 'ckwantes', run: ckwantes.run},
-        {name: 'cmontgomerie', run: cmontgomerie.run},
+        ...setup.stages,
+        specs.ccorino,
+        ckwantes.stage,
+        cmontgomerie.stage,
         ...[
             'ddiouf',
             'dphillips',
@@ -48,7 +49,7 @@ module.exports = {
             'vkarbasizaed',
             'vwilliamson',
             'zwoods',
-        ].map((name) => ({name, run: specs[name]})),
+        ].map((name) => specs[name]),
     ],
     finish: async (b) => {
         const read = await pkp.checkJobQueue(b);

@@ -9,9 +9,21 @@
  */
 'use strict';
 const ojs = require('../ojs.js');
-const {submitWithApi, standardWorkflow} = require('./common.js');
+const {submitWithApi, standardWorkflow, spec} = require('./common.js');
 
 const BACK = 'Vol. 1 No. 2 (2014)';
+
+const stage = spec(
+    'vkarbasizaed',
+    {
+        ends: 'Done, published',
+        story:
+            '`vkarbasizaed` submits through the API path. `dbarnes` sends it for review to `jjanssen` and `phudson`, accepts it before either responds, ' +
+            'assigns copyeditor `mfritz`, sends it to Production with layout editor `gcox` and proofreader `cturner`, adds a PDF galley ' +
+            'and publishes it in Vol. 1 No. 2 (2014): the second published article.',
+    },
+    run,
+);
 
 async function run(b) {
     await submitWithApi(b, 'vkarbasizaed');
@@ -38,4 +50,4 @@ async function run(b) {
     );
 }
 
-module.exports = {run};
+module.exports = {stage};

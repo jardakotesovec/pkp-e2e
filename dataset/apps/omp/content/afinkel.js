@@ -11,6 +11,13 @@ const pkp = require('../../../lib/pkp.js');
 const omp = require('../omp.js');
 const {editorial, upload} = require('./common.js');
 
+const AUTHOR = {
+    username: 'afinkel',
+    givenName: 'Alvin',
+    familyName: 'Finkel',
+    affiliation: 'Athabasca University',
+    country: 'CA',
+};
 const TITLE = 'The West and Beyond: New Perspectives on an Imagined Region';
 const ABSTRACT =
     'The West and Beyond explores the state of Western Canadian history, showcasing the research interests of a new generation of scholars while charting new directions for the future and stimulating further interrogation of our past. This dynamic collection encourages dialogue among generations of historians of the West, and among practitioners of diverse approaches to the past. It also reflects a broad range of disciplinary and professional boundaries, offering new ways to understand the West.';
@@ -42,13 +49,7 @@ const CHAPTERS = [
 ];
 
 async function run(b) {
-    await pkp.register(b, {
-        username: 'afinkel',
-        givenName: 'Alvin',
-        familyName: 'Finkel',
-        affiliation: 'Athabasca University',
-        country: 'CA',
-    });
+    await pkp.register(b, AUTHOR);
     const {id, publicationId} = await b.step('afinkel starts an edited volume', 'afinkel', (s) =>
         pkp.startSubmission(b, s, {title: TITLE, options: {workType: 'Edited Volume'}}),
     );
@@ -77,10 +78,21 @@ async function run(b) {
     await b.step('afinkel submits', 'afinkel', (s) => pkp.submitSubmission(b, s, id, {wizard: true}));
     b.signOut('afinkel');
 
-    const w = await editorial(b, 'afinkel', {title: TITLE, author: {familyName: 'Finkel'}});
+    const w = await editorial(b, 'afinkel', {title: TITLE, author: AUTHOR});
     await w.decision('SKIP_INTERNAL_REVIEW');
     await w.reviewer(3, 'Al Zacharia', {reviewMethod: 'Anonymous Reviewer/Disclosed Author'});
     await w.reviewer(3, 'Gonzalo Favio');
 }
 
-module.exports = {run};
+const stage = {
+    name: 'afinkel',
+    submission: {author: AUTHOR.username, title: TITLE, ends: 'Review, round 1: waiting for reviews'},
+    story:
+        'The edited volume: `afinkel` submits through the wizard, work type Edited Volume, in no series (so no editor is assigned), ' +
+        'with two volume editors (Sarah Carter, Peter Fortna), five chapter authors and four chapters, the last by two of them. ' +
+        '`dbarnes` sends it straight to external review with `alzacharia`, review type Anonymous Reviewer/Disclosed Author, and `gfavio`; ' +
+        'neither has responded.',
+    run,
+};
+
+module.exports = {stage};

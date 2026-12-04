@@ -87,4 +87,14 @@ async function standardWorkflow(b, key, {reviewers, copyeditor, layoutEditor, pr
     return w;
 }
 
-module.exports = {EDITOR, DATA, submitWithApi, editorial, standardWorkflow};
+/**
+ * A content spec as a stage of the script: `key` (the author's username in
+ * data.js) names it, the submission it makes (author, title) is read from
+ * data.js; `ends` and `story` describe it (lib/describe.js).
+ */
+function spec(key, {ends, story}, run) {
+    const d = DATA[key];
+    return {name: key, story, submission: {author: d.author.username, title: d.title, ends}, run};
+}
+
+module.exports = {EDITOR, DATA, submitWithApi, editorial, standardWorkflow, spec};

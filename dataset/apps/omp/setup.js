@@ -9,6 +9,7 @@
 'use strict';
 const pkp = require('../../lib/pkp.js');
 const omp = require('./omp.js');
+const {and, user, roster, usernameOf, categoryList} = require('../../lib/describe.js');
 
 const CONTEXT = 'publicknowledge';
 const SUMMARY = 'Public Knowledge Press is a publisher dedicated to the subject of public access to science.';
@@ -137,12 +138,39 @@ async function series(b) {
     }
 }
 
+/** The setup's stages, in the suite's order, each with what it leaves (lib/describe.js). */
+const stages = [
+    {
+        name: 'context',
+        story:
+            '`admin` creates the press `publicknowledge`, "Public Knowledge Press", in English (primary) and French, French also for forms ' +
+            'and submissions; the settings wizard and the press settings give it its description, a search description and a custom meta tag, ' +
+            'acronym JPK, a mailing address, and Ramiro Vaca as contact and support. The Volume editor role allows self-registration.',
+        run: context,
+    },
+    {
+        name: 'users',
+        story: `\`admin\` invites the editorial team and the reviewers, and each accepts through the invitation mail: ${roster(USERS)}. Authors register later, each before their book.`,
+        run: users,
+    },
+    {
+        name: 'categories',
+        story: `\`admin\` adds ${CATEGORIES.length} categories: ${categoryList(CATEGORIES)}. No book is put in one.`,
+        run: categories,
+    },
+    {
+        name: 'series',
+        story:
+            `\`admin\` adds ${SERIES.length} series, each with its editor, who is assigned to every book submitted in it: ` +
+            `${and(SERIES.map(([title, path, editor]) => `${title} (path \`${path}\`, ${user(usernameOf(USERS, editor))})`))}. ` +
+            'A book in no series gets no editor; `dbarnes`, the press editor, can work on it all the same.',
+        run: series,
+    },
+];
+
 module.exports = {
     CONTEXT,
     USERS,
     SERIES,
-    context,
-    users,
-    categories,
-    series,
+    stages,
 };

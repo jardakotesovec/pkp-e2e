@@ -9,7 +9,7 @@
  */
 'use strict';
 const pkp = require('../../../lib/pkp.js');
-const {EDITOR, DATA, submitWithApi, find, post} = require('./common.js');
+const {EDITOR, DATA, submitWithApi, find, post, spec} = require('./common.js');
 
 async function run(b) {
     await submitWithApi(b, 'cmontgomerie');
@@ -29,4 +29,16 @@ async function run(b) {
     await post(b, {id, publicationId: v2.id}, 'post version 2');
 }
 
-module.exports = {run};
+const stage = spec(
+    'cmontgomerie',
+    {
+        ends: 'Done, published (2 versions)',
+        story:
+            'The preprint with two versions, both posted. `cmontgomerie` submits through the API path, with co-author Mark Irvine and seven keywords; ' +
+            '`dbarnes` adds the keyword "employees" and posts it, then makes version 2 (Author\'s Original, a major version), ' +
+            'sets its copyright holder to Craig Montgomerie and posts it too.',
+    },
+    run,
+);
+
+module.exports = {stage};

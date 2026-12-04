@@ -3,7 +3,9 @@
  *
  * The OJS dataset, stage by stage, in the order of the data suite's specs
  * (cypress/tests/data/: 10-ApplicationSetup, then 60-content A–Z), so
- * every id comes out as in the dataset that suite built.
+ * every id comes out as in the dataset that suite built. Each stage
+ * carries its `story`, and each that makes a submission its `submission`
+ * (lib/describe.js; `--describe` prints them, README.md beside this file).
  */
 'use strict';
 const pkp = require('../../lib/pkp.js');
@@ -20,17 +22,14 @@ module.exports = {
     stages: [
         {
             name: 'install',
+            story: 'OJS installed with English and French (Canada); the site administrator is `admin`.',
             run: (b) =>
                 pkp.install(b, {
                     adminEmail: 'pkpadmin@mailinator.com',
                     additionalLocales: ['fr_CA'],
                 }),
         },
-        {name: 'context', run: setup.context},
-        {name: 'users', run: setup.users},
-        {name: 'categories', run: setup.categories},
-        {name: 'issues', run: setup.issues},
-        {name: 'sections', run: setup.sections},
+        ...setup.stages,
         ...amwandenga.stages,
         ...[
             'ccorino',
@@ -48,10 +47,10 @@ module.exports = {
             'pdaniel',
             'rbaiyewu',
             'rrossi',
-        ].map((name) => ({name, run: specs[name]})),
-        {name: 'vkarbasizaed', run: vkarbasizaed.run},
-        {name: 'vwilliamson', run: specs.vwilliamson},
-        {name: 'zwoods', run: specs.zwoods},
+        ].map((name) => specs[name]),
+        vkarbasizaed.stage,
+        specs.vwilliamson,
+        specs.zwoods,
         ...zzedd.stages,
     ],
     finish: async (b) => {

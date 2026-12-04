@@ -8,6 +8,7 @@
 'use strict';
 const pkp = require('../../lib/pkp.js');
 const ojs = require('./ojs.js');
+const {roster, categoryList} = require('../../lib/describe.js');
 
 const CONTEXT = 'publicknowledge';
 const DESCRIPTION = {
@@ -162,12 +163,43 @@ async function sections(b) {
     );
 }
 
+/** The setup's stages, in the suite's order, each with what it leaves (lib/describe.js). */
+const stages = [
+    {
+        name: 'context',
+        story:
+            '`admin` creates the journal `publicknowledge`, "Journal of Public Knowledge", in English (primary) and French, French also for ' +
+            'forms and submissions; the settings wizard and the journal settings give it its description, a search description and a custom ' +
+            'meta tag, acronym JPKJPK, publisher Public Knowledge Project, ISSN 0378-5955 (print and online), a mailing address, and Ramiro Vaca ' +
+            'as contact and support.',
+        run: context,
+    },
+    {
+        name: 'users',
+        story: `\`admin\` invites the editorial team, and each accepts through the invitation mail: ${roster(USERS)}. Authors register later, each before their submission.`,
+        run: users,
+    },
+    {
+        name: 'categories',
+        story: `\`admin\` adds ${CATEGORIES.length} categories: ${categoryList(CATEGORIES)}. No submission is put in one.`,
+        run: categories,
+    },
+    {
+        name: 'issues',
+        story: '`admin` creates two issues: Vol. 1 No. 2 (2014), published and so the current issue, and Vol. 2 No. 1 (2015), the future issue, never published.',
+        run: issues,
+    },
+    {
+        name: 'sections',
+        story:
+            '`admin` edits the Articles section (a policy, a 500-word limit; editors `dbarnes`, `dbuskins` and `sberardo`) and adds Reviews ' +
+            '(abbreviation REV, no abstract required; editors `dbarnes` and `minoue`). A section\'s editors are assigned to every submission made in it.',
+        run: sections,
+    },
+];
+
 module.exports = {
     CONTEXT,
     USERS,
-    context,
-    users,
-    categories,
-    issues,
-    sections,
+    stages,
 };

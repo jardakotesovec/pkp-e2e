@@ -141,4 +141,14 @@ async function publishFormat(b, w, {names = [], first = false}) {
     });
 }
 
-module.exports = {EDITOR, DATA, short, upload, submitWithApi, editorial, workflow, publishFormat};
+/**
+ * A content spec as a stage of the script: `key` names it, the submission
+ * it makes is read from data.js (its author, or the editor for Editorial,
+ * which has none); `ends` and `story` describe it (lib/describe.js).
+ */
+function spec(key, {ends, story}, run) {
+    const d = DATA[key];
+    return {name: key, story, submission: {author: d.author ? d.author.username : EDITOR, title: d.title, ends}, run};
+}
+
+module.exports = {EDITOR, DATA, short, upload, submitWithApi, editorial, workflow, publishFormat, spec};

@@ -20,6 +20,25 @@ unpublish) is left out.
 Node 20, CommonJS, no dependencies. OJS, OMP and OPS, each in its own
 `apps/<app>/`.
 
+## What the dataset holds
+
+One page per app says what each submission is and why it is there:
+who submits it and how, what happens to it, where it ends and what sets
+it apart, after a list of what the setup stages leave (the context, the
+users and their roles, the sections, series, issues and categories).
+
+- OJS: [`apps/ojs/README.md`](apps/ojs/README.md)
+- OMP: [`apps/omp/README.md`](apps/omp/README.md)
+- OPS: [`apps/ops/README.md`](apps/ops/README.md)
+
+The pages are generated from the scripts: every stage carries a `story`,
+and every stage that makes a submission its author, title and final
+state. `node dataset/build.js ojs --describe` prints the page, without
+an install or any environment variable; adding `--write` rewrites the
+committed page. A build stops before its first request while the
+committed page differs from what `--describe` prints, so a change to a
+stage changes its description in the same commit.
+
 ## Running it
 
 On this repo's harness, `bin/dataset-build.js` does everything around
@@ -68,7 +87,11 @@ and the answer.
 
 ## How it is organised
 
-- `build.js`: the command line, the environment, the stage loop.
+- `build.js`: the command line, the environment, the stage loop, the
+  check that the overview pages are current.
+- `lib/describe.js`: the overview page of an app (`--describe`) from
+  its script's stages: the setup stages' stories, then one table row per
+  submission, numbered in build order.
 - `lib/session.js`: one person's browser: a cookie jar, the CSRF token,
   and the three ways the screens write. The REST API (JSON, or
   form-encoded like jQuery's `$.param`; PUT and DELETE as POST with
@@ -86,16 +109,17 @@ and the answer.
   section grid and galleys (OJS's article galley grid, OPS's preprint
   galley grid), each looking up its app's handler by `b.app`.
 - `apps/ojs/`: OJS. `ojs.js` holds the OJS-only verbs (issues, issue
-  assignment, scheduling); `setup.js` the journal before any
-  submission (the suite's `10-ApplicationSetup`); `content/` the 20
-  submissions (the suite's `60-content`), one function per spec in
+  assignment, scheduling); `setup.js` the journal's setup stages before
+  any submission (the suite's `10-ApplicationSetup`); `content/` the 20
+  submissions (the suite's `60-content`), one stage per spec in
   `specs.js` and its own file for the long ones (`amwandenga.js`,
-  `vkarbasizaed.js`, `zzedd.js`); `content/data.js` the authors and
-  their submissions' metadata; `script.js` the stages in the suite's
-  order.
+  `vkarbasizaed.js`, `zzedd.js`), each stage with its description
+  beside its code; `content/data.js` the authors and their submissions'
+  metadata; `script.js` the stages in the suite's order; `README.md`
+  the generated overview page.
 - `apps/ops/`: OPS, organised the same way. `ops.js` holds the OPS-only
   verbs (the submission wizard's files, which in OPS are galleys;
-  posting); `setup.js` the server before any submission (context,
+  posting); `setup.js` the server's setup stages (context,
   users, the Preprints section's moderators, categories); `content/`
   the 19 preprints, `specs.js` for the ones that go the API path,
   `ckwantes.js` (through the wizard's screens) and `cmontgomerie.js`
@@ -103,8 +127,8 @@ and the answer.
   submissions' metadata.
 - `apps/omp/`: OMP, organised the same way. `omp.js` holds the OMP-only
   verbs (series, a role's settings, chapters, publication formats with
-  their proofs and approvals); `setup.js` the press before any
-  submission (context, users, categories, series); `content/` the 18
+  their proofs and approvals); `setup.js` the press's setup stages
+  (context, users, categories, series); `content/` the 18
   books, `specs.js` for the ones that go the API path, `afinkel.js` and
   `zzedd.js` (through the wizard's screens) on their own;
   `content/common.js` the shared workflow (internal review, external
