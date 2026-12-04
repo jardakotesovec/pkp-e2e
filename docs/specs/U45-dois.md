@@ -85,7 +85,7 @@ Rule 5). <sup>c</sup>
 | **DOI Prefix** | Yes, while "DOIs" is ticked | Help: "The DOI Prefix is assigned by a registration agency, such as Crossref or DataCite. Example: 10.xxxx" (both names are links). Empty on a new journal. "10." followed by four to seven digits and nothing else ("10.1234", "10.1234567"); anything else ("10.123", "11.1234", "10.1234/") is refused under the box with "This is not formatted correctly.". Empty while "DOIs" is ticked, it is refused with "A DOI prefix is required" (Rule 3). On a journal upgraded from 3.3 the box can show an old leftover prefix instead of the one the journal used there ⚠ [A29](#a29). <sup>c</sup> <sup>q3</sup> |
 | **Automatic DOI Assignment** | Yes, one choice | Help: "When should a submission be assigned a DOI?". A list: "Immediately, when an item is created (only with the default DOI suffix)", "Upon reaching the copyediting stage" (a preprint server "Upon reaching the production stage"), "Upon publication", "Never". The second is selected on a new journal. "Immediately…" saves only with "DOI Format" "Default": with "None" or "Custom pattern" chosen, "Save" is refused with "Immediate DOI assignment is only possible with the default DOI suffix. Please choose the default suffix or a different time for automatic DOI assignment." under this list, whichever of the two was changed last. After that refusal "Save" stays greyed out until a choice is made again in this list; choosing "Default" alone leaves it greyed. Effect: Rule 5. <sup>c</sup> <sup>q39</sup> |
 | **DOI Format** | Yes, one choice | Help: "Select the format to use when the application generates a DOI." Radios: "Default - Automatically generates a unique eight-character suffix" (selected on a new journal), "None - Suffixes must be entered manually on the DOI management page and will not be generated automatically" (the words "DOI management page" link to the DOIs page), "Custom pattern - (not recommended)". "None" and "Custom pattern" cannot be saved with "Immediately…" (the row above). Effect: Rule 6. <sup>c</sup> |
-| **Custom DOI Suffix Pattern** | Only with "Custom pattern" | A group shown only while "Custom pattern - (not recommended)" is selected. Its help opens "Enter a custom suffix pattern for each publication type." and lists the symbols the app offers (Rule 6c). One box per kind: journal "Submissions", "Article Galleys", "Issues", and under "Peer Review" the words "Custom pattern not supported" instead of a box; press "Submissions", "Chapters", "Publication Formats", "Files"; preprint server "Submissions", "Preprint Galleys". The box of a ticked kind left empty is refused with "A DOI suffix pattern is required." under that box; the box of an unticked kind may stay empty. After that refusal, unticking the kind leaves "Save" greyed out until something is typed in the flagged box (typing and then emptying it is enough); the save then passes. <sup>c</sup> <sup>q4</sup> |
+| **Custom DOI Suffix Pattern** | Only with "Custom pattern" | A group shown only while "Custom pattern - (not recommended)" is selected. Its help opens "Enter a custom suffix pattern for each publication type. The custom suffix pattern may use the following symbols to generate a suffix:" (a press "…to generate the suffix:"), lists the symbols the app offers (Rule 6c), and ends "Beware that custom suffix patterns often lead to problems generating and depositing DOIs. When using a custom suffix pattern, carefully test that editors can generate DOIs and deposit them to a registration agency like Crossref." One box per kind: journal "Submissions", "Article Galleys", "Issues", and under "Peer Review" the words "Custom pattern not supported" instead of a box; press "Submissions", "Chapters", "Publication Formats", "Files"; preprint server "Submissions", "Preprint Galleys". The box of a ticked kind left empty is refused with "A DOI suffix pattern is required." under that box; the box of an unticked kind may stay empty. After that refusal "Save" stays greyed out until something is typed in each flagged box (typing and then emptying it is enough); filling the other boxes or unticking the kind does not make it pressable, and the message stays under the box. Once the box is typed in and its kind unticked, the save passes with the box empty. A box takes any character: "&", "<", '"', "'" and spaces are saved with "Saved" and no message and are still there after a reload, though a DOI typed on the DOIs page may not hold them (a DOI box, below) ⚠ [A32](#a32). <sup>c</sup> <sup>q4</sup> |
 | **DOI Versioning** | Yes, one choice | Help (journal): "Assign a new DOI to each publication version? Most users will want to use the default option (no), as it was until now."; a preprint server's help ends "…the default option (yes) to ensure preprint versions are correctly assigned DOIs." Radios: "Yes, assign a unique DOI to every version of an article." and "No, all versions of an article should have the same DOI." ("…of a monograph/chapter…", "…of a preprint…"). "No" on a new journal and press, "Yes" on a new preprint server. Effect: Rules 11, 12. <sup>c</sup> |
 
 **Settings › Distribution › "DOIs" › "Registration"** (side tab
@@ -141,7 +141,7 @@ links under the list. <sup>g</sup>
 | **Filters** | — | Headed "Filters", with a round button showing only a "?" icon beside the heading that opens the "DOI Statuses" window (Rule 22); a screen reader announces it as "button" with no name ⚠ [A8](#a8). Groups: "Status" ("Needs DOI", "DOI Assigned"); "Registration" ("Unregistered", "Submitted", "Registered", "Has Error", "Needs Sync"); "Publication Status", on a press ("Published", "Unpublished") and on a preprint server ("Posted", "Unpublished"); "Workflow", on a journal's "Articles" tab and on a press ("In Copyediting, Production, Published or with DOIs", Rule 22); on a journal's "Articles" tab an "Issues" box that suggests an issue once its year ("2025") or its full name from the start ("Vol. 1 No. 1") is typed ("Vol" or "1" suggests nothing); choosing one keeps that issue's articles. <sup>o</sup> <sup>q8</sup> <sup>q40</sup> |
 | **An item's row** | — | A tick box with no name for a screen reader [A8](#a8), the item's name as a link that opens its public page in a new tab (Rule 16), its number, a status badge (Rule 31) and an expand button. <sup>m</sup> |
 | **An item's expanded view** | — | The version's name, a table "Type", "DOIs", "Status", "Actions" with one row per DOI the item carries (Rule 17), "Edit" / "Save" (Rule 18), and with an agency configured the agency panel (Rule 30). On a press, under the table, the note of Rule 47 while a chapter cannot carry a DOI. <sup>m</sup> <sup>q29</sup> |
-| **A DOI box** | No | Greyed text until "Edit" is pressed. A DOI must begin with digits, a dot and more digits, then "/" (for example "10.1234/abc"), and may hold only letters, digits and `-._;()/`; it must be unused by any other item on the install (Rule 18). <sup>n</sup> <sup>q9</sup> |
+| **A DOI box** | No | Greyed text until "Edit" is pressed. A DOI must begin with digits, then one character of any kind (meant to be a dot, as in "10.1234") and more digits, then "/" (for example "10.1234/abc"): "abc" and "10/x" are refused, while "10-1234/abc", "10a1234/abc" and "10.1234/" with nothing after the "/" are stored [A7](#a7). It may hold only the letters a–z and A–Z (an accented letter such as "é" is refused), digits and `-._;()/`; it must be unused by any other item on the install (Rule 18). <sup>n</sup> <sup>q9</sup> |
 
 ## Rules & state
 
@@ -277,22 +277,34 @@ links under the list. <sup>g</sup>
      DOIs" still gives the item the prefix and a bare "/"
      ("10.1234/") ⚠ [A2](#a2). <sup>q13</sup>
    - **c. "Custom pattern"**: the box of the item's kind, with its
-     symbols replaced. A journal offers "%j" journal initials (Settings ›
-     Journal › "Masthead" "Journal Initials", put in lower case), "%v" issue
-     volume, "%i" issue number, "%Y" issue year, "%a" article ID (the
-     number the Dashboard lists it under), "%g" galley ID, "%f" file ID,
-     "%p" page numbers and "%x" custom identifier (the item's Publisher
-     ID, [Identifiers](U44-identifiers.md)); a press "%p" press initials,
-     "%m" monograph ID, "%c" chapter ID, "%f" publication format ID, "%s"
-     file ID and "%x"; a preprint server shows the two examples
-     "%j.%a" (preprints) and "%j.%a.g%g" (galleys). An article whose
-     pattern uses "%v", "%i" or "%Y" gets no DOI until it is assigned to
-     an issue (Rule 25 for the message). Any other symbol with nothing to
-     fill it stays in the DOI as typed, and "Assign DOIs" reports
-     success: "%j.%p" on an article without "Pages" gives
-     "10.1234/jpk.%p", "k2.%x" on an item without a Publisher ID gives
-     "10.1234/k2.%x" ⚠ [A9](#a9). A peer review takes no pattern and is
-     treated as under "None" [A2](#a2). <sup>q14</sup>
+     symbols replaced. Anything else typed in the box stays in the DOI
+     as typed, characters a typed DOI may not hold included [A32](#a32).
+     The symbols each app offers:
+     - a journal: "%j" journal initials (Settings › Journal › "Masthead"
+       "Journal Initials", put in lower case, with every character but
+       letters, digits and `-._;()/` left out: "J&K q" gives "jkq"),
+       "%v" issue volume, "%i" issue number, "%Y" issue year, "%a"
+       article ID (the number the Dashboard lists it under), "%g" galley
+       ID, "%f" file ID (listed by the help, but filled in no box of a
+       journal: it stays as typed [A9](#a9)), "%p" page numbers and "%x"
+       custom identifier (the item's Publisher ID,
+       [Identifiers](U44-identifiers.md));
+     - a press: "%p" press initials ("Press Initials", treated as a
+       journal's "%j"), "%m" monograph ID, "%c" chapter ID, "%f"
+       publication format ID, "%s" file ID and "%x";
+     - a preprint server: its help shows only the two examples "%j.%a"
+       (preprints) and "%j.%a.g%g" (galleys), "%j" being the "Server
+       Initials" treated as a journal's. Unlisted, "%b" gives the
+       version's own ID number (not the preprint's "%a"), and "%f",
+       filled in no box, stays as typed [A9](#a9).
+
+     An article whose pattern uses "%v", "%i" or "%Y" gets no DOI until
+     it is assigned to an issue (Rule 25 for the message). Any other
+     symbol with nothing to fill it stays in the DOI as typed, and
+     "Assign DOIs" reports success: "%j.%p" on an article without
+     "Pages" gives "10.1234/jpk.%p", "k2.%x" on an item without a
+     Publisher ID gives "10.1234/k2.%x" ⚠ [A9](#a9). A peer review takes
+     no pattern and is treated as under "None" [A2](#a2). <sup>q14</sup>
 7. **Peer-review DOIs** {OJS}. With "Peer Review" ticked, a review can
    have a DOI only while three things hold: the reviewer has submitted
    it, it counts as read, and its "Public Visibility" box ("Publicly
@@ -960,6 +972,15 @@ links under the list. <sup>g</sup>
     details ("DOI:" and the link) {OMP}; which chapter and format DOIs
     readers see is Rule 54. An issue's page shows its DOI
     the same way ([Issues](U50-issues.md), Fields). <sup>w</sup> <sup>q25</sup>
+43a. **Characters a link cannot carry.** The "DOI:" line, text and
+    link, shows the DOI inside the resolver address: a "%", "<" or '"'
+    reads "%25", "%3c" or "%22" (`10.99999/jpk.a25.b30.x%x<x"q'` reads
+    "https://doi.org/10.99999/jpk.a25.b30.x%25x%3cx%22q'"), an "'" as
+    stored. An "&" reads as stored on a press's chapter and format
+    lines, is not covered on an article's, preprint's or book's own
+    line, and sends an issue's link elsewhere ([A32](#a32)). Head tags
+    carry the DOI as stored. Only made DOIs hold such characters
+    ([A9](#a9), [A32](#a32)). <sup>w</sup>
 
 **Older entry points**
 
@@ -1082,7 +1103,9 @@ differs. <sup>z1</sup>
       page is meant to show the current version's chapter DOI, but that
       page answers a server error
       ([→ Monograph landing page, A19](U69-monograph-landing-page.md#a19)).
-      <sup>q36</sup>
+      Which DOIs the page's head tags carry:
+      [Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md),
+      its Rule 16. <sup>q36</sup>
     - A format's DOI shows in its details on the book's page (Rule 43)
       while the format is approved and available to readers. An
       available format that is not approved is still a download link
@@ -1683,7 +1706,7 @@ throwaway accounts, scenario 13 also with the Site Administrator.
 8. **A custom suffix pattern**
 
    Given: a Journal Manager, on a scratch journal whose "Journal Initials"
-   are "JPK", with the prefix "10.1234" and "Automatic DOI Assignment"
+   are "J&K q", with the prefix "10.1234" and "Automatic DOI Assignment"
    "Never", holding "Axolotl limb memory", published; on a journal also a
    published issue Vol. 1 No. 1 (2025), "Tardigrade desiccation"
    published in it, and "Coral spawning" in Production, assigned to no
@@ -1697,20 +1720,27 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      "Custom pattern not supported" (press: "Submissions", "Chapters",
      "Publication Formats", "Files"; preprint server: "Submissions",
      "Preprint Galleys") (Fields).
+   - **The help's warning**: the same help ends "Beware that custom
+     suffix patterns often lead to problems generating and depositing
+     DOIs. When using a custom suffix pattern, carefully test that
+     editors can generate DOIs and deposit them to a registration agency
+     like Crossref." (Fields).
    - **An empty box refused**: press "Save" with the boxes empty: "A DOI
      suffix pattern is required." shows under "Submissions" (Fields).
    - **Saved**: type "%j.%a" in "Submissions" (a press "%p.%m") and press
      "Save": "Saved" (Fields).
-   - **The made DOI**: on "DOIs" tick "Axolotl limb memory" and run
-     "Assign DOIs": its "Article" row holds "10.1234/jpk.{its number}",
-     its number being the one its row shows (Rules 6c, 16, 25).
+   - **The made DOI, the initials cleaned**: on "DOIs" tick "Axolotl
+     limb memory" and run "Assign DOIs": its "Article" row holds
+     "10.1234/jkq.{its number}", its number being the one its row shows,
+     and "jkq" the initials "J&K q" in lower case with the "&" and the
+     space left out (Rules 6c, 16, 25).
    - **A pattern that needs an issue** {OJS}: replace the pattern with
      "%j.v%vi%i.%a" and press "Save"; tick "Tardigrade desiccation" and
      "Coral spawning" and run "Assign DOIs": a window "DOI Updates Failed"
      reads "Some DOI(s) could not be updated" over "Could not create a
      DOI for the following submission: Coral spawning. The submission must
      be assigned to an issue before a DOI can be generated.", and
-     "Tardigrade desiccation" gets "10.1234/jpk.v1i1.{its number}"
+     "Tardigrade desiccation" gets "10.1234/jkq.v1i1.{its number}"
      (Rules 6c, 25).
    - **"Immediately…" refused with a pattern**: on Settings ›
      Distribution › "DOIs" choose "Immediately, when an item is created
@@ -2518,6 +2548,9 @@ Left out of the scenarios above, by reason:
     a preprint server's Crossref deposit run by the job tool sends,
     copied on the server as the job runs ([note f-ops8](#fn-f-ops8)),
     giving each preprint's address under the server's own path {OPS} [incidental 2026-11-23]
+  - a preprint server's unlisted "%b" in "Submissions" giving the
+    version's own ID number (Rule 6c) {OPS}, which waits for the body to
+    say where a tester reads a version's ID number [incidental 2026-12-04]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2534,7 +2567,8 @@ Left out of the scenarios above, by reason:
   - "Testing" ticked: deposits go to the agency's test service through the same screens; DataCite's "Test DOI Prefix" rides in scenario 16 (Fields; Settings bullet 10)
   - unticking "DOIs" and saving to store the other "Setup" changes, and the prefix message cleared by the untick (Rule 3; A1)
   - a "Save" with one DOI box refused and another stored showing both notices, and a typed DOI kept across a tab switch and lost on leaving the page (Rule 18)
-  - the "Custom DOI Suffix Pattern" group left on screen with "DOIs" unticked, and "Save" greyed after a pattern refusal until the flagged box is typed in (Fields, "Setup")
+  - the "Custom DOI Suffix Pattern" group left on screen with "DOIs" unticked, and "Save" greyed after a pattern refusal until each flagged box is typed in, its kind unticked or not (Fields, "Setup")
+  - an accented letter ("é") refused in a DOI box, as the space of scenario 7 is (Fields, a DOI box)
   - "Deposit All" with nothing left to deposit (Rule 29)
   - "Immediately…" refused with "None" as with "Custom pattern", and
     "Custom pattern" chosen while "Immediately…" is saved: the same
@@ -2550,8 +2584,9 @@ Left out of the scenarios above, by reason:
   - "Immediately…" and new versions: under "No" the new version sharing its source's DOIs, under "Yes" a "Major Revision" getting its own at once and a "Minor Revision" sharing them, the same DOIs scenarios 10 and 11 show under the installed choice (Rules 5a, 11, 12, 50)
 - **Register carries it**:
   - A2 (a made DOI under "None", and a peer review's under "Custom pattern", reading the prefix and a bare "/", a press's chapters and formats included; Rules 6b, 49)
-  - A9 (a pattern symbol with nothing to fill it, such as "%c" in a press's "Publication Formats" box; Rules 6c, 49)
-  - A7 (a typed DOI outside the journal's prefix; Rule 18)
+  - A9 (a pattern symbol with nothing to fill it, such as "%c" in a press's "Publication Formats" box, or "%f" on a journal and a preprint server; Rules 6c, 49)
+  - A32 (a pattern box saving "&", "<", '"', "'" and spaces, the DOIs made with them, and how the "DOI:" line shows them; Fields, "Custom DOI Suffix Pattern"; Rules 6c, 43a)
+  - A7 (a typed DOI outside the journal's prefix, or of a loose form such as "10a1234/abc" or "10.1234/"; Fields, a DOI box; Rule 18)
   - A10 ("Assign DOIs" while a newer version is unpublished, and under "Yes" the minor version's own DOI at its publication; Rules 11, 12, 17)
   - A17 (a new major version leaving the earlier DOI's status, so that "Deposit All" then leaves a 1.0 marked "Registered" before its 2.0 was published as it is; Rules 29a, 32)
   - OPS5 (a preprint server listing unfinished drafts; Rule 15)
@@ -2618,6 +2653,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A22](#a22) | The DOIs page's "Bulk Actions" menu stays open over the list when an action is confirmed at once | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A24](#a24) | The DOIs page's rows show a title's italic word as `<i>…</i>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A29](#a29) | A journal upgraded from 3.3 can come out with an old leftover DOI prefix, and new DOIs are made with it | 🐞 | user-visible | — |
+| [A32](#a32) | A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not | 🐞 | minor | — |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -2635,7 +2671,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A1](#a1) | A new journal arrives in a DOI state its own Setup tab refuses to save | ❓ | minor | — |
 | [A5](#a5) | The Registration tab keeps a new agency even when its fields are refused | ❓ | minor | — |
 | [A6](#a6) | Choosing an agency silently unticks the kinds it does not accept | ❓ | minor | — |
-| [A7](#a7) | A DOI typed by hand need not begin with the journal's prefix | ❓ | minor | — |
+| [A7](#a7) | A DOI typed by hand need not begin with the journal's prefix, nor with a well-formed one | ❓ | minor | — |
 | [A10](#a10) | "Assign DOIs" while a newer version is unpublished gives the DOI to the published version only | ❓ | user-visible | — |
 | [A16](#a16) | A "Needs Sync" item's agency panel says its metadata "has not been submitted" | ❓ | minor | — |
 | [A23](#a23) | A journal's or a preprint server's galley given its DOI alone at a publish: its Activity Log line untried | ❓ | minor | — |
@@ -2737,13 +2773,19 @@ on "Save".
 Basis: probe, 2026-09-26. <sup>f-a6</sup>
 
 <a id="a7"></a>
-**A7 — A DOI typed by hand need not begin with the journal's prefix** · ❓ · minor.
+**A7 — A DOI typed by hand need not begin with the journal's prefix, nor with a well-formed one** · ❓ · minor.
 The DOIs page accepts "10.9999/x" on a journal whose prefix is
-"10.1234"; the journal's own prefix is never checked.
-Question: should a typed DOI have to start with the journal's prefix?
-Lean: no; journals carry DOIs registered under earlier prefixes or by
-other publishers, so accepting any DOI is intended.
-Basis: probe, 2026-09-26. <sup>f-a7</sup>
+"10.1234"; the journal's own prefix is never checked. The check of a
+DOI's form is loose too: "10-1234/abc" and "10a1234/abc", with another
+character where the dot belongs, and "10.1234/" with nothing after the
+"/" are stored with "DOI(s) successfully updated".
+Question: should a typed DOI have to start with the journal's prefix,
+and have the form "10.{digits}/{suffix}"?
+Lean: not the journal's prefix: journals carry DOIs registered under
+earlier prefixes or by other publishers, so accepting any prefix is
+intended. Yes to the form: the box's own check is written to ask for
+the dot, and "10.1234/" is the empty DOI that [A2](#a2) calls broken.
+Basis: probe, 2026-09-26; the form, 2026-12-04. <sup>f-a7</sup>
 
 <a id="a8"></a>
 **A8 — On the DOIs page, a screen reader announces the "DOI Statuses" button and every row's tick box without a name** · 🐞 · low.
@@ -2766,9 +2808,12 @@ item that lacks the symbol's value keeps the symbol and reports success:
 "k2.%x" on an item without a Publisher ID gives "10.1234/k2.%x" (filled,
 they give "10.1234/jpk.12-34" and "10.1234/k2.{Publisher ID}"). The row
 reads "Unregistered", and readers see that DOI on the work's page, in
-its citation tags and in OAI-PMH; Crossref's export would send it. One
-cause with [A2](#a2).
+its citation tags and in OAI-PMH; Crossref's export would send it. A
+symbol no box fills stays in every DOI made with it: a journal's
+"%f", which the help lists, and a preprint server's "%f", seen in the
+"Article Galleys" and "Preprint Galleys" boxes (Rule 6c). One cause with [A2](#a2).
 Basis: probe, 2026-10-12. <sup>f-a9</sup>
+Report: refresh owed — the fold of 2026-12-04 saw a journal's "%f" in "Article Galleys" stay as typed (`…g93.f%f…`, two runs; the report reads it in the code only) and a preprint server's "%f" in "Preprint Galleys" stay too (`…g24.f%f…`), which the report's Reach does not list; both rest on `generateSuffixPattern()` and `PubIdPlugin::generateCustomPattern()` (OJS, OPS) (2026-12-04)
 
 <a id="a10"></a>
 **A10 — "Assign DOIs" while a newer version is unpublished gives the DOI to the published version only** · ❓ · user-visible.
@@ -2992,6 +3037,23 @@ DOIs page any DOI made with the wrong one.
 That is `main`, and 3.5 since 3.5.0-2. An upgrade from 3.3 to 3.4
 stops on such an install with a database error instead.
 Since: 2026-10-09 (pkp/pkp-lib#13481; on 3.5 pkp/pkp-lib#12082) · Basis: probe, 2026-10-09. <sup>f-a29</sup>
+
+<a id="a32"></a>
+**A32 — A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not** · 🐞 · minor.
+A manager expects a pattern box to refuse what a DOI may not hold, as
+the DOIs page does for a typed DOI (letters, digits and `-._;()/`
+only). Instead "Save" on Settings › Distribution › "DOIs" › "Setup"
+stores any character in a "Custom DOI Suffix Pattern" box with "Saved"
+and no message, and the box still holds it after a reload: "&", "<",
+'"', "'" and spaces. "Assign DOIs" and "Publish Issue" then make DOIs
+holding them, such as `10.99999/jpk.v1i2.2026.a178.p12-34.xpidr1<x"q'`
+for an article or `10.99999/jpk.m21.c11&c` for a chapter. The DOIs
+page lists them "Unregistered" after "Items successfully assigned new
+DOIs", and readers' pages print them (Rule 43a); on a journal's issue
+page a DOI holding "&" or "'" links to another address
+([→ Issues, A24](U50-issues.md#a24)). The same DOI typed into a DOI
+box on the DOIs page is refused.
+Basis: probe, 2026-12-04. <sup>f-a32</sup>
 
 ### OJS
 
@@ -3589,7 +3651,25 @@ ticked: "A DOI suffix pattern is required." under "Submissions"; "Issues"
 their box empty: the same message under that box; the kind unticked with
 its box empty: saved. After the refusal, unticking the flagged kind left
 "Save" disabled until a character was typed in the flagged box and
-removed again; the save then passed.
+removed again; the save then passed. Live-probed again 2026-12-04, all
+three apps on `main` (OJS `d030dc544a`, lib/pkp `14be02ceee`), two runs
+each on scratch contexts: the group absent under "Default" and "None"
+and present under "Custom pattern"; the help's lead-in "…may use the
+following symbols to generate a suffix:" (journal, server) and "…to
+generate the suffix:" (press), its closing "Beware that custom suffix
+patterns often lead to problems…" paragraph as quoted in Fields. Every
+kind ticked and every box empty: "Save" answered 400, "A DOI suffix
+pattern is required." under each ticked kind's box (journal 3, press 4,
+server 2; the journal's ticked "Peer Review" adds none). "Save" was
+disabled at once after the refusal, stayed disabled once the other
+flagged boxes were filled with the kind still ticked, and after the
+kind was unticked, the message staying under that kind's box; typing
+"x" in the box and emptying it made "Save" pressable, and the save
+answered "Saved". Every box then saved, with "Saved" and no message, a
+set ending "&x" and then the set of [note f-a32](#fn-f-a32), each read back on the page
+and after a reload (A32). With "Submissions" typed over and unsaved, the
+side menu's "DOIs" opened the DOIs page with no question; back on the
+tab, the box read its saved value.
 
 <a id="fn-q39"></a>
 **q39** — At the PR heads of `pkp/pkp-lib#13460` (`246e5387f6`) with
@@ -4133,7 +4213,9 @@ changed → `PUT api/v1/dois/{id}` (with `pubObjectType`/`pubObjectId` when
 versioning); any failure → `manager.dois.update.partialFailure` warning
 and `updateMutableDois()` (the old values); success →
 `manager.dois.update.success`. Validation: `lib/pkp/schemas/doi.json`
-(`doi` `regex:/^\d+(.\d+)+\//`), `Repository::validate()`
+(`doi` `regex:/^\d+(.\d+)+\//`: its dot is unescaped, so any one
+character stands for it, and nothing after the "/" is asked for),
+`Repository::validate()`
 (`isDuplicate()` across all contexts →
 `doi.editor.doiSuffixCustomIdentifierNotUnique`; characters outside
 `[-._;()/A-Za-z0-9]` → `doi.editor.doiSuffixInvalidCharacters`); no check
@@ -4158,7 +4240,21 @@ updated" top right. Emptying the box removed the DOI, the row reading
 "Save" with one box refused and one accepted showed both notices. A box
 typed in and not saved stayed in editing across a tab switch (journal)
 and a collapse of the row, and the old value was back after leaving the
-page, with no question asked.
+page, with no question asked. Live-probed again 2026-12-04 (Fields, a
+DOI box; Rules 9, 18; A7), all three apps on `main`, the journal four
+runs and the press and the server two, on a work with no DOI: before
+"Edit" the box was grey and read-only, and typing changed nothing.
+"abc" and "10/x" refused ("This is not formatted correctly." in the
+answer); `…a&b`, `…a<x"q'`, `…a b` and `…é` refused ("The DOI contains
+invalid characters."), the screen showing only "Some DOI(s) could not be
+updated" and the box empty again; `10.99999/…ok-._;()/1`,
+`10-99999/…dash`, `10a99999/…letter` and `10.{digits}/` with nothing
+after the "/" stored with "DOI(s) successfully updated", each read back
+after a reload. The value just stored, typed into another work's box,
+refused as already in use; so was the bare `10.99999/` in one journal
+run, because another journal's peer review already carried it (A2).
+"Edit" › "Save" with no change on a work whose made DOIs hold refused
+characters sent nothing and left them as they were.
 
 <a id="fn-q10"></a>
 **q10** — Live-probed 2026-09-26 (Rule 3; A1), all three apps, twice:
@@ -4353,6 +4449,35 @@ and `10.1234/k2.%x` without, with "Items successfully assigned new DOIs"
 under "Default" an eight-character suffix. The Masthead label reads
 "Journal Initials" since pkp/ojs#5608, seen 2026-10-01 at the PR head
 `b5504f9f74`, before its merge ("Journal initials" when this was driven).
+Live-probed again 2026-12-04 (Rule 6c; A9, A32), all three apps on
+`main` (OJS `d030dc544a`, lib/pkp `14be02ceee`), two runs each, prefix
+"10.99999": the Masthead tab's box reads "Journal Initials" ("Press
+Initials", "Server Initials"); with "J&K q" there, "%j.%a" (a press
+"%p.%m") gave `10.99999/jkq.{id}`, with "JPK" `jpk`. Each kind's DOI
+came from its own box: OJS article
+`10.99999/jpk.v1i1.2025.a176.p%p.x%x<x"q'`, galley
+`10.99999/jpk.a176.g93.f%f&g z`, issue (by "Publish Issue" › "OK")
+`10.99999/jpk.v1i2.2026.%a&i`; OMP monograph `10.99999/jpk.m21.x%x<x"q'`,
+chapter `…jpk.m21.c11&c`, format `…jpk.m21.f37&f`, file
+`…jpk.m21.s53.c%c z`; OPS preprint `10.99999/jpk.a25.b30.x%x<x"q'`
+(`b30`: the version stored as publication 30), galley
+`…jpk.a25.g24.f%f&g z`; each "Unregistered" after "Items successfully
+assigned new DOIs". "%v"/"%i"/"%Y" gave `v1i1.2025` and `v1i2.2026`;
+"%a" the number the row shows; "%p" `12-34` with "Pages" typed and
+`%p` without; "%x" the Publisher ID typed on "Metadata" and `%x`
+without. "Assign DOIs" on an article at Copyediting with no issue
+under an issue-symbol pattern opened "DOI Updates Failed" with the
+issue line, the row staying "Needs DOI"; given Vol. 1 No. 2 on
+"Publication Settings" ("Assign To Future Issue and Schedule Only"
+saved, not scheduled) it got `…jpk.v1i2.2026.a178.p12-34.xpidr1<x"q'`.
+A peer review counted as read by "Accept Submission"'s "Notify
+Reviewers" got `10.99999/` under "Custom pattern" `%j.%a`, in both runs
+on two journals (A2). Code: each app's
+`PubIdPlugin::generateCustomPattern()` lower-cases the initials and
+strips every character outside `[-._;()/A-Za-z0-9]` from them, and only
+from them; OJS `Repository::generateSuffixPattern()` passes no
+submission file, so "%f" is never filled; OPS fills "%b" with the
+publication's ID and, given no file, leaves "%f".
 
 <a id="fn-j"></a>
 **j** — Rows: `Repo::publication()->getReviewDoiItemsGroupedByPublication()`
@@ -4993,7 +5118,19 @@ apps: signed out and signed in, the page shows "DOI:
 https://doi.org/{DOI}" as a link; making, changing, clearing and
 retyping the work's DOI on the DOIs page changed, at the next read, the
 page's line, the head tags and the OAI records (the line and tags gone
-while empty).
+while empty). Live-probed 2026-12-04 (Rule 43a), all three apps on
+`main`, two runs, signed out: the work's page read "DOI:
+https://doi.org/10.99999/jpk.v1i1.2025.a176.p%25p.x%25x%3cx%22q'"
+(OJS), "…jpk.m21.x%25x%3cx%22q'" (OMP), "…jpk.a25.b30.x%25x%3cx%22q'"
+(OPS), the link the same address with the "'" escaped once in the
+markup; a press's chapter and format lines read "…jpk.m21.c11&c" and
+"…jpk.m21.f37&f", the "&" escaped once, so the link opens the DOI as
+made; the head tags (`citation_doi`, and `DC.Identifier.DOI` on OJS and
+OMP) carried the DOI as stored, escaped once; no page printed `<`, `"`
+or `'` unescaped. `PKP\doi\Doi::_doiURLEncode()` also writes ">", "#",
+"{" and a space as percent codes (code, not driven). A chapter's page
+carried the chapter's DOI as `DC.Identifier.DOI` and the book's as
+`citation_doi` (the search-engine metadata spec's Rule 16).
 
 <a id="fn-q25"></a>
 **q25** — Live-probed 2026-09-26 (Rule 43), all three apps: under "No"
@@ -5472,7 +5609,7 @@ are seeded, and 17 and 18 choose it on screen as one of their steps;
 (OMP: 4, 5, 7, 9, 10, 11, 20), `file` (OMP: 4, 11, 20), `peerReview`
 (17, 23) or `issue` (18); scenario 16 ticks the galley kind on screen;
 `doiVersioning` `false` on OPS in scenario 10 and `true` in 11 and 22;
-`context.acronym: 'JPK'` in scenario 8. Scenarios 11, 15 and 22 put a
+`context.acronym: 'J&K q'` in scenario 8. Scenarios 11, 15 and 22 put a
 journal on "DOI Versioning" "Yes". On an
 OJS checkout older than `pkp/ojs#5947` (ojs `2815f33e65`, merged
 2026-10-16) that makes every OJS OAI request of the install fail while
@@ -5595,6 +5732,10 @@ message; "Peer Review" dropped the same way under DataCite.
 general DOI shape; the old key `doi.editor.missingPrefix` ("The DOI must
 begin with {$doiPrefix}.") is displayed nowhere. Live-probed 2026-09-26
 (q9), all three apps: "10.9999/…" accepted where the prefix is "10.1234".
+Live-probed 2026-12-04 (q9), all three apps, two runs each:
+`10-99999/…`, `10a99999/…` and `10.{digits}/` stored; `doi.json`'s
+`regex:/^\d+(.\d+)+\//` leaves its dot unescaped and asks for nothing
+after the "/" (note n).
 
 <a id="fn-f-a8"></a>
 **f-a8** — `DoiListPanel.vue` `.doiListPanel__statusInfoButton` holds
@@ -5609,7 +5750,11 @@ Issue report: [pkp-e2e#237](https://github.com/jardakotesovec/pkp-e2e/issues/237
 **f-a9** — Live-probed 2026-09-26 (q14): "%p" on a journal (two runs),
 "%x" on all three apps; the "Assign DOIs" answer listed no failure
 (`{"failedDoiActions":[]}`), and a pattern of "%x" alone gave
-`10.1234/%x`.
+`10.1234/%x`. Seen again 2026-12-04 (q14), all three apps, two runs:
+OJS `p%p`, `x%x`, `f%f` (in "Article Galleys") and `%a` (in "Issues");
+OMP `x%x` and `c%c` (in "Files"); OPS `x%x` and `f%f` (in "Preprint
+Galleys"); each listed "Unregistered" after "Items successfully assigned
+new DOIs".
 Issue report: [pkp-e2e#213](https://github.com/jardakotesovec/pkp-e2e/issues/213) ([docs/issues/U45-A2-A9-unfinished-doi-assigned.md](../issues/U45-A2-A9-unfinished-doi-assigned.md)).
 
 <a id="fn-f-a10"></a>
@@ -5880,6 +6025,30 @@ suites' reach (an install is never upgraded in a test run).
 Written up for the team in
 [docs/reports/2026-10-09-pkp-lib-13481.md](../reports/2026-10-09-pkp-lib-13481.md)
 (the PR review of pkp/pkp-lib#13481, posted in the channel on 2026-10-09).
+
+<a id="fn-f-a32"></a>
+**f-a32** — Live-probed 2026-12-04 (Fields, "Custom DOI Suffix
+Pattern"; Rules 6c, 43a), all three apps on `main` (OJS `d030dc544a`,
+lib/pkp `14be02ceee`), two runs each on scratch contexts, prefix
+"10.99999": every pattern box of each app saved, with "Saved" (200), no
+field message and no notice, first a set with "&" in every box and then
+OJS `%j.v%vi%i.%Y.a%a.p%p.x%x<x"q'`, `%j.a%a.g%g.f%f&g z`,
+`%j.v%vi%i.%Y.%a&i`; OMP `%p.m%m.x%x<x"q'`, `%p.m%m.c%c&c`,
+`%p.m%m.f%f&f`, `%p.m%m.s%s.c%c z`; OPS `%j.a%a.b%b.x%x<x"q'`,
+`%j.a%a.g%g.f%f&g z`; each read back on the page and after a reload.
+"Assign DOIs" (and "Publish Issue" › "OK" for the issue) then made the
+DOIs of note q14, each "Unregistered" after "Items successfully
+assigned new DOIs". The same characters typed in a DOI box were refused
+with "The DOI contains invalid characters." in the answer (q9). The
+reader pages escaped `<`, `"` and `'` in the markup or percent-encoded
+them in the link (w). Not driven: the automatic moments, which read the
+same boxes. Code: the pattern keys in each app's `schemas/context.json`
+are only `nullable`, with no character rule; `generateCustomPattern()`
+cleans only the initials (q14); `Repository::mintAndStoreDoi()` stores
+through `add()` and skips `Repository::validate()`, whose character rule
+runs only for the DOIs page's edit (n). First seen 2026-12-02 on a
+journal's "Issues" box by the issues spec's drive
+([Issues](U50-issues.md), its note f-a24).
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of

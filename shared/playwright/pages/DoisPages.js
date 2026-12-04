@@ -80,6 +80,8 @@ const DOIS_TEXT = {
     notFormatted: 'This is not formatted correctly.',
     patternRequired: 'A DOI suffix pattern is required.',
     patternHelpOpening: 'Enter a custom suffix pattern for each publication type.',
+    patternHelpWarning:
+        'Beware that custom suffix patterns often lead to problems generating and depositing DOIs. When using a custom suffix pattern, carefully test that editors can generate DOIs and deposit them to a registration agency like Crossref.',
     patternNotSupported: 'Custom pattern not supported',
     immediately: 'Immediately, when an item is created (only with the default DOI suffix)',
     immediateRefused:

@@ -17,7 +17,7 @@
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of
  * everything else): A2, A3, A4, A7, A8, A9, A10, A11, A12, A14, A15, A16,
- * A17, A19, A20, A21, A22, A23, A24, A29, OJS1, OJS3, OJS4,
+ * A17, A19, A20, A21, A22, A23, A24, A29, A32, OJS1, OJS3, OJS4,
  * OJS5, OJS8, OJS10, OJS11, OJS12, OJS13, OJS14; OMP1–OMP3, OPS1–OPS3,
  * OPS5, OPS6 are the press's and the preprint server's.
  *
@@ -1118,7 +1118,7 @@ test.describe('DOIs', () => {
         test.setTimeout(240_000);
         const tag = makeTag('s8', testInfo);
         const {manager, ada, mary} = await seedJournal(ojsApi, tag, {
-            context: {acronym: 'JPK'},
+            context: {acronym: 'J&K q'},
             doiPrefix: PREFIX,
             doiCreationTime: 'never',
             issues: [{volume: 1, number: 1, year: 2025, published: true}],
@@ -1145,6 +1145,13 @@ test.describe('DOIs', () => {
         }
         await expect(settings.patternGroup()).toContainText(`Peer Review ${TEXT.patternNotSupported}`, {useInnerText: false});
 
+        // The help's warning: the group's help (its accessible description)
+        // opens with the line above and ends with the warning (Fields).
+        const reText = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        await expect(settings.patternGroup()).toHaveAccessibleDescription(
+            new RegExp(`^\\s*${reText(TEXT.patternHelpOpening)}[\\s\\S]*${reText(TEXT.patternHelpWarning)}\\s*$`)
+        );
+
         // An empty box refused under "Submissions" (Fields).
         await settings.saveRefused(settings.setup, settings.patternBox('Submissions'), TEXT.patternRequired);
 
@@ -1152,14 +1159,15 @@ test.describe('DOIs', () => {
         await settings.patternBox('Submissions').fill('%j.%a');
         await settings.save(settings.setup);
 
-        // The made DOI: "10.1234/jpk.{its number}" (Rules 6c, 16, 25).
+        // The made DOI, the initials cleaned: "10.1234/jkq.{its number}",
+        // "J&K q" in lower case without the "&" and the space (Rules 6c, 16, 25).
         await dois.goto();
         await dois.runBulk('Assign DOIs', [axolotl.submissionId]);
         await dois.expectNotice(TEXT.assigned);
         const axRow = dois.row(axolotl.submissionId);
         await expect(dois.rowActions(axRow)).toContainText(String(axolotl.submissionId));
         await dois.expand(axRow, axolotl.submissionId);
-        await expect(dois.doiBox(axRow, ARTICLE)).toHaveValue(`${PREFIX}/jpk.${axolotl.submissionId}`);
+        await expect(dois.doiBox(axRow, ARTICLE)).toHaveValue(`${PREFIX}/jkq.${axolotl.submissionId}`);
 
         // A pattern that needs an issue (Rules 6c, 25).
         await settings.goto('Setup');
@@ -1176,7 +1184,7 @@ test.describe('DOIs', () => {
         await dois.closeFailedDialog();
         const taRow = dois.row(tardigrade.submissionId);
         await dois.expand(taRow, tardigrade.submissionId);
-        await expect(dois.doiBox(taRow, ARTICLE)).toHaveValue(`${PREFIX}/jpk.v1i1.${tardigrade.submissionId}`);
+        await expect(dois.doiBox(taRow, ARTICLE)).toHaveValue(`${PREFIX}/jkq.v1i1.${tardigrade.submissionId}`);
         const coRow = dois.row(coral.submissionId);
         await dois.expand(coRow, coral.submissionId);
         await expect(dois.doiBox(coRow, ARTICLE)).toHaveValue('');

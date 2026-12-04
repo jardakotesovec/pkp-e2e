@@ -115,6 +115,11 @@ const METADATA_EVENT = 'Submission metadata updated';
 const DEPOSITOR = {depositorName: 'Public Knowledge Project', depositorEmail: 'doi@mail.test'};
 const PREPRINT_FILE = 'preprint.pdf';
 const GALLEY_FILE = path.join(__dirname, '..', 'fixtures', 'files', PREPRINT_FILE);
+/** The closing paragraph of the "Custom DOI Suffix Pattern" help (S8, Fields). */
+const PATTERN_WARNING =
+    'Beware that custom suffix patterns often lead to problems generating and depositing DOIs. ' +
+    'When using a custom suffix pattern, carefully test that editors can generate DOIs and deposit ' +
+    'them to a registration agency like Crossref.';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -878,7 +883,7 @@ test.describe('DOIs', () => {
         test.setTimeout(240_000);
         const tag = makeTag('s8', testInfo);
         const {manager, ada} = await seedServer(opsApi, tag, {
-            context: {acronym: 'JPK'},
+            context: {acronym: 'J&K q'},
             doiPrefix: PREFIX,
             doiCreationTime: 'never',
         });
@@ -903,6 +908,9 @@ test.describe('DOIs', () => {
         }
         await expect(settings.patternGroup()).not.toContainText(TEXT.patternNotSupported);
 
+        // The help's warning: the same help ends on it (Fields).
+        await expect(settings.patternGroup()).toContainText(PATTERN_WARNING);
+
         // An empty box refused under "Submissions" (Fields).
         await settings.saveRefused(settings.setup, settings.patternBox('Submissions'), TEXT.patternRequired);
 
@@ -910,14 +918,15 @@ test.describe('DOIs', () => {
         await settings.patternBox('Submissions').fill('%j.%a');
         await settings.save(settings.setup);
 
-        // The made DOI: "10.1234/jpk.{its number}" (Rules 6c, 16, 25).
+        // The made DOI, the initials cleaned: "J&K q" gives
+        // "10.1234/jkq.{its number}" (Rules 6c, 16, 25).
         await dois.goto();
         await dois.runBulk('Assign DOIs', [axolotl.submissionId]);
         await dois.expectNotice(TEXT.assigned);
         const axRow = dois.row(axolotl.submissionId);
         await expect(dois.rowActions(axRow)).toContainText(String(axolotl.submissionId));
         await dois.expand(axRow, axolotl.submissionId);
-        await expect(dois.doiBox(axRow, PREPRINT)).toHaveValue(`${PREFIX}/jpk.${axolotl.submissionId}`);
+        await expect(dois.doiBox(axRow, PREPRINT)).toHaveValue(`${PREFIX}/jkq.${axolotl.submissionId}`);
 
         // "Immediately…" refused with a pattern: the message under the
         // list and "Save" greyed; "Default" alone leaves it greyed; the

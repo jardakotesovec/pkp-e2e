@@ -41,17 +41,20 @@
  * - T-omp-3 (returned to the fold, no register ID yet): S21 does not read
  *   the published "Published Manuscript Under Review" book page signed
  *   out; on a press it answers "not found" while the book is at Review.
- * - OMP2 🐞, A1, A2, A4–A7, A9–A12, A15, A16, A18–A20: not on these
- *   scenarios' press paths. A25–A28, OMP4 and OMP5 are retired (S11, S21
- *   run their paths). OJS1–OJS8, OPS1–OPS3, OPS5: the journal's and the
- *   preprint server's (OPS4 retired).
+ * - A32 🐞: S8 types symbols and "." only; a box saving any other
+ *   character, and the DOIs made from it, are not asserted.
+ * - OMP2 🐞, A1, A2, A4–A7, A9–A12, A15, A16, A18–A20, A23, A24, A29: not
+ *   on these scenarios' press paths. A25–A28, OMP4 and OMP5 are retired
+ *   (S11, S21 run their paths), A30 and A31 retired. OJS1–OJS8,
+ *   OPS1–OPS3, OPS5: the journal's and the preprint server's (OPS4
+ *   retired).
  *
  * Seeding: scenario endpoints only; publicknowledge is read, never
  * changed (S1). Every other scenario seeds its own scratch press with
  * throwaway accounts (the username twice as password), as footnote sc
  * says: `doiPrefix`, `doiCreationTime`, `doiSuffixType`, `doiVersioning`,
  * `enabledDoiTypes` (`chapter` and `representation` in S4, S5, S7, S9–S11,
- * S20, `file` in S4, S11, S20), `context.acronym` (S8), the editor's
+ * S20, `file` in S4, S11, S20), `context.acronym` "J&K q" (S8), the editor's
  * `permitSettings: false` (S2); works through the submission scenario
  * (`decisions[]`, S4's "Moss regrowth" `sendExternalReview` and `accept`
  * and "Coral spawning" `initialDecline`, `published`, `submitted: false`
@@ -124,6 +127,10 @@ const CORAL = 'Coral spawning';
 const MOSS = 'Moss regrowth';
 const KINDS = ['Monographs', 'Chapters', 'Publication Formats', 'Files'];
 const PATTERN_BOXES = ['Submissions', 'Chapters', 'Publication Formats', 'Files'];
+// The pattern help's closing paragraph (S8 "The help's warning"); proposed
+// for the shared DOIS_TEXT as `patternHelpWarning` (owned by the OJS author).
+const PATTERN_HELP_WARNING = 'Beware that custom suffix patterns often lead to problems generating and depositing DOIs. '
+    + 'When using a custom suffix pattern, carefully test that editors can generate DOIs and deposit them to a registration agency like Crossref.';
 const ENABLE_SENTENCE = 'Allow Digital Object Identifiers (DOIs) to be assigned to work published by this press.';
 const IMMEDIATELY = TEXT.immediately;
 const COPYEDIT = 'Upon reaching the copyediting stage';
@@ -1220,7 +1227,8 @@ test.describe('DOIs', () => {
     test('S8: a custom suffix pattern', async ({asUser, ompApi}, testInfo) => {
         test.setTimeout(240_000);
         const tag = makeTag('s8', testInfo);
-        const {manager, ada} = await seedPress(ompApi, tag, {context: {acronym: 'JPK'}, doiPrefix: PREFIX, doiCreationTime: 'never'});
+        // The press's initials "J&K q": mixed case, an "&" and a space (footnote sc).
+        const {manager, ada} = await seedPress(ompApi, tag, {context: {acronym: 'J&K q'}, doiPrefix: PREFIX, doiCreationTime: 'never'});
         const axolotl = await seedBook(ompApi, tag, 'ax', ada, AXOLOTL, {published: true});
         const page = await pageAs(asUser, manager);
         const dois = new DoisPage(page, tag);
@@ -1240,6 +1248,9 @@ test.describe('DOIs', () => {
             await expect(settings.patternBox(label)).toBeVisible();
         }
 
+        // The help's warning: the same help ends with it (Fields).
+        await expect(settings.patternGroup()).toContainText(PATTERN_HELP_WARNING);
+
         // An empty box refused under "Submissions" (Fields).
         await settings.saveRefused(settings.setup, settings.patternBox('Submissions'), TEXT.patternRequired);
 
@@ -1247,14 +1258,16 @@ test.describe('DOIs', () => {
         await settings.patternBox('Submissions').fill('%p.%m');
         await settings.save(settings.setup);
 
-        // The made DOI: "10.1234/jpk.{its number}" (Rules 6c, 16, 25).
+        // The made DOI, the initials cleaned: "10.1234/jkq.{its number}",
+        // "J&K q" lower-cased with the "&" and the space left out (Rules
+        // 6c, 16, 25). A32 (other characters saved) is not asserted.
         await dois.goto();
         await dois.runBulk('Assign DOIs', [axolotl.submissionId]);
         await dois.expectNotice(TEXT.assigned);
         const axRow = dois.row(axolotl.submissionId);
         await expect(dois.rowActions(axRow)).toContainText(String(axolotl.submissionId));
         await dois.expand(axRow, axolotl.submissionId);
-        await expect(dois.doiBox(axRow, MONOGRAPH)).toHaveValue(`${PREFIX}/jpk.${axolotl.submissionId}`);
+        await expect(dois.doiBox(axRow, MONOGRAPH)).toHaveValue(`${PREFIX}/jkq.${axolotl.submissionId}`);
 
         // "Immediately…" refused with a pattern: the message under the
         // list and "Save" greyed; "Default" alone leaves it greyed; the
