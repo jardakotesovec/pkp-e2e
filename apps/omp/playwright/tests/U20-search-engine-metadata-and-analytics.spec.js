@@ -32,6 +32,8 @@
  * - A3 ❓: the site's own Plugins list is never opened. A4 ❓ is read where
  *   S1 and S2 state it (a press lists "Catalog", "New Releases" and its
  *   category pages).
+ * - A8 ❓: S7 reads the book page's date tags while the new version is
+ *   unpublished only; once it is published they are not read.
  * - OJS1 🐞, OPS1 🐞: a journal's and a preprint server's, in
  *   those suites.
  *
@@ -928,6 +930,7 @@ test.describe('Search-engine metadata & analytics', () => {
         await seedPress(ompApi, tag);
         const book = await seedBook(ompApi, tag, 'Tidal Patterns', {
             published: true,
+            datePublished: '2024-03-05',
             publicationFormats: PDF_FORMAT,
             chapters: [{title: 'Chapter One Tides', page: true}],
         });
@@ -936,14 +939,14 @@ test.describe('Search-engine metadata & analytics', () => {
         const bookPage = bookPath(tag, bookId);
         const page = await actorPage(asUser, `${tag}mg`);
 
-        // Control: before the new version is published, "citation_title"
+        // Control: before the new version was created, "citation_title"
         // and "DC.Title" read "Tidal Patterns" (Rule 12).
         const first = await readSource(visitor, bookPage);
         expect(metaContents(first, 'citation_title')).toEqual(['Tidal Patterns']);
         expect(metaContents(first, 'DC.Title')).toEqual(['Tidal Patterns']);
 
-        // A new version: created, retitled "Tidal Patterns Revisited",
-        // saved, published (U49 scenarios 4, 5).
+        // A new version: created, retitled "Tidal Patterns Revisited" and
+        // saved (U49 scenario 4).
         await openWorkflow(page, tag, bookId);
         await openPublicationPage(page, 'Title & Abstract');
         await expectStatus(page, 'Published');
@@ -953,10 +956,21 @@ test.describe('Search-engine metadata & analytics', () => {
         await expectStatus(page, 'Unpublished');
         await setRichText(page, 'titleAbstract-title-control-en', 'Tidal Patterns Revisited');
         await savePublicationForm(page);
+
+        // The new version unpublished: the book's page keeps the published
+        // version's date, "citation_publication_date" and "DC.Date.created"
+        // "2024-03-05" (Rule 12; Fields, the date rows).
+        const unpublished = await readSource(visitor, bookPage);
+        expect(unpublished.status).toBe(200);
+        expect(metaContents(unpublished, 'citation_publication_date')).toEqual(['2024-03-05']);
+        expect(metaContents(unpublished, 'DC.Date.created')).toEqual(['2024-03-05']);
+
+        // Published: the new version (U49 scenario 5).
         await publishShown(page);
 
         // The current page: "citation_title" and "DC.Title" read "Tidal
-        // Patterns Revisited" (Rule 12).
+        // Patterns Revisited" (Rule 12). Its date tags are not read: which
+        // day they should now carry is an open question (A8 ❓).
         const current = await readSource(visitor, bookPage);
         expect(metaContents(current, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
         expect(metaContents(current, 'DC.Title')).toEqual(['Tidal Patterns Revisited']);

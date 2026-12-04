@@ -30,6 +30,8 @@
  *   paragraph.
  * - A3 ❓, A4 ❓: the site's own Plugins list is never opened; S1 reads the
  *   server's listing pages as the spec lists them.
+ * - A8 ❓: S7 reads "citation_online_date" before the new version is
+ *   posted, never after.
  * - OJS1 🐞, OMP3, OMP5, OMP7 🐞: a journal's and a press's, in those suites.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
@@ -634,17 +636,17 @@ test.describe('Search-engine metadata & analytics', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
         await seedServer(opsApi, tag);
-        const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {published: true});
+        const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {published: true, datePublished: '2024-03-05'});
         const preprint = preprintPath(tag, tidal.submissionId);
         const page = await actorPage(asUser, `${tag}mg`);
 
-        // Control: before the new version is posted, "citation_title"
+        // Control: before the new version was created, "citation_title"
         // reads "Tidal Patterns" (Rule 12).
         const first = await readSource(visitor, preprint);
         expect(metaContents(first, 'citation_title')).toEqual(['Tidal Patterns']);
 
         // A new version: created, retitled "Tidal Patterns Revisited",
-        // saved, posted (U49 scenarios 4, 5).
+        // saved (U49 scenario 4).
         const frame = new WorkflowPage(page, tag, {appContext, labels: {publicationGroup: 'Preprint'}});
         await openPublicationPage(page, tag, tidal.submissionId, tidal.publicationId);
         await frame.expectVersionLoaded();
@@ -654,10 +656,19 @@ test.describe('Search-engine metadata & analytics', () => {
         const screen = new PublicationScreen(page);
         await screen.fillRichText('titleAbstract', 'title', 'en', 'Tidal Patterns Revisited');
         await screen.save();
+
+        // The new version unpublished: the preprint's page keeps the
+        // posted version's date, "citation_online_date" "2024/03/05"
+        // (Rule 12; Fields, the date rows).
+        const unposted = await readSource(visitor, preprint);
+        expect(metaContents(unposted, 'citation_online_date')).toEqual(['2024/03/05']);
+
+        // Published: the new version posted (U49 scenario 5).
         await postPreprint(page);
 
         // The current page: "citation_title" reads "Tidal Patterns
-        // Revisited"; no "robots" tag (Rule 12).
+        // Revisited"; no "robots" tag (Rule 12). Its date tags are not
+        // read (A8 ❓).
         const current = await readSource(visitor, preprint);
         expect(metaContents(current, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
         expect(metaContents(current, 'robots')).toEqual([]);

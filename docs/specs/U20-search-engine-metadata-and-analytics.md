@@ -152,9 +152,9 @@ value described. <sup>h</sup> <sup>q14</sup>
 | "citation_author", "citation_author_institution" | one "citation_author" per contributor, in the list's order, with the full name in the submission's language (the given name alone when the family name was not entered in that language ⚠ [A6](#a6)); after each, one "citation_author_institution" per affiliation | OJS OMP OPS <sup>q14</sup> |
 | "citation_title" | the title with its subtitle, in the submission's language | OJS OMP OPS <sup>q14</sup> |
 | "citation_language" | the submission language's code, such as "en" | OJS OMP OPS <sup>q14</sup> |
-| "citation_date" | the publication date, written "2024/03/05", unless the article's issue has a year that differs from it: then that year | OJS <sup>q14</sup> |
-| "citation_online_date" | the date posted, written "2024/03/05" | OPS <sup>q14</sup> |
-| "citation_publication_date" | the publication date, written "2024-03-05" | OMP <sup>q14</sup> |
+| "citation_date" | the current version's publication date (Rule 12), written "2024/03/05", unless the article's issue has a year that differs from it: then that year | OJS <sup>q14</sup> <sup>q28</sup> |
+| "citation_online_date" | the current version's date posted (Rule 12), written "2024/03/05" | OPS <sup>q14</sup> <sup>q28</sup> |
+| "citation_publication_date" | the current version's publication date (Rule 12; on a chapter page, Rule 16), written "2024-03-05" | OMP <sup>q14</sup> <sup>q28</sup> |
 | "citation_volume", "citation_issue" | the issue's volume and number, each while the issue shows it | OJS <sup>q14</sup> |
 | "citation_firstpage", "citation_lastpage" | the first and last page of "Pages"; with no pages, "Article Number" as the first page | OJS <sup>q14</sup> |
 | "citation_doi" | the DOI, when the version has one | OJS OMP OPS <sup>q14</sup> |
@@ -177,7 +177,7 @@ in. <sup>i</sup> <sup>q14</sup>
 | "DC.Contributor.Sponsor" | each "Supporting Agencies" term, per language | OJS OMP <sup>q14</sup> |
 | "DC.Coverage" | "Coverage", per language | OJS OMP <sup>q14</sup> |
 | "DC.Creator.PersonalName" | one per contributor, with the full name in the submission's language, as "citation_author" [A6](#a6) | OJS OMP <sup>q14</sup> |
-| "DC.Date.created" | the publication date, written "2024-03-05" | OJS OMP <sup>q14</sup> |
+| "DC.Date.created" | the current version's publication date (Rule 12; on a chapter page, Rule 16), written "2024-03-05" | OJS OMP <sup>q14</sup> <sup>q28</sup> |
 | "DC.Date.dateSubmitted" | the day the submission was submitted | OJS OMP <sup>q14</sup> |
 | "DC.Date.issued" | the issue's publication date | OJS <sup>q14</sup> |
 | "DC.Date.modified" | the day of the version's last change | OJS OMP <sup>q14</sup> |
@@ -318,19 +318,30 @@ in. <sup>i</sup> <sup>q14</sup>
     "What "Google Scholar Indexing Plugin" writes"; while "Dublin Core
     Indexing Plugin" is enabled {OJS OMP}, it also carries those of
     "What "Dublin Core Indexing Plugin" writes". The tags describe the
-    item's current version and follow a change to it at the next load.
-    Each plugin writes its tags whether or not the other is enabled. On
-    a press, each file address the book's and the chapters' pages name
-    in "citation_pdf_url" and "citation_fulltext_html_url" answers the
+    item's current version, its date included, and follow a change to
+    it at the next load. Once a later version is published, the date
+    tags ("citation_date" on a journal, "citation_online_date" on a
+    preprint server, "citation_publication_date" on a press, and
+    "DC.Date.created") carry the later version's day, while the page's
+    "Published" line ("Posted" on a preprint server) still reads the
+    first date, followed by "— Updated on {the later day}" ⚠
+    [A8](#a8); until the later version is published, they keep the
+    published version's date. On a journal, "citation_date" reads the
+    issue's year instead when it differs from that day (Fields), so an
+    article in an issue of an earlier year reads that year. Each plugin
+    writes its tags whether or not the other is enabled. On a press,
+    each file address the book's and the chapters' pages name in
+    "citation_pdf_url" and "citation_fulltext_html_url" answers the
     file itself, with none of the press's pages around it: a browser
-    opening a PDF file's address saves the file, and one opening an HTML
-    file's address shows the file in the browser while "HTML Monograph
-    File" is enabled (Rule 17; a new press has it enabled). The one
+    opening a PDF file's address saves the file, and one opening an
+    HTML file's address shows the file in the browser while "HTML
+    Monograph File" is enabled (Rule 17; a new press has it enabled),
+    and saves it like a PDF file while the plugin is disabled. The one
     exception is a file for sale ("Direct Sales"): its address sends a signed-out
     visitor or search engine to the Login page, as the file's own link
     on the book's page does ([Monograph landing
     page](U69-monograph-landing-page.md), its Rule 14).
-    <sup>h</sup> <sup>i</sup> <sup>q14</sup> <sup>q27</sup>
+    <sup>h</sup> <sup>i</sup> <sup>q14</sup> <sup>q27</sup> <sup>q28</sup>
 13. **Earlier versions and galleys.** The page of an earlier version
     (its link in the item page's "Versions" list) carries neither
     plugin's tags; it carries a "robots" tag reading "noindex" and a
@@ -895,22 +906,33 @@ the tooling recipe are in the footnote. <sup>s</sup>
 7. **An earlier version's page** {OJS OMP OPS}
 
    Given: Journal Manager, and a visitor, signed out, in a second browser,
-   on a scratch journal where the article "Tidal Patterns" is published,
-   on a press with the publication format "PDF", approved and available,
-   holding an open-access PDF file, and the chapter "Chapter One Tides",
-   whose "Show this chapter on its own page and link to that page from
-   the book's table of contents." is ticked.
+   on a scratch journal where the article "Tidal Patterns" is published
+   with the date 2024-03-05 (on a journal in no issue; on a press with
+   the publication format "PDF", approved and available, holding an
+   open-access PDF file, and the chapter "Chapter One Tides", whose
+   "Show this chapter on its own page and link to that page from the
+   book's table of contents." ticked).
 
    - **A new version**: Journal Manager: create a new version of "Tidal
      Patterns", as [Publish, schedule &
      versions](U49-publish-schedule-and-versions.md) scenario 4 does; on
      the new version's "Title & Abstract" page change "Title" to "Tidal
-     Patterns Revisited" and press "Save"; then publish the new version,
-     as that spec's scenario 5 does.
-   - **The current page**: the visitor opens the article's page and
+     Patterns Revisited" and press "Save".
+   - **The new version unpublished**: the visitor opens the article's
+     page and views its source: the date tags keep the published
+     version's date, on a journal "citation_date" "2024/03/05", on a
+     preprint server "citation_online_date" "2024/03/05", on a press
+     "citation_publication_date" "2024-03-05", and on a journal and a
+     press "DC.Date.created" "2024-03-05" (Rule 12; Fields, the date
+     rows).
+   - **Published**: Journal Manager: publish the new version, as
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
+     scenario 5 does.
+   - **The current page**: the visitor reloads the article's page and
      views its source: "citation_title" reads "Tidal Patterns
      Revisited", and so does "DC.Title" on a journal and a press (Rule
-     12).
+     12). Its date tags are not read: which day they should now carry
+     is an open question, [A8](#a8).
    - **The earlier version's page**: on the article's page, press the
      first version's link under "Versions": its source carries no
      "citation_" tag and no "DC." tag, a
@@ -926,7 +948,7 @@ the tooling recipe are in the footnote. <sup>s</sup>
      contents of the book's page leads to. Follow the entry: it opens the
      page of "Chapter One Tides" (Rule 2c; Fields, "What the sitemap
      lists").
-   - **Control**: before the new version was published, the article's
+   - **Control**: before the new version was created, the article's
      page carried "citation_title" "Tidal Patterns" (Rule 12).
      <sup>s</sup>
 
@@ -1092,6 +1114,8 @@ Left out of the scenarios above, by reason:
   - A6 (a contributor whose names are not entered in the submission's
     language; Fields, "citation_author")
   - A7 (an "&" in the abstract; Fields, "citation_abstract")
+  - A8 (a later version published: the date tags carry its day; Rule
+    12; Fields, the date rows)
   - OJS1 {OJS} ("DC.Source.URI"; Fields)
   - OMP7 {OMP} (a URN assigned to a book file: its view page's
     "DC.Identifier.URN"; Rule 17)
@@ -1127,6 +1151,9 @@ Left out of the scenarios above, by reason:
     disabled (Rule 17; *[Monograph landing
     page](U69-monograph-landing-page.md)*, its Rule 13 and Settings
     bullets 1 and 2)
+  - {OMP} the HTML file's address that "citation_fulltext_html_url"
+    names, saved instead of shown while "HTML Monograph File" is
+    disabled (Rule 12; *[Media files](U47-media-files.md)*, scenario 9)
 
 ## Findings register
 
@@ -1147,6 +1174,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [OPS1](#ops1) | A preprint with a "URL Path" announces an HTML full-text address that ends on "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A3](#a3) | The site's own "Google Analytics Plugin" box can be ticked but changes nothing | ❓ | minor | — |
 | [A4](#a4) | The three apps' sitemaps list different kinds of listing pages: only a press lists its categories, and a press omits its Search page | ❓ | minor | — |
+| [A8](#a8) | After a later version is published, the search-engine tags date the item by that version's day while its page dates it from its first publication | ❓ | minor | — |
 
 ### All apps
 
@@ -1259,6 +1287,25 @@ the abstract with "&amp;" and "&lt;" in it.
 On a press, the book page and each book file's page carry the same
 wrong abstract.
 Basis: probe, 2026-10-03. <sup>f-a7</sup>
+
+<a id="a8"></a>
+**A8 — After a later version is published, the search-engine tags date the item by that version's day while its page dates it from its first publication** · ❓ · minor.
+An item first published on 2025-03-15 gets a second version, published
+on 2026-12-04. Its page's "Published" line ("Posted" on a preprint
+server) reads "2025-03-15 — Updated on 2026-12-04" ("March 15, 2025 —
+Updated on December 4, 2026" on a press), but its date tags give the
+later day: "citation_online_date" 2026/12/04 on a preprint server,
+"citation_publication_date" and "DC.Date.created" 2026-12-04 on a
+press, on the book's page and on a chapter page with no date of its
+own. On a journal "DC.Date.created" reads 2026-12-04, while
+"citation_date" reads "2025" when the article's issue is of 2025, so
+the same page gives indexes two different dates; in an issue of 2026
+it reads 2026/12/04.
+Question: should a versioned item's date tags carry the day it was
+first published or the current version's day? Lean: the first
+publication's day, which the page itself shows under "Published", and
+which keeps the journal's two tags in agreement.
+Basis: probe, 2026-12-04. <sup>f-a8</sup>
 
 ### OJS
 
@@ -1474,8 +1521,11 @@ OMP's own code.
 <a id="fn-q27"></a>
 **q27** — Test run 2026-11-20 (Rule 12; scenario 6, "A book's several files"), OMP `main` at omp `bdfae3fe7`, on scratch press "Sea Letters" with its plugins as a new press has them, signed out in a second browser: the page of "Tide Tables" (formats "PDF", "PDF Two", "HTML", "Notes", no ISBN) carried two "citation_pdf_url", the download addresses of "PDF" and "PDF Two", and one "citation_fulltext_html_url", that of "HTML", none naming "Notes"; typed in, the PDF addresses saved article.pdf and replacement.pdf, while the HTML address started no download in 30 s and showed the file itself, heading "Article", its paragraph and the image "Figure 1", with nothing of the press's pages around it. Mechanism: OMP `HtmlMonographFilePlugin::downloadCallback()` on `CatalogBookHandler::download` echoes `HtmlGalleyHelper::getHTMLContents()` for any `text/html` file and returns, so the file is never sent as an attachment while the plugin is enabled.
 
+<a id="fn-q28"></a>
+**q28** — Live-probed 2026-12-04 (Rule 12; Fields, the rows "citation_date", "citation_online_date", "citation_publication_date", "DC.Date.created"; A8), OJS, OMP and OPS on `main`, two runs each seeding afresh, on scratch contexts read signed out and as the context's Reader (the same tags). Item A was published 2025-03-15 (OJS in Vol. 1 No. 1 (2025), issue published 2025-03-01; OMP with chapter dates on, chapter 1 on its own page with no date, chapter 2 on its own page dated 2025-04-01, and the formats "PDF", "HTML", "Notes" (Markdown), "Sold PDF" (Direct Sales, 25) and "Chapter PDF"); OJS item B was published 2026-01-15 in Vol. 1 No. 2 (2026). On each, "Create New Version" was pressed, the new version's title saved with " v2" and the version published on screen on 2026-12-04. With v1 alone the tags read its day (OJS A `citation_date` 2025/03/15, B 2026/01/15). With v2 unpublished every date tag and the title kept v1's. Published, v2's title and day: OJS A `DC.Date.created` 2026-12-04 and `citation_date` "2025", B `citation_date` 2026/12/04; OMP `citation_publication_date` and `DC.Date.created` 2026-12-04 on the book's page and chapter 1's, chapter 2's kept 2025-04-01 (its date copied into v2's chapter); OPS `citation_online_date` 2026/12/04. The page's date line read "2025-03-15 — Updated on 2026-12-04" (OMP "March 15, 2025 — Updated on December 4, 2026"; OJS B "2026-01-15 — Updated on 2026-12-04"), and the "Versions" list "2026-12-04 (Version of Record 1.1)" above "2025-03-15 (Version of Record 1.0)" ("Author's Original" on OPS); in the database v2's `date_published` was 2026-12-04 and v1's 2025-03-15. Mechanism, notes h and i: both plugins read `datePublished` of `getCurrentPublication()`, the latest published version. The published v2's title, edited under "Warning: This version has been published. Editing it may impact the published content.", reached `citation_title` and `DC.Title` at the next load. With "Dublin Core Indexing Plugin" unticked the Google Scholar tags stayed, and the other way round (OJS 13 GS and 19 DC tags, OMP book page 10 and 13). OMP, read on v2: the book page's two `citation_pdf_url` ("Sold PDF", "PDF") and one `citation_fulltext_html_url` ("HTML"), none for "Notes"; the PDF addresses saved article.pdf, the "Sold PDF" address and the format's own link landed on Login; the HTML address showed the file in the browser (no press header or footer, its image loaded) while "HTML Monograph File" was ticked, and with it unticked saved article.html as an attachment (`attachment;filename=article.html`) for a Googlebot client and the browser alike. Kept check `shared/playwright/checks/U20/INC1204/inc1204.js`.
+
 <a id="fn-s"></a>
-**s** — Seeding for the scenarios. Scenarios 1 to 8 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2 and 5 to 8, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and in scenario 3 a `reader` and a `manager`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]`, "Tidal Patterns" with `issue` Vol. 1 No. 1, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish and the second publish are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL"; "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` (a press refuses `keywords`), and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. Scenario 7: "Tidal Patterns" published, on OMP with the "PDF" format of scenario 6 and `chapters: [{title: "Chapter One Tides", page: true}]`; no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: no `manager`; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}]` (`publicationFormats[]`, the same file) and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}]`; "Coastal Notes" with `series` "online-series" and the "PDF" format. The mail catcher is not read: nothing is emailed (Side effects).
+**s** — Seeding for the scenarios. Scenarios 1 to 8 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2 and 5 to 8, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and in scenario 3 a `reader` and a `manager`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]`, "Tidal Patterns" with `issue` Vol. 1 No. 1, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish and the second publish are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL"; "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` (a press refuses `keywords`), and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. Scenario 7: "Tidal Patterns" published with `datePublished` `2024-03-05`, on OJS with no `issue` (a seed without one publishes at once, `docs/process/scenarios.md`), on OMP with the "PDF" format of scenario 6 and `chapters: [{title: "Chapter One Tides", page: true}]`; no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: no `manager`; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}]` (`publicationFormats[]`, the same file) and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}]`; "Coastal Notes" with `series` "online-series" and the "PDF" format. The mail catcher is not read: nothing is emailed (Side effects).
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note g: the "description" tag is built by string concatenation with no `htmlspecialchars()`, unlike every plugin tag (which escape their content); the context API's `PKPSchemaService::sanitize()` casts to string and strips nothing. A double quote therefore closes the attribute, and a ">" closes the tag, the rest printing as page text. Live-probed 2026-09-26, all three apps: note q11.
@@ -1502,6 +1552,9 @@ Issue report: [docs/issues/U20-A6-author-tags-given-name-alone-other-language.md
 <a id="fn-f-a7"></a>
 **f-a7** — Notes h, i: the tags print `htmlspecialchars(strip_tags($abstract))`, and the stored abstract already holds "&" as `&amp;`, so it is escaped a second time. Live-probed 2026-09-26, all three apps (Dublin Core on OJS and OMP, and on a book file's page): note q14.
 Issue report: [docs/issues/U20-A7-abstract-symbols-reach-search-tags-as-codes.md](../issues/U20-A7-abstract-symbols-reach-search-tags-as-codes.md), filed as [pkp-e2e#668](https://github.com/jardakotesovec/pkp-e2e/issues/668).
+
+<a id="fn-f-a8"></a>
+**f-a8** — Notes h, i: OJS and OPS `GoogleScholarPlugin::submissionView()`, OMP `GoogleScholarPlugin::monographView()` and both apps' `DublinCoreMetaPlugin` read the date from `$submission->getCurrentPublication()`, the latest published version, and its own `datePublished`; OJS `citation_date` then falls back to the issue's year when it differs from that date's year. Live-probed 2026-12-04, three apps, two runs: note q28. Searched pkp-lib for an issue on which date a versioned item's citation tags should carry ("google scholar version date", "citation_date new version"): none found. Seen first 2026-12-02 on the three apps while checking new versions, an item first published 2025-03-15 whose second version was published 2026-12-02.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — Note i: OJS `DublinCoreMetaPlugin` builds `DC.Source.URI` with `$request->getDispatcher()->url($request, ROUTE_PAGE, null, $journal->getPath(), urlLocaleForPage: '')`, the journal's path in the handler slot, so the address is `{journal address}/{journal path}`. Before commit `2c65b53000` "Show locale in url in multilingual contexts" (2024-04-16) it was `$request->url($journal->getPath())`, the home page; OMP's copy passes the path as the context. Live-probed 2026-09-26: the tag read `…/index.php/{path}/{path}` and answered 404; OMP's named the press's home page, 200 (note q14). Written up for the team in `docs/reports/2026-09-26-ojs-dc-source-uri-404.md`.

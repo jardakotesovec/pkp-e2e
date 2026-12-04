@@ -24,6 +24,7 @@
  *   only, never the "OJS" of another app nor the "Check Status" paragraph.
  * - A3 ❓, A4 ❓: the site's own Plugins list is never opened; S1 reads the
  *   journal's listing pages as the spec lists them.
+ * - A8 ❓: S7 reads no date tag once the new version is published.
  * - OMP3, OMP5, OMP7 🐞, OPS1 🐞: a press's and a preprint server's, in those suites.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
@@ -656,19 +657,21 @@ test.describe('Search-engine metadata & analytics', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
         await seedJournal(ojsApi, tag);
-        const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true});
+        // Published with the date 2024-03-05, in no issue (a seed without
+        // one publishes at once; footnote s).
+        const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {datePublished: '2024-03-05', published: true});
         const article = articlePath(tag, articleId);
         const page = await actorPage(asUser, `${tag}mg`);
         const pub = new PublishScreen(page, tag);
 
-        // Control: before the new version is published, "citation_title"
+        // Control: before the new version was created, "citation_title"
         // reads "Tidal Patterns" (Rule 12).
         const first = await readSource(visitor, article);
         expect(metaContents(first, 'citation_title')).toEqual(['Tidal Patterns']);
         expect(metaContents(first, 'DC.Title')).toEqual(['Tidal Patterns']);
 
         // A new version: created, retitled "Tidal Patterns Revisited",
-        // saved, published (U49 scenarios 4, 5).
+        // saved (U49 scenario 4).
         await pub.gotoWorkflow(articleId);
         await pub.openEntry('Title & Abstract');
         await pub.expectStatus('Published');
@@ -677,10 +680,22 @@ test.describe('Search-engine metadata & analytics', () => {
         await pub.openVersionEntry('Version of Record 1.1', 'Title & Abstract');
         await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns Revisited');
         await pub.save();
+
+        // The new version unpublished: the date tags keep the published
+        // version's date, "citation_date" "2024/03/05" and "DC.Date.created"
+        // "2024-03-05" (Rule 12; Fields, the date rows), beside the
+        // published version's title the same source carries.
+        const unpublished = await readSource(visitor, article);
+        expect(unpublished.status).toBe(200);
+        expect(metaContents(unpublished, 'citation_title')).toEqual(['Tidal Patterns']);
+        expect(metaContents(unpublished, 'citation_date')).toEqual(['2024/03/05']);
+        expect(metaContents(unpublished, 'DC.Date.created')).toEqual(['2024-03-05']);
+
+        // Published (U49 scenario 5).
         await publishShown(pub);
 
         // The current page: "citation_title" and "DC.Title" read "Tidal
-        // Patterns Revisited" (Rule 12).
+        // Patterns Revisited" (Rule 12). Its date tags are not read (A8 ❓).
         const current = await readSource(visitor, article);
         expect(metaContents(current, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
         expect(metaContents(current, 'DC.Title')).toEqual(['Tidal Patterns Revisited']);
