@@ -2334,7 +2334,7 @@ import` answered "The import completed successfully", its page 200, no
 job queued, no `submissions_fulltext` row, search for its title "No
 Results"; indexing that one item by hand made search find it. On OJS
 `stable-3_5_0` the same import queued a `BatchMetadataChangedJob`, and
-with that job run search reported "Found one item." Issue report: [docs/issues/2026-10-22-pkp-lib-8920.md](../issues/2026-10-22-pkp-lib-8920.md).
+with that job run search reported "Found one item." Issue report: [pkp-e2e#1147](https://github.com/jardakotesovec/pkp-e2e/issues/1147) ([docs/issues/2026-10-22-pkp-lib-8920.md](../issues/2026-10-22-pkp-lib-8920.md)).
 Kept script
 `shared/playwright/checks/sync/pkp-lib-8920/metadata-changed.js`.
 

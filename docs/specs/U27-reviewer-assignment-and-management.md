@@ -3909,7 +3909,7 @@ both rows with "More Actions" and the author's view stayed the same.
 assignment, and the constructor authorizes `ROLE_ID_ASSISTANT`. Kept
 check `shared/playwright/checks/sync/pkp-lib-10076/walk.js`, fix
 `fix.diff` in the same folder. Tracked in ci-triage "Open regressions".
-Issue report: [docs/issues/2026-11-25-pkp-lib-10076.md](../issues/2026-11-25-pkp-lib-10076.md).
+Issue report: [pkp-e2e#1150](https://github.com/jardakotesovec/pkp-e2e/issues/1150) ([docs/issues/2026-11-25-pkp-lib-10076.md](../issues/2026-11-25-pkp-lib-10076.md)).
 
 <a id="fn-a7"></a>
 **f-a7** — Live-probed 2026-08-02 (OJS + OMP): every fresh invitation's

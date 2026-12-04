@@ -3804,7 +3804,7 @@ lib/pkp `887ad73d6c`) the same, with the old row written to the
 database in the shape the old import stored, since main has no code
 that writes one. PostgreSQL; MySQL not checked. Kept script:
 `shared/playwright/checks/sync/pkp-lib-13412/legacy-reimport.js`.
-Issue report: [docs/issues/2026-10-01-pkp-lib-13414.md](../issues/2026-10-01-pkp-lib-13414.md).
+Issue report: [pkp-e2e#1141](https://github.com/jardakotesovec/pkp-e2e/issues/1141) ([docs/issues/2026-10-01-pkp-lib-13414.md](../issues/2026-10-01-pkp-lib-13414.md)).
 
 <a id="fn-f-a24"></a>
 **f-a24** — The export list (note g) asks `api/v1/submissions` for no

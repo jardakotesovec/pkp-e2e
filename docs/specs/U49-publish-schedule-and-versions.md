@@ -2994,7 +2994,7 @@ folder; OJS `stable-3_5_0` (`68512b5fda`): the same. Before, OMP and
 OPS at lib/pkp `042726ebf6`: 200 with the cover stored. Fix tried on
 OPS: `$publication->setData('coverImage', $value)` before that
 `edit()` (`checks/sync/pkp-lib-13561/fix.diff`): the cover stored.
-Issue report: [docs/issues/2026-10-21-pkp-lib-13561.md](../issues/2026-10-21-pkp-lib-13561.md).
+Issue report: [pkp-e2e#1146](https://github.com/jardakotesovec/pkp-e2e/issues/1146) ([docs/issues/2026-10-21-pkp-lib-13561.md](../issues/2026-10-21-pkp-lib-13561.md)).
 
 <a id="fn-a17"></a>
 **f-a17** — lib/pkp `schemas/publication.json` on `main` keeps
@@ -3065,7 +3065,7 @@ OPS: a `bool $log = true` flag on `add()`, as `edit()` has, passed
 `false` by `version()` and `versionSubmissionFile()`
 (`checks/sync/pkp-lib-13637/fix.diff`): only the version's own lines,
 the copy kept. Kept check `checks/sync/pkp-lib-13637/version-log.js`.
-Issue report: [docs/issues/2026-10-28-pkp-lib-13637.md](../issues/2026-10-28-pkp-lib-13637.md).
+Issue report: [pkp-e2e#1148](https://github.com/jardakotesovec/pkp-e2e/issues/1148) ([docs/issues/2026-10-28-pkp-lib-13637.md](../issues/2026-10-28-pkp-lib-13637.md)).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS1 (retired). Live 2026-08-28 (metadata spec, register A1): with

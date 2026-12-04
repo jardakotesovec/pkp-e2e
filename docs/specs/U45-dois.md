@@ -6596,7 +6596,7 @@ options it offers, while pkp/ojs#6013 took `authorResponse` out of
 The journal settings API answering 400 to `authorResponse` was walked
 on the same fleet by the retired OJS9's walk (step 2: "The selected
 enabledDoiTypes.2 is invalid.", nothing stored; the response got no
-DOI through two "Assign DOIs"). Issue report: [docs/issues/2026-12-01-pkp-lib-13672.md](../issues/2026-12-01-pkp-lib-13672.md).
+DOI through two "Assign DOIs"). Issue report: [pkp-e2e#1151](https://github.com/jardakotesovec/pkp-e2e/issues/1151) ([docs/issues/2026-12-01-pkp-lib-13672.md](../issues/2026-12-01-pkp-lib-13672.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `omp/classes/submission/Collector.php`
