@@ -64,6 +64,23 @@ const log = git('log', '--reverse', '--format=@%h%x09%cd%x09%s', '--date=short',
     `--since=${day(since)}T00:00:00`, `--until=${day(until)}T23:59:59`, '--', ...DIRS.map((d) => `${d}/`));
 const closed = [];
 const added = [];
+// A report rewritten while it moves from docs/reports/ to docs/issues/ shows as a
+// delete and an add of the same name in one commit: a move, neither closed nor
+// new. A file added beside it with a slug after that name is a finding split
+// off the same report, not a new one either.
+const base = (f) => path.basename(f, '.md');
+const moved = new Map();
+{
+    const sets = new Map();
+    let hash;
+    for (const line of log.split('\n')) {
+        if (line.startsWith('@')) { hash = line.slice(1).split('\t')[0]; sets.set(hash, { D: new Set(), A: new Set() }); continue; }
+        const [status, file] = line.split('\t');
+        if ((status === 'D' || status === 'A') && isReport(file)) sets.get(hash)[status].add(base(file));
+    }
+    for (const [h, { D, A }] of sets) moved.set(h, new Set([...D].filter((n) => A.has(n))));
+}
+const partOfMove = (hash, file) => [...moved.get(hash)].some((n) => base(file) === n || base(file).startsWith(`${n}-`));
 let commit;
 for (const line of log.split('\n')) {
     if (line.startsWith('@')) {
@@ -73,6 +90,7 @@ for (const line of log.split('\n')) {
     }
     const [status, file, renamed] = line.split('\t');
     if (!status || !file) continue;
+    if ((status === 'D' || status === 'A') && isReport(file) && partOfMove(commit.hash, file)) continue;
     if (status === 'D' && isReport(file)) {
         const text = git('show', `${commit.hash}^:${file}`);
         closed.push({ file: path.basename(file), kind: kindOf(text), title: titleOf(text), ...commit });
