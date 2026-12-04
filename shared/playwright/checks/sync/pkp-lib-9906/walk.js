@@ -22,6 +22,13 @@
 // pkp-lib 8c521a4cfb everything as the issue asks, except step 4: the code "FJH" typed offers only free-text "FJH"
 // (ui-library filters the suggestions by description; fix-ui-library.diff, tried, lists FJH). Round 2 (omp 16a77d9fad,
 // ui-library#1029 fdf1b5a22b, the same lines as the tried fix): see upstream-sync-stable-3_5_0.md, 2026-10-28.
+// Round 3 (2026-12-04): runs on `main` too (no PKP_E2E_LINE; omp#2637, pkp-lib#13975, ui-library#1077) and on the 3.5
+// heads (omp 5a60459675, pkp-lib 283efe788a, ui-library c030d9cbee). Step 9 adds the round's changes:
+//   9a the "Thema Subjects" option shown only while "Enable subject metadata" is ticked      → shots 9a-*
+//   9b the search past ASCII (fr_CA "études" / "Études"), a lower-case code
+//   9c the stored order of keywords and subjects (entries read by seq)
+//   9d the wizard's "For the Editors" Subjects description with Thema on and off            → shots 9d-*
+//   9e the old author dashboard address as the book's author: 500 on OMP `main` only (author-dashboard.js)
 const fs = require('fs');
 const path = require('path');
 const {spawnSync} = require('child_process');
@@ -301,6 +308,73 @@ forEachApp(async (app) => {
         fact('8 off again: ONIX export', await onix(page, 'off-again'));
         fact('8 off again: free-text save', await putSubjects(page, SUB, pid, {en: [{name: 'Off free text'}]}));
         fact('8 off again: suggestions term=FJ', await vocab(page, 'term=FJ&locale=en'));
+
+        // 9: round 3 (the review-feedback commit and the `main` port)
+        // 9a the "Thema Subjects" option shows only while "Enable subject metadata" is ticked
+        const panelText9 = async () => {
+            await page.goto(app.url(`/index.php/${CTX}/management/settings/workflow#submission/metadata`));
+            await idle(page);
+            await page.waitForTimeout(1500);
+            return page.locator('#metadata, [id$="metadata"]').filter({hasText: 'Subjects'}).first().innerText().catch(() => '');
+        };
+        fact('9a subjects off, thema enable: set', await setThema(page, 'enable', '0'));
+        fact('9a subjects off: panel shows Thema', /Thema/.test(await panelText9()));
+        await shot(page, '9a-subjects-off').catch(() => {});
+        const subjBox = page.getByRole('checkbox', {name: 'Enable subject metadata'}).first();
+        await subjBox.check({timeout: T}).catch(() => {});
+        await page.waitForTimeout(800);
+        const p9 = await page.locator('#metadata, [id$="metadata"]').filter({hasText: 'Subjects'}).first().innerText().catch(() => '');
+        fact('9a subjects ticked (unsaved): panel shows Thema', {shown: /Thema/.test(p9), excerpt: (p9.match(/Thema[\s\S]{0,300}/) || [''])[0]});
+        await shot(page, '9a-subjects-ticked').catch(() => {});
+        fact('9a subjects enable: set', await setThema(page, 'enable', 'enable'));
+        fact('9a subjects enable: panel shows Thema', /Thema/.test(await panelText9()));
+        // 9b case-insensitive search past ASCII: "études littéraires" against "Études littéraires : …" in fr_CA
+        fact('9b enable: fr_CA term "études littéraires"', await vocab(page, `term=${encodeURIComponent('études littéraires')}&locale=fr_CA`));
+        fact('9b enable: fr_CA term "Études littéraires"', await vocab(page, `term=${encodeURIComponent('Études littéraires')}&locale=fr_CA`));
+        fact('9b enable: en term "fjh" (lower-case code)', await vocab(page, 'term=fjh&locale=en'));
+        // 9c the stored order of terms (vocab entries now read by seq)
+        const kwOrder = async (list) => {
+            const r = await sessionApi(page, 'PUT', api(`submissions/${SUB}/publications/${pid}`), {keywords: {en: list.map((name) => ({name}))}});
+            const got = (await sessionApi(page, 'GET', api(`submissions/${SUB}/publications/${pid}`))).body.keywords?.en || [];
+            return {status: r.status, sent: list, read: got.map((k) => k.name ?? k)};
+        };
+        fact('9c keywords order 1', await kwOrder(['zeta', 'alpha', 'mid']));
+        fact('9c keywords order 2', await kwOrder(['mid', 'zeta', 'alpha', 'beta']));
+        fact('9c subjects order (FJH before A)', await putSubjects(page, SUB, pid, {en: [{name: 'Free first'}, {name: 'Adventure', source: 'thema', identifier: 'FJH'}, {name: 'The Arts', source: 'thema', identifier: 'A'}]}));
+        // 9d the wizard's "For the Editors" step in enable mode: the Subjects description
+        fact('9d enable, subjects requested in the wizard', await setThema(page, 'enable', 'request'));
+        const forTheEditors = async (tag) => {
+            await page.context().clearCookies();
+            await signIn(page, 'aclark', {contextPath: CTX});
+            await page.goto(app.url(`/index.php/${CTX}/submissions`));
+            await idle(page);
+            const c = await sessionApi(page, 'POST', api('submissions'), {locale: 'en', seriesId: 1, workType: 2});
+            if (c.status !== 200) return {created: c.status, error: c.body};
+            await sessionApi(page, 'PUT', api(`submissions/${c.body.id}/publications/${c.body.currentPublicationId}`), {title: {en: `Thema ${tag}`}, abstract: {en: '<p>Abstract.</p>'}});
+            await page.goto(app.url(`/index.php/${CTX}/submission?id=${c.body.id}`));
+            await idle(page);
+            for (let i = 0; i < 6; i++) {
+                await page.waitForTimeout(1500);
+                if (/For the Editors/.test(await page.locator('h1').first().innerText().catch(() => ''))) {
+                    await shot(page, `9d-${tag}`).catch(() => {});
+                    return {id: c.body.id, subjects: (await page.locator('[id*="subjects"]').locator('xpath=ancestor::*[contains(@class,"pkpFormField")][1]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600)};
+                }
+                await page.getByRole('button', {name: 'Continue', exact: true}).first().click({timeout: T}).catch(() => {});
+                await idle(page);
+            }
+            return {id: c.body.id, notReached: (await page.locator('h1').first().innerText().catch(() => '')).trim()};
+        };
+        fact('9d enable: For the Editors subjects text', await forTheEditors('enable'));
+        await as('admin');
+        fact('9d off, subjects requested: set', await setThema(page, '0', 'request'));
+        fact('9d off: For the Editors subjects text', await forTheEditors('off'));
+        // 9e the author dashboard URL (submission emails link to it), as the book's author
+        await page.context().clearCookies();
+        await signIn(page, 'bbeaty', {contextPath: CTX});
+        const ad = await page.goto(app.url(`/index.php/${CTX}/authorDashboard/submission/${SUB}`)).catch((e) => null);
+        await idle(page);
+        fact('9e author dashboard URL as bbeaty', {status: ad?.status(), finalUrl: page.url().replace(app.url(''), ''), text: (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)});
+        await shot(page, '9e-author-dashboard').catch(() => {});
     } finally {
         save('facts.json', JSON.stringify(facts, null, 2));
         await close();
