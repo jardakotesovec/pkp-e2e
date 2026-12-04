@@ -25,6 +25,8 @@
 // the head with head.less's `.pkp_site_name { text-align: left }` made `start` (OJS).
 // Run 2026-12-02: ojs 0ff61c9564 + #6080 9f4fe35062, omp 03a77bb10 + #2580 a430baf4a3,
 // ops 01973ea325 + #1510 df46e93f16.
+// Run 2026-12-04 (HDR_PHASE=merged, LTR and HDR_LOCALE=ar): the merges on `main`, ojs 7e5d178d9d,
+// omp 78675be0af, ops b8ba38ceb1, each with the round-1 fix (`text-align: start`); item 1 settled.
 const {forEachApp, launch, record, sql} = require('../../../probe');
 const fs = require('fs');
 const path = require('path');
