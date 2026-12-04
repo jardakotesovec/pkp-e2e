@@ -1435,7 +1435,7 @@ trips.
   click. (2) and (3) fixed in the test and `EidosSite.openMenuTrigger()` (patterns.md "An Eidos page's
   interactive parts are raw markup until its script mounts them"); (1) left to the app, no workaround (a
   separate Blade compile folder for the test installs would hide it in every suite). **Watch condition**: a
-  U76 first-attempt red whose worker log lacks the `t_compile` `FileNotFoundException`, or any red at both tries.
+  U76 first-attempt red whose worker log lacks the `t_compile` `FileNotFoundException`, or any red at both tries. Seen since the fixes: S4 once in [47338599645](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47338599645) (2026-12-04, branch `rev-1204c`), the `t_compile` 500, so (1).
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
