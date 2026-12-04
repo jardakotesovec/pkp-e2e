@@ -1,5 +1,5 @@
 // Helpers for the U46 A1 and A3 walks (galley-edit-window-upload-heading/walk.js,
-// remote-galley-asked-for-file/walk.js). Requiring this file runs nothing.
+// remote-galley-asked-for-file/walk.js, deleted 2026-12-04 with U46 A3). Requiring this file runs nothing.
 const {idle} = require('../../../probe');
 const G = require('../listing-offers-galley-without-file/lib');
 

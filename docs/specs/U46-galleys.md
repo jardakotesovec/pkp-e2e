@@ -1443,8 +1443,8 @@ to https://example.org/paper. Driven 2026-12-03 (Rules 4, 4a), OJS and
 OPS `main` with `lib/ui-library` at the PR head `6f38a30f0d`
 (pkp/ui-library#1072, pkp/pkp-lib#12226), before its merge, on PKP's
 default dataset as `dbarnes` (OJS submission 5, OPS preprint 1; kept
-checks `shared/playwright/checks/issues/remote-galley-asked-for-file/walk.js`
-and `shared/playwright/checks/sync/ui-library-1072/edit.js`): "Create
+check `shared/playwright/checks/sync/ui-library-1072/edit.js`, and A3's
+report walk, deleted with the report on 2026-12-04 and kept in git): "Create
 New Galley" with the box ticked and an address › "Save" closed with no
 window after it, the galley stored with its address and no file; the
 row's label was plain text and its menu read "Edit", "Delete". On OPS
