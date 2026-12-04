@@ -78,15 +78,7 @@ const SUGGESTIONS = [
 
 /** Workflow settings → Review → Setup: the reviewer suggestions switch. */
 async function reviewerSuggestions(b, on) {
-    await b.step(`${on ? 'enable' : 'disable'} reviewer suggestions`, 'admin', async (s) => {
-        const form = pkp.vueForm(await pkp.pageStateOf(b, s, 'management/settings/workflow'), 'reviewSetup');
-        await pkp.submitVueForm(s, form, {reviewerSuggestionEnabled: on});
-    });
-}
-
-/** The wizard's reviewer suggestion dialog: its form with the person's entries. */
-async function saveSuggestion(b, s, form, submissionId, values) {
-    return s.api('POST', b.api(`submissions/${submissionId}/reviewers/suggestions`), pkp.vueFormValues(form, values), {as: 'form', overrideAlways: true});
+    await b.step(`${on ? 'enable' : 'disable'} reviewer suggestions`, 'admin', (s) => pkp.setReviewerSuggestions(b, s, on));
 }
 
 async function submit(b) {
@@ -123,7 +115,7 @@ async function submit(b) {
     await b.step('zzedd suggests 9 reviewers', 'zzedd', async (s) => {
         const form = pkp.vueForm(await pkp.wizardState(b, s, id), 'reviewerSuggestions');
         for (const x of SUGGESTIONS) {
-            await saveSuggestion(b, s, form, id, {
+            await pkp.saveReviewerSuggestion(b, s, form, id, {
                 givenName: {en: x.givenName},
                 familyName: {en: x.familyName},
                 email: x.email,
@@ -136,27 +128,11 @@ async function submit(b) {
     b.signOut('zzedd');
 }
 
-/** The enroll form's user autocomplete: the user's id for a name. */
-async function enrollUserId(b, s, submissionId, reviewRoundId, name) {
-    const found = await s.api(
-        'POST',
-        b.component(
-            `grid/users/reviewer/reviewer-grid/get-users-not-assigned-as-reviewers?submissionId=${submissionId}&stageId=3&reviewRoundId=${reviewRoundId}`,
-        ),
-        {term: name},
-        {as: 'form'},
-    );
-    const hit = (found.content || found).find((u) => u.label.startsWith(`${name} (`));
-    if (!hit) throw new Error(`the enroll autocomplete finds no "${name}"`);
-    return {userId: hit.value, userId_input: hit.label};
-}
-
 async function review(b) {
     const sub = await b.step('find "Transformative Impact of AI Tools…"', 'dbarnes', (s) => pkp.findSubmission(b, s, 'Zedd', TITLE));
     const id = sub.id;
     await b.step('decision external review', 'dbarnes', (s) => pkp.recordDecision(b, s, id, 'EXTERNAL_REVIEW'));
-    const suggestion = async (s, email) =>
-        (await s.getJson(b.api(`submissions/${id}/reviewers/suggestions?approved=false`))).items.find((x) => x.email === email).id;
+    const suggestion = (s, email) => pkp.reviewerSuggestionId(b, s, id, email);
     const add = (label, fn) =>
         b.step(label, 'dbarnes', async (s) => {
             const reviewRoundId = await pkp.lastReviewRoundId(b, s, id, 3);
@@ -207,7 +183,7 @@ async function review(b) {
         pkp.assignReviewer(b, s, id, {
             reviewRoundId,
             selectionType: 3,
-            values: await enrollUserId(b, s, id, reviewRoundId, 'Catherine Turner'),
+            values: await pkp.enrollUserId(b, s, id, reviewRoundId, 'Catherine Turner'),
         }),
     );
     await add('add reviewer Aisla McCrae from the list', (s, reviewRoundId) => pkp.assignReviewer(b, s, id, {reviewRoundId, name: 'Aisla McCrae'}));

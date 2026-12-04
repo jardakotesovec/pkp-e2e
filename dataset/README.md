@@ -2,10 +2,11 @@
 
 The builder makes PKP's default test dataset (the context
 `publicknowledge`, its users and submissions: OJS's issues and 20
-articles, OPS's 19 preprints; see `docs/process/dataset.md`) on a
-freshly unpacked app, without a browser. A full OJS build takes about
-three and a half minutes, an OPS build about two, the installer's part
-of each nearly one.
+articles, OMP's series and 18 books, OPS's 19 preprints; see
+`docs/process/dataset.md`) on a
+freshly unpacked app, without a browser. A full OJS or OMP build takes
+about three and a half minutes, an OPS build about two, the installer's
+part of each nearly one.
 
 **Its rule:** reach the state a person meets in the dataset by the
 shortest honest path through the app's real endpoints: the requests a
@@ -16,8 +17,8 @@ same IDs. It is not a replay of the Cypress requests: what those tests
 do only to check a scenario (add something and delete it, publish and
 unpublish) is left out.
 
-Node 20, CommonJS, no dependencies. OJS and OPS so far; OMP gets its
-own `apps/omp/`.
+Node 20, CommonJS, no dependencies. OJS, OMP and OPS, each in its own
+`apps/<app>/`.
 
 ## Running it
 
@@ -80,7 +81,7 @@ and the answer.
   verbs the three apps share: install, sign in, create a context,
   invite and accept, register, submit through the wizard or the API
   path, upload, contributors, decisions, participants, reviewers,
-  reviews, versions, publish, the job queue check.
+  reviewer suggestions, reviews, versions, publish, the job queue check.
 - `lib/ojs-ops.js`: the verbs OJS and OPS share but OMP has not: the
   section grid and galleys (OJS's article galley grid, OPS's preprint
   galley grid), each looking up its app's handler by `b.app`.
@@ -100,6 +101,16 @@ and the answer.
   `ckwantes.js` (through the wizard's screens) and `cmontgomerie.js`
   (two versions) on their own; `content/data.js` the authors and their
   submissions' metadata.
+- `apps/omp/`: OMP, organised the same way. `omp.js` holds the OMP-only
+  verbs (series, a role's settings, chapters, publication formats with
+  their proofs and approvals); `setup.js` the press before any
+  submission (context, users, categories, series); `content/` the 18
+  books, `specs.js` for the ones that go the API path, `afinkel.js` and
+  `zzedd.js` (through the wizard's screens) on their own;
+  `content/common.js` the shared workflow (internal review, external
+  review, copyediting, production) and a format's publication;
+  `content/data.js` the authors and their books' metadata, files,
+  co-authors and chapters.
 - `files/`: the upload fixtures (the suite's dummy files).
 
 ## The rules
@@ -221,6 +232,77 @@ runs differ from each other too. Same rows, same users, other IDs for
 those rows and for the notifications and mails that follow from them
 (and the recipients' order within a mail). A builder cannot pin this
 down; an `ORDER BY` in the app's query would.
+
+### OMP
+
+Everything a person meets is the same: users, press settings and the
+Volume editor role's self-registration, series and their editors,
+categories, books and their publications, chapters with their authors,
+files and landing pages, publication formats with their proofs,
+approvals and open access, decisions, participants and their
+permissions, review rounds, review assignments, reviewer suggestions,
+keywords and the mail log, with the same values; the IDs are the same
+except for authors, files, the decisions after Callan's, reviewer
+suggestions and log rows, as listed below. The series editors'
+automatic assignment at submit runs the same unordered query as OJS's
+editors (see "The automatic editor assignment" above); in the
+reference and in the builder's runs so far they came in the same order.
+
+Not sent at all, as for OJS: the requests the suite sends to see an
+error, page loads and list reads not needed for an ID, Save for Later,
+and the repeated sign-ins. The suite saves each of the 71 chapters
+twice: first its title and contributors, then again with its files
+ticked. The builder ticks both in the Add Chapter form and saves once;
+the chapter's rows come out the same (its settings are rewritten in
+place), only the notification each save makes and deletes again is
+gone.
+
+Left out, since their effects cancel out or are overwritten later, with
+what that changes:
+
+- **Submission 2 (Afinkel), the wizard.** The suite uploads a fifth
+  file, `delete-this-file.pdf`, and deletes it: every submission file
+  after it has an ID one lower (`submission_files`, `files`, the file
+  revisions and settings, review files and review round files, the
+  file events). The suite adds a contributor "Fake Author Name" and
+  deletes it: every author after it has an ID one lower (`authors`,
+  their settings, affiliations and CRediT roles, chapter authors, each
+  publication's primary contact). The suite reorders the contributors
+  twice with Save Order, ending in the order they were added: without
+  it, Sarah Carter keeps the empty biography, organization name and
+  preferred name settings that Save Order removes (six `author_settings`
+  rows of empty strings).
+- **Submission 5 (Callan).** Published once instead of published,
+  unpublished and published again: no Unpublish and second Publish
+  decisions (the reference's 13 and 14, so every later decision has an
+  ID two lower), no events for them, and no tombstone made and removed
+  again.
+- **Submission 18 (Zzedd).** The suite adds a reviewer suggestion "Test
+  Suggestion", edits it and deletes it before the nine that stay: the
+  nine have IDs one lower (`reviewer_suggestions` 1–9 instead of 2–10,
+  and their settings). The suite switches the press's reviewer
+  suggestions off and on again between submission and review; the
+  builder switches them on once before the submission and off once at
+  the end.
+
+Kept, though it looks like a detour: on Zzedd the editor sends the book
+to internal review and cancels that round before sending it to external
+review. The cancelled round is deleted, but its decision stays and its
+ID is spent: without the detour the external round would be 20 instead
+of 21 and the last two decisions would have other IDs.
+
+Knock-on effects of the above: `event_log` has 10 rows fewer (and its
+settings 38): the six of `delete-this-file.pdf` (upload, revision,
+two edits, two deletions) and Callan's Unpublish, second Publish and
+their two decisions; notifications and the search index
+(`submissions_fulltext`) hold the same rows under other IDs; the
+keywords' `controlled_vocab_entries` have other IDs.
+
+Three notifications are unread in the builder's dataset and read in the
+Cypress one, since the suite opens the pages that mark them read and
+the builder opens none: Daniel Barnes's "assign a copyeditor" on
+submission 7, and the press's "a format needs approval" on submission 4
+and "visit the catalog" on submission 5.
 
 ### OPS
 

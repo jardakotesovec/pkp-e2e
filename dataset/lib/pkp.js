@@ -623,16 +623,19 @@ function mimeType(file) {
  * POST the submission with its section, PUT the publication's title,
  * abstract (and keywords), upload the files in the wizard, add the
  * co-authors. Not yet submitted. The section's id comes from the start
- * page's section list, the Author role's from the wizard's contributor
- * form. `contributors`: [{givenName, familyName, affiliation, email, country}].
- * `addFiles(s, id, publicationId)`, when given, is what the app's wizard
- * does with the files instead of uploading `files` (OPS adds galleys).
+ * page's section list, the contributor roles' from the wizard's
+ * contributor form. `contributors`: [{givenName, familyName, affiliation
+ * (optional), email, country, role (default Author)}]. `group`, when
+ * given, is the [field, id] the submission is posted with instead of a
+ * section looked up on the start page (OMP's start page offers no series;
+ * null: none). `addFiles(s, id, publicationId)`, when given, is what the
+ * app's wizard does with the files instead of uploading `files` (OPS adds
+ * galleys).
  * @returns {Promise<{id, publicationId}>}
  */
-async function createSubmissionWithApi(b, s, {section, title, abstract, keywords, files = [], addFiles = null, contributors = []}) {
-    const start = vueForm(await pageStateOf(b, s, 'submission'), 'startSubmission');
-    const [sectionName, sectionValue] = startSection(start, section);
-    const created = await s.api('POST', b.api('submissions'), {[sectionName]: sectionValue}, {override: false});
+async function createSubmissionWithApi(b, s, {section, group, title, abstract, keywords, files = [], addFiles = null, contributors = []}) {
+    const picked = group !== undefined ? group : startSection(vueForm(await pageStateOf(b, s, 'submission'), 'startSubmission'), section);
+    const created = await s.api('POST', b.api('submissions'), picked ? {[picked[0]]: picked[1]} : {}, {override: false});
     const id = created.id;
     const publicationId = created.currentPublicationId;
     const metadata = {title: {en: title}, abstract: {en: abstract}};
@@ -642,7 +645,7 @@ async function createSubmissionWithApi(b, s, {section, title, abstract, keywords
     if (addFiles) await addFiles(s, id, publicationId);
     else for (const f of files) await uploadSubmissionFile(b, s, id, f);
     if (contributors.length) {
-        const authorRole = optionValue(vueForm(wizard, 'contributor'), 'contributorRoles', 'Author');
+        const contributorForm = vueForm(wizard, 'contributor');
         for (const c of contributors) {
             await s.api(
                 'POST',
@@ -651,10 +654,10 @@ async function createSubmissionWithApi(b, s, {section, title, abstract, keywords
                     contributorType: 'PERSON',
                     givenName: {en: c.givenName},
                     familyName: {en: c.familyName},
-                    affiliations: [{name: {en: c.affiliation}}],
+                    ...(c.affiliation ? {affiliations: [{name: {en: c.affiliation}}]} : {}),
                     email: c.email,
                     country: c.country,
-                    contributorRoles: [authorRole],
+                    contributorRoles: [optionValue(contributorForm, 'contributorRoles', c.role || 'Author')],
                 },
                 {override: false},
             );
@@ -665,18 +668,28 @@ async function createSubmissionWithApi(b, s, {section, title, abstract, keywords
 
 /**
  * Make a New Submission through the screens: the start form (section by
- * name, language, the two confirmations), which posts the submission and
- * then saves its title. Returns {id, publicationId}.
+ * name, language, the two confirmations, and the option picked in each
+ * field of `options` by the start of its label, e.g. OMP's work type),
+ * which posts the submission and then saves its title. A start form
+ * without sections (OMP's) takes no `section`. Returns {id, publicationId}.
  */
-async function startSubmission(b, s, {section, locale = 'en', title}) {
+async function startSubmission(b, s, {section = null, locale = 'en', title, options = {}}) {
     const page = await s.get(b.url('en/submission'));
     const form = vueForm(page.body, 'startSubmission');
-    const [sectionName, sectionValue] = startSection(form, section);
+    const picked = startSection(form, section);
+    const chosen = {};
+    for (const [name, label] of Object.entries(options)) {
+        const field = form.fields.find((f) => f.name === name);
+        const option = field && (field.options || []).find((o) => String(o.label).replace(/<[^>]+>/g, '').startsWith(label));
+        if (!option) throw new Error(`the start form has no option "${label}" in ${name}`);
+        chosen[name] = option.value;
+    }
     const values = vueFormValues(form, {
         locale,
-        [sectionName]: sectionValue,
+        ...(picked ? {[picked[0]]: picked[1]} : {}),
         submissionRequirements: true,
         privacyConsent: true,
+        ...chosen,
     });
     delete values.title; // saved on the new publication next (StartSubmissionPage)
     const created = await s.api('POST', form.action, values, {
@@ -691,9 +704,10 @@ async function startSubmission(b, s, {section, locale = 'en', title}) {
 /**
  * The start form's section (or series) by its label: [field name, id]. A
  * context with one section offers no choice; the form carries that
- * section as a hidden field.
+ * section as a hidden field. No `section`: null (OMP's start form has none).
  */
 function startSection(form, section) {
+    if (section === null || section === undefined) return null;
     const field = form.fields.find((f) => f.name === 'sectionId' || f.name === 'seriesId');
     if (field) {
         const option = (field.options || []).find((o) => o.label === section);
@@ -1084,17 +1098,53 @@ async function assignReviewer(
     if (filesGrid) {
         const grid = (await s.legacyGet(JSON.parse(`"${filesGrid[1]}"`))).content;
         // The grid's boxes sit outside its (search) form.
-        selectedFiles = [...grid.matchAll(/<input\b[^>]*name="selectedFiles\[\]"[^>]*>/g)]
-            .map((m) => m[0])
-            .filter((tag) => /\schecked\b/.test(tag))
-            .map((tag) => decodeEntities(tag.match(/\svalue="([^"]*)"/)[1]));
-        if (!selectedFiles.length) throw new Error('the review files list ticks no file');
+        const boxes = [...grid.matchAll(/<input\b[^>]*name="selectedFiles\[\]"[^>]*>/g)].map((m) => m[0]);
+        selectedFiles = boxes.filter((tag) => /\schecked\b/.test(tag)).map((tag) => decodeEntities(tag.match(/\svalue="([^"]*)"/)[1]));
+        // A round with no files (OMP's external round after an internal one, no files promoted) lists none.
+        if (boxes.length && !selectedFiles.length) throw new Error('the review files list ticks no file');
     }
     if (reviewMethod) set.reviewMethod = checkboxByLabel(html, reviewMethod)[1];
     fields = setFields(fields, set);
     for (const f of selectedFiles) fields.push(['selectedFiles[]', f]);
     if (reviewerSuggestionId && !fields.some(([k]) => k === 'reviewerSuggestionId')) fields.push(['reviewerSuggestionId', reviewerSuggestionId]);
     return s.legacy(formAction(html, formId), [...fields, ['submitFormButton', '']]);
+}
+
+// ---------------------------------------------------------------------------
+// Reviewer suggestions
+// ---------------------------------------------------------------------------
+
+/** Workflow settings → Review → Setup: the reviewer suggestions switch, the form's other values as they are. */
+async function setReviewerSuggestions(b, s, on) {
+    const form = vueForm(await pageStateOf(b, s, 'management/settings/workflow'), 'reviewSetup');
+    return submitVueForm(s, form, {reviewerSuggestionEnabled: on});
+}
+
+/** The wizard's reviewer suggestion dialog: its form (`reviewerSuggestions`) with the person's entries. */
+async function saveReviewerSuggestion(b, s, form, submissionId, values) {
+    return s.api('POST', b.api(`submissions/${submissionId}/reviewers/suggestions`), vueFormValues(form, values), {as: 'form', overrideAlways: true});
+}
+
+/** A reviewer suggestion's id by the suggested person's email, among those not yet made reviewers. */
+async function reviewerSuggestionId(b, s, submissionId, email) {
+    const found = (await s.getJson(b.api(`submissions/${submissionId}/reviewers/suggestions?approved=false`))).items.find((x) => x.email === email);
+    if (!found) throw new Error(`no open reviewer suggestion for ${email}`);
+    return found.id;
+}
+
+/** The enroll form's user autocomplete: the user's id (and the input's text) for a name. */
+async function enrollUserId(b, s, submissionId, reviewRoundId, name) {
+    const found = await s.api(
+        'POST',
+        b.component(
+            `grid/users/reviewer/reviewer-grid/get-users-not-assigned-as-reviewers?submissionId=${submissionId}&stageId=3&reviewRoundId=${reviewRoundId}`,
+        ),
+        {term: name},
+        {as: 'form'},
+    );
+    const hit = (found.content || found).find((u) => u.label.startsWith(`${name} (`));
+    if (!hit) throw new Error(`the enroll autocomplete finds no "${name}"`);
+    return {userId: hit.value, userId_input: hit.label};
 }
 
 /**
@@ -1300,6 +1350,10 @@ module.exports = {
     assignParticipant,
     reviewerId,
     assignReviewer,
+    setReviewerSuggestions,
+    saveReviewerSuggestion,
+    reviewerSuggestionId,
+    enrollUserId,
     performReview,
     handlerOption,
     scanJson,
