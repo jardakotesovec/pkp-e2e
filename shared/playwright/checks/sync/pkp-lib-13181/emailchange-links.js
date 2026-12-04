@@ -1,5 +1,5 @@
 // Regression re-check for pkp/pkp-lib#13181 (commits 4d9ec3cbd0, aeac6f75cf), kept from the 2026-09-17 sync
-// (docs/tracking/ci-triage.md "Open regressions", docs/reports/2026-09-17-pkp-lib-13181.md). The email-change
+// (docs/tracking/ci-triage.md "Open regressions", docs/issues/2026-09-17-pkp-lib-13181.md). The email-change
 // links on OJS, through the screens, in three scratch journals made here (re-runnable from a fresh database):
 //   s2  a one-journal account: confirm, reject, signed-out confirm (the control: all land on the journal's Contact tab)
 //   s3  an account with roles in two journals, signed in at journal A: "confirm" and "reject" land on

@@ -3013,11 +3013,11 @@ Journal Systems" / "Profile | Open Monograph Press" / "Profile | Open
 Preprint Systems", the new address editable, with the toast "Your changes
 have been saved.". Passing the request's context id to `initialize()`, or falling back to
 the request's journal when the invitation has none, would restore the
-landing. Written up for the team in
-`docs/reports/2026-09-17-pkp-lib-13181.md` (a temporary report, deleted once
-addressed; git history keeps it), whose second finding (a "reject" link
-mailed before the upgrade) has no state on a fresh install and is not in
-this spec; with the kept script's key `s4` it reproduced on 2026-09-17 on OJS
+landing. The same change's other fault (a "reject" link mailed before
+the upgrade) has no state on a fresh install and is not in this spec; its
+issue report is
+[pkp-e2e#1155](https://github.com/jardakotesovec/pkp-e2e/issues/1155) ([docs/issues/2026-09-17-pkp-lib-13181.md](../issues/2026-09-17-pkp-lib-13181.md)).
+With the kept script's key `s4` it reproduced on 2026-09-17 on OJS
 and on 2026-09-18 on OJS, OMP and OPS alike: the pending request's link
 opened in the old shape `{context}/invitation/decline?…` showed "Decline
 Invitation", and "Confirm Decline Invitation" POSTed

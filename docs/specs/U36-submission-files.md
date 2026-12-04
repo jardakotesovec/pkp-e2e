@@ -1519,6 +1519,7 @@ original was not restored. The same happens in any galley's "Change
 File". A regression: "Cancel" restored the original until the September
 2026 change that made it restore a renamed file too ([A1](#a1)).
 Since: 2026-09-27 · Basis: probe. <sup>[f-a23](#fn-a23)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1161 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a24"></a>
 **A24 — One file revised in two windows: one "Cancel" does nothing, and a cancelled upload stays** · 🐞 · minor.
@@ -1535,6 +1536,7 @@ line "A file revision "{file name}" was uploaded…", with a working
 the original until the September 2026 change that made "Cancel" restore
 a renamed file too ([A1](#a1)).
 Since: 2026-09-27 · Basis: probe. <sup>[f-a24](#fn-a24)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1162 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a25"></a>
 **A25 — "Cancel upload" in the submission wizard, pressed once the file has been sent, keeps the file** · 🐞 · low.
@@ -2853,9 +2855,7 @@ reset OJS the same day; with
 lib/pkp at `1ad4a14bb2`, before the change, on a reset database, the same
 steps restored fileId 1 "article.pdf". Kept check
 `shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s1`,
-`MODE=s1g` for a galley). Written up for the team in
-`docs/reports/2026-09-27-pkp-lib-13288.md` (Finding 1; a temporary report,
-deleted once addressed; git history keeps it).
+`MODE=s1g` for a galley). Issue report: [pkp-e2e#1161](https://github.com/jardakotesovec/pkp-e2e/issues/1161) ([docs/issues/2026-09-27-pkp-lib-13288.md](../issues/2026-09-27-pkp-lib-13288.md)).
 
 <a id="fn-a24"></a>
 **f-a24** — Introduced by pkp/pkp-lib#13288 (issue #13286, merge
@@ -2879,9 +2879,7 @@ window staying open) held on a freshly reset OJS the same day and left
 database, both cancels answered `status:true` and restored "article.pdf".
 Not driven on a galley or on a preprint server. Kept check
 `shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s2`).
-Written up for the team in `docs/reports/2026-09-27-pkp-lib-13288.md`
-(Finding 2; a temporary report, deleted once addressed; git history keeps
-it).
+Issue report: [pkp-e2e#1162](https://github.com/jardakotesovec/pkp-e2e/issues/1162) ([docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md](../issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md)).
 
 <a id="fn-a25"></a>
 **f-a25** — Note k. The row's "Cancel upload" (`FileUploader.vue`

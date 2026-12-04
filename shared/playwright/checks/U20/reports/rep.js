@@ -1,6 +1,6 @@
 // U20 team write-ups: one re-drive of the numbered steps of the two OJS reports (register OJS2, OJS1).
 // Spec: docs/specs/U20-search-engine-metadata-and-analytics.md, footnotes f-ojs2, f-ojs1;
-// reports docs/reports/2026-09-26-ojs-sitemap-lists-no-article.md, docs/reports/2026-09-26-ojs-dc-source-uri-404.md.
+// reports docs/reports/2026-09-26-ojs-sitemap-lists-no-article.md, docs/issues/2026-09-26-ojs-dc-source-uri-404.md.
 //
 //   PROBE_FEATURE=U20 PROBE_AGENT=rep node bin/probe.js ojs shared/playwright/checks/U20/reports/rep.js
 //

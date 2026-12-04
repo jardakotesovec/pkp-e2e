@@ -1,6 +1,7 @@
 // Regression check for pkp/pkp-lib#13288 (issue #13286, merge f38c4a4a10), kept from the
 // 2026-09-27 sync (docs/tracking/ci-triage.md "Open regressions",
-// docs/reports/2026-09-27-pkp-lib-13288.md). One scratch journal per run:
+// docs/issues/2026-09-27-pkp-lib-13288.md for s1 and s1g,
+// docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md for s2). One scratch journal per run:
 //   MODE=s1   the editor revises article.pdf in the upload wizard, picks a second file
 //             on step 1 (rev-one.pdf, then rev-two.pdf), presses "Cancel" (OJS, OMP)
 //   MODE=s1g  the same through a galley's "Change File" (OJS, OPS)

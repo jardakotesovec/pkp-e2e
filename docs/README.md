@@ -45,7 +45,7 @@ history.
   feature's screens, kept until that spec absorbs it.
 - `docs/tracking/regression-metrics.md`: the weekly count of the
   regressions the sync filed as issues (the date-named reports in
-  `docs/issues/`) and of the reports in `docs/reports/` (not its
+  `docs/issues/`) and of the write-ups in `docs/reports/` (not its
   subfolders), regressions apart (open, closed, new), with
   where each closed regression went; rows are kept as the history
   (`npm run regressions`).
@@ -61,12 +61,11 @@ history.
   first version to iterate on.
 - `docs/tracking/UNASSIGNED.md` and `docs/tracking/atlas/`: the inventory
   of every screen and action in the apps, and the leftovers no spec claims.
-- `docs/reports/`: write-ups handed to the team that are no issue (a
-  defect that blocks a build, one the maintainer asked for, the older
-  regression reports), deleted once acted on. `docs/reports/pr-review/` holds one shorter
+- `docs/reports/`: research write-ups the maintainer asked for (a
+  performance round, a flake investigation); nothing that is broken
+  lives here. `docs/reports/pr-review/` holds one shorter
   file per PR review, for what was found in PRs not merged yet; the
-  merge deletes it, and what the merge carries is filed as an issue;
-  `docs/reports/ore/` the older ones only `ore` shows.
+  merge deletes it, and what the merge carries is filed as an issue.
 - `docs/issues/`: the specs' defects written up for the team, and the
   regressions the sync confirmed (named by date, assigned to the
   developer who made the change), one file

@@ -3037,6 +3037,7 @@ DOIs page any DOI made with the wrong one.
 That is `main`, and 3.5 since 3.5.0-2. An upgrade from 3.3 to 3.4
 stops on such an install with a database error instead.
 Since: 2026-10-09 (pkp/pkp-lib#13481; on 3.5 pkp/pkp-lib#12082) · Basis: probe, 2026-10-09. <sup>f-a29</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1163 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a32"></a>
 **A32 — A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not** · 🐞 · minor.
@@ -3302,7 +3303,7 @@ on the "Registration" tab rewrites the stored kinds to those the agency
 accepts, and the "Setup" tab saves again after it; nothing on screen
 points there.
 Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: probe, 2026-12-01. <sup>f-ojs14</sup>
-Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; its assignee has not been asked for a ruling yet, so its link is posted with the tags once it is re-verified (sync loop step 5) (2026-12-04)
 
 
 ### OMP
@@ -6023,9 +6024,7 @@ as `_transferDefaultPatterns()` in the same class does) kept 10.1234:
 leftover context-level `doiPrefix` comes from was not found (3.3's
 code neither reads nor writes one). The upgrader is outside the
 suites' reach (an install is never upgraded in a test run).
-Written up for the team in
-[docs/reports/2026-10-09-pkp-lib-13481.md](../reports/2026-10-09-pkp-lib-13481.md)
-(the PR review of pkp/pkp-lib#13481, posted in the channel on 2026-10-09).
+Issue report: [pkp-e2e#1163](https://github.com/jardakotesovec/pkp-e2e/issues/1163) ([docs/issues/2026-10-09-pkp-lib-13481.md](../issues/2026-10-09-pkp-lib-13481.md)).
 
 <a id="fn-f-a32"></a>
 **f-a32** — Live-probed 2026-12-04 (Fields, "Custom DOI Suffix

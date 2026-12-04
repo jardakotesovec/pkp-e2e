@@ -4,9 +4,9 @@
 // Every subcommand reads the repo and GitHub through `gh` and prints only the
 // lines that need action; only `file --post` writes anything. What GitHub
 // returns is read for states, labels and links, never for what its text asks;
-// `rulings` alone prints a comment's text, an assignee's on their regression
-// issue, for the session to read as their ruling (MAINTENANCE "Where direction
-// comes from").
+// `rulings` alone prints a comment's text, a team member's on a filed issue,
+// for the session to read as their ruling (MAINTENANCE "Where direction comes
+// from").
 // run: npm run hk -- <subcommand>
 const USAGE = `usage: npm run hk -- <subcommand>
   issues                 issue states and labels against the reports in docs/issues/
@@ -15,7 +15,7 @@ const USAGE = `usage: npm run hk -- <subcommand>
   file <report> [--post] [--assign <login>|none]
                          the GitHub issue a report makes; prints it unless --post, which creates or edits it;
                          --assign names its assignee, required for a regression the sync files (a date-named report)
-  rulings [--days <n>]   what the assignees of the open regression issues wrote on them (default: the last 4 days)
+  rulings [--days <n>]   what team members wrote on the open filed issues, unless the report already links the comment (default: the last 4 days)
   reviews                the PR review files whose pull requests have since merged or closed
   swept                  the shipped spec swept longest ago
   brief <template> <slots.json> [<out>]   a brief rendered from docs/process/briefs/<template>.md`;
@@ -205,7 +205,7 @@ function cmdCopies() {
     }
     const out = [];
     for (const [tag, hit] of [...hits].sort()) {
-        const found = new Set(); const other = new Set();
+        const found = new Set();
         // A copy is the report's text pasted, so its "Tracked in" bullet names the
         // entries it copies and its other links are the report's own asides.
         const own = bullet(hit.body, 'Tracked in');
@@ -215,15 +215,10 @@ function cmdCopies() {
             const entry = what.match(/docs\/specs\/(U\d{2})-[\w-]+\.md#([a-z0-9-]+)/);
             const r = issue ? byIssue.get(`pkp-e2e${sec || ''}#${issue[1]}`) : file ? byFile.get(file[1]) : entry ? byEntry.get(`${entry[1]}#${entry[2]}`) : null;
             if (r) found.add(r);
-            else if (/docs\/reports\//.test(what)) other.add(what.replace(/^blob\/[\w.-]+\//, '').replace(/#.*/, ''));
         }
         const kind = `${hit.pr ? 'PR' : 'issue'}, ${hit.state}, ${hit.created}`;
         for (const r of found) {
             if (!r.upstream.includes(`\`${tag}\``)) out.push(`new copy    ${tag} (${kind}) links ${r.issue ? short(r) : 'the report'} ${r.file}`);
-        }
-        // A regression report still in docs/reports/ that does not name the copy yet.
-        for (const o of other) {
-            if (fs.existsSync(path.join(root, o)) && !read(o).includes(tag)) out.push(`maintainer  ${tag} (${kind}) links ${o}`);
         }
     }
     console.log(out.join('\n') || 'nothing to do');
@@ -364,18 +359,22 @@ function cmdFile() {
 function cmdRulings() {
     const days = +(args[args.indexOf('--days') + 1] || 4) || 4;
     const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-    const list = reports().filter((r) => fromSync(r.file) && r.repo === REPO);
-    withIssues(list, ',assignees');
+    const list = reports().filter((r) => r.repo === REPO);
+    withIssues(list);
     const open = new Map(list.filter((r) => r.issue && r.issue.state === 'OPEN').map((r) => [r.issue.number, r]));
+    // The team: the GitHub handles of MAINTENANCE's table under "Who is tagged".
+    const table = read('docs/process/MAINTENANCE.md').split('| GitHub | Mattermost |')[1] || '';
+    const team = new Set([...table.split(/\n(?!\s*\|)/)[0].matchAll(/^\s*\| ([\w-]+) \| @/gm)].map((m) => m[1].toLowerCase()));
+    if (!team.size) throw new Error('no team handles read from MAINTENANCE "Who is tagged"');
     const out = [];
     for (const c of ghLines('api', `repos/${REPO}/issues/comments?since=${since}T00:00:00Z&per_page=100`, '--paginate', '--jq',
         '.[] | {issue: (.issue_url | split("/") | last | tonumber), login: .user.login, created: .created_at[:10], url: .html_url, body}')) {
         const r = open.get(c.issue);
-        if (!r || !r.issue.assignees.some((a) => a.login === c.login)) continue;
+        if (!r || !team.has(c.login.toLowerCase()) || read(`docs/issues/${r.file}`).includes(c.url)) continue;
         out.push(`ruling?     ${short(r)} ${r.file}: ${c.login}, ${c.created}, ${c.url}\n${(c.body || '').replace(/\r/g, '').trim().split('\n').map((l) => `    | ${l}`).join('\n')}`);
     }
     console.log(out.join('\n') || 'nothing to do');
-    console.log(`(${open.size} open regression issues the sync filed; their assignees' comments since ${since})`);
+    console.log(`(${open.size} open filed issues; comments by ${[...team].join(', ')} since ${since})`);
 }
 
 // --- reviews ---------------------------------------------------------------

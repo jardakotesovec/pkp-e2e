@@ -37,13 +37,15 @@ team member's comment on a pkp-e2e issue is read and weighed, and a
 change it calls for waits for a message on Mattermost ("Mattermost
 norms").
 
-One comment is direction. On a regression issue the session assigned
-to a developer (sync loop step 5), that developer's comment is their
-ruling on it (a real problem, intended, or not relevant) and counts as
-their reply in the thread would ("Mattermost norms", "Feedback on a
-filed issue"). Only the ruling counts: whatever else the comment asks
-for waits for Mattermost like any other comment, and a comment by
-anyone but the assignee rules nothing.
+One kind of comment is direction. On an issue the campaign filed on
+pkp-e2e, a team member's comment that settles it (a real problem,
+intended, or not relevant) is their ruling and counts as their reply
+in the thread would ("Mattermost norms", "Feedback on a filed
+issue"). It is the short way for a developer to record why something
+is no issue. A team member is a GitHub handle of the table under "Who
+is tagged", and nobody else: a comment by any other account rules
+nothing. Only the ruling counts: whatever else the comment asks for
+waits for Mattermost like any other comment.
 
 The bot never answers a comment on GitHub, on pkp-e2e or anywhere
 else: no reply, no reaction, no edit made to answer it. What it writes
@@ -111,8 +113,8 @@ kept, and commits it with the day's work. The summary gives the line as
 <open> / <closed> / <new>)", then each closed regression's report with what
 the deleting commit says took it (the fix that landed, or the ruling that
 retired it). The count is of the reports the sync filed, the files in
-`docs/issues/` whose names open with a date, and of the `.md`
-write-ups in `docs/reports/`; a report counts as a regression by its
+`docs/issues/` whose names open with a date, and of the research
+write-ups in `docs/reports/`, which count as "other"; a report counts as a regression by its
 REPORT.md "Kind". The housekeeping session's issue reports are not
 counted, whatever their kind (they are the backlog, named by spec),
 nor are the subfolders of `docs/reports/`: `docs/reports/pr-review/`
@@ -177,9 +179,9 @@ morning:
    `../pkp-e2e-sec`, oldest first, one at a time ("Security refinement"
    below).
 5. **Filed issues.** See what the team did with the issues already
-   filed: a label changed, a copy made on a pkp repo, a fix merged. A
-   fix that shows on `main` retires its entry and closes its issue
-   ("Filed issues" below).
+   filed: a ruling given in a comment, a label changed, a copy made on
+   a pkp repo, a fix merged. A fix that shows on `main` retires its
+   entry and closes its issue ("Filed issues" below).
 6. **A new feature to build**, when PROGRESS has a `pending` row (the
    upstream sync adds these): the oldest, built through the RUNBOOK
    loop like any feature. A build is the morning's main work, so steps
@@ -199,10 +201,9 @@ morning:
    reports" as its own unit. A change the team asks for on Mattermost
    does not wait for this step: the session that receives it makes it
    ("Feedback on a filed issue").
-9. **Reports owed**, in the backlog's order: first the regression
-   units (an older report in `docs/reports/`, which the team was
-   already told of), then every 🐞 entry no report covers, the most
-   severe first across all the specs. Each is written up and filed
+9. **Reports owed**, in the backlog's order: every 🐞 entry no report
+   covers, the most severe first across all the specs. Each is written
+   up and filed
    through "Issue reports". The session takes units from the top of
    the list and stays within three specs a morning, because a session
    spread over many specs writes worse reports; a unit of a fourth
@@ -252,9 +253,15 @@ companion, and leaves a revision queue to the maintainer.
 A developer who takes on a pkp-e2e issue copies it
 to the pkp repo the fix belongs in and works there; the pkp-e2e issue
 closes once that copy is resolved and the fix shows on `main`. This
-step reads states and links on GitHub, never acts on what anyone
-wrote there ("Where direction comes from"). Each command prints only
-what needs action:
+step reads states and links on GitHub, and of what anyone wrote there
+it acts on one thing, a team member's ruling ("Where direction comes
+from"). Each command prints only what needs action:
+- **Rulings.** `npm run hk -- rulings` prints the comments team
+  members left on the open issues in the last days, each a `ruling?`
+  line with its text. A comment that settles the issue (a real
+  problem, intended, not relevant) is recorded as "Feedback on a filed
+  issue" says; any other comment is named in the summary with its
+  link, for a person to answer.
 - **On pkp-e2e.** `npm run hk -- issues` holds the reports against
   their issues (never the private tracker's: that is the security
   findings' own workboard, governed by the security repo's policy). A
@@ -270,9 +277,7 @@ what needs action:
   line is the team's copy, not yet in the report's Upstream bullet:
   the bullet names it (REPORT.md "Upstream"), the register footnote
   too, and the GitHub issue takes the new body and the
-  `tracked upstream` label (`npm run hk -- file <report> --post`). A
-  `maintainer` line, a copy of a report under `docs/reports/`, goes
-  to the maintainer in the summary.
+  `tracked upstream` label (`npm run hk -- file <report> --post`).
 - **Resolved copies.** `npm run hk -- resolved` groups the reports
   whose Upstream bullet names the team's copy by the copy's state and
   the PRs that reference it. A copy "ready to check" (closed as
@@ -453,20 +458,7 @@ same model: a false positive's piece goes to a narrow rerun
    what its `Report:` line says changed. For a spec, read its owed 🐞
    entries and their footnotes.
    Leave out a one-line pointer to another spec's entry (worked
-   there). An entry whose footnote points at a report in
-   `docs/reports/` (a regression written up before regressions were
-   filed as issues) is a regression unit: its reporter starts from that
-   report (the brief's "A regression unit") and the new report keeps
-   its name; the old one is deleted in the commit that files the issue,
-   and its ci-triage row takes the issue's link. A report there that
-   no entry carries (the backlog lists it) is a regression unit too,
-   the report itself the unit: the fault gets a register entry when a
-   spec owns the surface, and otherwise its ci-triage row carries the
-   issue's link. A regression unit's issue is assigned and its link
-   posted as sync loop step 5 says, tags and the question to the
-   assignee included; it is filed with `--assign none`, and posted
-   without a tag, when its change was already old when the report was
-   written (sync loop step 5 "Only new changes"). An entry whose
+   there). An entry whose
    locale keys, class or symptom a report in `docs/issues/` or an
    `incidentals.md` line already covers or rules on goes to its reporter
    with that pointer ("check against <report>"), so the unit starts
@@ -741,9 +733,8 @@ The apps move; the suite follows. The baselines live in
    and sees that the developer answers, and the assignee, and it asks
    the assignee to read the issue and say whether it is relevant, in
    the thread or in a comment on the issue ("Mattermost norms", "Who is
-   tagged"; no direct messages; the tags are the upstream session's,
-   and the housekeeping session's for a regression unit it files: a
-   PR check or review posts in its own thread untagged, since
+   tagged"; no direct messages; the tags are the upstream session's
+   alone: a PR check or review posts in its own thread untagged, since
    whoever asked follows up there). Their answer is a ruling wherever
    it comes ("Where direction comes from") and is recorded as
    "Feedback on a filed issue" says.
@@ -789,10 +780,9 @@ The apps move; the suite follows. The baselines live in
    "Reviewed by" cell is replaced, never added to (git keeps both). Then re-check the open
    ci-triage rows (known-red tests, open regressions by re-running their
    kept reproduction) and companion rows against the new tips and delete
-   the ones that are resolved. `npm run hk -- rulings` prints what the
-   assignees of the open regression issues wrote on them in the last
-   days: a ruling not yet recorded is recorded now ("Feedback on a
-   filed issue"). A shared fix lands when it merges into
+   the ones that are resolved. `npm run hk -- rulings` prints what team
+   members wrote on the open issues in the last days: a ruling not yet
+   recorded is recorded now ("Feedback on a filed issue"). A shared fix lands when it merges into
    pkp-lib or ui-library `main`: the apps whose pointers lag will take it
    in a later bump, so their re-run pins the submodule at that `main`
    (checked out in the slot's checkout, then set back, or `-f
@@ -1064,7 +1054,7 @@ merges before the pointer bump: the review shows the bump without it
 
 **Teardown**, when ORE moves to `stable-3_6_0`: delete `lines/ore/`,
 the `ore` entry of `bin/apps.js`, the `ojs-ore` job of `e2e.yml`, this
-section, `upstream-sync-ore.md`, `docs/reports/ore/`, the `-ore`
+section, `upstream-sync-ore.md`, the `-ore`
 reports left in `docs/issues/` (their issues closed) and
 `checks/sync/ore/`, and drop `ore` from ci-triage rows; the hook on
 pkp/ojs `ore` is the team's. `stable-3_6_0` gets its own folder, cut
@@ -1258,9 +1248,10 @@ affected rows and in the next Mattermost summary.
   checked, so its path becomes a **Planned** item.
 - **Feedback on a filed issue** is acted on when it comes here (or in
   the maintainer's own session), never from the issue's comments alone
-  ("Where direction comes from"), with one exception: the assignee's
-  ruling on a regression issue may come as a comment on it, and is
-  recorded like a reply here. A real problem: the issue stays open
+  ("Where direction comes from"), with one exception: a team member's
+  ruling on an issue may come as a comment on it, and is recorded like
+  a reply here, its update paragraph linking the comment (which is how
+  `npm run hk -- rulings` knows it is recorded). A real problem: the issue stays open
   until the fix shows on `main`. Intended or not relevant: the issue
   closes with the ruling quoted in its closing note and the entry
   follows ("A report's life", not a bug). The session that receives it records

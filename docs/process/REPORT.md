@@ -22,18 +22,10 @@ reader wrote the code. It is a section of the review's file under
 `docs/reports/pr-review/`, in the shorter shape of MAINTENANCE "What a
 review tells the developer". At the merge that file is deleted, and an
 item the merge carries is written up and filed as an issue report
-(MAINTENANCE "PR review" step 9). A **report** under `docs/reports/`
-is the rare kind, with no issue: a defect that blocks a feature build
-and that the team should fix rather than the campaign work around, or
-a write-up the maintainer asked for. It is named
-`<date>-<repo>-<pr>.md` (or `<date>-<app>-<slug>.md` when no PR
-introduced it), is posted to the team the same day, and is deleted
-once the team has acted on it; the tracking row or the register
-footnote keeps the pointer (RUNBOOK "What goes where"). The regression
-reports written there before regressions were filed as issues stay
-until the team has acted on each. Research write-ups (a performance round, a
-flake investigation) are not this shape, but they too lead with the
-outcome.
+(MAINTENANCE "PR review" step 9). Nothing that is broken is written up outside
+an issue report. `docs/reports/` holds only research write-ups the
+maintainer asked for (a performance round, a flake investigation),
+which are not this shape, but they too lead with the outcome.
 
 ## Write for a reader who has five minutes
 
@@ -129,8 +121,7 @@ read; a label changed on GitHub is copied back into the header.
 - **Affects**, **Introduced**, **Upstream**: below.
 - **Tracked in** links each register entry (or names the tracking row),
   and **Checked** dates the walks; the branch tips they ran on are
-  listed in Evidence. A report under `docs/reports/` ends the bullet
-  with "Temporary: delete once acted on"; an issue report does not.
+  listed in Evidence.
 - **Model** names the Claude model that wrote the report (its walk,
   trace and text, revisions included), so the team knows an AI agent
   wrote it and can give one written partly by a fallback model a closer
@@ -489,13 +480,8 @@ fault never becomes an issue report: "The header" above.) The filing:
 
 A finding is one fault: one cause, one fix. Several register entries
 that are symptoms of the same fault are one finding, and their issue
-report names each symptom. An issue report always holds one finding.
-A report under `docs/reports/` may hold several when one change causes them: the
-Summary names each in a sentence, a `## Finding n — <title>` block per
-finding holds its own Severity, Effort, Kind, Crash and Affects bullets, Impact,
-Steps, Cause and Proposed fix in that order, one shared Evidence section
-follows, and the header at the top carries the highest severity. Two
-findings with different fixes are two reports.
+report names each symptom. An issue report always holds one finding:
+two findings with different fixes are two reports.
 
 ## Writing rules
 

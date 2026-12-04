@@ -993,7 +993,7 @@ request stands [A1](#a1), so neither editor can tell the request was
 cancelled. Only a further request brings the card back, and it sends
 the author a third request email.
 Since: 2026-12-03 · Basis: probe, 2026-12-04. <sup>f-a13</sup>
-Report: refresh owed — filed 2026-12-04 as pkp-e2e#1153 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1153 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; its assignee has not been asked for a ruling yet, so its link is posted with the tags once it is re-verified (sync loop step 5) (2026-12-04)
 
 ### OMP
 

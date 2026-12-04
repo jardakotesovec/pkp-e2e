@@ -19,11 +19,8 @@ const specFiles = fs.readdirSync(path.join(root, 'docs/specs'))
     .filter((f) => /^U\d{2}-.*\.md$/.test(f)).sort();
 
 // The entries a report covers, from its "Tracked in" bullet's links: an issue
-// report under docs/issues/, a PR review's file under docs/reports/pr-review/
-// (the entry waits for the merge), or an older report under docs/reports/,
-// written before regressions were filed as issues (the entry owes its issue
-// report, and the reporter starts from that file: MAINTENANCE "Issue reports"
-// step 2).
+// report under docs/issues/, or a PR review's file under docs/reports/pr-review/
+// (the entry waits for the merge).
 function trackedIn(dir) {
     const map = new Map();
     for (const f of fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.md'))) {
@@ -35,7 +32,7 @@ function trackedIn(dir) {
     return map;
 }
 const reported = trackedIn('docs/issues');
-const openReports = new Map([...trackedIn('docs/reports'), ...trackedIn('docs/reports/pr-review')]);
+const openReports = trackedIn('docs/reports/pr-review');
 const inReview = (report) => report.startsWith('docs/reports/pr-review/');
 
 // An entry's body: from its anchor to the next anchor or heading.
@@ -112,14 +109,13 @@ for (const f of specFiles) {
         // A regression report the upstream session deleted as acted on: the same wait.
         const actedOn = (b + fn).match(/(docs\/reports\/[\w.-]+\.md)`? \(deleted [\d-]+ as acted on/);
         if (actedOn && !exists(actedOn[1])) { held.push({ ...item, why: `${actedOn[1]} acted on, the fix not yet on every app` }); continue; }
-        const report = openReports.get(`${spec}#${anchor}`)
-            || ((b + fn).match(/docs\/reports\/[\w.-]+\.md/g) || []).find(exists);
+        const report = openReports.get(`${spec}#${anchor}`);
         const incidental = incidentals.find((r) => r[0].startsWith(spec)
             && new RegExp(`\\b${id}\\b`).test(r[2]) && /no longer shows|not reproduced|fixed/i.test(r[2]));
         if (paused) waiting.push({ ...item, why: paused[1], since: (paused[1].match(/20\d\d-\d\d-\d\d/g) || []).pop() || '' });
         else if (report && inReview(report)) held.push({ ...item, why: `open report ${report}` });
         else if (incidental) held.push({ ...item, why: 'an incidentals row to retire it' });
-        else owed.push({ ...item, from: report });
+        else owed.push(item);
     }
     const left = text.match(/^- \*\*Planned\*\*:\n((?: {2,}.*\n?)*)/m);
     if (left) {
@@ -168,23 +164,11 @@ for (const f of fs.readdirSync(path.join(root, 'docs/issues')).filter((x) => x.e
     if (m) refreshes.push({ spec: '', id: `docs/issues/${f} (no register entry)`, why: m[1] });
 }
 
-// An older report in docs/reports/ (or its ore/ folder) that no entry above
-// answers for: it owes its issue report too, the report itself the unit
-// (MAINTENANCE "Issue reports" step 2). Research write-ups name no kind.
-const kindOf = (text) => (text.match(/^- \*\*Kind\*\*:? \**(regression|intention gap|defect)/mi)
-    || text.split('\n').slice(0, 15).join('\n').match(/^(Regression|Intention gap|Defect)\./m) || [])[1];
-const answered = new Set([...owed.map((i) => i.from), ...held.map((i) => i.why), ...waiting.map((i) => i.why)]
-    .flatMap((s) => (s || '').match(/docs\/reports\/[\w./-]+\.md/g) || []));
-const loose = ['docs/reports', 'docs/reports/ore'].filter(exists)
-    .flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.md')).map((x) => `${dir}/${x}`))
-    .filter((f) => !answered.has(f) && kindOf(read(f))).sort();
-
-// Reports owed, entry by entry across the specs: a regression unit first (the
-// team was already told of it), then the most severe.
+// Reports owed, entry by entry across the specs, the most severe first.
 const rank = (i) => (/crash/.test(i.impact) ? 0 : 1) * 10
     + ['critical', 'high', 'user-visible', 'medium', 'minor', 'low', 'latent'].indexOf(i.impact.split(' ')[0]) + 1;
 owed.forEach((i, n) => { i.n = n; });
-owed.sort((a, b) => !a.from - !b.from || rank(a) - rank(b) || a.n - b.n);
+owed.sort((a, b) => rank(a) - rank(b) || a.n - b.n);
 const owedSpecs = new Set(owed.map((i) => i.spec));
 
 
@@ -224,10 +208,9 @@ section('4. Report refreshes, every one', `${refreshes.filter(header).length} he
 const days = (d) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : null);
 waiting.sort((a, b) => (a.since || '9').localeCompare(b.since || '9'));
 const top = (list, n = 12) => (all ? list : list.slice(0, n));
-section('5. Reports owed, a regression unit first, then the most severe',
-    `${owed.length} entries in ${owedSpecs.size} specs${loose.length ? `, ${loose.length} reports no entry carries` : ''}`,
-    loose.map((f) => `  ${f} (a regression unit, no register entry: the report is the unit)\n`).join('')
-    + top(owed).map((i) => `  ${i.spec} ${i.id} [${i.impact}]${i.from ? ` (a regression unit, from ${i.from})` : ''}\n`).join('')
+section('5. Reports owed, the most severe first',
+    `${owed.length} entries in ${owedSpecs.size} specs`,
+    top(owed).map((i) => `  ${i.spec} ${i.id} [${i.impact}]\n`).join('')
     + (!all && owed.length > 12 ? `  … ${owed.length - 12} more (--all)\n` : '')
     + (!held.length ? '' : all
         ? held.map((i) => `  held: ${i.spec} ${i.id}, ${i.why}\n`).join('')

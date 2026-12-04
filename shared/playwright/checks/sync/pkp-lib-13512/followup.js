@@ -1,6 +1,8 @@
 // Regression check — pkp/pkp-lib#13512's follow-up commits on `main`, 07bc43fe67 "Port image upload
 // checking fixes to main" and 042726ebf6 "Fix category image use of moveTemporaryFile" (092ec34b0f on
-// stable-3_5_0). The report is docs/reports/2026-10-19-pkp-lib-13512.md; this check takes its Steps on
+// stable-3_5_0). The issue reports are docs/issues/2026-10-19-pkp-lib-13512.md (highlight; the question),
+// docs/issues/2026-10-19-pkp-lib-13512-category-picture-no-extension.md (category) and
+// docs/issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md (version); this check takes their Steps on
 // PKP's default test dataset as the journal (press, server) manager `rvaca` and records what each
 // screen and request shows. It asserts nothing, so it runs unchanged before the change (the lib/pkp
 // diff 6ff76591a9..042726ebf6 reversed through bin/try-fix.js), at the tips and with a fix applied.

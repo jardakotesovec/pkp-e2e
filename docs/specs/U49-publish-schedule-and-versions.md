@@ -1565,6 +1565,7 @@ Until 2026-10-16 a cover that was not a picture was dropped and the
 version created as asked, with no error. That is `main`, and 3.5 since
 2026-10-14.
 Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-10-19. <sup>[f-a12](#fn-a12)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1169 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a13"></a>
 **A13 — A real picture whose file name has the wrong ending is refused as a cover image** · ❓ · user-visible.
@@ -1614,6 +1615,7 @@ in its public files folder. Sent with a new version
 [A12](#a12), and the new version's cover names a picture that does not
 exist. No screen sends one picture under two languages.
 Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-10-21. <sup>[f-a15](#fn-a15)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1168 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a16"></a>
 **A16 — A version created by program with an accepted cover image is created without the cover** · 🐞 · minor.
@@ -2851,9 +2853,8 @@ fix tried (the cover checked in `Repository::validate()`, through a new
 versions stay at 1. Kept check
 `shared/playwright/checks/sync/pkp-lib-13512/followup.js`, fix
 `fix-followup.diff` in the same folder. Tracked in ci-triage "Open
-regressions". Written up for the team in
-`docs/reports/2026-10-19-pkp-lib-13512.md` (Finding 3; a temporary
-report, deleted once acted on; git history keeps it).
+regressions".
+Issue report: [pkp-e2e#1169](https://github.com/jardakotesovec/pkp-e2e/issues/1169) ([docs/issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md](../issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md)).
 
 <a id="fn-a13"></a>
 **f-a13** — pkp-lib `07bc43fe67` (pkp/pkp-lib#13512, 2026-10-16; on
@@ -2879,10 +2880,11 @@ uploaded as `cover.png` stored
 image."]}`, the earlier cover still stored. Before, the `main` tips
 with lib/pkp `6ff76591a9..042726ebf6` reversed: `cover.jpg` stored as a
 `.png` cover. Kept check
-`shared/playwright/checks/sync/pkp-lib-13512/followup.js`. Written up
-for the team in `docs/reports/2026-10-19-pkp-lib-13512.md` (the
-closing question; a temporary report, deleted once acted on; git
-history keeps it).
+`shared/playwright/checks/sync/pkp-lib-13512/followup.js`. The
+question is put to the team in [A11](U11-highlights.md#a11)'s issue
+report,
+[docs/issues/2026-10-19-pkp-lib-13512.md](../issues/2026-10-19-pkp-lib-13512.md)
+(its Proposed fix).
 
 <a id="fn-a14"></a>
 **f-a14** — The request carries the stage in `versionStage` as `AO`
@@ -2934,9 +2936,8 @@ constructor typed `TemporaryFile`, a PHP error the controllers'
 `catch (StoreTemporaryFileException)` does not catch. Since pkp-lib
 `07bc43fe67` (pkp/pkp-lib#13512, 2026-10-16; on `stable-3_5_0` as
 `092ec34b0f`, 2026-10-14, in no tag yet); before it,
-`_saveFileParam()` returned null quietly for a missing file. Carried by
-the open regression report `docs/reports/2026-10-19-pkp-lib-13512.md`,
-the same change as A12's. Live-probed 2026-10-21 on PKP's default
+`_saveFileParam()` returned null quietly for a missing file. The same
+change as A12's. Live-probed 2026-10-21 on PKP's default
 dataset, as `rvaca`, OJS, OMP and OPS `main` (lib/pkp OJS
 `f37a174626`, OMP and OPS `042726ebf6`) and `stable-3_5_0`
 (`68512b5fda`), two runs per line, on each app's unpublished version
@@ -2958,8 +2959,7 @@ only with a file in hand, for example refuse a `temporaryFileId` named
 twice in `validate()`, or check for a missing file before the exception
 and raise one that takes none. Kept check
 `shared/playwright/checks/U49/H21/h21.js` (phase `cover`). 2026-10-21
-(daily sync): finding 4 of `docs/reports/2026-10-19-pkp-lib-13512.md`;
-before control on OPS with lib/pkp `6ff76591a9` (the parent of
+(daily sync): before control on OPS with lib/pkp `6ff76591a9` (the parent of
 `07bc43fe67`): the `PUT` answered 200 and stored the English cover,
 the French one dropped without a word; the `POST` 200, versions 1 → 2.
 Still 500 at pkp-lib `main` `7269eaf6f0` (OJS) and on OJS 3.5
@@ -2967,6 +2967,7 @@ Still 500 at pkp-lib `main` `7269eaf6f0` (OJS) and on OJS 3.5
 `temporaryFileId` named under a second language
 (`checks/sync/pkp-lib-13512/fix-one-file-two-languages.diff`): 400
 under `coverImage.fr_CA`, no file left, no version added.
+Issue report: [pkp-e2e#1168](https://github.com/jardakotesovec/pkp-e2e/issues/1168) ([docs/issues/2026-10-19-pkp-lib-13512-one-cover-two-languages.md](../issues/2026-10-19-pkp-lib-13512-one-cover-two-languages.md)).
 
 <a id="fn-a16"></a>
 **f-a16** — pkp-lib `7269eaf6f0` ("pkp/pkp-lib#13561 Improve hygeine

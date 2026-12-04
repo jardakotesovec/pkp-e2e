@@ -152,8 +152,8 @@ is not a second place to collect bugs. What a build-out meets that
 on `main` and it is reported from there, the report saying which
 versions show it; the version's spec keeps the marker its text needs
 meanwhile. A fault only the version shows gets no register entry. One
-of medium severity or higher (REPORT.md) gets a report for the team
-under `docs/reports/<branch>/`, a ci-triage row that names the version,
+of medium severity or higher (REPORT.md) gets an issue report for the
+team (`docs/issues/`, its name ending in the branch), a ci-triage row that names the version,
 and `test.fixme` on the version's test (MAINTENANCE has the details
 under `ore`); a lower one only the `test.fixme` with its reason.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kept check for docs/reports/2026-11-09-pkp-lib-11699.md: after the 3.5 -> main upgrade, edit_tasks keeps
+# Kept check for docs/issues/2026-11-09-pkp-lib-11699.md: after the 3.5 -> main upgrade, edit_tasks keeps
 # a `status` column a fresh install lacks (I11702_ExtendTasks uses Blueprint::removeColumn, which drops nothing).
 # Usage (from the repo root), per app:
 #   PKP_E2E_DATASET_BRANCH=stable-3_5_0 npm run fleet-prep -- --feature sync11699 --dataset 3 --reset --apps <app>

@@ -2663,9 +2663,8 @@ reset OJS the same day; with
 lib/pkp at `1ad4a14bb2`, before the change, on a reset database, the same
 steps restored fileId 1 "article.pdf". Kept check
 `shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s1`,
-`MODE=s1g` for a galley). Written up for the team in
-`docs/reports/2026-09-27-pkp-lib-13288.md` (Finding 1; a temporary report,
-deleted once addressed; git history keeps it).
+`MODE=s1g` for a galley). Issue report:
+`docs/issues/2026-09-27-pkp-lib-13288.md`.
 
 <a id="fn-a24"></a>
 **f-a24** — Introduced by pkp/pkp-lib#13288 (issue #13286, merge
@@ -2689,9 +2688,8 @@ window staying open) held on a freshly reset OJS the same day and left
 database, both cancels answered `status:true` and restored "article.pdf".
 Not driven on a galley or on a preprint server. Kept check
 `shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s2`).
-Written up for the team in `docs/reports/2026-09-27-pkp-lib-13288.md`
-(Finding 2; a temporary report, deleted once addressed; git history keeps
-it).
+Issue report:
+`docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md`.
 
 <a id="fn-a25"></a>
 **f-a25** — Note k. The row's "Cancel upload" (`FileUploader.vue`

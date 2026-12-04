@@ -4910,7 +4910,7 @@ leftover context-level `doiPrefix` comes from was not found (3.3's
 code neither reads nor writes one). The upgrader is outside the
 suites' reach (an install is never upgraded in a test run).
 Written up for the team in
-[docs/reports/2026-10-09-pkp-lib-13481.md](../../../../docs/reports/2026-10-09-pkp-lib-13481.md)
+[docs/issues/2026-10-09-pkp-lib-13481.md](../../../../docs/issues/2026-10-09-pkp-lib-13481.md)
 (the PR review of pkp/pkp-lib#13481, posted in the channel on 2026-10-09).
 
 <a id="fn-f-a25"></a>

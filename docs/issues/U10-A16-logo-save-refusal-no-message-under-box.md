@@ -253,7 +253,7 @@ Tried on `main` on the three apps:
   `ContextService::validateContext()` would cover it. The cover image
   gets the same check in `Publication\Repository::validate()` in the
   fix proposed in
-  [the follow-up report on pkp/pkp-lib#13512](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/reports/2026-10-19-pkp-lib-13512.md),
+  [the issue report on a version created with a refused cover](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md),
   which uses the same helper.
 - The 400 body of the context, site and publication routes changes
   from a flat list to a list per language, the shape validation

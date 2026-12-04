@@ -1396,6 +1396,7 @@ pictures, not to rename them: regression, not choice. That is `main`
 only; 3.5 saves categories through another window, which keeps the
 ending.
 Since: 2026-10-16 (pkp/pkp-lib#13512) · Basis: probe, 2026-10-19. <sup>f-a25</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1167 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a26"></a>
 **A26 — On MySQL and MariaDB, a category with no name in the reader's language heads every category list** {OJS OMP OPS} · 🐞 · low.
@@ -2579,9 +2580,8 @@ thumbnail and the style sheet do): stored as `8-category.png`, the
 full-size address naming `filename="8-category.png"`. Kept check
 `shared/playwright/checks/sync/pkp-lib-13512/followup.js`, fix
 `fix-followup.diff` in the same folder. Tracked in ci-triage "Open
-regressions". Written up for the team in
-`docs/reports/2026-10-19-pkp-lib-13512.md` (Finding 2; a temporary
-report, deleted once acted on; git history keeps it).
+regressions".
+Issue report: [pkp-e2e#1167](https://github.com/jardakotesovec/pkp-e2e/issues/1167) ([docs/issues/2026-10-19-pkp-lib-13512-category-picture-no-extension.md](../issues/2026-10-19-pkp-lib-13512-category-picture-no-extension.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP `CatalogHandler::thumbnail()` / `fullSize()` read

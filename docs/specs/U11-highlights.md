@@ -686,6 +686,7 @@ to refuse files that are not pictures before they are stored, not to
 delete a stored one: regression, not choice. That is `main`, and 3.5
 since 2026-10-14.
 Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-10-19; 2026-11-06. <sup>f-a11</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1166 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
 
 <a id="a12"></a>
 **A12 — Highlights list shows only its first 100 rows after adding a highlight or saving the order** · 🐞 · low.
@@ -1383,9 +1384,8 @@ after a reload no preview, an empty "Alternate text" box, "Remove",
 `<img src="…/highlights/?">` with natural width 0 filling the band, the
 headline and button pushed out of the slide's box; each view logs the
 deprecation line above; a real PNG saved afterwards puts the slide
-right. Tracked in ci-triage "Open regressions". Written up for the team in
-`docs/reports/2026-10-19-pkp-lib-13512.md` (Finding 1; a temporary
-report, deleted once acted on; git history keeps it).
+right. Tracked in ci-triage "Open regressions".
+Issue report: [pkp-e2e#1166](https://github.com/jardakotesovec/pkp-e2e/issues/1166) ([docs/issues/2026-10-19-pkp-lib-13512.md](../issues/2026-10-19-pkp-lib-13512.md)).
 
 <a id="fn-f-a12"></a>
 **f-a12 — A12 evidence.** The tab opens with the list
