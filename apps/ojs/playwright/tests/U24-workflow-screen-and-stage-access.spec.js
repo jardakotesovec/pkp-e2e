@@ -3,13 +3,15 @@
  * @file playwright/tests/U24-workflow-screen-and-stage-access.spec.js
  *
  * Workflow screen & stage access — OJS suite, one test per canonical
- * scenario the spec runs on OJS (S1, S5–S8, S11, S14 and S16 common; S2–S4,
- * S12 and S13 OJS/OMP; S15 OJS-only; scenario 9 is OMP-only, 10 OPS-only).
+ * scenario the spec runs on OJS (S1, S5–S8, S11, S14, S16 and S17 common;
+ * S2–S4, S12 and S13 OJS/OMP; S15 OJS-only; scenario 9 is OMP-only, 10
+ * OPS-only).
  * Spec: docs/specs/U24-workflow-screen-and-stage-access.md
  *
  * Deliberately NOT covered (Findings register IDs; a 🐞 is never asserted
  * as the contract, a ❓ is parked, not a gap): A1 ❓, A2 ❓, A3 ❓, A4 ❓,
- * A5 🐞, A6 🐞, A7 ❓, A8 ❓, A9 🐞, A11 🐞, A12 🐞, A13 🐞, A14 🐞, OMP1 ✅,
+ * A5 🐞, A6 🐞, A7 ❓, A8 ❓, A9 🐞, A11 🐞, A12 🐞, A13 🐞, A14 🐞, A16 ❓
+ * (its missing sentence; S17 reads the decision buttons only), OMP1 ✅,
  * OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓, OPS5 ❓, OPS6 🐞.
  * The spec's Coverage section records everything else left out.
  *
@@ -20,11 +22,14 @@
  * stage-set change on the Roles screen (it reaches every Copyeditor of the
  * journal at once), S11's Editorial Board Member (no roster account holds
  * it on OJS), S12's two-role account and Production editor (A7), S14's
- * journal-wide "Declined" count, and the settings S15 (`payments`) and S16
- * (`metadata`) seed through their passthrough keys (fn-s). Assignments (S3
- * Copyeditor, S4 Funding Coordinator, S8 Layout Editor and Section Editor,
- * S12 Layout Editor and Production editor, S13 Section Editor, S15
- * Copyeditor) are seeded as `participants[]`, the row the Assign
+ * journal-wide "Declined" count, the settings S15 (`payments`) and S16
+ * (`metadata`) seed through their passthrough keys (fn-s), and S17's
+ * submissions with no editor assigned (a scratch journal auto-assigns none)
+ * and its Section Editor who also holds the Copyeditor role (A7).
+ * Assignments (S3 Copyeditor, S4 Funding Coordinator, S8 Layout Editor and
+ * Section Editor, S12 Layout Editor and Production editor, S13 Section
+ * Editor, S15 Copyeditor, S17 Copyeditor and Section Editor) are seeded as
+ * `participants[]`, the row the Assign
  * Participant form writes. The mailbox reads (S8, S14) are before/after
  * counts on the submitter's address scoped by the seed tag, the "after"
  * bounded by the response that would have carried the mail (A8). Every
@@ -1316,5 +1321,69 @@ test.describe('workflow screen & stage access', () => {
         const seededPages = await seeded.workflow.pagesUnderLatestVersion();
         expect(seededPages).toEqual(expect.arrayContaining(['Metadata', 'References', 'Funding']));
         expect(seededPages).not.toContain('Data');
+    });
+
+    test('S17: a submission with no editor assigned', async ({asUser, ojsApi, appContext}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s17', testInfo);
+        const manager = `${tag}mg`;
+        const sectionEditor = `${tag}se`;
+        await ojsApi.createContext({
+            tag,
+            users: [
+                {username: manager, roles: ['manager']},
+                {username: sectionEditor, roles: ['sectionEditor', 'copyeditor']},
+                {username: `${tag}au`, roles: ['author']},
+            ],
+        });
+
+        /** A submission in Copyediting with the Section Editor in the given role (fn-s, scenario 17). */
+        async function inCopyediting(suffix, role) {
+            const {submissionId} = await ojsApi.createSubmission({
+                tag: `${tag}${suffix}`,
+                context: tag,
+                submitter: `${tag}au`,
+                title: `Submission ${tag}${suffix}`,
+                decisions: ['sendExternalReview', 'accept'],
+                participants: [{username: sectionEditor, role}],
+            });
+            return submissionId;
+        }
+        // The first has its Section Editor as Copyeditor only, so no editor
+        // is assigned to it; the second has the Section Editor as its editor.
+        const noEditorId = await inCopyediting('a', 'copyeditor');
+        const withEditorId = await inCopyediting('b', 'sectionEditor');
+
+        /** Opened from the editorial dashboard, the panel lands on "Copyediting", open (Rules 11, 13, 14). */
+        async function landsOnCopyediting(workflow, submissionId) {
+            await workflow.gotoEditorial(submissionId);
+            await workflow.expectSelected('Copyediting');
+            await workflow.expectStageHeading('Copyediting');
+            await expectStageOpen(workflow);
+        }
+
+        // The Journal Manager, assigned to neither, on the first submission:
+        // "Send To Production" and "Move to Review" (Rules 11, 21, 21a).
+        const mg = await workflowAs(asUser, appContext, manager, tag);
+        await landsOnCopyediting(mg.workflow, noEditorId);
+        await expect(mg.workflow.actionButton('Send To Production')).toBeVisible();
+        await expect(mg.workflow.actionButton('Move to Review')).toBeVisible();
+
+        // The Section Editor, assigned to the first only as its Copyeditor:
+        // the same stage, open, offers no decision button, neither of the
+        // two the Journal Manager found on this entry (Rules 11, 21b; A16 —
+        // whether a sentence stands in their place is the register's
+        // question, not asserted).
+        const se = await workflowAs(asUser, appContext, sectionEditor, tag);
+        await landsOnCopyediting(se.workflow, noEditorId);
+        await expect(se.workflow.actionButton('Send To Production')).toHaveCount(0);
+        await expect(se.workflow.actionButton('Move to Review')).toHaveCount(0);
+        await expect(se.workflow.actionItems().getByRole('button')).toHaveCount(0);
+
+        // Control: the Journal Manager on the second submission, which has
+        // its editor: "Copyediting" offers the same two buttons (Rule 21a).
+        await landsOnCopyediting(mg.workflow, withEditorId);
+        await expect(mg.workflow.actionButton('Send To Production')).toBeVisible();
+        await expect(mg.workflow.actionButton('Move to Review')).toBeVisible();
     });
 });

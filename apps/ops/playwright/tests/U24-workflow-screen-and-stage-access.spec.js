@@ -8,18 +8,21 @@
  * "Preprint" group, Moderator and Preprint Server Manager as the editorial
  * roles, since OPS enrols no Editor account; no Reviewer, so S11 runs the
  * Reader and the Editorial Board Member only) and the OPS-specific
- * scenario 10, and the common S16 on a scratch preprint server seeded
- * with its metadata options. S2, S3, S4, S9, S12 and S13 name their
- * absence or analogue on a preprint server in their last sentence
- * (register OPS1 ✅), so the suite carries no absence test for them; S15
- * names a journal's alone.
+ * scenario 10, the common S16 on a scratch preprint server seeded
+ * with its metadata options, and the common S17 on a scratch preprint
+ * server whose first preprint has no Moderator (its Section Editor
+ * bullet is {OJS OMP}: a preprint server has no Copyeditor, so the
+ * Manager's buttons and the control run here). S2, S3, S4, S9, S12
+ * and S13 name their absence or analogue on a preprint server in their
+ * last sentence (register OPS1 ✅), so the suite carries no absence
+ * test for them; S15 names a journal's alone.
  * Spec: docs/specs/U24-workflow-screen-and-stage-access.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * A5, A6, A9, A11, A12, A13, A14, OPS3, OPS6 (🐞); A1, A2, A3, A4, A7, A8,
- * OPS2, OPS4, OPS5 (❓); OMP2, OMP3 (no preprint-server surface).
+ * A16, OPS2, OPS4, OPS5 (❓); OMP2, OMP3 (no preprint-server surface).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own preprint with a unique
@@ -32,7 +35,8 @@
  * Production); the declined one is `decisions: ['decline']`; the Done state
  * is `published: true`; the draft `submitted: false`. S14 and S16 run on
  * a scratch preprint server with a throwaway Manager and Author (S16's
- * seeded through the `metadata` key, fn-s 2026-11-19). S14's "Declined"
+ * seeded through the `metadata` key, fn-s 2026-11-19; S17's with a
+ * throwaway Moderator as well, fn-s 2026-12-04). S14's "Declined"
  * count is read from the side menu, and publicknowledge's count moves under
  * other suites' declined seeds (U49, this suite's S10), so the list must be
  * one the test alone feeds (the U22/U23 precedent; fn-s names
@@ -900,5 +904,65 @@ test.describe('workflow screen & stage access', () => {
         await expect(maya.workflow.pageLink('References')).toBeVisible();
         await expect(maya.workflow.pageLink('Funding')).toBeVisible();
         await expect(maya.workflow.pageLink('Data')).toHaveCount(0);
+    });
+
+    test('S17: a preprint with no editor assigned', async ({asUser, opsApi, appContext}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s17', testInfo);
+        // A scratch preprint server (fn-s, 2026-12-04), which auto-assigns
+        // no Moderator: a throwaway Manager assigned to neither preprint, a
+        // throwaway Moderator assigned to the second alone, and the Author's
+        // two queued preprints. The Moderator's bullet is {OJS OMP} (a
+        // preprint server has no Copyeditor), so the Moderator only stands
+        // as the second preprint's editor.
+        const managerName = `${tag}mg`;
+        const moderatorName = `${tag}md`;
+        const authorName = `${tag}au`;
+        await opsApi.createContext({
+            tag,
+            users: [
+                user(managerName, 'Mira', 'Manager', ['manager']),
+                user(moderatorName, 'Mo', 'Moderator', ['sectionEditor']),
+                user(authorName, 'Ada', 'Author', ['author']),
+            ],
+        });
+        const firstTitle = `First ${tag}a`;
+        const secondTitle = `Second ${tag}b`;
+        const [first, second] = await Promise.all([
+            opsApi.createSubmission({tag: `${tag}a`, context: tag, submitter: authorName, title: firstTitle}),
+            opsApi.createSubmission({
+                tag: `${tag}b`, context: tag, submitter: authorName, title: secondTitle,
+                participants: [{username: moderatorName, role: 'sectionEditor'}],
+            }),
+        ]);
+        const decisions = ['Post the preprint', 'Decline Submission'];
+
+        // The Journal Manager on the first preprint, opened from the
+        // editorial dashboard (Rules 11, 21, 21a): the panel lands on
+        // "Production", whose decision area offers "Post the preprint" and
+        // "Decline Submission". The Participants list holds the Author and
+        // no Moderator (the given: no editor assigned).
+        const manager = await workflowAs(asUser, appContext, managerName, tag);
+        const dash = new EditorialDashboardPage(manager.page, tag);
+        await dash.gotoView('active');
+        await manager.workflow.openFromRow(await dash.findRowByTag(`${tag}a`), first.submissionId);
+        await expect(manager.workflow.titleLine()).toHaveText(firstTitle);
+        await manager.workflow.expectSelected('Production');
+        await manager.workflow.expectStageHeading('Production');
+        await expect(manager.workflow.actionButton(decisions[0])).toBeVisible({timeout: 30_000});
+        await expect(manager.workflow.actionButton(decisions[1])).toBeVisible();
+        await expect.poll(() => manager.workflow.actionButtonLabels(), {timeout: 30_000}).toEqual(decisions);
+        await expect(manager.workflow.secondaryColumn()).toContainText('Author', {timeout: 30_000});
+        await expect(manager.workflow.secondaryColumn()).not.toContainText('Moderator');
+
+        // Control (Rule 21a): the second preprint, which has its Moderator,
+        // offers the same two buttons on "Production".
+        await manager.workflow.gotoEditorial(second.submissionId);
+        await expect(manager.workflow.titleLine()).toHaveText(secondTitle);
+        await manager.workflow.expectStageHeading('Production');
+        await expect(manager.workflow.secondaryColumn()).toContainText('Moderator', {timeout: 30_000});
+        await expect(manager.workflow.actionButton(decisions[0])).toBeVisible({timeout: 30_000});
+        await expect(manager.workflow.actionButton(decisions[1])).toBeVisible();
+        await expect.poll(() => manager.workflow.actionButtonLabels(), {timeout: 30_000}).toEqual(decisions);
     });
 });

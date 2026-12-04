@@ -3,9 +3,9 @@
  * @file playwright/tests/U24-workflow-screen-and-stage-access.spec.js
  *
  * Workflow screen & stage access — OMP suite, one test per canonical
- * scenario the spec runs on a press (S1, S5–S8, S11, S14 and S16 common;
- * S2–S4, S12 and S13 OJS/OMP; S9 OMP-only; scenarios 10 and 15 are OPS- and
- * OJS-only), in the
+ * scenario the spec runs on a press (S1, S5–S8, S11, S14, S16 and S17
+ * common; S2–S4, S12 and S13 OJS/OMP; S9 OMP-only; scenarios 10 and 15 are
+ * OPS- and OJS-only), in the
  * press's own context: Press Editor, monograph, series, the five-stage
  * menu with "Internal Review" skipped, the "Marketing" group, the press
  * page roster and the header's "Monograph" work-type control.
@@ -17,7 +17,8 @@
  * heading with no node), A3 ❓, A4 ❓, A5 🐞, A6 🐞, A7 ❓, A8 ❓, A9 🐞,
  * A11 🐞, A12 🐞 and A13 🐞 (S12 opens the manager-Author's own monograph at
  * the Submission stage only, never on a round, and presses no decision),
- * A14 🐞, OMP1 ✅, OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓,
+ * A14 🐞, A16 ❓ (S17 asserts only that no decision button shows, never
+ * what shows in its place), OMP1 ✅, OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓,
  * OPS5 ❓, OPS6 🐞. The spec's Coverage section records everything else left
  * out.
  *
@@ -35,11 +36,13 @@
  * do S3's change to the Copyeditor's stages on the Roles screen (it reaches
  * every Copyeditor of the press at once), S11's Editorial Board Member (no
  * roster account holds the role on a press) and S16's metadata options,
- * seeded through the context scenario's `metadata` key (a scratch press
- * takes no `series[]`, so its monographs are opened by address, never from
- * "Assigned to me"). Assignments (S3 Copyeditor, S4 and S9 Funding
+ * seeded through the context scenario's `metadata` key, and S17's
+ * monographs with no editor assigned (a scratch press auto-assigns none;
+ * a scratch press takes no `series[]`, so its monographs are opened by
+ * address, never from "Assigned to me"). Assignments (S3 Copyeditor, S4 and S9 Funding
  * Coordinator, S8 Layout Editor and Series editor, S12 Layout Editor and
- * Production editor, S13 Series editor) are seeded as
+ * Production editor, S13 Series editor, S17 Copyeditor and Series
+ * editor) are seeded as
  * `participants[]`, the row the Assign Participant form writes. The mailbox
  * reads (S8, S14) are before/after counts scoped to the submitter's
  * address (and the seed tag on the roster address), the "after" taken
@@ -1452,5 +1455,89 @@ test.describe('workflow screen & stage access', () => {
         expect(controlPages).toContain('References');
         expect(controlPages).toContain('Funding');
         expect(controlPages).not.toContain('Data');
+    });
+
+    test('S17: a monograph with no editor assigned', async ({asUser, ompApi, appContext}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s17', testInfo);
+        const managerName = `${tag}mg`;
+        const seriesEditorName = `${tag}se`;
+        const authorName = `${tag}au`;
+        // A scratch press (it auto-assigns no editor, so a monograph has none
+        // unless `participants` gives one) with a throwaway Press Manager, a
+        // Series editor who also holds Copyeditor (the given) and an Author
+        // (fn-s, revision seeds 2026-12-04). Two monographs in Copyediting:
+        // the first with the Series editor assigned as its Copyeditor only,
+        // so no editor is assigned to it; the second with the Series editor
+        // assigned as its editor. The Press Manager is assigned to neither.
+        await ompApi.createContext({
+            tag,
+            users: [
+                user(managerName, 'Mira', 'Manager', ['manager']),
+                user(seriesEditorName, 'Sean', 'Series', ['sectionEditor', 'copyeditor']),
+                user(authorName, 'Ada', 'Author', ['author']),
+            ],
+        });
+        const seedOn = (subTag, role) =>
+            ompApi.createSubmission({
+                tag: subTag,
+                context: tag,
+                submitter: authorName,
+                title: `Submission ${subTag}`,
+                decisions: ['sendExternalReview', 'accept'],
+                participants: [{username: seriesEditorName, role}],
+            });
+        const [{submissionId: noEditorId}, {submissionId: withEditorId}] = await Promise.all([
+            seedOn(`${tag}a`, 'copyeditor'),
+            seedOn(`${tag}b`, 'sectionEditor'),
+        ]);
+        const DECISIONS = ['Send To Production', 'Move to Review'];
+
+        /**
+         * The panel landed on "Copyediting" (Rule 11) and the entry is
+         * loaded: its heading, the language line and the Series editor's
+         * row in "Participants" under the role they hold on this monograph
+         * — the settled read every decision-area assertion below follows.
+         */
+        const expectCopyeditingLoaded = async (workflow, participantRole) => {
+            await workflow.expectSelected('Copyediting');
+            await workflow.expectStageHeading('Copyediting');
+            await expectStageOpen(workflow);
+            await expect(workflow.participantsHeading()).toBeVisible();
+            await expect(workflow.secondaryColumn()).toContainText(participantRole);
+        };
+
+        // The Press Manager, assigned to neither monograph, on the first
+        // (no editor assigned), opened at the editorial dashboard's address:
+        // the panel lands on "Copyediting" and offers the decision buttons
+        // "Send To Production" and "Move to Review" (Rules 11, 21, 21a).
+        const manager = await workflowAs(asUser, appContext, managerName, tag);
+        await manager.workflow.gotoEditorial(noEditorId);
+        await expectCopyeditingLoaded(manager.workflow, 'Copyeditor');
+        for (const label of DECISIONS) {
+            await expect(manager.workflow.actionButton(label)).toBeVisible({timeout: 30_000});
+        }
+
+        // The Series editor, there only as its Copyeditor, on the same
+        // monograph from the same address: the panel lands on "Copyediting",
+        // which offers no decision button, neither "Send To Production" nor
+        // "Move to Review" — the Press Manager's two buttons on this entry
+        // are the positive control (Rules 11, 21b; M4). What shows in their
+        // place is A16's open question and is not asserted.
+        const seriesEditor = await workflowAs(asUser, appContext, seriesEditorName, tag);
+        await seriesEditor.workflow.gotoEditorial(noEditorId);
+        await expectCopyeditingLoaded(seriesEditor.workflow, 'Copyeditor');
+        for (const label of DECISIONS) {
+            await expect(seriesEditor.workflow.actionButton(label)).toHaveCount(0);
+        }
+        await expect(seriesEditor.workflow.actionItems().getByRole('button')).toHaveCount(0);
+
+        // Control: the Press Manager on the second monograph, which has its
+        // Series editor: "Copyediting" offers the same two buttons (Rule 21a).
+        await manager.workflow.gotoEditorial(withEditorId);
+        await expectCopyeditingLoaded(manager.workflow, 'Series editor');
+        for (const label of DECISIONS) {
+            await expect(manager.workflow.actionButton(label)).toBeVisible({timeout: 30_000});
+        }
     });
 });
