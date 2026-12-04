@@ -1338,6 +1338,17 @@ trips.
   CI sighting, or a second local one; then a diagnostician (the PHP
   built-in server's handling of a large static file under load).
 
+- **OJS U48 S11's second citation not inserted** (OJS, once). After
+  `body.focusEnd()`, "Cite" on the first reference
+  (`U48-jats-and-body-text.spec.js:1192`) left the editor with one
+  `cite`, `["[1]"]` against `["[1]", "[2]"]` at 10 s (`:1193`, "S11:
+  citation style and custom citation text"), green on the retry: push run
+  [47337314832](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47337314832)
+  (2026-12-04, `main` `d40ca9dc`, ojs 1/3). Not diagnosed: a click that
+  landed before the caret moved, or one the editor dropped. **Watch
+  condition**: a second sighting; then read the trace for where the
+  caret was when "Cite" was pressed.
+
 - **OJS U48 S6's "Confirm" of a new version not answered in 30 s** (OJS,
   PHP 8.2 MariaDB, the configurations run). `PublishScreen.confirmVersionDialog()`
   (`apps/ojs/playwright/pages/PublishSchedulePages.js:83`, from
