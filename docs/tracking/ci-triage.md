@@ -1340,6 +1340,16 @@ trips.
   CI sighting, or a second local one; then a diagnostician (the PHP
   built-in server's handling of a large static file under load).
 
+- **OJS U48 S10's other window keeps its "unsaved" badge** (OJS, once).
+  `expect(otherBody.unsavedBadge()).toBeHidden()`
+  (`U48-jats-and-body-text.spec.js:1037`, "S10: export the Body Text")
+  read `.sciflow-body-text__unsaved` still visible at 10 s, green on the
+  retry: push run
+  [47345108760](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47345108760)
+  (2026-12-04, `main` `9263e3de`, ojs 2/3). Not diagnosed. **Watch
+  condition**: a second sighting, or one with S11's (above) in the same
+  run; then read both traces for a slow Body Text save.
+
 - **OJS U48 S11's second citation not inserted** (OJS, once). After
   `body.focusEnd()`, "Cite" on the first reference
   (`U48-jats-and-body-text.spec.js:1192`) left the editor with one
