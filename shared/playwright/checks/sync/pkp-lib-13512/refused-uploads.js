@@ -3,7 +3,7 @@
 // image setting's extension from getImageExtension() alone and refuses (`return false`) a file of a
 // type neither of its lists knows; _saveFileParam() hands that `false` to edit(), which stores it
 // over the setting, and the save answers 200. The check takes the report's Steps
-// (docs/reports/2026-10-14-pkp-lib-13512.md) on PKP's default test dataset as the journal or press
+// (docs/issues/2026-10-14-pkp-lib-13512.md) on PKP's default test dataset as the journal or press
 // manager `rvaca` and records what each screen shows; it asserts nothing, so it runs unchanged on
 // the commit's parent (OMP's lib/pkp at 1836046394 while its pointer lags) and with a fix applied.
 //

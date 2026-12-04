@@ -459,7 +459,7 @@ fault never becomes an issue report: "The header" above.) The filing:
   `intention gap` or `defect`) and `crash: server` or `crash: script`
   (both for both) from their bullets; `model: <model id>`
   per model the Model bullet names; one of `ojs`, `omp`, `ops` per
-  app and one of `main`, `3.5`, `3.4`, `3.3` per version that has a
+  app and one of `main`, `ore`, `3.5`, `3.4`, `3.3` per version that has a
   a sub-item naming it under the Affects bullet; `environment-specific`
   when the header has an Environment bullet; and `tracked upstream`
   when the Upstream bullet names a pkp issue or PR. They are a filter on

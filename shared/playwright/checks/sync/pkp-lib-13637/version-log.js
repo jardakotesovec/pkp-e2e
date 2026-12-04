@@ -3,7 +3,7 @@
 // pkp-lib a6ed3df00a, OJS dce1f05be5, OPS ef55e33bcd on stable-3_5_0 (#13640, #5993, #1464). OJS's and OPS's PublicationRepository::version() now give each new version's
 // galley its own submission-file row (a clone that shares the file on disk) and clone its dependent files,
 // through Repo::submissionFile()->add(), which logs `submission.event.fileUploaded` on the copy and
-// `submission.event.fileRevised` on the submission. The report is docs/reports/2026-10-28-pkp-lib-13637.md.
+// `submission.event.fileRevised` on the submission. The report is docs/issues/2026-10-28-pkp-lib-13637.md.
 //
 // What it does, per app. On a dataset fleet (PKP's default test dataset) it takes the report's Steps as written:
 // `dbarnes` on the published OJS 17 / OPS 2 / OMP 14 of `publicknowledge`. On a campaign fleet it seeds a scratch

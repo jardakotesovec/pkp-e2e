@@ -2,7 +2,7 @@
 // 71a7bfccec, OMP a25dff8b5, OPS 43359941c6, 2025-08-01): MetadataChangedListener, BatchMetadataChangedListener and
 // their jobs were deleted, while main still fires MetadataChanged after a publication edit
 // (PKPSubmissionController::editPublication) and BatchMetadataChanged after a Native XML import
-// (NativeXmlSubmissionFilter), so nothing acts on either. The report is docs/reports/2026-10-22-pkp-lib-8920.md.
+// (NativeXmlSubmissionFilter), so nothing acts on either. The report is docs/issues/2026-10-22-pkp-lib-8920.md.
 // In a scratch context it seeds itself (ORCID on, Member API sandbox; OJS a published issue), one published item whose
 // contributor holds a verified iD with a live token (3.5: the contributor's role set in the Contributors window and
 // the item published on screen, the line refuses the `published` seed key), then two parts:

@@ -1,6 +1,6 @@
 // Regression check — pkp-lib 7269eaf6f0 "pkp/pkp-lib#13561 Improve hygeine of file upload validation" (issue
 // pkp/pkp-lib#13560; on stable-3_5_0 as aeacc41746 + 68512b5fda, the same patch). The report is
-// docs/reports/2026-10-21-pkp-lib-13561.md; this check runs its Steps on PKP's default test dataset as the
+// docs/issues/2026-10-21-pkp-lib-13561.md; this check runs its Steps on PKP's default test dataset as the
 // journal (press, server) manager `rvaca`: the report's console snippet as printed there (snippet() below:
 // this app's submission, OJS 4, OMP 3, OPS 1, its section key and version stage, the 3.5 body on the line),
 // which uploads a PNG drawn on a canvas as a temporary file and creates a new version with it as the cover

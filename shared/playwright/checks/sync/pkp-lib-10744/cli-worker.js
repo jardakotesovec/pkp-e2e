@@ -2,7 +2,7 @@
 // in every 3.5.0 release): the search index re-sends a published item to ORCID from inside UpdateSubmissionSearchJob
 // and MetadataChangedJob; run by the CLI worker (`php lib/pkp/tools/jobs.php work`), whose request has no context,
 // OrcidWork::getBibtexCitation() hands it to CitationStyleLanguagePlugin::getCitation(), which fails on
-// `$context->getLocalizedName()`. The report is docs/reports/2026-10-21-pkp-lib-10744-stable-3_5_0.md.
+// `$context->getLocalizedName()`. The report is docs/issues/2026-10-21-pkp-lib-10744-stable-3_5_0.md.
 // On the line's campaign fleet, in scratch contexts it seeds itself (ORCID on, Member API sandbox): three items, one
 // whose contributor has a verified iD with a token, a control whose contributor's iD is unverified, and (OJS) one
 // with a declined review; the contributor's role and Country set in the Contributors window (the 3.5 seed leaves

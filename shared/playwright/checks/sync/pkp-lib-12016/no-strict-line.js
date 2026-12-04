@@ -1,6 +1,6 @@
 // pkp-lib#12016 (cb32f21f94, for issue pkp/pkp-lib#11583): on `main` a configuration file with no
 // `strict` line runs in strict mode (`Config::getVar('general', 'strict', true)`), where 3.5 and 3.4
-// read it as Off. Report docs/reports/2026-10-05-pkp-lib-12016.md. Takes the report's Steps on
+// read it as Off. Report docs/issues/2026-10-05-pkp-lib-12016.md. Takes the report's Steps on
 // PKP's default test dataset (a dataset fleet, harness.md "Dataset fleets"), every app: signed in as
 // `dbarnes`, the editorial dashboard's "Search submissions" box, a word of one of the dataset's
 // titles ("cashmere" on OJS and OPS, "Imagined" on OMP).

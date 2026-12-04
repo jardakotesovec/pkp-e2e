@@ -2471,8 +2471,7 @@ lib/pkp `1836046394` (the parent's tree): each stored and shown,
 `shared/playwright/checks/sync/pkp-lib-13512/refused-uploads.js`; fix
 tried (`fix.diff`, `fix-ojs.diff` in the same folder). Tracked in
 ci-triage "Open regressions". Written up for the team in
-`docs/reports/2026-10-14-pkp-lib-13512.md` (a temporary report,
-deleted once acted on; git history keeps it).
+`docs/issues/2026-10-14-pkp-lib-13512.md`.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `journalContentOrganization` is added by OJS's

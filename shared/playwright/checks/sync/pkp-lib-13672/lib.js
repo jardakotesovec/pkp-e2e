@@ -1,4 +1,4 @@
-// Helpers of the kept checks of docs/reports/2026-12-01-pkp-lib-13672.md (stored-kind.js, way-round.js),
+// Helpers of the kept checks of docs/issues/2026-12-01-pkp-lib-13672.md (stored-kind.js, way-round.js),
 // moved from the retired U45 OJS9 walk. Requiring this file runs nothing.
 const {sql} = require('../../../probe');
 

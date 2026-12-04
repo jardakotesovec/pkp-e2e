@@ -2454,7 +2454,7 @@ OPS: a `bool $log = true` flag on `add()`, as `edit()` has, passed
 `false` by `version()` and `versionSubmissionFile()`
 (`checks/sync/pkp-lib-13637/fix.diff`): only the version's own lines,
 the copy kept. Kept check `checks/sync/pkp-lib-13637/version-log.js`.
-Report `docs/reports/2026-10-28-pkp-lib-13637.md`.
+Report `docs/issues/2026-10-28-pkp-lib-13637.md`.
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — Live 2026-08-28 (metadata spec, register A1): with

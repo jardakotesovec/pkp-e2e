@@ -58,7 +58,7 @@ function labelsOf(head) {
     if (crash === 'server' || crash === 'both') L.add('crash: server');
     if (crash === 'script' || crash === 'both') L.add('crash: script');
     for (const [m] of bullet(head, 'Model').matchAll(/claude-[a-z0-9[\]-]*[a-z0-9\]]/g)) L.add(`model: ${m}`);
-    for (const [, version, rest] of bullet(head, 'Affects').matchAll(/^\s*- (main|3\.5|3\.4|3\.3): (.*)$/gm)) {
+    for (const [, version, rest] of bullet(head, 'Affects').matchAll(/^\s*- (main|ore|3\.5|3\.4|3\.3): (.*)$/gm)) {
         const named = noBrackets(rest).trim();
         const apps = ['OJS', 'OMP', 'OPS'].filter((a) => new RegExp(`\\b${a}\\b`).test(named));
         if (/^none\b/.test(named) || !apps.length) continue;
@@ -73,7 +73,7 @@ function labelsOf(head) {
 // Labels outside the header's families (one the team added by hand, the
 // private tracker's own) are never compared or changed.
 const fromHeader = (l) => /^(severity|effort|crash|model): /.test(l)
-    || ['regression', 'intention gap', 'defect', 'environment-specific', 'ojs', 'omp', 'ops', 'main', '3.5', '3.4', '3.3', 'tracked upstream'].includes(l);
+    || ['regression', 'intention gap', 'defect', 'environment-specific', 'ojs', 'omp', 'ops', 'main', 'ore', '3.5', '3.4', '3.3', 'tracked upstream'].includes(l);
 
 function report(file) {
     const text = read(`docs/issues/${file}`);

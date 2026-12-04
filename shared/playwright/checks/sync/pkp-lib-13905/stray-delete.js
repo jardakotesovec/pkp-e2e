@@ -1,6 +1,6 @@
 // rr1204a S1: a DELETE naming a response the round does not hold forgets the round's standing request
 // (pkp/pkp-lib#13905, lib/pkp 04cdcf19ae). Scratch context; API keys made on each user's Profile › API Key.
-//   Kept 2026-12-04 (upstream session) for ci-triage "Open regressions" and docs/reports/2026-12-04-pkp-lib-13905.md.
+//   Kept 2026-12-04 (upstream session) for ci-triage "Open regressions" and docs/issues/2026-12-04-pkp-lib-13905.md.
 //   Run: PROBE_FEATURE=sync PROBE_AGENT=<a> node bin/probe.js <ojs|omp> shared/playwright/checks/sync/pkp-lib-13905/stray-delete.js
 //   Reads fixed when "A3 after stray delete" still reads isAuthorResponseRequested true and "A4" answers 200 (and B5/B6 the same).
 //   A: request (200), second request (409, control), DELETE …/authorResponse/999999, then the round's flag,

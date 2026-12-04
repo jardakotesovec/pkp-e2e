@@ -11,7 +11,7 @@
   - 3.3: none (code; 3.3 has no Weblate language list)
 - **Introduced** not a PKP change: WeblateOrg/language-data [1d5b84f67d](https://github.com/WeblateOrg/language-data/commit/1d5b84f67d) · 2026-09-30 ("fix: prefer nb for Norwegian Bokmål", first released in its tag 2026.11), read by pkp-lib's `ComposerScript::weblateFilesDownload()`, which downloads the file from language-data's `main` at every `composer install`
 - **Upstream** none found (2026-10-13)
-- **Tracked in** spec U57 [A14](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U57-languages-and-locales.md#a14) · ci-triage "Open regressions" · Temporary: delete once acted on
+- **Tracked in** spec U57 [A14](https://github.com/jardakotesovec/pkp-e2e/blob/main/docs/specs/U57-languages-and-locales.md#a14) · ci-triage "Open regressions"
 - **Checked** 2026-10-13, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
 

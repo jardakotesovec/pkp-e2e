@@ -2646,8 +2646,8 @@ Live-probed 2026-10-22 on OJS and OPS `main` (ojs `d05d8078d3`, ops
 contributor holds a verified iD: the publish queued `DepositOrcidSubmission`;
 the "Title & Abstract" save answered 200 and queued nothing (read from the
 `jobs` table; no ORCID stand-in on the slot fleet). On OJS
-`stable-3_5_0` the same save queued a `MetadataChangedJob`. Report:
-`docs/reports/2026-10-22-pkp-lib-8920.md`; kept script
+`stable-3_5_0` the same save queued a `MetadataChangedJob`. Issue report: [docs/issues/2026-10-22-pkp-lib-8920.md](../issues/2026-10-22-pkp-lib-8920.md).
+Kept script
 `shared/playwright/checks/sync/pkp-lib-8920/metadata-changed.js`.
 
 <a id="fn-a24"></a>

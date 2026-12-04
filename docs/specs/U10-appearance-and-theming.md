@@ -2823,9 +2823,7 @@ lib/pkp `1836046394` (the parent's tree): each stored and shown,
 `asm.css` as `styleSheet`, linked and applied. Kept check
 `shared/playwright/checks/sync/pkp-lib-13512/refused-uploads.js`; fix
 tried (`fix.diff`, `fix-ojs.diff` in the same folder). Tracked in
-ci-triage "Open regressions". Written up for the team in
-`docs/reports/2026-10-14-pkp-lib-13512.md` (a temporary report,
-deleted once acted on; git history keeps it).
+ci-triage "Open regressions". Issue report: [docs/issues/2026-10-14-pkp-lib-13512.md](../issues/2026-10-14-pkp-lib-13512.md).
 
 Fixed 2026-10-16 (upstream sync of 2026-10-19): pkp-lib `07bc43fe67`
 ("Port image upload checking fixes to main", pkp/pkp-lib#13512, Alec

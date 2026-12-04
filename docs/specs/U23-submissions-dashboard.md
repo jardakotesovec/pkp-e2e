@@ -2268,8 +2268,7 @@ and OPS, with a Funding coordinator for the assistant (OJS, OMP): no
 `0a492918f1`). Kept check
 `shared/playwright/checks/sync/pkp-lib-8887/declined-view.js`, fix
 `fix.diff` in the same folder. Tracked in ci-triage "Open regressions".
-Written up for the team in `docs/reports/2026-10-28-pkp-lib-8887.md` (a
-temporary report, deleted once acted on; git history keeps it).
+Issue report: [docs/issues/2026-10-28-pkp-lib-8887.md](../issues/2026-10-28-pkp-lib-8887.md).
 
 <a id="fn-a2"></a>
 **a2 — A2 evidence.** The `submissionProgress` branch of the editorial
@@ -2366,9 +2365,7 @@ OJS and OMP, with a Funding coordinator: `dbarnes`'s row carried
 `Schema::canSeeAllReviewAssignments()` (`pkp/pkp-lib#10076`); 3.4's grid
 listed every assignment to assistants. Kept check
 `shared/playwright/checks/sync/pkp-lib-10076/walk.js`, fix `fix.diff` in
-the same folder. Tracked in ci-triage "Open regressions". Written up
-for the team in `docs/reports/2026-11-25-pkp-lib-10076.md` (a temporary
-report, deleted once acted on; git history keeps it).
+the same folder. Tracked in ci-triage "Open regressions". Issue report: [docs/issues/2026-11-25-pkp-lib-10076.md](../issues/2026-11-25-pkp-lib-10076.md).
 
 <a id="fn-a8"></a>
 **a8 — A8 evidence.** Live-probed 2026-08-26 (OJS seeded, an editor's

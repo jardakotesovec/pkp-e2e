@@ -1,4 +1,4 @@
-// Kept check of docs/reports/2026-12-01-pkp-lib-13672.md (the merged pkp/pkp-lib#13530): is there a way
+// Kept check of docs/issues/2026-12-01-pkp-lib-13672.md (the merged pkp/pkp-lib#13530): is there a way
 // round on screen for a journal whose stored "Items with DOIs" setting still holds "authorResponse"?
 // Choosing a registration agency the journal did not have rewrites the kinds server side
 // (PKPContextController::editDoiRegistrationAgencyPlugin keeps those the agency accepts), so it may drop

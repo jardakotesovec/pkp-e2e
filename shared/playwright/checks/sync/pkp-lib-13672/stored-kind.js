@@ -1,4 +1,4 @@
-// Kept check of docs/reports/2026-12-01-pkp-lib-13672.md (U45 OJS14; item 2 of the PR review of
+// Kept check of docs/issues/2026-12-01-pkp-lib-13672.md (U45 OJS14; item 2 of the PR review of
 // pkp/pkp-lib#13530, merged unanswered 2026-11-30 on main and ore). A journal whose stored "Items with
 // DOIs" setting still holds the removed "authorResponse" kind (only the settings API could store it
 // before the change: the Setup form's box was commented out from its

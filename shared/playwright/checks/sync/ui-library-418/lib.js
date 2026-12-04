@@ -1,4 +1,4 @@
-// Helpers of the kept checks in this folder (docs/reports/2026-12-03-ui-library-418.md,
+// Helpers of the kept checks in this folder (docs/issues/2026-12-03-ui-library-418.md,
 // U35 A19). Requiring this file runs nothing. Line-aware: `main` and `stable-3_5_0` open the Vue
 // workflow (`dashboard/editorial?workflowSubmissionId=`), `stable-3_4_0` the old workflow page
 // (`workflow/index/<id>/<stage>`) with its participants grid.

@@ -1,4 +1,4 @@
-// Kept check of docs/reports/2026-12-03-ui-library-418.md (U35 A19): a participant whose account a
+// Kept check of docs/issues/2026-12-03-ui-library-418.md (U35 A19): a participant whose account a
 // manager disables drops off the stage's "Participants" panel (3.5 and main), while their stage
 // assignment stays stored and the discussion they are in keeps naming them (3.5, main). 3.4 lists
 // them on the panel (and drops them from the discussion's participants).

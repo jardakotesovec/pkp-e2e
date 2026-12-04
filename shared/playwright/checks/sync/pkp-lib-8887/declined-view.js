@@ -1,4 +1,4 @@
-// Regression report docs/reports/2026-10-28-pkp-lib-8887.md: the editorial dashboard offers its
+// Regression report docs/issues/2026-10-28-pkp-lib-8887.md: the editorial dashboard offers its
 // "Declined" view only to managers and admins, so a section editor (series editor, moderator) or
 // an assistant never finds a declined submission they are assigned to in any view of the
 // dashboard, where 3.4's "Archives" tab listed it.

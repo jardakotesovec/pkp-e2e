@@ -1,4 +1,4 @@
-// pkp-lib#10076 regression walk (docs/reports/2026-11-25-pkp-lib-10076.md): an assistant-level participant (the Funding coordinator) assigned to a submission's
+// pkp-lib#10076 regression walk (docs/issues/2026-11-25-pkp-lib-10076.md): an assistant-level participant (the Funding coordinator) assigned to a submission's
 // review stage does not see the declined and cancelled reviewers in the workflow's "Reviewers"
 // table, while the editor (dbarnes) does; the 3.4 reviewers grid showed assistants every row.
 // On PKP's default test dataset (a dataset fleet, harness.md "Dataset fleets"), `publicknowledge`.
