@@ -74,7 +74,7 @@ to bottom, then "Save" and "Cancel"). <sup>i</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Date Published" | Only on a published issue | A box with a date picker. On an unpublished issue the help line reads "If left empty, the date will be set automatically when the issue is published." Emptied on a published issue, "Save" is refused with "Date Published is required when the issue is published." (Rule 6). After any refused "Save" the box shows today's date, though nobody typed it and the issue saved next does not get it ⚠ [A4](#a4) <sup>l</sup> |
-| "Identification": "Volume", "Number", "Year" | When their box below is ticked (Rule 4) | Three boxes side by side. "Volume" takes digits only ("Volume is required and must be a positive, numeric value."), and a "Volume" of 99999 makes "Save" fail ⚠ [A5](#a5); "Number" takes up to 40 characters of any kind (a 41st typed character does not appear); "Year" takes up to 4 characters, and anything after its leading digits is dropped without a word ⚠ [A6](#a6) <sup>td3</sup> |
+| "Identification": "Volume", "Number", "Year" | When their box below is ticked (Rule 4) | Three boxes side by side. "Volume" takes digits only ("Volume is required and must be a positive, numeric value."); "Save" with 99999 changes nothing and says nothing ⚠ [A5](#a5); "Number" takes up to 40 characters of any kind (a 41st typed character does not appear); "Year" takes up to 4 characters, and anything after its leading digits is dropped without a word ⚠ [A6](#a6) <sup>td3</sup> |
 | "Title" | When its box below is ticked (Rule 4) | One box; on a journal with several form languages, a box per language opens under it when it is focused |
 | The boxes "Volume", "Number", "Year", "Title" | At least one (Rule 4) | Which parts make the issue's name (Rule 2). All four arrive ticked in "Create Issue" [A1](#a1) |
 | "Description" | No | Formatted text, one per form language; shown on the issue's page and in the archive |
@@ -112,15 +112,18 @@ and "Cancel": <sup>p</sup>
 | "Issue Galley" | Yes, for a new galley | An upload area with "Upload File"; any kind of file. On an existing galley, the stored file's original name as a link that downloads it in a new tab (Rules 14, 15) |
 | "Galley Label" | Yes | Shown as the link's text on the issue's page ("PDF", for instance) |
 | "Publisher ID" | No | Only while publisher IDs are on for issue galleys; its checks are [Identifiers](U44-identifiers.md) (its Fields, the issue galley form) |
-| "Language" | Yes | A list of the journal's interface languages, arriving on the language of the forms (Rules 14, 14a) |
+| "Language" | Yes | The journal's interface languages, arriving on its primary language (Rules 14, 14a) |
 | "URL Path" | No | As on "Issue Data", checked against this issue's other galleys (Rule 14) |
 
 **The "Publish Issue" window** (the row's "Publish Issue", Rule 16), top
 to bottom: the box "Send an email about this to all registered users.",
 arriving ticked; "Are you sure you want to publish the new issue?";
-while URNs are on for issues, "URN" with the box "Assign the URN {urn}
-to this issue", arriving ticked ([Identifiers](U44-identifiers.md), its
-Rule 16); "Cancel" and "OK". <sup>q</sup>
+while URNs are on for issues, an area headed "URN"
+([Identifiers](U44-identifiers.md), its Rule 16) holding the box
+"Assign the URN {urn} to this issue", arriving ticked, or, on an issue
+that already holds its URN (one published before, then unpublished),
+the line "The URN {urn} has been assigned." with no box; "Cancel" and
+"OK". <sup>q</sup> <sup>td20</sup>
 
 **The "Access" tab** (only while "Publishing Mode" requires
 subscriptions; Settings bullet 1): "Access status" ("Open access" or
@@ -488,13 +491,20 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
 - **The issue email** ("Publish Issue" with its box ticked, on a journal
   that publishes online). It is queued for the site's background jobs,
   not sent during the press, and each recipient's copy comes from the
-  person who published: subject "Just published: {issue name} of
-  {journal name}", the issue's name as a link to its page and its table
-  of contents in the body, and the unsubscribe footer of
-  [Notifications center & email preferences](U05-notifications-center-and-email-preferences.md).
-  Recipients are those of Actors row 5; its text is the "Issue Published
-  Notify" template on Settings › Workflow › "Emails" (*Emails
-  management*). <sup>f</sup>
+  person who published, with the subject "Just published: {issue name}
+  of {journal name}". Recipients are those of Actors row 5; its text is
+  the "Issue Published Notify" template on Settings › Workflow ›
+  "Emails" (*Emails management*). The body holds: <sup>f</sup>
+  <sup>td20</sup>
+  - the issue's name as a link to its page;
+  - below the message, the issue's table of contents: its articles
+    under their sections, with no "Published:" line and no "URN:" line
+    [A25](#a25), and a "DOI:" line only when the issue already had its
+    DOI before "Publish Issue" was pressed ⚠ [A26](#a26); for a DOI
+    holding "&" or "'", that line's link opens another address, as on
+    the issue's page [A24](#a24);
+  - the unsubscribe footer of
+    [Notifications center & email preferences](U05-notifications-center-and-email-preferences.md).
 - **The notification** "An issue has been published." is created by the
   same queued job for the people of Actors row 5 (those who ticked "Do
   not send me an email for these types of notifications." included),
@@ -701,6 +711,10 @@ catcher's address, background-jobs command and tooling recipe. <sup>s0</sup>
      footer of [Notifications center & email
      preferences](U05-notifications-center-and-email-preferences.md)
      (Actors row 5; Side effects).
+   - **The email's table of contents**: in the same email, below the
+     message, "Tidal Patterns" stands under the section heading
+     "Articles", and the table of contents has no "Published:" line
+     (Side effects, the issue email).
    - **Control**: "Vol. 2 No. 1 (2027)" is still under "Future Issues",
      and "Archives" does not list it (Rule 25). <sup>s0</sup>
 
@@ -1170,8 +1184,12 @@ Left out of the scenarios above, by reason:
     an issue whose DOI holds "&" and one whose DOI ends in "'", each
     made current in turn: the "DOI:" link on its page and the home
     page's "Current Issue" opens the DOI as printed, signed out [incidental 2026-12-02]
-  - the guard for A25, once fixed (Rule 28): the home page's "Current
-    Issue" shows the issue's "URN:" line, as the issue's page does [incidental 2026-12-02]
+  - the guard for A25, once fixed (Rule 28; Side effects, the issue
+    email): the home page's "Current Issue" and the "Just published"
+    email show the issue's "URN:" line, as the issue's page does [incidental 2026-12-02]
+  - the guard for A26, once fixed (Side effects, the issue email): on a
+    journal that gives issues DOIs, an issue's first "Publish Issue"
+    sends the "Just published" email with the issue's "DOI:" line [incidental 2026-12-04]
 - **Nothing new to test**:
   - a cover saved for the journal's primary language, shown on the
     issue's page in another interface language while "Issue Data"
@@ -1221,9 +1239,13 @@ Left out of the scenarios above, by reason:
   - A22 (a section's never-ordered articles changing order between
     loads; Rule 10; scenario 3 passes it)
   - A24 (an issue's DOI or URN holding "&" or "'" whose link opens
-    another address; Fields, the issue's page; Rule 28)
-  - A25 (the home page's "Current Issue" without the issue's "URN:"
-    line; Rule 28)
+    another address; Fields, the issue's page; Rule 28; Side effects,
+    the issue email)
+  - A25 (the home page's "Current Issue" and the "Just published" email
+    without the issue's "URN:" line; Rule 28; Side effects, the issue
+    email)
+  - A26 (the "Just published" email without the issue's "DOI:" line
+    when "Publish Issue" made the DOI; Side effects, the issue email)
 - **No seed**:
   - "Delayed Open Access" set to a number of months, and the "Access
     status" and "Open access date" "Publish Issue" then sets (Settings
@@ -1231,7 +1253,9 @@ Left out of the scenarios above, by reason:
   - issue views and downloads in Statistics › "Issues" (Side effects)
 - **Owned by another feature**:
   - the issue's "Identifiers" tab, the issue galley's "Publisher ID" and
-    the URN step of "Publish Issue" (Actors row 6; Settings bullet 8;
+    the URN step of "Publish Issue", including its line "The URN {urn}
+    has been assigned." on an issue published before (Actors row 6;
+    Fields, the "Publish Issue" window; Settings bullet 8;
     *[Identifiers](U44-identifiers.md)*, scenario 6)
   - placing an article in an issue (Actors row 7; *[Publish, schedule &
     versions](U49-publish-schedule-and-versions.md)*, scenario 11)
@@ -1253,7 +1277,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-25; A17, A18 2026-09-28;
-A19, A20 2026-10-05; A21, A22 2026-10-08; A24, A25 2026-12-02), unreviewed unless an entry notes otherwise; the team
+A19, A20 2026-10-05; A21, A22 2026-10-08; A24, A25 2026-12-02; A26 2026-12-04), unreviewed unless an entry notes otherwise; the team
 settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
@@ -1275,7 +1299,8 @@ settles them on spec review.
 | [A21](#a21) | An issue's saved section order changes when a manager reorders the journal's sections | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A23](#a23) | Ordering "Back Issues" drops the current issue to the bottom on PostgreSQL; a new issue lands in a different place on each database | 🐞 | medium | issues (claude), 2026-11-17 — re-verified |
 | [A24](#a24) | A reader pressing an issue's DOI or URN link that holds "&" or "'" reaches another address | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
-| [A25](#a25) | The journal home page's "Current Issue" leaves out the issue's "URN:" line | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
+| [A25](#a25) | The journal home page's "Current Issue" and the "Just published" email leave out the issue's "URN:" line | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
+| [A26](#a26) | The "Just published" email leaves out the issue's "DOI:" line when "Publish Issue" itself gave the issue its DOI | 🐞 | minor | — |
 | [A3](#a3) | "Delete" takes an issue's published articles offline behind a generic confirmation | ❓ | user-visible | — |
 | [A7](#a7) | On "Archives", a cover with no alternate text is a link with no name | ❓ | minor | — |
 | [A15](#a15) | On a journal that does not publish online, "Publish Issue" still offers its email, ticked, and sends nothing | ❓ | user-visible | — |
@@ -1568,25 +1593,45 @@ just before it, ends in "&", and the rest of the DOI never reaches the
 resolver. Either way the reader who presses the link asks doi.org or
 the URN resolver for an identifier other than the issue's.
 
-This happens on the issue's own page and in the "Current Issue" part of
-the journal's home page. The reader can copy the identifier from the
-line's text instead.
+This happens on the issue's own page, in the "Current Issue" part of
+the journal's home page, and in the "Just published" email whenever it
+carries the "DOI:" line ([A26](#a26)); a mail program showing the
+email's plain-text version prints the wrong address in brackets after
+the DOI. The reader can copy the identifier from the line's text
+instead.
 Basis: probe, 2026-12-02. <sup>f-a24</sup>
+Report: refresh owed — the fold of 2026-12-04 saw the same wrong link in the "Just published" email's "DOI:" line (two runs: HTML `href="https://doi.org/10.99999/jpk.v1i3&amp;amp;x"` and `href="https://doi.org/10.99999/jpk.v1i2%3cx%22q&amp;#039;"`, the plain-text part "( https://doi.org/10.99999/jpk.v1i3&amp;x )"), a third place the report's Summary and Reach do not list; the email renders the same `issue_toc.tpl` (`templates/frontend/objects/issue_toc.tpl`, its `{$doiUrl|escape}`) through `IssueEmailVariable::getIssueToc()`, so the proposed fix there reaches it, and the Steps can read the email after a publish again, the only press whose email carries the line (A26) (2026-12-04)
 
 <a id="a25"></a>
-**A25 — The journal home page's "Current Issue" leaves out the issue's "URN:" line** · 🐞 · low.
+**A25 — The journal home page's "Current Issue" and the "Just published" email leave out the issue's "URN:" line** · 🐞 · low.
 The "Current Issue" block on a journal's home page shows the same
 table of contents as the issue's own page, including the issue's
 "DOI:" line. It leaves out the issue's "URN:" line, though the issue
-has a URN and its own page shows it. The home page's copy of the table
-of contents is never given the list of identifier plugins that the
-URN line comes from.
+has a URN and its own page shows it. The issue email's table of
+contents leaves it out too, on a first publish and on a publish again
+alike. Neither copy of the table of contents is given the list of
+identifier plugins that the URN line comes from.
 
 It affects journals that assign URNs to issues with the "URN" plugin,
 which ships with OJS. Readers who want the URN have to open the issue.
 The default theme was checked; the articles listed in the block show
 no URN on either page.
 Basis: probe, 2026-12-02. <sup>f-a25</sup>
+Report: refresh owed — the fold of 2026-12-04 saw the "Just published" email leave out the "URN:" line on all five presses of two runs (first publishes and publishes again, every issue holding its URN), a second place for the title, Summary and Reach, which name the home page only (the report's Cause already reads the email in `IssueEmailVariable::getIssueToc()`); the fix through `IssueHandler::setupIssueTemplate()` and `pubIdPlugins` reaches both (2026-12-04)
+
+<a id="a26"></a>
+**A26 — The "Just published" email leaves out the issue's "DOI:" line when "Publish Issue" itself gave the issue its DOI** · 🐞 · minor.
+On a journal that gives issues DOIs, a reader expects the "Just
+published" email's table of contents to show the issue's "DOI:" line,
+as the issue's page does. The email shows it only when the issue
+already had its DOI before "Publish Issue" was pressed: one given its
+DOI beforehand with "Assign DOIs" on the "DOIs" page's "Issues" tab,
+or one published again after "Unpublish Issue". On an issue's first
+publish, which is when the DOI is normally made, the email has no
+"DOI:" line, though the issue's page and the home page's "Current
+Issue" show the DOI as soon as the issue is published. Readers who
+want the DOI have to open the issue.
+Basis: probe, 2026-12-04. <sup>f-a26</sup>
 
 ### Retired
 
@@ -1608,7 +1653,7 @@ Code read 2026-09-25 at the checkouts' tips (ojs `71bb244152`, lib/pkp
 `76a315591`, omp `187f0f40d`, ops `61cd158ce3`). The body was
 live-probed on 2026-09-25 on OJS, with OMP and OPS read for the absence
 and the exclusivity controls (notes td1–td17, each naming the rules it
-settled, and the f-a notes); td18 and td19 are later drives, dated in the note. A
+settled, and the f-a notes); td18 to td20 are later drives, dated in the note. A
 claim still read only in the code says so where it is made.
 
 <a id="fn-a"></a>
@@ -1657,7 +1702,7 @@ claim still read only in the code says so where it is made.
 **o** — `TocGridCellProvider::getCellActions()` `access`: an `AjaxAction` to `setAccessStatus` toggling the current publication's `accessStatus` between `ARTICLE_ACCESS_OPEN` and `ARTICLE_ACCESS_ISSUE_DEFAULT` (its accessible label `manager.plugins.disable` "Disable"). Access tab: `IssueGridHandler::access()`/`updateAccess()`, `IssueAccessForm` + `issueAccessForm.tpl` (`editor.issues.accessStatus` "Access status", options `editor.issues.openAccess` "Open access" / `editor.issues.subscription` "Subscription", `editor.issues.accessDate` "Open access date"); the save is *Subscriptions & open access control*'s.
 
 <a id="fn-p"></a>
-**p** — `controllers/grid/issueGalleys/IssueGalleyGridHandler.php` (add `grid.action.addIssueGalley` "Create Issue Galley"; columns `submission.layout.galleyLabel` "Galley Label", `common.language` "Language" only when `getSupportedLocaleNames()` > 1, `submission.publisherId` "Publisher ID" always; `OrderGridItemsFeature`; `update()` answers `JSONMessage(false)` on a failed validation without re-rendering the form), `IssueGalleyGridRow` (`edit` titled `editor.issues.editIssueGalley`, `delete` `common.confirmDelete`), `controllers/grid/issues/form/IssueGalleyForm.php` (`label` required `editor.issues.galleyLabelRequired`; `galleyLocale` must be in `getSupportedFormLocales()` `editor.issues.galleyLocaleRequired` while the list offers `getSupportedLocaleNames()`; `temporaryFileId` required for a new galley `form.fileRequired`; publisher id checks; `urlPath` as note k against `IssueGalleyDAO::getByBestId(…, issueId)`; `execute()` deletes the replaced file), `issueGalleyForm.tpl` (`editor.issues.galley` "Issue Galley" upload, the download link with `getOriginalFileName()` `target="_blank"`, `enablePublisherId` guard on `issueGalley`). New galleys take `getNextGalleySequence()`; `IssueGalleyDAO::getByIssueId()` orders by `seq`. U46 note on `editor.issues.galleyLabelRequired`.
+**p** — `controllers/grid/issueGalleys/IssueGalleyGridHandler.php` (add `grid.action.addIssueGalley` "Create Issue Galley"; columns `submission.layout.galleyLabel` "Galley Label", `common.language` "Language" only when `getSupportedLocaleNames()` > 1, `submission.publisherId` "Publisher ID" always; `OrderGridItemsFeature`; `update()` answers `JSONMessage(false)` on a failed validation without re-rendering the form), `IssueGalleyGridRow` (`edit` titled `editor.issues.editIssueGalley`, `delete` `common.confirmDelete`), `controllers/grid/issues/form/IssueGalleyForm.php` (`label` required `editor.issues.galleyLabelRequired`; `galleyLocale` must be in `getSupportedFormLocales()` `editor.issues.galleyLocaleRequired` while the list offers `getSupportedLocaleNames()`; `temporaryFileId` required for a new galley `form.fileRequired`; publisher id checks; `urlPath` as note k against `IssueGalleyDAO::getByBestId(…, issueId)`; `execute()` deletes the replaced file), `issueGalleyForm.tpl` (the "Language" list selected on `$formLocale`, the form's default locale, the journal's primary locale, ojs `d030dc544a`; `editor.issues.galley` "Issue Galley" upload, the download link with `getOriginalFileName()` `target="_blank"`, `enablePublisherId` guard on `issueGalley`). New galleys take `getNextGalleySequence()`; `IssueGalleyDAO::getByIssueId()` orders by `seq`. U46 note on `editor.issues.galleyLabelRequired`.
 
 <a id="fn-q"></a>
 **q** — `IssueGridHandler::publishIssue()`: first call renders `AssignPublicIdentifiersForm` with `assignPublicIdentifiersForm.tpl` (`editor.issues.confirmPublish`, box `sendIssueNotification` `notification.sendNotificationConfirmation` checked, `common.ok`, Cancel shown); on `confirmed`: pub-ids assigned (U44), `Repo::issue()->createDoi()`, `setPublished(1)`, `datePublished` set to now only when empty, delayed-OA dates under subscription mode (Settings bullet 2), `Repo::issue()->updateCurrent($contextId, $issue)`, `Repo::doi()->issueUpdated()`, then `Repo::publication()->publish()` for each publication in the issue with status `STATUS_SCHEDULED`; the notification jobs (note f); global event `issuePublished`. OJS `Repository::setStatusOnPublish()` gives a publication with no `datePublished` the current date (its docblock's promise that articles inherit the issue's date has no code behind it). An issue with no articles publishes without a warning: U05 note s9, 2026-09-04. Live-probed 2026-09-25: the window reads, top to bottom, the box, the question, the URN step (on a journal with URNs on for issues), "Cancel" and "OK".
@@ -1765,6 +1810,9 @@ Not driven: `stable-3_5_0`; "Cancel ordering" after an article drag (scenario 3 
 <a id="fn-td19"></a>
 **td19** — Live-probed 2026-12-02 (Fields, the issue's page: "URN:" and "DOI:" lines, "Published:"; Rules 21, 24, 28; A24, A25), OJS `main` (ojs `1ecda99591`), Default theme, two runs, each on scratch journals of its own, every fact below seen in both; no response of 400 or more, no page error, no browser dialog, no server log line. Journal A: DOIs on for issues, prefix 10.99999, "Custom pattern"; the URN plugin on for issues. Vol. 1 No. 1 (2025), seeded published 2025-03-01 with the DOI `10.99999/jpk.v1i1` (and, seeded so, no URN); Vol. 1 No. 2 (2026) given a URL Path and published on screen after the "Issues" pattern was set to `jpk.v%vi%i&x` on Settings › Distribution › "DOIs" › "Setup" ("Publish Issue" offered "Assign the URN urn:nbn:de:0000-jpka.v1i2 to this issue"), which stored the DOI `10.99999/jpk.v1i2&x`. Journal Q: the pattern typed as `jpk.v%vi%i<x"q'` and the URN pattern `jpk.v%vi%i&u`, Vol. 1 No. 3 published on screen: DOI `10.99999/jpk.v1i3<x"q'`, URN `urn:nbn:de:0000-jpk.v1i3&u`. Journal N: no issue. The DOI and URN links were pressed with doi.org and nbn-resolving.de answered by a stand-in, so the address requested was recorded; each page's markup was read as served. Fields: Vol. 1 No. 1 showed "DOI: https://doi.org/10.99999/jpk.v1i1" alone, its link the same address; Vol. 1 No. 2 "URN: https://nbn-resolving.de/urn:nbn:de:0000-jpka.v1i2", then "DOI:", then "Published: 2026-12-02" (Vol. 1 No. 1: "Published: 2025-03-01", the short format `Y-m-d`); the unpublished preview had no "URN:", "DOI:" or "Published:" line. Q's "DOI:" text and link read `…jpk.v1i3%3cx%22q'`; no page printed `<x"q` unescaped. "&" and "'": f-a24. Rule 21: `issue/view/{id}` and `issue/view/{URL Path}` opened the page signed out, headed "Vol. 1 No. 2 (2026)", tab "Vol. 1 No. 2 (2026) | {journal}", breadcrumb "Home / Archives / Vol. 1 No. 2 (2026)"; `issue/view/99999999` and `issue/view/nosuchpath` sent the signed-out visitor to Login ("Home / Login"); as a Reader of the journal `issue/view/99999999` landed on `user/authorizationDenied?message=user.authorization.invalidIssue`, title "Error | {journal}", breadcrumb "Home / Error", "Invalid issue requested!" (note c's denial). Rule 24: the header's "Current", `issue` and `issue/current` opened the current issue, Vol. 1 No. 1 and then Vol. 1 No. 2 after the publish, signed out and as the Reader; on N all three showed "No Current Issue" with "This journal has not published any issues." and N's home page had no "Current Issue" part. Rule 28: the home page's "Current Issue" showed the name, "DOI:", "Published:", "Articles" and "View All Issues", which opened "Archives"; no "URN:" line (f-a25). "Archives" printed the issue names and no DOI or URN; an article's page in the issue showed no issue DOI. Not driven: an issue with a cover; `stable-3_5_0` (the "&" link was first seen there, 2026-12-01, with the Default theme).
 
+<a id="fn-td20"></a>
+**td20** — Live-probed 2026-12-04 (Fields, the "Publish Issue" window; Side effects, the issue email and the notification; A24, A25, A26), OJS `main` (ojs `d030dc544a`), Default theme, two runs, each on scratch journals of its own, every fact below seen in both; no response of 500 or more, no page error, no browser dialog, no server log line. Journal A: DOIs on for articles and issues, prefix 10.99999, "Custom pattern", the "Issues" pattern `jpk.v%vi%i&x`; the URN plugin on for issues, pattern `jpk.v%vi%i&u`; a Journal Manager who published, a Reader and an Author. Vol. 1 No. 1 (2025) seeded published with its DOI; Vol. 1 No. 2 (2026) holding a scheduled article; Vol. 1 No. 3 (2026) empty. Presses, each with the email box left ticked: E1 Vol. 1 No. 2 "Publish Issue" › "OK" (the press made the DOI); E2 DOIs › "Issues", Vol. 1 No. 3 ticked, "Assign DOIs" (notice "Items successfully assigned new DOIs"), then its "Publish Issue" › "OK"; E3 Vol. 1 No. 2 "Unpublish Issue" › "OK", then "Publish Issue" › "OK". Journal Q the same with the "Issues" pattern `jpk.v%vi%i<x"q'`: E4 its Vol. 1 No. 2 published, E5 unpublished and published again. After each press the queue was run and the Reader's and the publisher's copies read in the mail catcher. Every press: 1.5 s after "OK" neither inbox held the email; after the queue ran, one copy per recipient, from the Journal Manager who pressed, subject "Just published: Vol. 1 No. 2 (2026) of {journal name}" (and so on), the issue's name linking to `…/issue/view/{id}`, the body the template's English text ("Dear {name}, We are pleased to announce the publication of {issue} of {journal}. …"), then "Thank you," the publisher's name and "Unsubscribe from emails sent by {journal name}." linking to `notification/unsubscribe?validate=…&id=…`. The email's table of contents (`div.obj_issue_toc`): the article under "Articles" with its author; no "Published:" line and no "URN:" line on any press, the database holding every issue's URN (`pub-id::other::urn`) and DOI after each press; a "DOI:" line on E2, E3 and E5 only (A26, f-a26), its link as f-a24. Code (ojs `d030dc544a`): `IssueEmailVariable::getIssueToc()` renders `frontend/objects/issue_toc.tpl` after `IssueHandler::setupIssueTemplate()`, sets `includeIssuePublishDate` false and never assigns `pubIdPlugins` (A25). The notification: after the queue ran, every account enrolled in the journal (the Site Administrator, the Journal Manager, the Author, the Reader) held one notification of type `0x10000015` per publish, read in the database. Template: Settings › Workflow › "Emails", "Add and edit templates" opened "Manage Emails" (`management/settings/manageEmails`), listing "Issue Published Notify" ("This email is automatically sent to registered users when the new issue is published.", "Edit Issue Published Notify"). "Publish Issue" window: on E1, E2 and E4 the "URN" area held the ticked box "Assign the URN urn:nbn:de:0000-jpk.v1i2&u to this issue"; on E3 and E5 (published before) the line "The URN urn:nbn:de:0000-jpk.v1i2&u has been assigned." and no box. Unticking the email box, then "Cancel", sent nothing and left the issue unpublished; reopened, the box arrived ticked. "Unpublish Issue" asked "Are you sure you want to unpublish this published issue?". The issue's page after each press: "URN:" then "DOI:" (td19); `publicknowledge`'s current issue Vol. 1 No. 2 (2014), with neither, showed no line, only "Published:". The email's links use the install's configured base address, the job running from the command line.
+
 <a id="fn-f-a1"></a>
 **f-a1** — Incidental of 2026-09-04 (U05 test author, OJS): on Issues › Future Issues › "Create Issue" the "Title" box arrived ticked, "Save" with an empty title re-rendered the form with no visible error line and the grid stayed "No Items". Mechanism: `IssueForm::initData()` ticks `showTitle` for a new issue; its `FormValidatorCustom` is registered on the field `showTitle` (the check box) with `editor.issues.titleRequired`. The scenario API seeds its issues with the box unticked for this reason (scenarios.md `issues[]`). Live-probed 2026-09-25 (td4): the notice "Title is required for the issue." showed at the window's top right from about 0.2 s to 4.5 s after "Save" and was gone at 6 s; nothing on the form was marked; the list still read "No Items" 16 s later.
 Issue report: [pkp-e2e#413](https://github.com/jardakotesovec/pkp-e2e/issues/413) ([docs/issues/U50-A1-create-issue-ticked-title-passing-notice.md](../issues/U50-A1-create-issue-ticked-title-passing-notice.md)).
@@ -1850,12 +1898,15 @@ Issue report: [pkp-e2e#995](https://github.com/jardakotesovec/pkp-e2e/issues/995
 Issue report: [pkp-e2e#1097](https://github.com/jardakotesovec/pkp-e2e/issues/1097) ([docs/issues/U50-A23-back-issues-new-issue-on-top-mysql.md](../issues/U50-A23-back-issues-new-issue-on-top-mysql.md)).
 
 <a id="fn-f-a24"></a>
-**f-a24** — Live-probed 2026-12-02 (Fields, the issue's page; Rule 28; A24), the drive of td19, both runs. A's Vol. 1 No. 2: text "https://doi.org/10.99999/jpk.v1i2&x", markup `href="https://doi.org/10.99999/jpk.v1i2&amp;amp;x"`, pressed `https://doi.org/10.99999/jpk.v1i2&amp;x`; Q's URN: text `…jpk.v1i3&u`, markup `&amp;amp;u`, pressed `https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i3&amp;u`; Q's DOI: text `…jpk.v1i3%3cx%22q'`, markup `href="https://doi.org/10.99999/jpk.v1i3%3cx%22q&amp;#039;"`, pressed `https://doi.org/10.99999/jpk.v1i3%3cx%22q&` (the rest, `#039;`, a fragment). The same on the issue's page by its ID and by its URL Path, under "Current", and on the home page's "Current Issue", signed out and as a Reader. Code (ojs `1ecda99591`): `templates/frontend/objects/issue_toc.tpl` assigns `$doiUrl` with `|escape` and prints `href="{$doiUrl|escape}"`; the pub-id plugins' line assigns `$resolvingUrl` the same way. `PKP\doi\Doi::getResolvingUrl()` passes the DOI through `_doiURLEncode()`, which writes `%`, `"`, `#`, space, `<`, `>`, `{` as percent codes (Fields' "%3c", "%22") but leaves `&` and `'` to the double escape. `article_details.tpl` escapes the article's DOI once. The DOI pattern box accepting such characters, and "Publish Issue" storing them: [DOIs](U45-dois.md). Read in the code, not driven: a pattern's `%i` puts the issue's "Number", which takes any character (Fields), into the DOI. First seen 2026-12-01 on `stable-3_5_0` (`39e61ecc49`), PKP's dataset with the Default theme.
+**f-a24** — Live-probed 2026-12-02 (Fields, the issue's page; Rule 28; A24), the drive of td19, both runs. A's Vol. 1 No. 2: text "https://doi.org/10.99999/jpk.v1i2&x", markup `href="https://doi.org/10.99999/jpk.v1i2&amp;amp;x"`, pressed `https://doi.org/10.99999/jpk.v1i2&amp;x`; Q's URN: text `…jpk.v1i3&u`, markup `&amp;amp;u`, pressed `https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i3&amp;u`; Q's DOI: text `…jpk.v1i3%3cx%22q'`, markup `href="https://doi.org/10.99999/jpk.v1i3%3cx%22q&amp;#039;"`, pressed `https://doi.org/10.99999/jpk.v1i3%3cx%22q&` (the rest, `#039;`, a fragment). The same on the issue's page by its ID and by its URL Path, under "Current", and on the home page's "Current Issue", signed out and as a Reader. Code (ojs `1ecda99591`): `templates/frontend/objects/issue_toc.tpl` assigns `$doiUrl` with `|escape` and prints `href="{$doiUrl|escape}"`; the pub-id plugins' line assigns `$resolvingUrl` the same way. `PKP\doi\Doi::getResolvingUrl()` passes the DOI through `_doiURLEncode()`, which writes `%`, `"`, `#`, space, `<`, `>`, `{` as percent codes (Fields' "%3c", "%22") but leaves `&` and `'` to the double escape. `article_details.tpl` escapes the article's DOI once. The DOI pattern box accepting such characters, and "Publish Issue" storing them: [DOIs](U45-dois.md). Live-probed 2026-12-04, the drive of td20, both runs: the "Just published" email's "DOI:" line, when present, carries the same links: Vol. 1 No. 3 of A `href="https://doi.org/10.99999/jpk.v1i3&amp;amp;x"`, Vol. 1 No. 2 of Q published again `href="https://doi.org/10.99999/jpk.v1i2%3cx%22q&amp;#039;"`; the plain-text part reads "DOI: https://doi.org/10.99999/jpk.v1i3&x ( https://doi.org/10.99999/jpk.v1i3&amp;x )". The email renders the same `issue_toc.tpl` (td20). Read in the code, not driven: a pattern's `%i` puts the issue's "Number", which takes any character (Fields), into the DOI. First seen 2026-12-01 on `stable-3_5_0` (`39e61ecc49`), PKP's dataset with the Default theme.
 Issue report: [pkp-e2e#1135](https://github.com/jardakotesovec/pkp-e2e/issues/1135) ([docs/issues/U50-A24-issue-doi-link-ampersand-opens-other-address.md](../issues/U50-A24-issue-doi-link-ampersand-opens-other-address.md)).
 
 <a id="fn-f-a25"></a>
-**f-a25** — Live-probed 2026-12-02 (Rule 28; A25), the drive of td19, both runs: the home page's `.current_issue` part of journals A and Q showed only the "DOI:" line, where the issue's own page (A's Vol. 1 No. 2, Q's Vol. 1 No. 3) showed "URN:" then "DOI:". Code (ojs `1ecda99591`): `issue_toc.tpl` loops over `$pubIdPlugins` for the pub-id lines; `pages/issue/IssueHandler` assigns `pubIdPlugins` (in `current()` and `view()`), while `pages/index/IndexHandler` never does, so the loop on the home page has nothing to show (note z).
+**f-a25** — Live-probed 2026-12-02 (Rule 28; A25), the drive of td19, both runs: the home page's `.current_issue` part of journals A and Q showed only the "DOI:" line, where the issue's own page (A's Vol. 1 No. 2, Q's Vol. 1 No. 3) showed "URN:" then "DOI:". Code (ojs `1ecda99591`): `issue_toc.tpl` loops over `$pubIdPlugins` for the pub-id lines; `pages/issue/IssueHandler` assigns `pubIdPlugins` (in `current()` and `view()`), while `pages/index/IndexHandler` never does, so the loop on the home page has nothing to show (note z). Live-probed 2026-12-04, the drive of td20, both runs: the "Just published" email's table of contents had no "URN:" line on any of five presses, first publishes and publishes again, while every issue held its URN and its page showed "URN:"; the home page's "Current Issue" again showed "DOI:" alone. Code (ojs `d030dc544a`): `IssueEmailVariable::getIssueToc()`, like `IndexHandler`, never assigns `pubIdPlugins`.
 Issue report: [pkp-e2e#1136](https://github.com/jardakotesovec/pkp-e2e/issues/1136) ([docs/issues/U50-A25-home-current-issue-no-urn-line.md](../issues/U50-A25-home-current-issue-no-urn-line.md)).
+
+<a id="fn-f-a26"></a>
+**f-a26** — Live-probed 2026-12-04 (Side effects, the issue email; A26), the drive of td20, both runs: the emails of E1 and E4 (a first publish, the DOI made by the press) held no "DOI:" line; those of E2 (the DOI given with "Assign DOIs" before the first publish), E3 and E5 (published again) held it; after E1 the issue's page and the home page's "Current Issue" showed the DOI, and the database held it. Code (ojs `d030dc544a`): `IssueGridHandler::publishIssue()` calls `Repo::issue()->createDoi($issue)`, which sets only `doiId` on the issue object, and hands that same object to the `IssuePublishedNotifyUsers` jobs; `issue_toc.tpl` prints "DOI:" from `$issue->getData('doiObject')`, unset on that object. A DOI the issue held before the press comes with the issue as loaded, `doiObject` set.
 
 ## Reference — entry points & surfaces
 
@@ -1899,7 +1950,7 @@ AFFW-605) are [Identifiers](U44-identifiers.md)'s; the "Access" tab's save
 - OJS grids and forms: `classes/controllers/grid/issues/IssueGridHandler.php` · `controllers/grid/issues/FutureIssueGridHandler.php` · `BackIssueGridHandler.php` · `IssueGridRow.php` · `IssueGridCellProvider.php` · `form/IssueForm.php` · `form/IssueAccessForm.php` · `form/IssueGalleyForm.php` · `controllers/grid/toc/TocGridHandler.php` · `TocGridRow.php` · `TocGridCellProvider.php` · `TocGridCategoryRow.php` · `controllers/grid/issueGalleys/IssueGalleyGridHandler.php` · `IssueGalleyGridRow.php` · `IssueGalleyGridCellProvider.php` · `classes/controllers/grid/pubIds/form/AssignPublicIdentifiersForm.php` · `js/controllers/grid/issues/FutureIssueGridHandler.js` · `BackIssueGridHandler.js`
 - OJS templates: `templates/manageIssues/issues.tpl` · `templates/controllers/grid/issues/issue.tpl` · `issueToc.tpl` · `form/issueForm.tpl` · `form/issueAccessForm.tpl` · `templates/controllers/grid/issueGalleys/form/issueGalleyForm.tpl` · `templates/controllers/grid/pubIds/form/assignPublicIdentifiersForm.tpl` · `templates/frontend/pages/issue.tpl` · `issueArchive.tpl` · `indexJournal.tpl` · `indexSite.tpl` · `templates/frontend/objects/issue_toc.tpl` · `issue_summary.tpl` · `galley_link.tpl` · `templates/frontend/components/breadcrumbs_issue.tpl`
 - OJS classes: `classes/issue/Issue.php` · `Repository.php` · `Collector.php` · `DAO.php` · `IssueAction.php` · `IssueGalleyDAO.php` · `IssueFileDAO.php` · `classes/section/DAO.php::getByIssueId()` · `classes/submission/Repository.php::getInSections()` · `classes/publication/Repository.php` (`publish()`, `unpublish()`, `setStatusOnPublish()`) · `classes/security/authorization/OjsIssueRequiredPolicy.php` · `OjsJournalMustPublishPolicy.php` · `classes/components/forms/context/AccessForm.php` · `schemas/issue.json`
-- OJS email and notification: `classes/mail/mailables/IssuePublishedNotify.php` · `jobs/notifications/IssuePublishedNotifyUsers.php` · `classes/notification/NotificationManager.php` · `classes/notification/Notification.php` (`NOTIFICATION_TYPE_PUBLISHED_ISSUE`)
+- OJS email and notification: `classes/mail/mailables/IssuePublishedNotify.php` · `classes/mail/variables/IssueEmailVariable.php` (`getIssueToc()`) · `jobs/notifications/IssuePublishedNotifyUsers.php` · `classes/notification/NotificationManager.php` · `classes/notification/Notification.php` (`NOTIFICATION_TYPE_PUBLISHED_ISSUE`)
 - OJS API: `api/v1/issues/IssueController.php`
 - OJS plugins: `plugins/generic/pdfJsViewer/PdfJsViewerPlugin.php::issueCallback()` · `templates/display.tpl`
 - lib/pkp: `classes/notification/NotificationSubscriptionSettingsDAO.php::getSubscribedUserIds()` · `classes/core/PKPPageRouter.php::handleAuthorizationFailure()` · `classes/controllers/grid/feature/OrderGridItemsFeature.php` · `OrderCategoryGridItemsFeature.php` · `classes/observers/listeners/NotifyAuthorOnPublication.php` · `classes/publication/Repository.php` (`publish()`, `unpublish()`)

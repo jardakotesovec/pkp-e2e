@@ -375,8 +375,18 @@ test.describe('issues (serial)', () => {
         // The issue email, after the background jobs: to the three accounts,
         // from the Journal Manager, the name linking to the page, the table
         // of contents, the unsubscribe footer (Actors row 5; Side effects).
+        // The email's table of contents: the HTML is laid out on a blank
+        // page that sends no request, and read with the issue page's own
+        // reads: below the message (the paragraph holding the issue's
+        // link), "Tidal Patterns" under "Articles", no "Published:" line;
+        // the outline is the absence's positive control, and the issue's
+        // page showed its "Published:" line above (Side effects, the issue
+        // email). The "DOI:" and "URN:" lines are not read (A25, A26).
         runJobs();
         const subject = TEXT.justPublished(name, journal);
+        const mailView = await browser.newPage();
+        await mailView.route('**/*', (route) => route.abort());
+        const mailToc = new IssueReader(mailView, tag);
         for (const username of [manager, author, readerUser]) {
             const message = await pkpMail.find({to: mailOf(username), subject, timeoutMs: 30_000});
             expect(message.Subject).toBe(subject);
@@ -385,7 +395,17 @@ test.describe('issues (serial)', () => {
             expect(pkpMail.extractLink(full.HTML, name)).toMatch(new RegExp(`/index\\.php/${tag}/issue/view/${issueId}$`));
             expect(full.Text).toContain('Tidal Patterns');
             expect(pkpMail.extractLink(full.HTML, /^unsubscribe$/i)).toMatch(/\/notification\/unsubscribe\?validate=[^&]+&id=\d+$/);
+
+            await mailView.setContent(full.HTML);
+            await expect(mailToc.toc()).toHaveCount(1);
+            const messageParagraph = mailView.locator('p').filter({has: mailView.locator(`a[href$="/issue/view/${issueId}"]`)});
+            await expect(messageParagraph).toHaveCount(1);
+            await expect(messageParagraph.locator('xpath=following::*[contains(concat(" ", normalize-space(@class), " "), " obj_issue_toc ")]')).toHaveCount(1);
+            expect(await mailToc.tocOutline()).toEqual(['# Articles', 'Tidal Patterns']);
+            await expect(mailToc.publishedLine()).toHaveCount(0);
+            await expect(mailToc.toc()).not.toContainText('Published:');
         }
+        await mailView.close();
 
         // Control: the other issue stays in "Future Issues" and out of
         // "Archives" (Rule 25).

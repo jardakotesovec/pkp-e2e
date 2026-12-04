@@ -30,8 +30,11 @@
  *   arrival state.
  * - A22 ❓: S3 reads a never-ordered section's articles as a set (the
  *   first read, and the moved article's section "in either order").
- * - A2, A5, A6, A7, A8, A11, A13, A14, A17, A18, A19, A21: not on these
- *   scenarios' paths.
+ * - A25 🐞, A26 🐞: S1 reads the "Just published" email's table of
+ *   contents on a journal with no DOIs or URNs, never its "DOI:" or
+ *   "URN:" lines.
+ * - A2, A5, A6, A7, A8, A11, A13, A14, A17, A18, A19, A21, A24: not on
+ *   these scenarios' paths.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S7 runs on publicknowledge with `manager.maya`,
