@@ -10,10 +10,6 @@
 'use strict';
 const pkp = require('../../lib/pkp.js');
 const setup = require('./setup.js');
-const amwandenga = require('./content/amwandenga.js');
-const specs = require('./content/specs.js');
-const vkarbasizaed = require('./content/vkarbasizaed.js');
-const zzedd = require('./content/zzedd.js');
 
 module.exports = {
     init: (b) => {
@@ -30,28 +26,30 @@ module.exports = {
                 }),
         },
         ...setup.stages,
-        ...amwandenga.stages,
+        // One file per submission, named after its spec (cypress/tests/data/60-content/<Name>Submission.cy.js),
+        // in the suite's order: the order gives the submissions their IDs.
         ...[
-            'ccorino',
-            'ckwantes',
-            'cmontgomerie',
-            'ddiouf',
-            'dphillips',
-            'dsokoloff',
-            'eostrom',
-            'fpaglieri',
-            'jnovak',
-            'kalkhafaji',
-            'lchristopher',
-            'lkumiega',
-            'pdaniel',
-            'rbaiyewu',
-            'rrossi',
-        ].map((name) => specs[name]),
-        vkarbasizaed.stage,
-        specs.vwilliamson,
-        specs.zwoods,
-        ...zzedd.stages,
+            require('./submissions/AmwandengaSubmission.js'),
+            require('./submissions/CcorinoSubmission.js'),
+            require('./submissions/CkwantesSubmission.js'),
+            require('./submissions/CmontgomerieSubmission.js'),
+            require('./submissions/DdioufSubmission.js'),
+            require('./submissions/DphillipsSubmission.js'),
+            require('./submissions/DsokoloffSubmission.js'),
+            require('./submissions/EostromSubmission.js'),
+            require('./submissions/FpaglieriSubmission.js'),
+            require('./submissions/JnovakSubmission.js'),
+            require('./submissions/KalkhafajiSubmission.js'),
+            require('./submissions/LchristopherSubmission.js'),
+            require('./submissions/LkumiegaSubmission.js'),
+            require('./submissions/PdanielSubmission.js'),
+            require('./submissions/RbaiyewuSubmission.js'),
+            require('./submissions/RrossiSubmission.js'),
+            require('./submissions/VkarbasizaedSubmission.js'),
+            require('./submissions/VwilliamsonSubmission.js'),
+            require('./submissions/ZwoodsSubmission.js'),
+            require('./submissions/ZzeddSubmission.js'),
+        ].flatMap((submission) => submission.stages),
     ],
     finish: async (b) => {
         const read = await pkp.checkJobQueue(b);

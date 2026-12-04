@@ -110,31 +110,34 @@ and the answer.
   galley grid), each looking up its app's handler by `b.app`.
 - `apps/ojs/`: OJS. `ojs.js` holds the OJS-only verbs (issues, issue
   assignment, scheduling); `setup.js` the journal's setup stages before
-  any submission (the suite's `10-ApplicationSetup`); `content/` the 20
-  submissions (the suite's `60-content`), one stage per spec in
-  `specs.js` and its own file for the long ones (`amwandenga.js`,
-  `vkarbasizaed.js`, `zzedd.js`), each stage with its description
-  beside its code; `content/data.js` the authors and their submissions'
-  metadata; `script.js` the stages in the suite's order; `README.md`
-  the generated overview page.
+  any submission (the suite's `10-ApplicationSetup`); `submissions/`
+  the 20 submissions (the suite's `60-content`), one file per spec,
+  named after it (`AmwandengaSubmission.js` for
+  `AmwandengaSubmission.cy.js`); `script.js` the stages, with the
+  submission files listed in the suite's order; `README.md` the
+  generated overview page.
+- A submission's file reads top to bottom: the author and the
+  submission's metadata, then its stage or stages, each with its name,
+  its story, the facts the overview needs and its steps. What several
+  submissions share (the API path's submit, the editor's workflow
+  verbs, `spec`, which makes a stage of such a submission) is in
+  `submissions/common.js`; what only one does stays in its own file.
 - `apps/ops/`: OPS, organised the same way. `ops.js` holds the OPS-only
   verbs (the submission wizard's files, which in OPS are galleys;
   posting); `setup.js` the server's setup stages (context,
-  users, the Preprints section's moderators, categories); `content/`
-  the 19 preprints, `specs.js` for the ones that go the API path,
-  `ckwantes.js` (through the wizard's screens) and `cmontgomerie.js`
-  (two versions) on their own; `content/data.js` the authors and their
-  submissions' metadata.
+  users, the Preprints section's moderators, categories);
+  `submissions/` the 19 preprints, `CkwantesSubmission.js` the one
+  made through the wizard's screens, `CmontgomerieSubmission.js` the
+  one with two versions; `submissions/common.js` also has `posted`, the
+  stage of a preprint that is submitted and then posted.
 - `apps/omp/`: OMP, organised the same way. `omp.js` holds the OMP-only
   verbs (series, a role's settings, chapters, publication formats with
   their proofs and approvals); `setup.js` the press's setup stages
-  (context, users, categories, series); `content/` the 18
-  books, `specs.js` for the ones that go the API path, `afinkel.js` and
-  `zzedd.js` (through the wizard's screens) on their own;
-  `content/common.js` the shared workflow (internal review, external
-  review, copyediting, production) and a format's publication;
-  `content/data.js` the authors and their books' metadata, files,
-  co-authors and chapters.
+  (context, users, categories, series); `submissions/` the 18 books,
+  `AfinkelSubmission.js` and `ZzeddSubmission.js` the two made through
+  the wizard's screens, `EditorialSubmission.js` the one the editor
+  submits; `submissions/common.js` also has the internal review and a
+  format's publication.
 - `files/`: the upload fixtures (the suite's dummy files).
 
 ## The rules
