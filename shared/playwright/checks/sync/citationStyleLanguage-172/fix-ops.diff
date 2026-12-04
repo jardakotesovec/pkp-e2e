@@ -1,0 +1,82 @@
+--- a/plugins/generic/citationStyleLanguage/js/articleCitation.js
++++ b/plugins/generic/citationStyleLanguage/js/articleCitation.js
+@@ -47,15 +47,14 @@
+ 	);
+ 	const citationFormatDropdown = document.getElementById('cslCitationFormats');
+ 
++	const citationFormatSelected = document.getElementById('cslCitationFormatSelected');
++
+ 	function describeSelection(link) {
+ 		const label = citationFormatBtn && citationFormatBtn.dataset.selectedLabel;
+-		if (!label) {
++		if (!label || !citationFormatSelected) {
+ 			return;
+ 		}
+-		citationFormatBtn.setAttribute(
+-			'aria-label',
+-			label.replace('{$format}', link.textContent.trim())
+-		);
++		citationFormatSelected.textContent = label.replace('{$format}', link.textContent.trim());
+ 	}
+ 
+ 	// Check if the required elements exist
+@@ -73,7 +72,7 @@
+ 			}
+ 
+ 			e.preventDefault();
+-			const previousLabel = citationFormatBtn && citationFormatBtn.getAttribute('aria-label');
++			const previousLabel = citationFormatSelected && citationFormatSelected.textContent;
+ 			describeSelection(link);
+ 			citationOutput.classList.remove('fade-in');
+ 			citationOutput.style.opacity = '0.5';
+@@ -89,13 +88,8 @@
+ 				})
+ 				.catch(() => {
+ 					citationOutput.style.opacity = '1';
+-					if (!citationFormatBtn) {
+-						return;
+-					}
+-					if (previousLabel) {
+-						citationFormatBtn.setAttribute('aria-label', previousLabel);
+-					} else {
+-						citationFormatBtn.removeAttribute('aria-label');
++					if (citationFormatSelected) {
++						citationFormatSelected.textContent = previousLabel;
+ 					}
+ 				});
+ 		});
+--- a/plugins/generic/citationStyleLanguage/templates/citation-block.blade
++++ b/plugins/generic/citationStyleLanguage/templates/citation-block.blade
+@@ -19,9 +19,10 @@
+                     {!! ViewHelper::sanitizeHtml($citation) !!}
+                 </div>
+                 <div class="citation_formats">
+-                    <button class="citation_formats_button label" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true" data-selected-label="{{ __('plugins.generic.citationStyleLanguage.citationFormatSelected') }}">
++                    <button class="citation_formats_button label" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true" data-selected-label="{{ __('plugins.generic.citationStyleLanguage.citationFormatSelected') }}" aria-describedby="cslCitationFormatSelected">
+                         {{ __('submission.howToCite.citationFormats') }}
+                     </button>
++                    <span id="cslCitationFormatSelected" hidden></span>
+                     <div id="cslCitationFormats" class="citation_formats_list" aria-hidden="true">
+                         <ul class="citation_formats_styles">
+                             @foreach($citationStyles as $citationStyle)
+--- a/templates/frontend/objects/preprint_details.tpl
++++ b/templates/frontend/objects/preprint_details.tpl
+@@ -424,15 +424,17 @@
+ 								{$citation}
+ 							</div>
+ 							<div class="citation_formats">
+-								<button class="cmp_button citation_formats_button" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true">
++								<button class="cmp_button citation_formats_button" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true" data-selected-label="{translate key="plugins.generic.citationStyleLanguage.citationFormatSelected"}" aria-describedby="cslCitationFormatSelected">
+ 									{translate key="submission.howToCite.citationFormats"}
+ 								</button>
++								<span id="cslCitationFormatSelected" hidden></span>
+ 								<div id="cslCitationFormats" class="citation_formats_list" aria-hidden="true">
+ 									<ul class="citation_formats_styles">
+ 										{foreach from=$citationStyles item="citationStyle"}
+ 											<li>
+ 												<a
+ 													aria-controls="citationOutput"
++													{if $citationStyle.id === $citationPrimaryStyle}aria-current="true"{/if}
+ 													href="{url page="citationstylelanguage" op="get" path=$citationStyle.id params=$citationArgs}"
+ 													data-load-citation
+ 													data-json-href="{url page="citationstylelanguage" op="get" path=$citationStyle.id params=$citationArgsJson}"
