@@ -410,10 +410,10 @@ The housekeeping session writes them ("Reports owed" and "Report
 refreshes" in its list), from the
 backlog: a refresh is a unit of its own, and owed reports go spec by
 spec. A regression the sync confirms does not wait for the backlog:
-the session that confirmed it writes the report and files the issue
-the same day, assigned to the developer who made the change (sync
-loop step 5); its file is named by date, and from then on it is an
-issue report like the others. A maintainer's own session may work a spec too: it first gives
+its session runs these same steps for it the same day, then files the
+issue assigned to the developer who made the change (sync loop step
+5). However an issue comes about, it is made by these steps and held
+to the same reads. A maintainer's own session may work a spec too: it first gives
 the entries it takes a `Report: paused — taken in the maintainer's
 session (<date>)` line and pushes, so the morning's session leaves them
 alone, and replaces the line when it is done. The model
@@ -441,9 +441,13 @@ same model: a false positive's piece goes to a narrow rerun
 2. **Group the entries.** A refresh is its own unit: the report and
    what its `Report:` line says changed. For a spec, read its owed 🐞
    entries and their footnotes.
-   Leave out an entry whose footnote points at an open report in
-   `docs/reports/` (a regression the upstream session is carrying) and a
-   one-line pointer to another spec's entry (worked there); an entry whose
+   Leave out a one-line pointer to another spec's entry (worked
+   there). An entry whose footnote points at a report in
+   `docs/reports/` (a regression written up before regressions were
+   filed as issues) is a regression unit: its reporter starts from that
+   report (the brief's "A regression unit") and the new report keeps
+   its name; the old one is deleted in the commit that files the issue,
+   and its ci-triage row takes the issue's link. An entry whose
    locale keys, class or symptom a report in `docs/issues/` or an
    `incidentals.md` line already covers or rules on goes to its reporter
    with that pointer ("check against <report>"), so the unit starts
@@ -604,9 +608,9 @@ session that makes it:
 The same `Report:` line holds an entry's other states the backlog reads:
 `Report: paused — <why>` (the maintainer's hold) and `Report: none —
 <why>` (no report, by a ruling). A new 🐞 entry needs nothing: the
-backlog lists every 🐞 entry no report's "Tracked in" names, unless an
-open report in `docs/reports/` or an `incidentals.md` row saying it no
-longer shows already carries it.
+backlog lists every 🐞 entry no report's "Tracked in" names, unless a
+PR review's file in `docs/reports/pr-review/` or an `incidentals.md`
+row saying it no longer shows already carries it.
 
 ## Role & goals
 
@@ -692,20 +696,20 @@ The apps move; the suite follows. The baselines live in
    databases before it is a finding. A confirmed regression, and a
    finding that contradicts the linked issue's stated intention, is
    filed as an issue on pkp-e2e the same day, whether the developer or
-   a review missed it or it was left for later. The session writes the
-   report as `docs/issues/<date>-<repo>-<pr>.md` in the shape of
-   `docs/process/REPORT.md` (its Model bullet from
-   `npm run report-models -- --write` before the commit): the severity
-   and a Summary that carries the
-   problem, impact in plain words, then steps a person follows through
-   the screens on a fresh install with expected and observed verbatim,
-   the root cause, a proposed fix that addresses it with its effort,
-   and the evidence last. The fault is a 🐞 entry in the owning spec's
-   register, its footnote reading
-   `Issue report: [docs/issues/<file>](../issues/<file>).`, and the
-   report is pushed so that its links resolve. Then
-   `npm run hk -- file <report> --post --assign <GitHub handle>` files
-   it, assigned to the developer who made the change: the author the
+   a review missed it or it was left for later, and it is made the way
+   every issue is. The fault becomes a 🐞 entry in the owning spec's
+   register, and that entry gets its issue report through "Issue
+   reports" above, steps 2 to 6, none left out. A reporter rendered
+   from `briefs/issue-report.md` writes it (the session never writes a
+   report itself), with its walks on the dataset fleets and its fix
+   trial; the session reads it against `REPORT.md`; and the developer
+   and triage reads come before it is accepted. Two things differ, and
+   the brief's "A regression unit" tells the reporter: the regression
+   reader's steps and reproduction are its starting point, and the
+   report is named after the change,
+   `docs/issues/<date>-<repo>-<pr>.md`. It is filed at once with
+   `npm run hk -- file <report> --post --assign <GitHub handle>`,
+   assigned to the developer who made the change: the author the
    report's **Introduced** line names, or, when that author is not on
    the team, the team member who merged the PR
    (`gh api repos/pkp/<repo>/pulls/<n> --jq .merged_by.login`). The
@@ -1585,12 +1589,11 @@ merge.
    green, delete the row and the remote branch. The review's file in
    `docs/reports/pr-review/` is deleted (the commit says which round
    fixed what). An item still outstanding at the merge, which the
-   thread did not answer, is then `main`'s regression: it is written
-   up from its section as a report in `docs/issues/`, in
-   `REPORT.md`'s full shape, and takes sync loop step 5's path from
-   there (the issue assigned to the developer, the tagged post that
-   asks for their ruling, the "Open regressions" row, the register
-   entry). A security item merged the same way becomes a finding that
+   thread did not answer, is then `main`'s regression: it takes sync
+   loop step 5's path from there, its section the reporter's starting
+   point (the register entry, the issue report through "Issue
+   reports", the issue assigned to the developer, the tagged post that
+   asks for their ruling, the "Open regressions" row). A security item merged the same way becomes a finding that
    day, with its issue (`../pkp-e2e-sec/security_policy.md` section 1),
    and the private review file is deleted either way. A PR closed without merging
    deletes both files, the commit

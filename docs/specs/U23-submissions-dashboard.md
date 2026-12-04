@@ -1080,6 +1080,7 @@ view but "Assigned to Me" to the editor's own assignments: regression,
 not choice (it was a ❓ leaning "intended" until 2026-10-28). The fix
 is one role list (Cause in the report). Upstream: `pkp/pkp-lib#13347`.
 Basis: probe + code. <sup>a1</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1149 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a2"></a>
 **A2 — "Complete submission" hands an editor the author's wizard** · ❓ ·

@@ -3302,6 +3302,7 @@ on the "Registration" tab rewrites the stored kinds to those the agency
 accepts, and the "Setup" tab saves again after it; nothing on screen
 points there.
 Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: probe, 2026-12-01. <sup>f-ojs14</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 
 ### OMP

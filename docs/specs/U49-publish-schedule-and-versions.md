@@ -1628,6 +1628,7 @@ pointing to it. Saving the cover on the version afterwards works, and
 an app's shared library takes the change (OJS's does not yet, OMP's and
 OPS's neither), and 3.5 since 2026-10-20.
 Since: 2026-10-20 (pkp/pkp-lib#13560; on 3.5 the same day) · Basis: probe, 2026-10-21. <sup>[f-a16](#fn-a16)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1146 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a17"></a>
 **A17 — A program creating a version is refused unless it sends a version number the app throws away** · 🐞 · low.
@@ -1658,6 +1659,7 @@ is lost, but the history credits the editor with an upload. Until
 2026-10-27 a journal and a preprint server logged only the version; a
 press has always logged its formats' files this way.
 Since: 2026-10-27 (pkp/pkp-lib#13637; on 3.5 the same day) · Basis: probe, 2026-10-28. <sup>[f-a18](#fn-a18)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1148 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 ### OJS
 

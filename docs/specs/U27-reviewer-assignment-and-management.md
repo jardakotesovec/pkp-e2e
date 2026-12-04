@@ -1898,6 +1898,7 @@ regression, not choice (it was a ❓ leaning "intended" until
 2026-11-25). One cause with the submissions dashboard's A7; the fix is one role list.
 Basis: probe + code.
 <sup>[f-a6](#fn-a6)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1150 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a7"></a>
 **A7 — Editors see no "Response due" date on a reviewer's "Request Sent" row in the Reviewers table** · 🐞 · low.

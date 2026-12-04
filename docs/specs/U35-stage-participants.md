@@ -1380,6 +1380,7 @@ every stage. The editor has no row to end the assignment with, and
 still name them. Enabling the account again brings the row back, so
 the way round is to enable, "Remove", and disable again.
 Since: 3.5.0 (pkp/ui-library#418, pkp/pkp-lib#7495) · Basis: probe, 2026-12-03. <sup>[f-a19](#fn-a19)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1152 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 ### OJS
 

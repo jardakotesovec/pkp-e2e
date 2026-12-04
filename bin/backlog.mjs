@@ -19,8 +19,11 @@ const specFiles = fs.readdirSync(path.join(root, 'docs/specs'))
     .filter((f) => /^U\d{2}-.*\.md$/.test(f)).sort();
 
 // The entries a report covers, from its "Tracked in" bullet's links: an issue
-// report under docs/issues/, or an open report under docs/reports/ or
-// docs/reports/pr-review/ (the entry waits for it).
+// report under docs/issues/, a PR review's file under docs/reports/pr-review/
+// (the entry waits for the merge), or an older report under docs/reports/,
+// written before regressions were filed as issues (the entry owes its issue
+// report, and the reporter starts from that file: MAINTENANCE "Issue reports"
+// step 2).
 function trackedIn(dir) {
     const map = new Map();
     for (const f of fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.md'))) {
@@ -33,6 +36,7 @@ function trackedIn(dir) {
 }
 const reported = trackedIn('docs/issues');
 const openReports = new Map([...trackedIn('docs/reports'), ...trackedIn('docs/reports/pr-review')]);
+const inReview = (report) => report.startsWith('docs/reports/pr-review/');
 
 // An entry's body: from its anchor to the next anchor or heading.
 function bodies(text) {
@@ -113,9 +117,9 @@ for (const f of specFiles) {
         const incidental = incidentals.find((r) => r[0].startsWith(spec)
             && new RegExp(`\\b${id}\\b`).test(r[2]) && /no longer shows|not reproduced|fixed/i.test(r[2]));
         if (paused) held.push({ ...item, why: `paused: ${paused[1]}` });
-        else if (report) held.push({ ...item, why: `open report ${report}` });
+        else if (report && inReview(report)) held.push({ ...item, why: `open report ${report}` });
         else if (incidental) held.push({ ...item, why: 'an incidentals row to retire it' });
-        else owed.push(item);
+        else owed.push({ ...item, from: report });
     }
     const left = text.match(/^- \*\*Planned\*\*:\n((?: {2,}.*\n?)*)/m);
     if (left) {
@@ -196,7 +200,7 @@ section('2. New features to build, oldest first', pending.length,
 section('3. Incidentals, oldest first', incidentals.length,
     cap(incidentals).map((r) => `  ${r[0]}: ${r[1].slice(0, 90)}\n`).join('') + more(incidentals));
 section('4. Reports owed, one spec at a time', `${owed.length} entries in ${owedSpecs.length} specs`,
-    cap(owedSpecs).map((s) => `  ${s.spec}: ${s.items.map((i) => `${i.id} [${i.impact}]`).join(', ')}\n`).join('')
+    cap(owedSpecs).map((s) => `  ${s.spec}: ${s.items.map((i) => `${i.id} [${i.impact}]${i.from ? ` (a regression unit, from ${i.from})` : ''}`).join(', ')}\n`).join('')
     + more(owedSpecs)
     + (!held.length ? '' : all
         ? held.map((i) => `  held: ${i.spec} ${i.id}, ${i.why}\n`).join('')

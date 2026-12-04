@@ -8,11 +8,13 @@ It comes two ways. A defect in a spec's register is written up by the
 housekeeping session from the backlog (MAINTENANCE "Issue reports"),
 as `<spec>-<entries>-<slug>.md`. A regression the sync loop confirmed
 in a change it is reading, a fix that misses what its issue asked for
-included, does not wait: the session that confirmed it writes it as
-`<date>-<repo>-<pr>.md` (a second finding of the same change adds a
-slug) and files it the same day, assigned to the developer who made
+included, does not wait for the backlog: the session that confirmed it
+has it written the same day by the same steps, the reporter, the walks
+and the reads, as `<date>-<repo>-<pr>.md` (a second finding of the
+same change adds a slug), files it assigned to the developer who made
 the change, and posts the issue's link to the team asking for their
-ruling (MAINTENANCE sync loop step 5). A finding in a PR that is not
+ruling (MAINTENANCE sync loop step 5). Every issue is made by one
+process and held to one standard, whichever session starts it. A finding in a PR that is not
 merged yet (a PR review's,
 or a developer's PR that fails the suite) is not an issue yet: it is
 not in the product, the weekly regression count leaves it out, and its

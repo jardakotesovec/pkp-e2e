@@ -1246,6 +1246,7 @@ pages in its other languages open. Norwegian Nynorsk ("nn") is still
 offered. It began on 2026-09-30, when the list of languages the apps
 download on install began naming Norwegian Bokmål "nb".
 Basis: probe, 2026-10-13. <sup>[f-a14](#fn-a14)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1143 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a15"></a>
 **A15 — The sidebar "Language" block is not yet seen with two scripts of one language** · ❓ · minor.

@@ -1967,6 +1967,7 @@ twice, and "Editorial History" lists "Section editor 2026 – 2020, 2018
 to remove the second role user by user. Roles the file gives no end
 date are not affected. {OJS OMP}
 Since: 2026-09-30 · Basis: probe, 2026-10-01. <sup>f-a23</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1141 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a24"></a>
 **A24 — Paging the export list, the dashboard or a preprint server's archive repeats some submissions and skips others** · 🐞 · medium.

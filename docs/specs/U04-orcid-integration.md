@@ -1223,6 +1223,7 @@ pkp/pkp-lib#10744 asked; `main` lost the path with its search rewrite.
 A press deposits no works ([OMP1](#omp1)). The same edit also never
 reaches the search index ([Search](U15-search.md#a3)). (Rule 11)
 Basis: probe, 2026-10-22. <sup>[f-a23](#fn-a23)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1147 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
 
 <a id="a24"></a>
 **A24 — "Resend Verification Email" sends nothing while the first request email still waits to go out** · ❓ · latent.
