@@ -786,9 +786,9 @@ tooling recipe are in the footnote. <sup>s</sup>
    throwaway addresses at hand; a second browser, signed out. <sup>s</sup>
 
    - **"Cancel" on the tab**: request a change to the first throwaway
-     address as in scenario 4, then press "Cancel", pausing about 4
-     seconds before each: "Your changes have been saved." appears inside
-     the tab, the notice disappears and "Email address" shows the old
+     address (scenario 4), then press "Cancel", pausing about 4 seconds
+     before each: "Your changes have been saved." appears inside the tab,
+     "You have requested…" disappears and "Email address" shows the old
      address, editable.
    - **No script error while "Signature" is slow**: about 4 seconds later,
      the console shows no script error since "Contact" opened (the retired
@@ -1113,14 +1113,15 @@ Left out of the scenarios above, by reason:
     ([A11](#a11); Rule 10b): the guard the issue report
     (`docs/issues/U03-A11-password-tab-not-cleared-after-save.md`)
     proposes, once fixed [report 2026-10-15]
-  - an interest already on the site typed again after a comma and a space on
-    the Register page, then the Roles tab saved, and "View more details"
-    listing each interest once ([A20](#a20)): the guard the issue report
+  - a stored interest retyped after a comma and a space on the Register
+    page, then the Roles tab saved, and a manager's Users & Roles ›
+    "Edit" › "View more details" listing each interest once ([A20](#a20)):
+    the guard the issue report
     (`docs/issues/U03-A20-interest-listed-twice-after-roles-save.md`)
     proposes, once fixed [report 2026-10-15]
-  - {OPS} a Roles tab "Save" on a preprint server with nothing changed, and
-    the account's reviewing interests still listed under "View more
-    details" ([OPS3](#ops3)): the guard the issue report
+  - {OPS} a Roles tab "Save" with nothing changed, and the account's
+    reviewing interests still under that "View more details"
+    ([OPS3](#ops3)): the guard the issue report
     (`docs/issues/U03-OPS3-server-roles-save-erases-interests.md`)
     proposes, once fixed [report 2026-10-15]
   - after a password change in one browser, a tab press and a "Save" in

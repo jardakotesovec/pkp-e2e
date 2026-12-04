@@ -2728,10 +2728,15 @@ context) nor the debounced `setSuggestions()` (250 ms after the
 answer; its filter `!this.inputValue || …` passes every entry when the
 field is empty). The combobox stays open after the emptying input
 (headlessui `onInput`), so the list shows as soon as `suggestions` is
-not empty, and nothing empties it again until the next typing. A fix:
-on an empty field call `loadSuggestions.clear()` and
-`setSuggestions.clear()`, and drop an answer whose term is no longer
-the field's text. Live-probed 2026-11-27 on OJS `main` (a scratch
+not empty, and nothing empties it again until the next typing. The
+fix the issue report proposes, tried on `main` in OJS, OMP and OPS, is
+an empty-field check at the top of both debounced calls: when the
+field is empty by the time they run, `loadSuggestions()` sends no
+lookup and `setSuggestions()` empties the list and returns, its
+filter losing the `!this.inputValue ||` pass. Cancelling the pending
+calls with `.clear()` cannot work: Vue 3 binds each method, so
+`.clear()` is not reachable on it, and one debounced function serves
+every term field on the page. Live-probed 2026-11-27 on OJS `main` (a scratch
 journal with two published submissions carrying the keywords "tidal
 mixing" and "benthic flux", the Journal Manager on a third
 submission's Metadata page, the page loaded afresh for each run):

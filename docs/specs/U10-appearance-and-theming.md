@@ -250,22 +250,23 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
    journal looks like under "Eidos", and that theme's options, are a
    feature of their own, *The Eidos theme*. Further themes are
    installed and enabled as plugins
-   ([Plugins management](U62-plugins-management.md)). On a press and a preprint server, a
-   newly chosen theme that replaces the home page with one of its own
-   did not always show it ⚠ [A25](#a25). Rules 5 to 10 describe the default
-   theme's fields. <sup>k</sup> <sup>td10</sup>
+   ([Plugins management](U62-plugins-management.md)). A newly chosen
+   theme with its own home page shows it; a press and a preprint server
+   each kept the usual page in one try of two ⚠ [A25](#a25). Rules
+   5 to 10 describe the default theme's fields. <sup>k</sup> <sup>td10</sup>
 
-4a. **A theme that is switched off.** A theme can be unticked or
-    deleted on the Plugins list while the journal still uses it
+4a. **A theme that is switched off.** The journal's theme can be
+    unticked or deleted on the Plugins list
     ([Plugins management](U62-plugins-management.md#a8)). While it is,
-    a read of the journal's theme and its fields through the programming
-    interface (`GET …/api/v1/contexts/{id}/theme`, which no screen sends)
-    is refused with "The active theme, {$themePluginPath}, is not
-    enabled and may not be installed.", the theme's name never filled in
-    ⚠ [A23](#a23). The same read of the site's own theme
-    ([Site settings](U60-site-settings.md), Rule 17;
-    `GET …/index/api/v1/site/theme`), made while "Default Theme" is
-    unticked on the site's Plugins list, fails with a server error
+    the Journal Manager's or Site Administrator's read of the
+    journal's theme and fields through the programming interface, which
+    no screen sends (`GET /index.php/publicknowledge/api/v1/contexts/1/theme`
+    on the seeded journal), answers 404 with "The active theme,
+    {$themePluginPath}, is not enabled and may not be installed.", the
+    theme's name never filled in ⚠ [A23](#a23). The Site Administrator's
+    read of the site's theme ([Site settings](U60-site-settings.md),
+    Rule 17; `GET /index.php/index/api/v1/site/theme`) while "Default
+    Theme" is unticked on the site's Plugins list answers 500
     ⚠ [A24](#a24). <sup>k</sup>
 
 4b. **Saving while the theme is unticked.** While the theme the journal
@@ -1336,7 +1337,7 @@ Left out of the scenarios above, by reason:
   - A22 (a logo, thumbnail or homepage image replaced by one of another file type, the old file still opening at its address; Side effects)
   - A23 (a journal's theme switched off, a programming-interface read of it refused with its placeholder unfilled; Rule 4a)
   - A24 (the site's "Default Theme" switched off, a programming-interface read of the site's theme failing with a server error; Rule 4a)
-  - A25 (a newly chosen theme's own home page not showing on a press or a preprint server; Rule 4)
+  - A25 (a chosen theme's home page shown once in two tries on a press or preprint server; Rule 4)
   - A26 (the theme in use unticked, "Save" under "Theme" failing with a server error, on a journal and on the site; Rule 4b)
   - OJS2 (a first issue created on a journal that never saved "Theme", the home page switching by itself {OJS}; Rule 10)
   - OJS3 (a published issue's articles absent from "Latest Publications", the list ordered by submission {OJS}; Rule 13)

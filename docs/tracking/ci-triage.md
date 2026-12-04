@@ -1411,13 +1411,16 @@ trips.
   version and a preview") found no `h1.article-title` in 10 s. Not diagnosed (U76 shipped the same day).
   **Watch condition**: a second sighting.
 
-- **OJS U76 S4's account menu not shown** (OJS, once, push run
-  [47259233987](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47259233987), 2026-12-04, `main`
-  `691d95dd`, ojs 1/3; green on the retry). `EidosSite.openAccountMenu()`
+- **OJS U76 S4's account menu not shown** (OJS, three times, all green on the retry: push runs
+  [47086395113](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47086395113) 2026-12-03 `main`
+  `bccddba`, 47110364173 (branch `i13939-ore`) and
+  [47259233987](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47259233987) 2026-12-04 `main`
+  `691d95dd`, ojs 1/3). `EidosSite.openAccountMenu()`
   (`apps/ojs/playwright/pages/EidosPages.js:307`, from `U76-the-eidos-theme.spec.js:533`, S4 "a visitor
   reads an issue and an article") clicked the header's account button and found no
-  `.menu-dropdowns-content` in 30 s. Not diagnosed (U76 shipped 2026-12-03). **Watch condition**: a
-  second sighting.
+  `.menu-dropdowns-content` in 30 s. **Watch condition** (a second sighting) tripped 2026-12-04, with S6's
+  above (7 first-attempt reds in the tally of 2026-12-04, 4 off experiment branches); diagnosis dispatched
+  by the housekeeping session 2026-12-04 (`.reports/flake-1204/u76-eidos/`, slot s1).
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 

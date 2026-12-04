@@ -909,7 +909,7 @@ Left out of the scenarios above, by reason:
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
   - a placed custom block's "Custom Block Manager" unticked, then a "Page Footer" saved on "Appearance" › "Setup" without a refusal (A15; the guard its issue report names) [report 2026-10-01]
   - a preview's address typed by a section editor, an author or a signed-out visitor: the access-denied page, or Login (A7; the guard its issue report names) [report 2026-10-01]
-  - a picture over the server's file limit, and one over its request limit, chosen in "Insert/edit image": each refused with "Files larger than {size} can not be uploaded." and no server error (A18; the guard its two issue reports name) [report 2026-10-01]
+  - a picture over the 2 MB file limit, one over the 8 MB request limit, chosen in "Insert/edit image": each refused with "Files larger than {size} can not be uploaded.", no server error (A18; the guard its issue reports name) [report 2026-10-01]
   - a custom block listed in "Custom Blocks" and offered under "Sidebar" by its "Block Name", and by the new one after a rename (A1; the guard its issue report names; scenario 4's "Renamed, name shown" bullet, whose "Sidebar" label after the rename no suite asserts while A1 stands) [report 2026-10-01]
   - a custom block named with "&", and one named only in the primary language by a manager working in another, each opened with "Edit" and placed under "Sidebar" (A4, A13; the guard their issue report names) [report 2026-10-01]
 - **Rarely met**:
