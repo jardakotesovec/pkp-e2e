@@ -17,6 +17,8 @@ and no CI follows this branch. `main`'s baselines are in
 
 ## Read log
 
+- **2026-12-04 — PR review round 1 of pkp/pkp-lib#12681 into 3.5 (VM s1; `main`'s entry in `upstream-sync.md`): pkp/pkp-lib#13833 `01d86c683e` (on `b0f7eaecc2`, 119 behind the apps' pointer `24519ed8eb`, none of them in `templates/stats/`), pkp/ojs#6097 `61633bcd95` (OJS's `issues.tpl` and the pointer bump), pkp/omp#2588 `e87188b260`, pkp/ops#1517 `17b6f4524a` (pointer bumps). OJS and OPS walked with lib/pkp at the head merged into the pointer (`checks/sync/pkp-lib-13832/table.js`): the chart's screen-reader copy is a table named by its caption instead of a live region, as on `main`. CI 47409171422 9/9 green at the app PRs. Nothing outstanding; no 3.5 companion. Not merged; baselines not advanced.**
+
 - **2026-12-04 — PR review round 3 of pkp/pkp-lib#12226 ("Part 2") into 3.5 (VM s1; `main`'s entry in `upstream-sync.md`): pkp/ui-library#1075 `16032a97ba` (one commit on the tip `85e235866c`, the apps' pointer: Part 1's merge) and the pointer bumps pkp/ojs#6190 `fc4b04179d`, pkp/omp#2635 `da167d3099`, pkp/ops#1563 `eb9ff19ef3`. OJS and OPS walked with the bundle at the head (`checks/sync/ui-library-1076/switch.js`): a galley with a file made remote shows no link and the file-less icon; unticking gives them back. CI 47387287921 9/9 green at the app PRs (the line's suite is U26 alone). Nothing outstanding; no 3.5 companion (no U46 on the line). Not merged; baselines not advanced.**
 
 - **2026-12-04 (daily session, VM s2) — ojs `c841715bdb..bb97599d1b`, omp `745989d0e5..4c4b102a5a`, ops `d356fb5005..01d03d9dec`, pkp-lib `0424c418f6..26bcb211f1`, ui-library `2174c7e22f..85e235866c`. Read in full; baselines advanced.**
