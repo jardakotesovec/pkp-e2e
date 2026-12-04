@@ -1,25 +1,35 @@
 # Reports and issues
 
-This page is the one contract for two kinds of write-up about one thing
-that is broken. A **report** is the urgent kind: a regression the sync
-loop confirmed, a fix that misses what its issue asked for, a bug a
-developer's PR introduces, or a defect that blocks a feature build and
-that the team should fix rather than the campaign work around. It lives
-under `docs/reports/` as `<date>-<repo>-<pr>.md` (or
-`<date>-<app>-<slug>.md` when no PR introduced it), is posted to the
-team the same day, and is deleted once the team has acted on it; the
-tracking row or the register footnote keeps the pointer (RUNBOOK "What
-goes where"). A finding in a PR that is not merged yet (a PR review's,
-or a developer's PR that fails the suite) is not a report yet: it is
+This page is the one contract for the write-ups about one thing that
+is broken. An **issue report** is the usual kind: a file under
+`docs/issues/`, filed as a GitHub issue on pkp-e2e ("As a GitHub
+issue" below), kept in step with it and deleted when the issue closes.
+It comes two ways. A defect in a spec's register is written up by the
+housekeeping session from the backlog (MAINTENANCE "Issue reports"),
+as `<spec>-<entries>-<slug>.md`. A regression the sync loop confirmed
+in a change it is reading, a fix that misses what its issue asked for
+included, does not wait: the session that confirmed it writes it as
+`<date>-<repo>-<pr>.md` (a second finding of the same change adds a
+slug) and files it the same day, assigned to the developer who made
+the change, and posts the issue's link to the team asking for their
+ruling (MAINTENANCE sync loop step 5). A finding in a PR that is not
+merged yet (a PR review's,
+or a developer's PR that fails the suite) is not an issue yet: it is
 not in the product, the weekly regression count leaves it out, and its
 reader wrote the code. It is a section of the review's file under
 `docs/reports/pr-review/`, in the shorter shape of MAINTENANCE "What a
 review tells the developer". At the merge that file is deleted, and an
-item the merge carries is written up as a report here (MAINTENANCE "PR
-review" step 9). An **issue report** is the backlog kind: a defect in a
-spec's register, written up under `docs/issues/` by the housekeeping
-session (MAINTENANCE "Issue reports"), filed as a GitHub issue on pkp-e2e
-("As a GitHub issue" below) and deleted when the issue closes. Research write-ups (a performance round, a
+item the merge carries is written up and filed as an issue report
+(MAINTENANCE "PR review" step 9). A **report** under `docs/reports/`
+is the rare kind, with no issue: a defect that blocks a feature build
+and that the team should fix rather than the campaign work around, or
+a write-up the maintainer asked for. It is named
+`<date>-<repo>-<pr>.md` (or `<date>-<app>-<slug>.md` when no PR
+introduced it), is posted to the team the same day, and is deleted
+once the team has acted on it; the tracking row or the register
+footnote keeps the pointer (RUNBOOK "What goes where"). The regression
+reports written there before regressions were filed as issues stay
+until the team has acted on each. Research write-ups (a performance round, a
 flake investigation) are not this shape, but they too lead with the
 outcome.
 
@@ -461,7 +471,12 @@ fault never becomes an issue report: "The header" above.) The filing:
   and pkp-e2e's own files as
   `https://github.com/jardakotesovec/pkp-e2e/blob/main/<path>` (the
   spec's register entry with its anchor, the kept script).
-- Filing notifies no one outside pkp-e2e, and neither does the note that
+- A regression the sync files is assigned to the developer who made
+  the change (`npm run hk -- file <report> --post --assign <handle>`;
+  MAINTENANCE "Who is tagged"), so GitHub tells them and the issue
+  stays on their list until they rule on it or fix it. No other issue
+  is assigned by a session.
+- Filing notifies no one else, and neither does the note that
   closes an issue (MAINTENANCE "A report's life"). A GitHub handle is written
   without an `@`, and a pkp issue or PR as text in a code span
   (`pkp/pkp-lib#13288`), not as a link: GitHub would otherwise post a
@@ -473,7 +488,7 @@ fault never becomes an issue report: "The header" above.) The filing:
 A finding is one fault: one cause, one fix. Several register entries
 that are symptoms of the same fault are one finding, and their issue
 report names each symptom. An issue report always holds one finding.
-A regression report may hold several when one change causes them: the
+A report under `docs/reports/` may hold several when one change causes them: the
 Summary names each in a sentence, a `## Finding n — <title>` block per
 finding holds its own Severity, Effort, Kind, Crash and Affects bullets, Impact,
 Steps, Cause and Proposed fix in that order, one shared Evidence section

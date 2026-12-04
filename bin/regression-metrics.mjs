@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// regression-metrics.mjs — the weekly count of the team's write-ups in
-// docs/reports/ (MAINTENANCE "Weekly regression count"): how many are open, how
-// many were closed in the week and where each closed one went, since a report is
-// deleted once acted on and otherwise leaves no trace in the files. Read from git:
-// a report is a `.md` file in docs/reports/ (its `.patch`, `.js` and `img/`
+// regression-metrics.mjs — the weekly count of the regressions the sync filed
+// as issues and of the team's write-ups in docs/reports/ (MAINTENANCE "Weekly
+// regression count"): how many are open, how many were closed in the week and
+// where each closed one went, since a report is deleted once its issue closes
+// (or, in docs/reports/, once acted on) and otherwise leaves no trace in the
+// files. Read from git: a report is a `.md` file in docs/issues/ whose name
+// opens with a date (the sync's; the housekeeping session's issue reports,
+// named by spec, are the backlog and are not counted) or a `.md` file in
+// docs/reports/ (its `.patch`, `.js` and `img/`
 // attachments are not counted, nor are the subfolders: docs/reports/pr-review/
 // holds findings in PRs not yet merged, which are not regressions of the product
-// until a merge carries them, and a report moved up from there at the merge
+// until a merge carries them, and one filed at the merge
 // counts as new); open = present at the week's end; closed = deleted
 // in the week, with the deleting commit, whose message says what fixed it; new =
 // added in the week. Each count is split into regressions (REPORT.md `- **Kind**
@@ -24,7 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIR = 'docs/reports';
+const DIRS = ['docs/reports', 'docs/issues'];
 const HISTORY = path.join(root, 'docs/tracking/regression-metrics.md');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -40,7 +44,7 @@ let since = weekArg ? monday : addDays(monday, -7);
 let until = addDays(since, 6);
 if (until > today) until = today;
 
-const isReport = (f) => f.startsWith(`${DIR}/`) && f.endsWith('.md') && !f.slice(DIR.length + 1).includes('/');
+const isReport = (f = '') => /^docs\/reports\/[^/]+\.md$/.test(f) || /^docs\/issues\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/.test(f);
 const kindOf = (text) => {
     const kind = text.match(/^- \*\*Kind\*\*:? (.*)$/m)?.[1];
     if (kind) return /^\**regression/i.test(kind) ? 'regression' : 'other';
@@ -51,13 +55,13 @@ const short = (s, n = 200) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 const endRev = git('rev-list', '-1', `--before=${day(until)}T23:59:59`, 'HEAD').trim();
 const open = endRev
-    ? git('ls-tree', '--name-only', `${endRev}`, `${DIR}/`).split('\n').filter(isReport)
+    ? git('ls-tree', '--name-only', `${endRev}`, ...DIRS.map((d) => `${d}/`)).split('\n').filter(isReport)
         .map((f) => kindOf(git('show', `${endRev}:${f}`)))
     : [];
 
 // Every add and delete of a report in the week, oldest first.
 const log = git('log', '--reverse', '--format=@%h%x09%cd%x09%s', '--date=short', '--name-status',
-    `--since=${day(since)}T00:00:00`, `--until=${day(until)}T23:59:59`, '--', `${DIR}/`);
+    `--since=${day(since)}T00:00:00`, `--until=${day(until)}T23:59:59`, '--', ...DIRS.map((d) => `${d}/`));
 const closed = [];
 const added = [];
 let commit;
@@ -90,7 +94,7 @@ if (args.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));
 } else {
     const line = (o) => `${o.total} (${o.regressions} regressions, ${o.total - o.regressions} other)`;
-    console.log(`docs/reports, week ${result.week}`);
+    console.log(`regression issues and docs/reports, week ${result.week}`);
     console.log(`  open at the week's end: ${line(result.open)}`);
     console.log(`  closed in the week:     ${line(result.closed)}`);
     console.log(`  new in the week:        ${line(result.new)}`);

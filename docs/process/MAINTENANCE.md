@@ -37,6 +37,14 @@ team member's comment on a pkp-e2e issue is read and weighed, and a
 change it calls for waits for a message on Mattermost ("Mattermost
 norms").
 
+One comment is direction. On a regression issue the session assigned
+to a developer (sync loop step 5), that developer's comment is their
+ruling on it (a real problem, intended, or not relevant) and counts as
+their reply in the thread would ("Mattermost norms", "Feedback on a
+filed issue"). Only the ruling counts: whatever else the comment asks
+for waits for Mattermost like any other comment, and a comment by
+anyone but the assignee rules nothing.
+
 The bot never answers a comment on GitHub, on pkp-e2e or anywhere
 else: no reply, no reaction, no edit made to answer it. What it writes
 on pkp-e2e is the issue itself (filed, edited, relabelled) and the one
@@ -60,8 +68,8 @@ The scheduled prompt only points here; this section is the day's order.
    is resolved and advancing the baselines, and work the "Leads" that
    other sessions handed over in `upstream-sync.md` (each becomes a
    report, a register entry or is dismissed, and its line is deleted;
-   a regression report only when the change that brought it is in a
-   range being read, sync loop step 5 "Only new changes").
+   a same-day regression issue only when the change that brought it is
+   in a range being read, sync loop step 5 "Only new changes").
 4. Check the latest `e2e-tests.yml` run on each app's `main` (harness.md
    "CI") and triage anything red against `ci-triage.md` before calling it
    new. A daily check also catches a red nobody has reported yet. Then
@@ -85,13 +93,13 @@ The scheduled prompt only points here; this section is the day's order.
    what `ore` received and whether its suite is green, what the shared
    submodules check found,
    how many security suspicions were read, reproduced and routed (counts
-   only), with the day's regression report (sync loop step 5) attached as a file
-   when there is one. On Mondays the summary also carries the weekly
+   only), and the day's regression issues (sync loop step 5) by their
+   links, without tags. On Mondays the summary also carries the weekly
    regression count ("Weekly regression count" below).
 
 **Weekly regression count.** The maintainer reports to the team each week
 how many regressions are open and how many closed, and a report deleted
-from `docs/reports/` once acted on otherwise leaves no count behind. So the
+once its issue closes otherwise leaves no count behind. So the
 Monday daily session runs `npm run regressions -- --write`, which counts the
 last complete week (Monday to Sunday) from git and writes its row into
 `docs/tracking/regression-metrics.md`, the one tracking file whose rows are
@@ -99,13 +107,16 @@ kept, and commits it with the day's work. The summary gives the line as
 "Regressions, week <dates>: <n> open, <n> closed, <n> new (all reports:
 <open> / <closed> / <new>)", then each closed regression's report with what
 the deleting commit says took it (the fix that landed, or the ruling that
-retired it). The count is of the `.md` write-ups in `docs/reports/`; a
-report counts as a regression by its REPORT.md "Kind". Its subfolders
-are not counted: `docs/reports/pr-review/` holds findings in PRs not
-merged yet, which reach the count only when a merge carries one and
-its report moves up (it then counts as new). `npm run regressions
--- --week today` gives the current week so far when the maintainer asks
-mid-week.
+retired it). The count is of the reports the sync filed, the files in
+`docs/issues/` whose names open with a date, and of the `.md`
+write-ups in `docs/reports/`; a report counts as a regression by its
+REPORT.md "Kind". The housekeeping session's issue reports are not
+counted, whatever their kind (they are the backlog, named by spec),
+nor are the subfolders of `docs/reports/`: `docs/reports/pr-review/`
+holds findings in PRs not merged yet, which reach the count only when
+a merge carries one and it is filed (it then counts as new).
+`npm run regressions -- --week today` gives the current week so far
+when the maintainer asks mid-week.
 
 A ping about a developer's failing PR during the day follows "A
 developer's PR fails the suite".
@@ -398,7 +409,11 @@ question needs a ruling, not a fix.
 The housekeeping session writes them ("Reports owed" and "Report
 refreshes" in its list), from the
 backlog: a refresh is a unit of its own, and owed reports go spec by
-spec. A maintainer's own session may work a spec too: it first gives
+spec. A regression the sync confirms does not wait for the backlog:
+the session that confirmed it writes the report and files the issue
+the same day, assigned to the developer who made the change (sync
+loop step 5); its file is named by date, and from then on it is an
+issue report like the others. A maintainer's own session may work a spec too: it first gives
 the entries it takes a `Report: paused — taken in the maintainer's
 session (<date>)` line and pushes, so the morning's session leaves them
 alone, and replaces the line when it is done. The model
@@ -675,39 +690,56 @@ The apps move; the suite follows. The baselines live in
    write; a hunch it cannot turn into steps is one "unverified" line in
    the log and nothing more. The reproduction must hold on reset
    databases before it is a finding. A confirmed regression, and a
-   finding that contradicts the linked issue's stated intention, gets a
-   report under `docs/reports/<date>-<repo>-<pr>.md` in the shape of
-   `docs/process/REPORT.md` (its Model bullet from `npm run
-   report-models -- --write` before the commit): the severity and a Summary that carries the
+   finding that contradicts the linked issue's stated intention, is
+   filed as an issue on pkp-e2e the same day, whether the developer or
+   a review missed it or it was left for later. The session writes the
+   report as `docs/issues/<date>-<repo>-<pr>.md` in the shape of
+   `docs/process/REPORT.md` (its Model bullet from
+   `npm run report-models -- --write` before the commit): the severity
+   and a Summary that carries the
    problem, impact in plain words, then steps a person follows through
    the screens on a fresh install with expected and observed verbatim,
    the root cause, a proposed fix that addresses it with its effort,
-   and the evidence last. The report is
-   posted into the session's thread as a file the same day, in a post that
-   tags @beaug, who watches over the regression reports, and the
-   developer who made the change ("Mattermost norms", "Who is tagged"; no
-   direct messages; the tags are the upstream session's alone: a PR check
-   or review posts in its own thread untagged, since whoever
-   asked follows up there);
-   the regression gets a row
-   in `ci-triage.md` "Open regressions" linking the report, with its
+   and the evidence last. The fault is a 🐞 entry in the owning spec's
+   register, its footnote reading
+   `Issue report: [docs/issues/<file>](../issues/<file>).`, and the
+   report is pushed so that its links resolve. Then
+   `npm run hk -- file <report> --post --assign <GitHub handle>` files
+   it, assigned to the developer who made the change: the author the
+   report's **Introduced** line names, or, when that author is not on
+   the team, the team member who merged the PR
+   (`gh api repos/pkp/<repo>/pulls/<n> --jq .merged_by.login`). The
+   issue's link is posted in the session's thread the same day, as a
+   message of its own, one per issue, with two or three sentences on
+   what a user sees. The post tags @beaug, who is responsible for QA
+   and sees that the developer answers, and the assignee, and it asks
+   the assignee to read the issue and say whether it is relevant, in
+   the thread or in a comment on the issue ("Mattermost norms", "Who is
+   tagged"; no direct messages; the tags are the upstream session's
+   alone: a PR check or review posts in its own thread untagged, since
+   whoever asked follows up there). Their answer is a ruling wherever
+   it comes ("Where direction comes from") and is recorded as
+   "Feedback on a filed issue" says.
+   The regression gets a row
+   in `ci-triage.md` "Open regressions" linking the issue, with its
    reproduction script kept under `shared/playwright/checks/sync/<pr>/`
    (the checks layout, importing the kit as `require('../../../probe')`),
-   so the next sync re-runs it instead of re-deriving it. The report is
-   deleted once the team has acted on it (RUNBOOK "What goes where"); the
-   row and the register entry keep the pointer. Nothing unconfirmed
+   so the next sync re-runs it instead of re-deriving it. From then on
+   the report lives as every issue report does ("A report's life",
+   "Keeping a report in step"): it is deleted when its issue closes,
+   and the row goes with it. Nothing unconfirmed
    reaches the report or the tags, because a false regression report costs
    more than a missed one. **Only new changes** (maintainer,
-   2026-12-04): a regression report and its tagged post are for a change
-   in the range being read, the day's or a PR review's. A fault found
+   2026-12-04): the same-day issue, its assignee and its tagged post
+   are for a change in the range being read, the day's or a PR review's. A fault found
    later whose introducing change was already on the branch before the
    daily read reached it (a lead from another session, something met
    in passing; pkp/pkp-lib#12199's category page, merged in January,
    was the case) is a bug like any other, however it compares with the
    last release: a 🐞 register entry whose footnote names the
    introducing commit, and its pkp-e2e issue through "Issue reports"
-   (the housekeeping session's queue), with no report under
-   `docs/reports/`, no "Open regressions" row and no tags. If a shipped suite
+   (the housekeeping session's queue), with no assignee, no "Open
+   regressions" row and no tags. If a shipped suite
    should have caught it, the missing check is a **Planned** item in the
    owning spec. A confirmed security weakness follows RUNBOOK "What goes
    where" whatever branch carries it: the reader routes it
@@ -730,7 +762,10 @@ The apps move; the suite follows. The baselines live in
    "Reviewed by" cell is replaced, never added to (git keeps both). Then re-check the open
    ci-triage rows (known-red tests, open regressions by re-running their
    kept reproduction) and companion rows against the new tips and delete
-   the ones that are resolved. A shared fix lands when it merges into
+   the ones that are resolved. `npm run hk -- rulings` prints what the
+   assignees of the open regression issues wrote on them in the last
+   days: a ruling not yet recorded is recorded now ("Feedback on a
+   filed issue"). A shared fix lands when it merges into
    pkp-lib or ui-library `main`: the apps whose pointers lag will take it
    in a later bump, so their re-run pins the submodule at that `main`
    (checked out in the slot's checkout, then set back, or `-f
@@ -817,13 +852,16 @@ command points it at the line; without it every command means `main`.
    that for the line.
 5. **Report** a confirmed regression as sync loop step 5 says, with the
    branch in the report's title and file name
-   (`docs/reports/<date>-<repo>-<pr>-stable-3_5_0.md`) and one sentence on
+   (`docs/issues/<date>-<repo>-<pr>-stable-3_5_0.md`) and one sentence on
    whether `main` shows the same, driven on both. A regression `main`
    shows too is `main`'s finding first and takes the usual path there. A
-   stable-only one gets the tagged post, the ci-triage "Open regressions" row with
+   stable-only one gets the assigned issue and the tagged post, the
+   ci-triage "Open regressions" row with
    `stable-3_5_0` in its Apps cell, and its kept script under
    `shared/playwright/checks/sync/<repo>-<pr>/` beside the `main` twin's
-   when there is one. No register entry: the specs describe `main`.
+   when there is one. No register entry: the specs describe `main`, so
+   the row's "Reported" cell carries the link a footnote would,
+   `[pkp-e2e#<n>](…) ([docs/issues/<file>](…))`.
 6. **Advance the line's baselines** in
    `docs/tracking/upstream-sync-stable-3_5_0.md` with a dated entry, one
    line per commit (sha, class with the `main` twin, verdict), and re-run
@@ -948,14 +986,16 @@ The daily step, after `main` and the stable line (upstream session step
 shows too is `main`'s finding and takes the usual path, its report
 saying `ore` has it. One only `ore` shows gets no register entry
 anywhere (the registers in `lines/ore/` are copies, not a second place
-to collect bugs): a report under
-`docs/reports/ore/<date>-<repo>-<pr>.md` in `REPORT.md`'s shape, a
-ci-triage "Open regressions" row with `ore` in its Apps cell, the kept
+to collect bugs): a report
+`docs/issues/<date>-<repo>-<pr>-ore.md` in `REPORT.md`'s shape, a
+ci-triage "Open regressions" row with `ore` in its Apps cell, whose
+"Reported" cell links the issue and the report as a footnote would, the kept
 reproduction under `shared/playwright/checks/sync/ore/<repo>-<pr>/`,
 and, when a test in `lines/ore/` reds on it, a `test.fixme` there naming
 the row, as `main` treats a known red. **Every regression found on
-`ore` is posted in the session's thread tagging @beaug and the developer
-who made the change**, as `main`'s regression reports are. Anything
+`ore` is filed as an issue assigned to the developer who made the
+change, and its link posted in the session's thread tagging @beaug and
+that developer**, as `main`'s regressions are (sync loop step 5). Anything
 security-shaped on `ore` is released code (ORE runs it in production):
 it follows `../pkp-e2e-sec/security_policy.md` as a 3.5 finding would,
 never this repo.
@@ -997,7 +1037,8 @@ merges before the pointer bump: the review shows the bump without it
 
 **Teardown**, when ORE moves to `stable-3_6_0`: delete `lines/ore/`,
 the `ore` entry of `bin/apps.js`, the `ojs-ore` job of `e2e.yml`, this
-section, `upstream-sync-ore.md`, `docs/reports/ore/` and
+section, `upstream-sync-ore.md`, `docs/reports/ore/`, the `-ore`
+reports left in `docs/issues/` (their issues closed) and
 `checks/sync/ore/`, and drop `ore` from ci-triage rows; the hook on
 pkp/ojs `ore` is the team's. `stable-3_6_0` gets its own folder, cut
 from `main` on the day PKP cuts the branch (`VERSIONS.md`).
@@ -1157,14 +1198,20 @@ affected rows and in the next Mattermost summary.
   developer who made the change (Mattermost is
   private; the repo is public, so no trace of it there). **Never post**
   credentials or speculation presented as a finding.
-- **Who is tagged.** A regression report tags @beaug, a security
+- **Who is tagged.** A regression issue's post tags @beaug, a security
   finding @jarda.kotesovec, and both also tag the developer who made
   the change that brought the problem in: the author of the commit or
   PR the report's **Introduced** line names, every author when it
-  names several. The handle comes from this table; a developer who is
-  not in it (someone who has left the team or was never on it, a change
-  never traced) is named in the post without a tag, and @beaug, tagged
-  on a regression report anyway, is the one who takes it up for them.
+  names several. A regression issue is assigned to the same developer
+  (sync loop step 5). When the author is not on the team (an outside
+  contributor, someone who has left), the team member who merged the
+  PR is assigned and tagged in their place, and the post names the
+  author without a tag. The handle comes from this table. A regression
+  whose change was never traced has no one to assign: its issue stays
+  unassigned, and @beaug, tagged anyway, is the one who takes it up.
+  So does an issue GitHub refuses to assign (the developer is not a
+  collaborator on pkp-e2e): the developer is still tagged, and the
+  summary tells the maintainer.
 
   | GitHub | Mattermost |
   |---|---|
@@ -1184,7 +1231,12 @@ affected rows and in the next Mattermost summary.
   checked, so its path becomes a **Planned** item.
 - **Feedback on a filed issue** is acted on when it comes here (or in
   the maintainer's own session), never from the issue's comments alone
-  ("Where direction comes from"). The session that receives it records
+  ("Where direction comes from"), with one exception: the assignee's
+  ruling on a regression issue may come as a comment on it, and is
+  recorded like a reply here. A real problem: the issue stays open
+  until the fix shows on `main`. Intended or not relevant: the issue
+  closes with the ruling quoted in its closing note and the entry
+  follows ("A report's life", not a bug). The session that receives it records
   a ruling at once: the entry as above, the report's header and a
   dated update paragraph (REPORT.md "Writing rules"), the GitHub issue
   edited or closed ("A report's life"). A correction or a request that
@@ -1369,7 +1421,7 @@ sync loop's critical triage, on one PR:
    in the review's file under `docs/reports/pr-review/`.
    Nothing enters the register, the spec describes `main`; if the PR
    merges with the bug, the sync loop
-   files the entry then.
+   files the entry and its issue then (sync loop step 5).
 4. **Intended change.** Create a companion branch in pkp-e2e from `main`,
    named exactly like the developer's branch (for a PR pair, the app PR's
    branch). Run "Accommodate" on it, green at the PR ref locally, then on
@@ -1534,9 +1586,10 @@ merge.
    `docs/reports/pr-review/` is deleted (the commit says which round
    fixed what). An item still outstanding at the merge, which the
    thread did not answer, is then `main`'s regression: it is written
-   up from its section as a report under `docs/reports/`, in
+   up from its section as a report in `docs/issues/`, in
    `REPORT.md`'s full shape, and takes sync loop step 5's path from
-   there (the tagged post, the "Open regressions" row, the register
+   there (the issue assigned to the developer, the tagged post that
+   asks for their ruling, the "Open regressions" row, the register
    entry). A security item merged the same way becomes a finding that
    day, with its issue (`../pkp-e2e-sec/security_policy.md` section 1),
    and the private review file is deleted either way. A PR closed without merging

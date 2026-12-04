@@ -3,13 +3,19 @@
 // (MAINTENANCE "The housekeeping session" step 3, "Issue reports" step 6).
 // Every subcommand reads the repo and GitHub through `gh` and prints only the
 // lines that need action; only `file --post` writes anything. What GitHub
-// returns is read for states, labels and links, never for what its text asks.
+// returns is read for states, labels and links, never for what its text asks;
+// `rulings` alone prints a comment's text, an assignee's on their regression
+// issue, for the session to read as their ruling (MAINTENANCE "Where direction
+// comes from").
 // run: npm run hk -- <subcommand>
 const USAGE = `usage: npm run hk -- <subcommand>
   issues                 issue states and labels against the reports in docs/issues/
   copies [--days <n>]    pkp issues and PRs that link a report and its Upstream bullet does not name (default: 14 days)
   resolved               the state and PRs of every team's copy an Upstream bullet names
-  file <report> [--post] the GitHub issue a report makes; prints it unless --post, which creates or edits it
+  file <report> [--post] [--assign <login>|none]
+                         the GitHub issue a report makes; prints it unless --post, which creates or edits it;
+                         --assign names its assignee, required for a regression the sync files (a date-named report)
+  rulings [--days <n>]   what the assignees of the open regression issues wrote on them (default: the last 4 days)
   swept                  the shipped spec swept longest ago
   brief <template> <slots.json> [<out>]   a brief rendered from docs/process/briefs/<template>.md`;
 import fs from 'node:fs';
@@ -86,15 +92,20 @@ function report(file) {
     };
 }
 const reports = () => fs.readdirSync(path.join(root, 'docs/issues')).filter((f) => f.endsWith('.md')).sort().map(report);
+// A regression the sync filed (MAINTENANCE sync loop step 5): named by date, assigned to a developer.
+const fromSync = (file) => /^\d{4}-\d{2}-\d{2}-/.test(file);
 
 // Report file -> the issue its register footnotes link ("pkp-e2e#12" or
-// "pkp-e2e-sec#3"), in either order the footnotes write the pair.
+// "pkp-e2e-sec#3"), in either order the footnotes write the pair. A
+// regression with no register entry (one only a stable line or `ore` shows)
+// is linked the same way from its ci-triage "Open regressions" row.
 function footnoteLinks() {
     const map = new Map();
     const tracker = String.raw`\[(pkp-e2e(?:-sec)?)#(\d+)\]\([^)]*\)`;
     const file = String.raw`\[docs\/issues\/([\w.-]+\.md)\]\([^)]*\)`;
-    for (const f of fs.readdirSync(path.join(root, 'docs/specs')).filter((x) => x.endsWith('.md'))) {
-        const text = read(`docs/specs/${f}`);
+    const files = fs.readdirSync(path.join(root, 'docs/specs')).filter((x) => x.endsWith('.md')).map((f) => `docs/specs/${f}`);
+    for (const f of [...files, 'docs/tracking/ci-triage.md']) {
+        const text = read(f);
         for (const m of text.matchAll(new RegExp(`${tracker}[\\s,(]+${file}`, 'g'))) map.set(m[3], { repo: `jardakotesovec/${m[1]}`, number: +m[2] });
         for (const m of text.matchAll(new RegExp(`${file},?\\s+filed\\s+as\\s+${tracker}`, 'g'))) map.set(m[1], { repo: `jardakotesovec/${m[2]}`, number: +m[3] });
     }
@@ -106,9 +117,9 @@ const issueList = (repo, fields = '', ...more) => ghJson('issue', 'list', '-R', 
 const norm = (s) => s.trim().replace(/\s+/g, ' ');
 
 // Each report with its issue: the one a footnote links, or else one of the same title.
-function withIssues(list) {
+function withIssues(list, fields = '') {
     const links = footnoteLinks();
-    const issues = { [REPO]: issueList(REPO) };
+    const issues = { [REPO]: issueList(REPO, fields) };
     if (list.some((r) => r.repo === SEC)) {
         try { issues[SEC] = issueList(SEC, '', '--label', 'unreleased'); } catch { console.error(`cannot read ${SEC}: its reports are skipped`); }
         // A report's issue keeps its place there after the maintainer drops `unreleased`.
@@ -258,14 +269,28 @@ function cmdResolved() {
 
 function cmdFile() {
     const post = args.includes('--post');
-    const name = args.find((a) => !a.startsWith('--'));
+    const at = args.indexOf('--assign');
+    const asked = at >= 0 ? (args[at + 1] || '').replace(/^@/, '') : '';
+    if (at >= 0 && (!asked || asked.startsWith('--'))) { console.error(USAGE); process.exit(1); }
+    const name = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
     if (!name) { console.error(USAGE); process.exit(1); }
     const r = report(path.basename(name));
     if (!r.title || !r.labels.size) throw new Error(`${r.file}: no title or no header to read labels from`);
     // Its issue: the one a register footnote links, or else one of the same title.
     const link = footnoteLinks().get(r.file);
-    if (link) r.issue = ghJson('issue', 'view', String(link.number), '-R', link.repo, '--json', 'number,title,state,labels,body');
-    else if (r.repo === REPO) r.issue = issueList(REPO, ',body').find((i) => norm(i.title) === norm(r.title));
+    if (link) r.issue = ghJson('issue', 'view', String(link.number), '-R', link.repo, '--json', 'number,title,state,labels,body,assignees');
+    else if (r.repo === REPO) r.issue = issueList(REPO, ',body,assignees').find((i) => norm(i.title) === norm(r.title));
+    // A regression the sync files goes to the developer who made the change
+    // (MAINTENANCE "Who is tagged"); `none` only when the change was never traced.
+    if (!r.issue && fromSync(r.file) && !asked) {
+        throw new Error(`${r.file}: a regression the sync files is assigned: --assign <GitHub handle> (MAINTENANCE "Who is tagged"), or --assign none when the change was never traced`);
+    }
+    let assign = asked && asked !== 'none' ? asked : '';
+    let refused = '';
+    if (assign) {
+        // 204 when the repo can assign them, 404 when it cannot (not a collaborator).
+        try { gh('api', `repos/${r.repo}/assignees/${assign}`); } catch { refused = assign; assign = ''; }
+    }
     if (r.issue && r.issue.state !== 'OPEN') throw new Error(`${r.file}: ${short(r)} is closed; a closed issue's report is deleted, not filed (MAINTENANCE "A report's life")`);
     if (!r.issue && r.repo === SEC) throw new Error(`${r.file}: a security report is never filed from here (REPORT.md "The header")`);
     const bodyFile = path.join(os.tmpdir(), `hk-issue-body-${process.pid}.md`);
@@ -286,12 +311,15 @@ function cmdFile() {
         console.log(`${post ? 'create' : 'would create'} on ${REPO}`);
         say('title', r.title);
         say('labels', labels.join(', '));
+        if (assign) say('assign', assign);
+        if (refused) say('warning', `${refused} cannot be assigned on ${REPO} (not a collaborator): the issue is filed unassigned; tag them in the post and tell the maintainer in the summary`);
         say('body', `${r.body.length} characters, the report from its header up to "## Evidence"`);
         if (!post) { console.log(`\n${r.body}`); return; }
         const have = new Set(ghJson('label', 'list', '-R', REPO, '--limit', '1000', '--json', 'name').map((l) => l.name));
         for (const l of labels.filter((x) => !have.has(x))) gh('label', 'create', l, '-R', REPO);
         fs.writeFileSync(bodyFile, r.body);
-        const url = gh('issue', 'create', '-R', REPO, '--title', r.title, '--body-file', bodyFile, ...labels.flatMap((l) => ['--label', l])).trim().split('\n').pop();
+        const url = gh('issue', 'create', '-R', REPO, '--title', r.title, '--body-file', bodyFile, ...labels.flatMap((l) => ['--label', l]),
+            ...(assign ? ['--assignee', assign] : [])).trim().split('\n').pop();
         fs.rmSync(bodyFile);
         const n = url.split('/').pop();
         // The register footnotes take the issue's link.
@@ -306,21 +334,47 @@ function cmdFile() {
     const now = r.issue;
     const d = labelDiff(r);
     const lf = (s) => s.replace(/\r\n/g, '\n').trim();
+    // An assignee is only ever added here: who else is on the issue is the team's.
+    if ((now.assignees || []).some((a) => a.login.toLowerCase() === assign.toLowerCase())) assign = '';
     const changes = [
         norm(now.title) !== norm(r.title) && `title -> ${r.title}`,
         lf(now.body) !== lf(r.body) && 'body -> the report\'s, from its header up to "## Evidence"',
         d.add.length && `add labels ${d.add.join(', ')}`,
         d.remove.length && `remove labels ${d.remove.join(', ')}`,
+        assign && `assign ${assign}`,
     ].filter(Boolean);
     console.log(`${post ? 'edit' : 'would edit'} ${short(r)}`);
     console.log(changes.map((c) => `  ${c}`).join('\n') || '  nothing: the issue already says what the report says');
+    if (refused) say('warning', `${refused} cannot be assigned on ${r.repo} (not a collaborator): tell the maintainer in the summary`);
     if (!post || !changes.length) return;
     const have = new Set(ghJson('label', 'list', '-R', r.repo, '--limit', '1000', '--json', 'name').map((l) => l.name));
     for (const l of d.add.filter((x) => !have.has(x))) gh('label', 'create', l, '-R', r.repo);
     fs.writeFileSync(bodyFile, r.body);
     gh('issue', 'edit', String(r.issue.number), '-R', r.repo, '--title', r.title, '--body-file', bodyFile,
-        ...d.add.flatMap((l) => ['--add-label', l]), ...d.remove.flatMap((l) => ['--remove-label', l]));
+        ...d.add.flatMap((l) => ['--add-label', l]), ...d.remove.flatMap((l) => ['--remove-label', l]),
+        ...(assign ? ['--add-assignee', assign] : []));
     fs.rmSync(bodyFile);
+}
+
+// --- rulings ---------------------------------------------------------------
+
+// What the assignee of an open regression issue wrote on it: their ruling
+// (MAINTENANCE "Where direction comes from"). Nobody else's comment is printed.
+function cmdRulings() {
+    const days = +(args[args.indexOf('--days') + 1] || 4) || 4;
+    const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const list = reports().filter((r) => fromSync(r.file) && r.repo === REPO);
+    withIssues(list, ',assignees');
+    const open = new Map(list.filter((r) => r.issue && r.issue.state === 'OPEN').map((r) => [r.issue.number, r]));
+    const out = [];
+    for (const c of ghLines('api', `repos/${REPO}/issues/comments?since=${since}T00:00:00Z&per_page=100`, '--paginate', '--jq',
+        '.[] | {issue: (.issue_url | split("/") | last | tonumber), login: .user.login, created: .created_at[:10], url: .html_url, body}')) {
+        const r = open.get(c.issue);
+        if (!r || !r.issue.assignees.some((a) => a.login === c.login)) continue;
+        out.push(`ruling?     ${short(r)} ${r.file}: ${c.login}, ${c.created}, ${c.url}\n${(c.body || '').replace(/\r/g, '').trim().split('\n').map((l) => `    | ${l}`).join('\n')}`);
+    }
+    console.log(out.join('\n') || 'nothing to do');
+    console.log(`(${open.size} open regression issues the sync filed; their assignees' comments since ${since})`);
 }
 
 // --- swept -----------------------------------------------------------------
@@ -369,6 +423,6 @@ function cmdBrief() {
     console.log(`${outFile} (${text.length} characters)`);
 }
 
-const commands = { issues: cmdIssues, copies: cmdCopies, resolved: cmdResolved, file: cmdFile, swept: cmdSwept, brief: cmdBrief };
+const commands = { issues: cmdIssues, copies: cmdCopies, resolved: cmdResolved, file: cmdFile, rulings: cmdRulings, swept: cmdSwept, brief: cmdBrief };
 if (!commands[cmd]) { console.error(USAGE); process.exit(cmd ? 1 : 0); }
 try { commands[cmd](); } catch (e) { console.error(String(e.stderr || '').trim() || e.message); process.exit(1); }

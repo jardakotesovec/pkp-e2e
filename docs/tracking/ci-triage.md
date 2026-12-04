@@ -44,8 +44,11 @@ each red test as `U<nn> S<n>`, and Apps names the apps.
 ## Open regressions — confirmed upstream regressions awaiting a fix
 
 One row per regression the sync loop confirmed on reset databases and
-reported to the team (MAINTENANCE step 5), in territory no shipped suite
-reds on. Re-checked against the new tips every sync (step 6) by re-running
+filed as an issue for the team (MAINTENANCE step 5), in territory no shipped suite
+reds on. The "Reported" cell links the issue and its report,
+`[pkp-e2e#<n>](…) ([docs/issues/<file>](…))`, with the date and who
+was assigned and tagged; an older row names its report under
+`docs/reports/`. Re-checked against the new tips every sync (step 6) by re-running
 its kept reproduction under `shared/playwright/checks/sync/`; deleted when
 the fix lands (for a shared fix, its merge into pkp-lib or ui-library
 `main`; MAINTENANCE step 6). A regression only the stable line shows (MAINTENANCE "The

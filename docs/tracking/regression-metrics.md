@@ -2,13 +2,15 @@
 
 One row per week (Monday to Sunday, by commit date), newest first, written by
 `npm run regressions -- --week <a day of the week> --write` (MAINTENANCE
-"Weekly regression count"). It counts the write-ups in `docs/reports/`: the
+"Weekly regression count"). It counts the regressions the sync filed as
+issues, the reports in `docs/issues/` whose names open with a date, and the
+write-ups in `docs/reports/`: the
 `.md` files, not their `.patch` and script attachments or `img/`. A report
 counts as a regression by its REPORT.md "Kind" (or, in the older reports,
 the header paragraph opening "Regression."). Unlike the other tracking
 files, rows are kept: the table is the history of the count, and a closed
 regression's deleting commit says where it went (what fixed it, or the
-ruling that retired it), so a report deleted from the folder can still be
+ruling that retired it), so a report deleted from its folder can still be
 traced. "All reports" is open / closed / new over every kind (defects,
 intention gaps, PR-review verdicts, research notes).
 
