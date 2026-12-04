@@ -14,8 +14,8 @@ below) plus the U03 S4 skip of `68975b4f`. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `3633e828a5` | 2026-12-03 | claude (merge of the PR review of pkp/pkp-lib#13939, VM s2) |
-| pkp-lib | `cfc911aa36` (the branch tip, pkp/pkp-lib#13941 for #13939; ojs at it); ojs `plugins/generic/staticPages` `f76e5b2135` (pkp/staticPages#96); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256` | 2026-12-03 | claude (daily upstream session, VM s1) |
+| ojs | `9ee8911008` | 2026-12-04 | claude (daily upstream session, VM s2) |
+| pkp-lib | `7e01282a4e` (the branch tip, pkp/pkp-lib#13967's port; ojs at it); ojs `plugins/generic/staticPages` `f76e5b2135` (pkp/staticPages#96); ui-library `8b799900` (the branch tip, pkp/ui-library#1059; ojs at it); ojs `plugins/generic/crossref` `4557b97` (`main`'s, read there 2026-11-30); ojs `plugins/generic/jatsTemplate` `d6ff313256`; ojs `plugins/generic/lensGalley` `b2785f7f2f` (pkp/pkp-lib#13950) | 2026-12-04 | claude (daily upstream session, VM s2) |
 
 The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U14 A6 retired, U30 and U26 follow pkp/ui-library#981), its specs brought to the present template by script: the Planned lists dropped, retired entries one line. CI from the folder at the same OJS commit as the branch's last run, the same counts (run 43259507107 against 43211539187: 543 + 38 + 33 passed, 1 skipped).
 
@@ -59,6 +59,13 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 
 ## Read log
 
+- **2026-12-04 (daily session, VM s2) — ojs `ore` `3633e828a5..9ee8911008` (7), pkp-lib `ore` `cfc911aa36..7e01282a4e` (6), ui-library `ore`: no commits. Read in full; baselines advanced.**
+  - Every commit `=main` (`git patch-id`): pkp-lib `0243709151` #13952, `e2dd06bd83` #13958, `91e11d906a` #12977, `7e01282a4e` #13967, `5d1ac666f8` #13876 (pkp/pkp-lib#13925, the same patch as `main`'s `04cdcf19ae`); ojs `b5a1fd0444` #13966 (`=` `afd1b8dac4`); lensGalley `b2785f7f2f` #13950 (`main`'s pointer of the day before); the rest pointer bumps. `main`'s verdicts (`upstream-sync.md` 2026-12-04) carry over.
+  - Carried to `lines/ore/`: U30 follows #13925 as `main`'s U30 follows #13905, by hand (the copy has no Rule 15): A13 (the stray "Delete" that cancels a request; `main`'s finding, `ore` has the same lines by code, the report says so), Rules 4a, 6, 10, 11, the side effect's request date, S1 and S3's new bullets and their assertions, and a retired A12 line so the IDs stay dense. U18 A7 stays: `ore`'s webFeed is `7436935`.
+  - Runs: the hook at `9ee8911008` [47250580797](https://github.com/pkp/ojs/actions/runs/47250580797) and the nightly `ojs-ore` job of [47259233987](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47259233987) red on U30 S3 only, both before the companion `i13876-ore` merged at 04:06. Gate after today's push: dispatch [47336522126](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47336522126) (`--line ore`, OJS `ore` tip) 3/3 green.
+  - Carried findings: pkp/pkp-lib#13905's regression is on `ore` too (code); the ci-triage row and the report say so. The upload wizard row (#13288) unchanged.
+  - Shared submodules (`bin/ore-shared-check.js`): `main` ahead in eleven plugins (translation merges, CI pins, webFeed #21, pflPlugin #73, lensGalley's merge); the only missing classes are crossref's, the case under "Open" (not re-posted). No new case.
+  - Security: none routed.
 - **2026-12-04 — Merge of the PR review of pkp/pkp-lib#13856 into `ore` (pkp/pkp-lib#13969; VM s0; `main`'s entry in `upstream-sync.md`): committed as `91e11d906a`, patch-identical to the reviewed head; ojs `d3694c3083` points `lib/pkp` at it. OJS has no transform caller; the external entity no longer read (the class at both commits). Baselines not advanced.**
 - **2026-12-03 — Merge of the PR review of pkp/pkp-lib#13966 into `ore` (VM s1; `main`'s entry in `upstream-sync.md`): pkp/ojs#6182 merged as `b5a1fd0444`, one commit on the reviewed base, its tree the reviewed head's (CI 47187954027 green). Baselines not advanced: the tip carries the unreviewed pointer bumps of round 1's entry.**
 - **2026-12-03 — PR review round 1 of pkp/pkp-lib#13966 into `ore` (VM s1; `main`'s entry in `upstream-sync.md`): pkp/ojs#6182 `95c1bc8236` (one commit on the tip `d24d7c3abc`), the `main` change. Walked at the head on a dataset fleet as on `main`, an issue published with the URN box ticked. CI [47187954027](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47187954027) (`--line ore`) 3/3 green. Unreviewed tip commits carried: `43d1e7074d`, `577fd70e80`, `d24d7c3abc` (pointer bumps for pkp/pkp-lib#13952, #13958, #13950). Nothing outstanding. Not merged; baselines not advanced.**
