@@ -2,10 +2,10 @@
  * @file dataset/apps/ojs/content/zzedd.js
  *
  * ZzeddSubmission.cy.js: with reviewer suggestions switched on, a
- * submission through the wizard's screens with nine reviewer suggestions
- * (a tenth added, edited and deleted first); sent to review, where the
- * editor adds reviewers from the suggestions and from the reviewer list:
- * new accounts, existing reviewers, existing users enrolled as reviewers.
+ * submission through the wizard's screens with nine reviewer suggestions;
+ * sent to review, where the editor adds reviewers from the suggestions and
+ * from the reviewer list: new accounts, existing reviewers, existing users
+ * enrolled as reviewers; then the suggestions are switched off.
  */
 'use strict';
 const pkp = require('../../../lib/pkp.js');
@@ -84,18 +84,9 @@ async function reviewerSuggestions(b, on) {
     });
 }
 
-/** The wizard's reviewer suggestion dialog: its form with the person's entries; `suggestionId` for an Edit. */
-async function saveSuggestion(b, s, form, submissionId, values, suggestionId = null) {
-    const url = b.api(`submissions/${submissionId}/reviewers/suggestions${suggestionId ? `/${suggestionId}` : ''}`);
-    let filled = form;
-    if (suggestionId) {
-        const current = await s.getJson(url);
-        filled = {
-            ...form,
-            fields: form.fields.map((f) => (f.name in current ? {...f, value: current[f.name]} : f)),
-        };
-    }
-    return s.api(suggestionId ? 'PUT' : 'POST', url, pkp.vueFormValues(filled, values), {as: 'form', overrideAlways: true});
+/** The wizard's reviewer suggestion dialog: its form with the person's entries. */
+async function saveSuggestion(b, s, form, submissionId, values) {
+    return s.api('POST', b.api(`submissions/${submissionId}/reviewers/suggestions`), pkp.vueFormValues(form, values), {as: 'form', overrideAlways: true});
 }
 
 async function submit(b) {
@@ -129,17 +120,8 @@ async function submit(b) {
             contributorRoles: ['Author'],
         });
     });
-    await b.step('zzedd suggests reviewers (one added, edited and deleted first)', 'zzedd', async (s) => {
+    await b.step('zzedd suggests 9 reviewers', 'zzedd', async (s) => {
         const form = pkp.vueForm(await pkp.wizardState(b, s, id), 'reviewerSuggestions');
-        const test = await saveSuggestion(b, s, form, id, {
-            givenName: {en: 'Test'},
-            familyName: {en: 'Suggestion'},
-            email: 'testsuggestion@mail.test',
-            affiliation: {en: 'Test Affiliation'},
-            suggestionReason: {en: '<p>Test suggestion reason</p>'},
-        });
-        await saveSuggestion(b, s, form, id, {givenName: {en: 'Testing'}, familyName: {en: 'Suggestion 01'}}, test.id);
-        await s.api('DELETE', b.api(`submissions/${id}/reviewers/suggestions/${test.id}`), {}, {as: 'none'});
         for (const x of SUGGESTIONS) {
             await saveSuggestion(b, s, form, id, {
                 givenName: {en: x.givenName},
@@ -150,10 +132,7 @@ async function submit(b) {
             });
         }
     });
-    await b.step('zzedd saves for later and submits', 'zzedd', async (s) => {
-        await pkp.saveForLater(b, s, id);
-        await pkp.submitSubmission(b, s, id, {wizard: true});
-    });
+    await b.step('zzedd submits', 'zzedd', (s) => pkp.submitSubmission(b, s, id, {wizard: true}));
     b.signOut('zzedd');
 }
 
@@ -173,9 +152,6 @@ async function enrollUserId(b, s, submissionId, reviewRoundId, name) {
 }
 
 async function review(b) {
-    // The spec switches the suggestions off and on again before the editor's part.
-    await reviewerSuggestions(b, false);
-    await reviewerSuggestions(b, true);
     const sub = await b.step('find "Transformative Impact of AI Tools…"', 'dbarnes', (s) => pkp.findSubmission(b, s, 'Zedd', TITLE));
     const id = sub.id;
     await b.step('decision external review', 'dbarnes', (s) => pkp.recordDecision(b, s, id, 'EXTERNAL_REVIEW'));

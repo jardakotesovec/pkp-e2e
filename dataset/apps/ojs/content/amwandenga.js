@@ -2,8 +2,8 @@
  * @file dataset/apps/ojs/content/amwandenga.js
  *
  * AmwandengaSubmission.cy.js: submission 1, made through the wizard's
- * screens, reviewed, accepted, published in Vol. 1 No. 2, then a second
- * version published and unpublished again.
+ * screens, reviewed, accepted, published in Vol. 1 No. 2, and a second
+ * version, published and unpublished again.
  */
 'use strict';
 const pkp = require('../../../lib/pkp.js');
@@ -48,15 +48,9 @@ async function run(b) {
     });
     const sub = await b.step('amwandenga starts a submission', 'amwandenga', (s) => pkp.startSubmission(b, s, {section: 'Articles', title: TITLE}));
     const {id, publicationId} = sub;
-    await b.step('amwandenga uploads 5 files (and removes a 6th)', 'amwandenga', async (s) => {
+    await b.step('amwandenga uploads 5 files', 'amwandenga', async (s) => {
         await s.get(b.url(`en/submission?id=${id}`));
         for (const f of FILES) await pkp.uploadSubmissionFile(b, s, id, f);
-        const extra = await pkp.uploadSubmissionFile(b, s, id, {
-            fixture: 'dummy.pdf',
-            name: 'delete-this-file.pdf',
-            genre: 'Article Text',
-        });
-        await pkp.deleteSubmissionFile(b, s, id, extra.id);
     });
     await b.step('amwandenga enters the details', 'amwandenga', async (s) => {
         const form = pkp.vueForm(await pkp.wizardState(b, s, id), 'titleAbstract');
@@ -64,31 +58,17 @@ async function run(b) {
             abstract: {en: `<p>${ABSTRACT}</p>`},
         });
     });
-    await b.step('amwandenga adds a contributor, orders the list, adds and deletes another', 'amwandenga', async (s) => {
+    await b.step('amwandenga adds contributor Amina Mansour', 'amwandenga', async (s) => {
         const form = pkp.vueForm(await pkp.wizardState(b, s, id), 'contributor');
-        const amina = await pkp.addContributor(b, s, form, id, publicationId, {
+        await pkp.addContributor(b, s, form, id, publicationId, {
             givenName: {en: 'Amina'},
             familyName: {en: 'Mansour'},
             email: 'notanemailamansour@mailinator.com',
             country: 'BB',
             contributorRoles: ['Author'],
         });
-        // Order: Amina first, previewed, then Alan first again (each Save Order rewrites the contributors)
-        const alan = (await s.getJson(b.api(`submissions/${id}/publications/${publicationId}`))).authors.find((a) => a.id !== amina.id).id;
-        await pkp.saveContributorOrder(b, s, id, publicationId, [amina.id, alan]);
-        await pkp.saveContributorOrder(b, s, id, publicationId, [alan, amina.id]);
-        const fake = await pkp.addContributor(b, s, form, id, publicationId, {
-            givenName: {en: 'Fake Author Name'},
-            email: 'delete@mailinator.com',
-            country: 'BB',
-            contributorRoles: ['Author'],
-        });
-        await pkp.deleteContributor(b, s, id, publicationId, fake.id);
     });
-    await b.step('amwandenga saves for later and submits', 'amwandenga', async (s) => {
-        await pkp.saveForLater(b, s, id);
-        await pkp.submitSubmission(b, s, id, {wizard: true});
-    });
+    await b.step('amwandenga submits', 'amwandenga', (s) => pkp.submitSubmission(b, s, id, {wizard: true}));
     b.signOut('amwandenga');
 }
 
@@ -174,9 +154,9 @@ async function edit(b) {
     );
 }
 
-/** The author may edit the publication once the editor allows it: the editor's Edit of the assignment, the author's Save. */
+/** The editor lets the author edit the publication's metadata (the Edit of the assignment). */
 async function authorEdits(b) {
-    const {id, publicationId} = await b.step('find the submission', 'dbarnes', () => submission(b));
+    const {id} = await b.step('find the submission', 'dbarnes', () => submission(b));
     await b.step('let Alan Mwandenga change the metadata', 'dbarnes', async (s) => {
         const assignmentId = await pkp.stageAssignmentId(b, s, id, 5, 'Alan Mwandenga');
         await pkp.assignParticipant(b, s, id, 5, {
@@ -184,21 +164,12 @@ async function authorEdits(b) {
             canChangeMetadata: true,
         });
     });
-    await b.step('amwandenga saves title and abstract', 'amwandenga', (s) => pkp.savePublicationForm(b, s, id, publicationId, 'titleAbstract'));
-    b.signOut('amwandenga');
 }
 
-/** Publish in Vol. 1 No. 2 (2014); unpublish it and publish it again. */
+/** Publish in Vol. 1 No. 2 (2014). */
 async function publishIt(b) {
     const {id, publicationId} = await b.step('find the submission', 'dbarnes', () => submission(b));
     await b.step('publish in Vol. 1 No. 2 (2014)', 'dbarnes', (s) =>
-        ojs.schedulePublication(b, s, id, publicationId, {
-            versionIsMinor: false,
-            issue: 'Vol. 1 No. 2 (2014)',
-        }),
-    );
-    await b.step('unpublish', 'dbarnes', (s) => pkp.unpublish(b, s, id, publicationId));
-    await b.step('publish again', 'dbarnes', (s) =>
         ojs.schedulePublication(b, s, id, publicationId, {
             versionIsMinor: false,
             issue: 'Vol. 1 No. 2 (2014)',
@@ -236,6 +207,8 @@ async function version(b) {
             changes: {urlPath: 'mwandenga'},
         }),
     );
+    // Published and unpublished again: that leaves the version "Unpublished"
+    // (status 1, with a publication date) rather than never published.
     await b.step('publish version 2', 'dbarnes', (s) =>
         ojs.schedulePublication(b, s, id, v2.id, {
             versionIsMinor: true,
@@ -245,17 +218,10 @@ async function version(b) {
     await b.step('unpublish version 2', 'dbarnes', (s) => pkp.unpublish(b, s, id, v2.id));
 }
 
-/** Stephanie Berardo becomes recommend-only, then loses the right to edit the publication (two edits, each logged). */
+/** Stephanie Berardo becomes recommend-only, without the right to edit the publication. */
 async function permissions(b) {
     const {id} = await b.step('find the submission', 'dbarnes', () => submission(b));
-    await b.step('make Stephanie Berardo recommend-only', 'dbarnes', async (s) => {
-        const assignmentId = await pkp.stageAssignmentId(b, s, id, 5, 'Stephanie Berardo');
-        await pkp.assignParticipant(b, s, id, 5, {
-            assignmentId,
-            recommendOnly: true,
-        });
-    });
-    await b.step('revoke her metadata edits', 'dbarnes', async (s) => {
+    await b.step('make Stephanie Berardo recommend-only, no metadata edits', 'dbarnes', async (s) => {
         const assignmentId = await pkp.stageAssignmentId(b, s, id, 5, 'Stephanie Berardo');
         await pkp.assignParticipant(b, s, id, 5, {
             assignmentId,

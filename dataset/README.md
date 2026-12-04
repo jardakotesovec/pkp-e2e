@@ -3,11 +3,17 @@
 The builder makes PKP's default test dataset (the context
 `publicknowledge`, its users, issues and 20 submissions, see
 `docs/process/dataset.md`) on a freshly unpacked app, without a browser.
-It sends the requests a person's actions on the screens send, in the
-order the Cypress data suite (`cypress/tests/data/`) takes them, so the
-database it leaves has the same rows under the same IDs as the dataset
-pkp's CI builds with Cypress. A full OJS build takes about three
-minutes, the installer's part of it nearly one.
+A full OJS build takes about three minutes, the installer's part of it
+nearly one.
+
+**Its rule:** reach the state a person meets in the dataset by the
+shortest honest path through the app's real endpoints: the requests a
+person's actions on the screens send, as the users the Cypress data
+suite (`cypress/tests/data/`) uses, in its order, so the users,
+settings, issues, submissions and their workflow come out under the
+same IDs. It is not a replay of the Cypress requests: what those tests
+do only to check a scenario (add something and delete it, publish and
+unpublish) is left out.
 
 Node 20, CommonJS, no dependencies. OJS only so far; OMP and OPS get
 their own `apps/<app>/`.
@@ -85,22 +91,21 @@ and the answer.
 
 ## The rules
 
-1. **Same end state, same order, same IDs.** Each action runs as the
-   user the suite uses, signed in through the login form, in the
-   suite's order. The check is `npm run dataset-compare` against a
-   Cypress-built database.
+1. **Same final state.** Each action runs as the user the suite uses,
+   signed in through the login form, in the suite's order, so what a
+   person meets in the dataset has the IDs and values of the
+   Cypress-built one. The check is `npm run dataset-compare` against a
+   Cypress-built database; its differences are the ones listed below.
 2. **Send what the screen sends.** Field values come from the server's
    own form (the page's Vue state, the legacy form's HTML, the API's
    `_components` forms), changed only where the person types or picks.
    IDs are looked up by name the way the screens look them up (a user
    search, a select's options, an API list), never written in.
    Passwords are the username twice (admin's is `admin`).
-3. **Drop the test detours, keep what a person does.** Requests a
-   person's work would not send are left out: the suite's validation
-   probes (answers 400, `_validateOnly`), reads, polling and Login As.
-   But every request that leaves a trace in the database stays, even
-   when it looks like a detour (see the next section): rule 1 wins over
-   rule 3.
+3. **The shortest path.** Requests the final state does not need are
+   left out: the suite's validation probes (answers 400,
+   `_validateOnly`), reads, polling, Login As, and every sequence whose
+   effects cancel out or are overwritten later (see the next section).
 4. **Fail loudly.** No retries, no sleeps, no waiting for anything:
    every answer is checked, and the first unexpected one stops the
    build. At the end the job queue must be empty: the site's Jobs API
@@ -111,33 +116,76 @@ and the answer.
 
 ## Differences from the Cypress-built dataset
 
-Left out, since they leave nothing in the database:
+`npm run dataset-compare` against a Cypress-built database shows these,
+and only these. Everything a person meets is the same: users, journal
+settings, sections, categories, issues, submissions and their
+publications and versions, decisions, participants and their
+permissions, review rounds, review assignments, reviewer suggestions,
+files and galleys, with the same values; the IDs are the same except
+for authors, files and reviewer suggestions, as listed below.
 
-- the requests the suite sends to see an error (400 answers, empty
-  forms submitted, `_validateOnly` checks before a submit);
-- page loads, grid and list fetches, autocomplete and search reads,
-  except where a step needs an ID from them;
-- polling (notifications, the task list) and the waits around it;
-- Login As and its sign-out, which the suite uses to check what a user
-  sees.
+Not sent at all, since they leave nothing in the database: the
+requests the suite sends to see an error (400 answers, `_validateOnly`
+checks), page loads and list reads not needed for an ID, polling, Login
+As. Each user signs in once, where the suite signs in again in nearly
+every test; only `users.date_last_login` records that.
 
-Kept, though a person would rarely do them, since they leave traces
-(event log rows, notifications, new IDs, removed empty settings):
+Left out, since their effects cancel out or are overwritten later, with
+what that changes:
 
-- the author's two Save Order clicks in the contributors list
-  (Amwandenga), and the contributor added and deleted;
-- the file uploaded and deleted again in the wizard;
-- the reviewer suggestion added, edited and deleted (Zzedd), and the
-  suggestions switched off and on again;
-- the version published, unpublished and published again (Amwandenga),
-  the future issue published, unpublished and published again
-  (Vkarbasizaed);
-- both edits of a participant's permissions (Stephanie Berardo on
-  Amwandenga).
+- **Submission 1 (Amwandenga), the wizard.** The suite uploads a sixth
+  file, `delete-this-file.pdf`, and deletes it: every submission file
+  after it has an ID one lower (`submission_files`, `files`, the file
+  revisions and settings, review files, galleys, the file events). The
+  suite adds a contributor "Fake Author Name" and deletes it: every
+  author after it has an ID one lower (`authors`, their settings,
+  affiliations and CRediT roles, each publication's primary contact).
+  The suite reorders the contributors twice with Save Order, ending in
+  the order they were added: without it, Amina Mansour keeps the empty
+  biography, organization name and preferred name settings that Save
+  Order removes (six `author_settings` rows of empty strings). The
+  suite's Save for Later before Submit is left out too.
+- **Submission 1, the editor's part.** The author's save of the title
+  form with nothing changed is left out (one "metadata updated" event).
+  Stephanie Berardo's permissions are set in one edit (recommend only,
+  no metadata edits) instead of two (one event fewer). Version 1 is
+  published once instead of published, unpublished and published again:
+  no Unpublish and second Publish decision or events for that round
+  trip, and the journal-name settings the second publish rewrote keep
+  their first IDs. Version 2 is still published and unpublished, since that
+  leaves it "Unpublished" with a publication date rather than never
+  published.
+- **Submission 17 (Vkarbasizaed).** The suite schedules the article in
+  the future issue Vol. 2 No. 1 (2015), publishes that issue,
+  unpublishes it, publishes it again, takes the article out of it,
+  publishes the article in Vol. 1 No. 2 (2014), unpublishes the future
+  issue and makes Vol. 1 No. 2 current again. The builder publishes the
+  article in Vol. 1 No. 2 (2014). The future issue was therefore never
+  published: it has no publication date and no copy of the journal's
+  name, ISSNs and publisher in `issue_settings` (seven rows the
+  issue's publication writes); the article has one Publish decision
+  instead of three Publish and two Unpublish, and fewer events.
+- **Submission 20 (Zzedd).** The suite adds a reviewer suggestion "Test
+  Suggestion", edits it and deletes it before the nine that stay: the
+  nine have IDs one lower (`reviewer_suggestions` 1–9 instead of 2–10,
+  and their settings). The suite switches the journal's reviewer
+  suggestions off and on again between submission and review; the
+  builder switches them on once before the submission and off once at
+  the end. Save for Later before Submit is left out.
 
-Each user signs in once per session in the builder, where the suite
-signs in again in nearly every test. Only `users.date_last_login`
-records that, and the comparison treats dates as noise.
+Knock-on effects of the above: `event_log` has 25 rows fewer (and its
+settings 47); notifications and the search index (`submissions_fulltext`)
+hold the same rows under other IDs, since fewer were created and
+deleted on the way; the keywords' `controlled_vocab_entries` have other
+IDs (each save of a publication's metadata writes them anew); no
+`data_object_tombstones` were made and removed again. The mail log is
+the same apart from the editor order below.
+
+The six task notifications "assign a copyeditor" and "assign a
+production user" of Daniel Barnes on submissions 3, 5, 6, 9, 15 and 19
+are unread in the builder's dataset and read in the Cypress one: the
+suite opens the workflow page after the decision, whose notification
+area marks them read; the builder opens no pages.
 
 **The automatic editor assignment.** On submit, OJS assigns the
 section's editors (`SubEditorsDAO::getBySubmissionGroupIds`, a join of

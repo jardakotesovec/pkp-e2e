@@ -693,11 +693,6 @@ async function wizardState(b, s, submissionId) {
     return pageState(page.body);
 }
 
-/** A file's Remove in a file list (the wizard's or the workflow's). */
-async function deleteSubmissionFile(b, s, submissionId, fileId, {stageId = 1} = {}) {
-    return s.api('DELETE', b.api(`submissions/${submissionId}/files/${fileId}?stageId=${stageId}`), {}, {as: 'none'});
-}
-
 /**
  * The contributor dialog's Save (Add Contributor): its form from the page
  * state (`contributor`), the person's entries typed in (`changes`, localized
@@ -744,31 +739,6 @@ function optionValue(form, fieldName, label) {
     const option = field && (field.options || []).find((o) => o.label === label);
     if (!option) throw new Error(`form "${form.id}" has no option "${label}" in ${fieldName}`);
     return option.value;
-}
-
-/**
- * The contributors list's Order → Save Order: the publication's authors as
- * the list holds them (the publication read), in the new order (`ids`),
- * each with its new position.
- */
-async function saveContributorOrder(b, s, submissionId, publicationId, ids) {
-    const publication = await s.getJson(b.api(`submissions/${submissionId}/publications/${publicationId}`));
-    const sortedAuthors = ids.map((id, seq) => {
-        const author = publication.authors.find((a) => a.id === id);
-        if (!author) throw new Error(`publication ${publicationId} has no contributor ${id}`);
-        return {...author, seq};
-    });
-    return s.api('PUT', b.api(`submissions/${submissionId}/publications/${publicationId}/contributors/saveOrder`), {sortedAuthors}, {as: 'form'});
-}
-
-/** The contributor dialog's Delete. */
-async function deleteContributor(b, s, submissionId, publicationId, contributorId) {
-    return s.api('DELETE', b.api(`submissions/${submissionId}/publications/${publicationId}/contributors/${contributorId}`), {}, {as: 'none'});
-}
-
-/** The wizard's "Save for Later" on its review step: saves and emails the author a link back. */
-async function saveForLater(b, s, submissionId, step = 'review') {
-    return s.api('PUT', b.api(`submissions/${submissionId}/saveForLater`), {step}, {as: 'form'});
 }
 
 /** Submit: the wizard's final "Submit" (a PUT with no body, as the data suite's API helper sends it). */
@@ -1300,12 +1270,8 @@ module.exports = {
     vueFormValues,
     startSubmission,
     wizardState,
-    deleteSubmissionFile,
     addContributor,
     editContributor,
-    deleteContributor,
-    saveContributorOrder,
-    saveForLater,
     optionValue,
     tinymceLegacy,
     DECISION,

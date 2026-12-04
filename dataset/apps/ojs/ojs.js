@@ -188,24 +188,6 @@ async function schedulePublication(
     return pkp.publish(b, s, submissionId, publicationId);
 }
 
-/** Back Issues → Unpublish Issue, confirmed. */
-async function unpublishIssue(b, s, issue) {
-    const id = await issueId(b, s, issue, {published: true});
-    return s.legacy(b.component(`grid/issues/back-issue-grid/unpublish-issue?issueId=${id}`));
-}
-
-/** Back Issues → Current Issue, confirmed. */
-async function setCurrentIssue(b, s, issue) {
-    const id = await issueId(b, s, issue, {published: true});
-    return s.legacy(b.component(`grid/issues/back-issue-grid/set-current-issue?issueId=${id}`));
-}
-
-/** An issue's table of contents → an article's Remove, confirmed. */
-async function removeFromIssue(b, s, submissionId, issue, {published = true} = {}) {
-    const id = await issueId(b, s, issue, {published});
-    return s.legacy(b.component(`grid/toc/toc-grid/remove-article?articleId=${submissionId}&issueId=${id}`));
-}
-
 module.exports = {
     createIssue,
     publishIssue,
@@ -217,8 +199,5 @@ module.exports = {
     savePublicationIssue,
     schedulePublication,
     issueId,
-    unpublishIssue,
-    setCurrentIssue,
-    removeFromIssue,
     assignmentOption,
 };
