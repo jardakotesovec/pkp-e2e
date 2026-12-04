@@ -263,6 +263,35 @@ test.describe('galleys', () => {
         await expect(galleys.row('HTML2')).toBeVisible();
         await expect(galleys.nameLink('HTML2')).toHaveCount(0);
 
+        // A remote galley, then made local: "Save" with the box ticked and
+        // an address closes the window with no upload wizard; the row
+        // "Remote" shows, its label plain text, its menu "Edit" and
+        // "Delete" (Rule 4). The list refreshes only once no wizard is
+        // taken, so the wizard is read after the row; "PDF"'s link is the
+        // control of the plain text. Its "Edit" with the box unticked ›
+        // "Save" opens the wizard at its first step, and after its
+        // "Cancel" the menu offers "Edit", "Change File" and "Delete"
+        // (Rule 4a).
+        win = await galleys.openCreate();
+        await win.type(win.labelBox(), 'Remote');
+        await win.setRemote(true);
+        await win.type(win.remoteUrlBox(), REMOTE_URL);
+        await win.save();
+        await expect(galleys.row('Remote')).toBeVisible({timeout: 30_000});
+        await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
+        await expect(galleys.rows()).toHaveCount(3);
+        await expect(galleys.nameLink('PDF')).toBeVisible();
+        await expect(galleys.nameLink('Remote')).toHaveCount(0);
+        expect(await galleys.menuOffers('Remote')).toEqual(['Edit', 'Delete']);
+        win = await galleys.openEdit('Remote');
+        await expect(win.remoteBox()).toBeChecked();
+        await win.setRemote(false);
+        const madeLocal = await win.saveIntoWizard();
+        await expect(madeLocal.componentSelect()).toBeVisible();
+        await galleys.cancelWizard();
+        await expect(galleys.row('Remote')).toBeVisible();
+        expect(await galleys.menuOffers('Remote')).toEqual(['Edit', 'Change File', 'Delete']);
+
         // "Change File": the label stays "PDF", the link downloads the new
         // file (Rule 3).
         await galleys.openChangeFile('PDF');

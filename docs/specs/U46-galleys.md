@@ -405,6 +405,16 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      label with "HTML2" and press "Save": the window closes and the upload
      wizard opens at the same first step; close it with its "Cancel": the
      row reads "HTML2", its label still plain text (Rules 2b, 6c).
+   - **A remote galley, then made local**: press "Add galley", type
+     "Remote" in "Galley Label", tick "This galley will be available at
+     a separate website.", type "https://example.org/paper" in "URL of
+     remotely-hosted content" and press "Save": the window closes, no
+     upload wizard opens, and the list shows a row "Remote" whose label
+     is plain text and whose menu offers "Edit" and "Delete" (Rule 4).
+     Open its "Edit", untick the box and press "Save": the window closes
+     and the upload wizard opens at the same first step, asking for the
+     component; close it with its "Cancel": the "Remote" row's menu
+     offers "Edit", "Change File" and "Delete" (Rule 4a).
    - **"Change File"**: on the "PDF" row press "Change File", attach
      "replacement.pdf" and go on to "Complete": the row still reads
      "PDF", and its link now downloads "replacement.pdf" (Rule 3).
@@ -672,15 +682,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U46-A1-galley-edit-window-upload-heading.md`): a galley's
     "Edit" window is headed "Edit a Layout Galley", and "Change File" keeps
     "Upload a File Ready for Publication" [report 2026-10-02]
-  - a remote galley added with "Add galley": "Create New Galley" with
-    "This galley will be available at a separate website." ticked and
-    "https://example.org/paper" in "URL of remotely-hosted content" ›
-    "Save" closes the window with no upload wizard, and the list shows
-    the row (Rule 4; A3 retired) [report 2026-10-02]
-  - a remote galley made local: its "Edit" with the box unticked ›
-    "Save" opens the upload wizard at its first step, and after the
-    wizard's "Cancel" the row offers "Edit", "Change File" and "Delete"
-    (Rule 4a) [upstream 2026-12-03]
   - the guard for A6 (issue report
     `docs/issues/U46-A6-remote-galley-address-not-checked.md`): "Save" in a
     galley's window with "This galley will be available at a separate
