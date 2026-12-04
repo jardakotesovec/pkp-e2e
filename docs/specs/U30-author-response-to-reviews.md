@@ -848,6 +848,7 @@ It holds on every review round from the first request until the author
 responds, on any journal whose editors use "Request Response"; no
 setting turns the feature on or off.
 Since: 2026-01-23 (pkp/ui-library#767) · Basis: probe, 2026-10-04. <sup>f-a1</sup>
+Report: refresh owed — pkp/ojs#6130 with pkp/pkp-lib#13905 (`04cdcf19ae`, merged 2026-12-04; issue pkp/pkp-lib#13876) changed `PKPReviewController::requestAuthorResponse()` (a request while one stands is now refused, 409, with no second email; a response's delete clears `isAuthorResponseRequested`) and `PKP\submission\maps\Schema::getPropertyReviewRounds()` (the round's request data); the Steps' second send and the Cause need walking again (2026-12-04)
 
 <a id="a2"></a>
 **A2 — Nobody is told when the response arrives** · ❓ · user-visible. The
