@@ -62,9 +62,9 @@ with no galley shows the single line "No Items". <sup>d</sup> <sup>q5</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Name** | — | An icon for the file's type, then the galley's label. While the galley has a file, the label is a link that downloads the file; a galley with no file (a remote galley, Rule 4, or one whose upload was never finished, Rule 2b) shows the label as plain text. On a journal, a galley made by the Body Text's "Export" ([→ JATS & Body Text](U48-jats-and-body-text.md#export)) shows "Generated from text editor" after its label, and "Revision N" once its file has a second version, as in "HTML Generated from text editor Revision 2". <sup>d</sup> <sup>q1</sup> <sup>q20</sup> |
+| **Name** | — | An icon for the file's type, then the galley's label. While the galley has a file and is not remote, the label is a link that downloads the file. A remote galley (Rule 4), even one that keeps a file from before (Rule 4b), and a galley whose upload was never finished (Rule 2b) show the label as plain text, behind the icon of a galley without a file. On a journal, a galley made by the Body Text's "Export" ([→ JATS & Body Text](U48-jats-and-body-text.md#export)) shows "Generated from text editor" after its label, and "Revision N" once its file has a second version, as in "HTML Generated from text editor Revision 2". <sup>d</sup> <sup>q1</sup> <sup>q20</sup> |
 | **Language** | — | The name of the galley's language, such as "English". <sup>d</sup> |
-| **More Actions** | — | The "…" button at the end of the row, which opens the row menu: "Edit" or "View", "Change File", "More Information" and "Delete", as Actors offers them; a remote galley's row has no "Change File" (Rule 4). A row with nothing to offer has no button. <sup>d</sup> |
+| **More Actions** | — | The "…" button at the end of the row, which opens the row menu: "Edit" or "View", "Change File", "More Information" and "Delete", as Actors offers them; a remote galley's row has no "Change File" and no "More Information" (Rule 4). A row with nothing to offer has no button. <sup>d</sup> |
 
 <a id="galley-window"></a>
 **The "Create New Galley" window and the "Edit Metadata" tab.** "Add
@@ -126,18 +126,29 @@ wish to delete this item? This action cannot be undone." and the buttons
    <sup>e</sup>
 4. **Remote galleys.** A **remote galley** is one saved with "This galley
    will be available at a separate website." ticked: it points readers to
-   the address in "URL of remotely-hosted content" and has no file. Its
-   "Save" in "Create New Galley" closes the window and the list shows its
-   row; no upload wizard follows. The row's label is plain text, and its
-   menu offers "Edit" and "Delete" only, so no file can be added to it.
-   Its "Edit" shows the box ticked and the address. <sup>f</sup>
-   <sup>p</sup> <sup>q8</sup>
-   - 4a. **A remote galley made local.** In its "Edit", unticking the box
-     and pressing "Save" empties the address and opens the upload wizard
-     at once, as for any galley without a file (Rule 6c). After the
-     wizard's "Cancel" the row offers "Edit", "Change File" and "Delete",
-     like any galley whose upload was never finished (Rule 2b).
-     <sup>e</sup> <sup>q8</sup>
+   the address in "URL of remotely-hosted content", and the list shows
+   no file for it. Its "Save" in "Create New Galley" closes the window
+   and the list shows its row; no upload wizard follows. The row's label
+   is plain text, and its menu offers "Edit" and "Delete" only, so no
+   file can be added to it. Its "Edit" shows the box ticked and the
+   address. <sup>f</sup> <sup>p</sup> <sup>q8</sup>
+   - 4a. **A remote galley made local.** On a remote galley without a
+     file, unticking the box in its "Edit" and pressing "Save" empties
+     the address and opens the upload wizard at once, as for any galley
+     without a file (Rule 6c). After the wizard's "Cancel" the row offers
+     "Edit", "Change File" and "Delete", like any galley whose upload was
+     never finished (Rule 2b). <sup>e</sup> <sup>q8</sup>
+   - 4b. **A galley with a file made remote.** In its "Edit", ticking
+     the box, typing an address and pressing "Save" closes the window
+     with no upload wizard. The row then reads as any remote galley's:
+     its label plain text behind the icon of a galley without a file, its
+     menu "Edit" and "Delete" only. The galley keeps its file all the
+     same: unticking the box in "Edit" again and pressing "Save" closes
+     the window with no upload wizard, and the label is again a link that
+     downloads the same file, behind that file's icon, with the menu
+     "Edit", "Change File", "More Information" and "Delete". While the
+     box is ticked, readers are sent to the address, not to the file
+     (Side effects). <sup>d</sup> <sup>p</sup> <sup>q8</sup>
 5. **URL Path is checked on "Save".** An empty box is fine. The window
    stays open, nothing is saved, and the reason replaces the help line
    under the box when the path: <sup>g</sup> <sup>q10</sup>
@@ -691,6 +702,13 @@ Left out of the scenarios above, by reason:
     `docs/issues/U09-A11-static-page-refusal-repeated-after-save.md`):
     after two refused "URL Path" values in a galley's "Edit" window, the
     save of a good one shows no notice at the top right [report 2026-10-12]
+  - a galley with a file made remote, then local again: in its "Edit",
+    the box ticked with an address and "Save" open no upload wizard and
+    leave the label plain text and the menu "Edit" and "Delete"; the box
+    unticked and "Save" open none either and give back the label's link
+    to the same file and the menu "Edit", "Change File", "More
+    Information" and "Delete" (Rule 4b; Fields, "Name" and "More
+    Actions") [upstream 2026-12-04]
 - **Nothing new to test**:
   - a new galley's place in the list, before and after a saved order
     (Rule 8d)
@@ -1089,7 +1107,18 @@ delete was live-probed 2026-10-29 (note f-ops2). U44's drive of
 `common.moreActions` "More Actions" column whose `DropdownActions`
 renders only when `itemActions.length`. Empty body: `TableBody.vue`
 `grid.noItems` "No Items". scenarios.md's parity note of 2026-09-23: a
-galley row reads "<label> <language>".
+galley row reads "<label> <language>". At the PR head `6811f1fdca` of
+pkp/ui-library#1076 (pkp/pkp-lib#12226, with pkp/ojs#6191), before its
+merge, the cell gives a galley with a `urlRemote` no `documentType`
+(the icon of a galley without a file) and no link, whatever `file` it
+keeps, and hides its `galley.generatedFrom` badges ("Generated from
+text editor", "Revision N"); `useGalleyManagerConfig.getItemActions()`
+leaves "More Information" off it, as "Change File" (note e). The
+badges' case is read in the code, not driven: the Body Text's "Export"
+never updates a remote galley (`lib/pkp/classes/bodyText/Repository.php`
+matches only a galley without `urlRemote`, so it makes a new one), so
+a remote galley carries them only when one the export made is switched
+to remote in "Edit".
 
 <a id="fn-e"></a>
 **e** — Adding: `galleyManagerStore.galleyAdd()` →
@@ -1459,7 +1488,26 @@ after the wizard's "Cancel" the menu read "Edit", "Change File",
 "Delete". The same checks at `main`'s ui-library `c72c154f`, before
 the change (OJS), opened the wizard after the remote "Save", offered
 "Change File" on the remote row, and opened no wizard after the
-remote galley was made local.
+remote galley was made local. Driven 2026-12-04 (Rule 4b; Fields,
+"Name" and "More Actions"), OJS and OPS `main` with `lib/ui-library` at
+the PR head `6811f1fdca` (pkp/ui-library#1076, pkp/pkp-lib#12226),
+before its merge, on PKP's default dataset as `dbarnes` (OJS
+submission 5, OPS preprint 1; kept check
+`shared/playwright/checks/sync/ui-library-1076/switch.js`): a galley
+"Switch p2" added with a PDF read as a link, with the menu "Edit",
+"Change File", "More Information", "Delete". Its "Edit" with the box
+ticked, an address and "Save" closed with no window after it; the row's
+label was plain text, its icon the same as that of "Bare p2", a galley
+left without a file, and its menu read "Edit", "Delete", while the
+galley stayed stored with the address and its file. On OPS the
+preprint, then posted, sent the signed-out reader's "Switch p2" link to
+the address (302). Unticked again in "Edit" › "Save": no window after
+it, the address emptied, the label a link to the same file, the PDF
+icon back, and the menu "Edit", "Change File", "More Information",
+"Delete". The same check at the branch's ui-library `79e0e0f9`
+(pkp/ui-library#1072 merged), before the change, OJS and OPS: the
+remote row kept its link to the file and the PDF icon, its menu "Edit",
+"More Information", "Delete".
 
 <a id="fn-q9"></a>
 **q9** — Live-probed 2026-09-24 (Fields; A6), OJS and OPS:
