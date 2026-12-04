@@ -66,7 +66,7 @@ const sheets = exists('docs/tracking/coverage-revision')
     ? fs.readdirSync(path.join(root, 'docs/tracking/coverage-revision')).filter((f) => /^U\d{2}\.md$/.test(f)).map((f) => f.slice(0, 3))
     : [];
 
-const refreshes = []; const owed = []; const held = []; const planned = [];
+const refreshes = []; const owed = []; const held = []; const waiting = []; const planned = [];
 // The open 🐞 IDs of a spec's register, from its text or its file name.
 const bugCache = new Map();
 function openBugs(textOrFile) {
@@ -116,7 +116,7 @@ for (const f of specFiles) {
             || ((b + fn).match(/docs\/reports\/[\w.-]+\.md/g) || []).find(exists);
         const incidental = incidentals.find((r) => r[0].startsWith(spec)
             && new RegExp(`\\b${id}\\b`).test(r[2]) && /no longer shows|not reproduced|fixed/i.test(r[2]));
-        if (paused) held.push({ ...item, why: `paused: ${paused[1]}` });
+        if (paused) waiting.push({ ...item, why: paused[1], since: (paused[1].match(/20\d\d-\d\d-\d\d/g) || []).pop() || '' });
         else if (report && inReview(report)) held.push({ ...item, why: `open report ${report}` });
         else if (incidental) held.push({ ...item, why: 'an incidentals row to retire it' });
         else owed.push({ ...item, from: report });
@@ -160,14 +160,32 @@ for (const f of specFiles) {
     }
 }
 
-// Reports owed: one spec at a time, the spec with the most severe entries first.
+// A filed report no register entry carries (a regression only a stable version
+// or `ore` shows, a fault outside every spec) holds its "Report: refresh owed"
+// line itself, in its Evidence (MAINTENANCE "Keeping a report in step").
+for (const f of fs.readdirSync(path.join(root, 'docs/issues')).filter((x) => x.endsWith('.md'))) {
+    const m = read(`docs/issues/${f}`).match(/^Report: refresh owed — (.*)$/m);
+    if (m) refreshes.push({ spec: '', id: `docs/issues/${f} (no register entry)`, why: m[1] });
+}
+
+// An older report in docs/reports/ (or its ore/ folder) that no entry above
+// answers for: it owes its issue report too, the report itself the unit
+// (MAINTENANCE "Issue reports" step 2). Research write-ups name no kind.
+const kindOf = (text) => (text.match(/^- \*\*Kind\*\*:? \**(regression|intention gap|defect)/mi)
+    || text.split('\n').slice(0, 15).join('\n').match(/^(Regression|Intention gap|Defect)\./m) || [])[1];
+const answered = new Set([...owed.map((i) => i.from), ...held.map((i) => i.why), ...waiting.map((i) => i.why)]
+    .flatMap((s) => (s || '').match(/docs\/reports\/[\w./-]+\.md/g) || []));
+const loose = ['docs/reports', 'docs/reports/ore'].filter(exists)
+    .flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.md')).map((x) => `${dir}/${x}`))
+    .filter((f) => !answered.has(f) && kindOf(read(f))).sort();
+
+// Reports owed, entry by entry across the specs: a regression unit first (the
+// team was already told of it), then the most severe.
 const rank = (i) => (/crash/.test(i.impact) ? 0 : 1) * 10
     + ['critical', 'high', 'user-visible', 'medium', 'minor', 'low', 'latent'].indexOf(i.impact.split(' ')[0]) + 1;
-const bySpec = new Map();
-for (const i of owed) bySpec.set(i.spec, [...(bySpec.get(i.spec) || []), i]);
-const owedSpecs = [...bySpec.entries()]
-    .map(([spec, items]) => ({ spec, items, key: Math.min(...items.map(rank)) * 100 - items.length }))
-    .sort((a, b) => a.key - b.key);
+owed.forEach((i, n) => { i.n = n; });
+owed.sort((a, b) => !a.from - !b.from || rank(a) - rank(b) || a.n - b.n);
+const owedSpecs = new Set(owed.map((i) => i.spec));
 
 
 const cap = (list) => (all ? list : list.slice(0, 5));
@@ -199,22 +217,30 @@ section('2. New features to build, oldest first', pending.length,
     pending.map((r) => `  ${r[0]} ${r[1]}\n`).join(''));
 section('3. Incidentals, oldest first', incidentals.length,
     cap(incidentals).map((r) => `  ${r[0]}: ${r[1].slice(0, 90)}\n`).join('') + more(incidentals));
-section('4. Reports owed, one spec at a time', `${owed.length} entries in ${owedSpecs.length} specs`,
-    cap(owedSpecs).map((s) => `  ${s.spec}: ${s.items.map((i) => `${i.id} [${i.impact}]${i.from ? ` (a regression unit, from ${i.from})` : ''}`).join(', ')}\n`).join('')
-    + more(owedSpecs)
+section('4. Report refreshes, every one', `${refreshes.filter(header).length} header fixes, `
+    + `${refreshes.filter((i) => !header(i)).length} needing a walk`,
+    cap(refreshes).map((i) => `  ${`${i.spec} ${i.id}`.trim()}${header(i) ? ' [header]' : ''}: ${i.why}\n`).join('') + more(refreshes));
+// The entries the maintainer holds: always shown, with how long each has waited.
+const days = (d) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : null);
+waiting.sort((a, b) => (a.since || '9').localeCompare(b.since || '9'));
+const top = (list, n = 12) => (all ? list : list.slice(0, n));
+section('5. Reports owed, a regression unit first, then the most severe',
+    `${owed.length} entries in ${owedSpecs.size} specs${loose.length ? `, ${loose.length} reports no entry carries` : ''}`,
+    loose.map((f) => `  ${f} (a regression unit, no register entry: the report is the unit)\n`).join('')
+    + top(owed).map((i) => `  ${i.spec} ${i.id} [${i.impact}]${i.from ? ` (a regression unit, from ${i.from})` : ''}\n`).join('')
+    + (!all && owed.length > 12 ? `  … ${owed.length - 12} more (--all)\n` : '')
     + (!held.length ? '' : all
         ? held.map((i) => `  held: ${i.spec} ${i.id}, ${i.why}\n`).join('')
-        : `  held, skipped: ${held.length} (--all)\n`));
-section('5. Report refreshes, every one', `${refreshes.filter(header).length} header fixes, `
-    + `${refreshes.filter((i) => !header(i)).length} needing a walk`,
-    cap(refreshes).map((i) => `  ${i.spec} ${i.id}${header(i) ? ' [header]' : ''}: ${i.why}\n`).join('') + more(refreshes));
+        : `  held, skipped: ${held.length} (--all)\n`)
+    + (!waiting.length ? '' : `  paused, waiting for the maintainer (${waiting.length}, the oldest for ${days(waiting[0].since) ?? '?'} days):\n`
+        + waiting.map((i) => `    ${i.spec} ${i.id}, ${days(i.since) ?? '?'} days: ${i.why}\n`).join('')));
 // Every session writes its own coverage before it ends, so what is listed here was
 // left over and is finished first (MAINTENANCE "The housekeeping session", "What was left over").
 const leftOver = midway.length + sheets.length + leftBehind.length;
 out = 'In this order, after flakes, security and filed issues: '
     + (leftOver ? 'what was left over (1) before anything else; ' : '')
     + (pending.length ? 'the new feature to build (2), which takes the morning'
-        : 'incidentals (3), reports owed (4), report refreshes (5)')
+        : 'incidentals (3), report refreshes (4), reports owed (5)')
     + '; when the four hours allow, the day\'s drift sweep (`npm run hk -- swept` names the spec) and friction (6);'
     + ' then the tests for the coverage the morning found owing.\n'
     + out;

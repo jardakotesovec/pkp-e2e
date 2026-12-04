@@ -16,6 +16,7 @@ const USAGE = `usage: npm run hk -- <subcommand>
                          the GitHub issue a report makes; prints it unless --post, which creates or edits it;
                          --assign names its assignee, required for a regression the sync files (a date-named report)
   rulings [--days <n>]   what the assignees of the open regression issues wrote on them (default: the last 4 days)
+  reviews                the PR review files whose pull requests have since merged or closed
   swept                  the shipped spec swept longest ago
   brief <template> <slots.json> [<out>]   a brief rendered from docs/process/briefs/<template>.md`;
 import fs from 'node:fs';
@@ -377,6 +378,37 @@ function cmdRulings() {
     console.log(`(${open.size} open regression issues the sync filed; their assignees' comments since ${since})`);
 }
 
+// --- reviews ---------------------------------------------------------------
+
+// A review's file lives until its PRs merge or close (MAINTENANCE "PR review"
+// step 9). The merge ping does not always come, so this reads each file's PRs.
+function cmdReviews() {
+    const dir = 'docs/reports/pr-review';
+    const out = [];
+    const files = fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.md')).sort();
+    for (const f of files) {
+        // The PRs the review read: the links of its header, above the first section;
+        // an older file names them as text (`pkp/ojs#6088`), issues among them.
+        const head = read(`${dir}/${f}`).split(/^## /m)[0];
+        const linked = new Set([...head.matchAll(/github\.com\/(pkp\/[\w.-]+)\/pull\/(\d+)/g)].map((m) => `${m[1]}#${m[2]}`));
+        const named = linked.size ? linked : new Set([...head.matchAll(/(pkp\/[\w.-]+#\d+)/g)].map((m) => m[1]));
+        const states = [...named].map((pr) => {
+            const [repo, n] = pr.split('#');
+            try {
+                const p = ghJson('api', `repos/${repo}/issues/${n}`, '--jq', '{state, pr: (.pull_request != null), merged: .pull_request.merged_at}');
+                return p.pr ? { pr, state: p.merged ? `merged ${p.merged.slice(0, 10)}` : p.state } : null;
+            } catch { return { pr, state: 'not found' }; }
+        }).filter(Boolean);
+        if (!states.length) { out.push(`no PR read  ${f}: its header names no pull request`); continue; }
+        const done = states.filter((s) => s.state !== 'open');
+        if (!done.length) continue;
+        const word = done.length < states.length ? 'partly' : states.every((s) => s.state.startsWith('merged')) ? 'merged' : 'closed';
+        out.push(`${word.padEnd(11)} ${f}: ${states.map((s) => `${s.pr} ${s.state}`).join(', ')}`);
+    }
+    console.log(out.join('\n') || 'nothing to do');
+    console.log(`(${files.length} review files)`);
+}
+
 // --- swept -----------------------------------------------------------------
 
 // The day's drift sweep (MAINTENANCE "The drift sweep"): the shipped spec whose PROGRESS note has
@@ -423,6 +455,6 @@ function cmdBrief() {
     console.log(`${outFile} (${text.length} characters)`);
 }
 
-const commands = { issues: cmdIssues, copies: cmdCopies, resolved: cmdResolved, file: cmdFile, rulings: cmdRulings, swept: cmdSwept, brief: cmdBrief };
+const commands = { issues: cmdIssues, copies: cmdCopies, resolved: cmdResolved, file: cmdFile, rulings: cmdRulings, reviews: cmdReviews, swept: cmdSwept, brief: cmdBrief };
 if (!commands[cmd]) { console.error(USAGE); process.exit(cmd ? 1 : 0); }
 try { commands[cmd](); } catch (e) { console.error(String(e.stderr || '').trim() || e.message); process.exit(1); }

@@ -76,7 +76,10 @@ The scheduled prompt only points here; this section is the day's order.
    read the night's run on the other PHP versions and databases ("The
    configurations run" below).
 5. Merge any companion whose app PR has merged ("A developer's PR fails
-   the suite", step 5).
+   the suite", step 5). `npm run hk -- reviews` names every PR review
+   file whose pull requests merged or closed without a ping: "PR
+   review" step 9 runs for each that day, so an item left outstanding
+   becomes a regression issue and no review file outlives its PR.
 6. Read the stable line for regressions ("The stable line:
    `stable-3_5_0`" below): the regression hunt alone, after `main` is
    synced and green, never before, because the `main` read is its
@@ -185,14 +188,10 @@ morning:
    shipped spec, oldest first: a sighting the spec already states is
    deleted, the rest are driven and folded into their specs
    ("Incidentals" below).
-8. **Reports owed**, spec by spec, the backlog's top spec first: every
-   🐞 entry no report covers is written up and filed through "Issue
-   reports". A spec is worked whole; the next starts only inside the
-   four hours. On a morning with no incidental and no report owed, one
-   entry of `docs/tracking/UNASSIGNED.md` is worked instead ("An
-   UNASSIGNED entry" below).
-9. **Report refreshes**, every one the backlog lists: a filed report
-   whose entry changed since. A header fix (the backlog marks it: an
+8. **Report refreshes**, every one the backlog lists: a filed report
+   whose entry changed since. They come before new reports because the
+   team is already reading these issues. A header fix (the backlog
+   marks it: an
    entry joining a report, an entry its footnote says a report covers
    but the report's "Tracked in" lacks) is edited in the report and the
    issue (`npm run hk -- file <report> --post`), the `Report:` line
@@ -200,6 +199,17 @@ morning:
    reports" as its own unit. A change the team asks for on Mattermost
    does not wait for this step: the session that receives it makes it
    ("Feedback on a filed issue").
+9. **Reports owed**, in the backlog's order: first the regression
+   units (an older report in `docs/reports/`, which the team was
+   already told of), then every 🐞 entry no report covers, the most
+   severe first across all the specs. Each is written up and filed
+   through "Issue reports". The session takes units from the top of
+   the list and stays within three specs a morning, because a session
+   spread over many specs writes worse reports; a unit of a fourth
+   spec waits for the next morning, and a new unit starts only inside
+   the four hours. On a morning with no incidental and no report owed, one
+   entry of `docs/tracking/UNASSIGNED.md` is worked instead ("An
+   UNASSIGNED entry" below).
 10. **Drift sweep of one spec**, when the four hours allow: the one
    step that looks for statements in a spec that have gone wrong
    unnoticed ("The drift sweep" below).
@@ -231,7 +241,8 @@ morning:
    its severity and effort, the critical and high first; the
    UNASSIGNED entry's outcome; the spec swept and what drifted;
    friction folded, artifacts fixed; the coverage written (the scenario
-   numbers and tests added); and what `npm run backlog` still lists.
+   numbers and tests added); and what `npm run backlog` still lists,
+   the entries paused for the maintainer with how long each has waited.
 
 The housekeeping session never runs the sync loop, the stable line or a
 companion, and leaves a revision queue to the maintainer.
@@ -408,8 +419,8 @@ question needs a ruling, not a fix.
 
 The housekeeping session writes them ("Reports owed" and "Report
 refreshes" in its list), from the
-backlog: a refresh is a unit of its own, and owed reports go spec by
-spec. A regression the sync confirms does not wait for the backlog:
+backlog: a refresh is a unit of its own, and owed reports go in the
+backlog's order, within three specs a morning. A regression the sync confirms does not wait for the backlog:
 its session runs these same steps for it the same day, then files the
 issue assigned to the developer who made the change (sync loop step
 5). However an issue comes about, it is made by these steps and held
@@ -447,7 +458,15 @@ same model: a false positive's piece goes to a narrow rerun
    filed as issues) is a regression unit: its reporter starts from that
    report (the brief's "A regression unit") and the new report keeps
    its name; the old one is deleted in the commit that files the issue,
-   and its ci-triage row takes the issue's link. An entry whose
+   and its ci-triage row takes the issue's link. A report there that
+   no entry carries (the backlog lists it) is a regression unit too,
+   the report itself the unit: the fault gets a register entry when a
+   spec owns the surface, and otherwise its ci-triage row carries the
+   issue's link. A regression unit's issue is assigned and its link
+   posted as sync loop step 5 says, tags and the question to the
+   assignee included; it is filed with `--assign none`, and posted
+   without a tag, when its change was already old when the report was
+   written (sync loop step 5 "Only new changes"). An entry whose
    locale keys, class or symptom a report in `docs/issues/` or an
    `incidentals.md` line already covers or rules on goes to its reporter
    with that pointer ("check against <report>"), so the unit starts
@@ -606,8 +625,11 @@ session that makes it:
   lands when it merges, since the issue describes `main`.
 
 The same `Report:` line holds an entry's other states the backlog reads:
-`Report: paused — <why>` (the maintainer's hold) and `Report: none —
-<why>` (no report, by a ruling). A new 🐞 entry needs nothing: the
+`Report: paused — <why>` (the maintainer's hold) and
+`Report: none — <why>` (no report, by a ruling). A filed report that
+no register entry carries holds its `Report: refresh owed` line
+itself, as the last line of its Evidence, and the backlog reads it
+there. A new 🐞 entry needs nothing: the
 backlog lists every 🐞 entry no report's "Tracked in" names, unless a
 PR review's file in `docs/reports/pr-review/` or an `incidentals.md`
 row saying it no longer shows already carries it.
@@ -719,8 +741,9 @@ The apps move; the suite follows. The baselines live in
    and sees that the developer answers, and the assignee, and it asks
    the assignee to read the issue and say whether it is relevant, in
    the thread or in a comment on the issue ("Mattermost norms", "Who is
-   tagged"; no direct messages; the tags are the upstream session's
-   alone: a PR check or review posts in its own thread untagged, since
+   tagged"; no direct messages; the tags are the upstream session's,
+   and the housekeeping session's for a regression unit it files: a
+   PR check or review posts in its own thread untagged, since
    whoever asked follows up there). Their answer is a ruling wherever
    it comes ("Where direction comes from") and is recorded as
    "Feedback on a filed issue" says.
