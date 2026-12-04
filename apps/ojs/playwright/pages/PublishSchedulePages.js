@@ -164,6 +164,33 @@ exports.PublishScreen = class PublishScreen extends PublicationScreen {
         await expect(this.page.getByRole('listbox')).toHaveCount(0, {timeout: 30_000});
     }
 
+    /**
+     * The panel's "Confirm" (disabled after an in-place refusal until every
+     * marked field is filled; U49 Rule 3c).
+     */
+    panelConfirmButton(panel) {
+        return panel.getByRole('button', {name: 'Confirm', exact: true});
+    }
+
+    /**
+     * The panel's inline field marks (`.pkpFieldError`, "This field is
+     * required."): every one in the panel, or, given a control name
+     * (`versionStage`, `versionIsMinor`, `issueId`), the one in the form
+     * field holding that select.
+     *
+     * @param {import('@playwright/test').Locator} panel
+     * @param {string} [controlName]
+     */
+    panelFieldErrors(panel, controlName) {
+        if (!controlName) {
+            return panel.locator('.pkpFieldError');
+        }
+        return panel
+            .locator('.pkpFormField')
+            .filter({has: this.page.locator(`select[name="${controlName}"]`)})
+            .locator('.pkpFieldError');
+    }
+
     /** The panel's "Cancel". */
     async cancelPanel(panel) {
         await panel.getByRole('button', {name: 'Cancel', exact: true}).click();

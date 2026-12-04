@@ -20,8 +20,9 @@
  * - OJS2 🐞 (the first "Schedule Only" pick): S11 and S12 schedule on a
  *   journal with a published back issue or through the
  *   Publication-Settings-first route.
- * - OJS4 🐞, OJS5 🐞: S19's iD is unauthenticated under the default API; no
- *   refused Confirm leaves a stage-less panel.
+ * - OJS4 🐞 (S19's iD is unauthenticated under the default API), OJS5 🐞
+ *   (S1's empty Confirm is refused in the panel, never by the server; its
+ *   "Cancel" follows no refusal, so no second panel is read).
  * - A10 🐞, A12 🐞, A14–A17 🐞, A13 ❓: French, the programming interface and
  *   cover pictures; nothing here drives them.
  * - A1 ❓ (S4 asserts the participating editor's receipt and the reviewer's
@@ -249,7 +250,51 @@ test.describe('publish, schedule & versions', () => {
 
         // "Schedule For Publication" opens "Review Publishing Details":
         // "Assign To Current/Back Issue" arrives preselected before anything
-        // is picked; keep it, pick the back issue and fill the stage.
+        // is picked, with the stage, the significance and the issue empty.
+        // The dialogs on the page before the panel opens are the count the
+        // panel's "Cancel" must return to (no question asked).
+        const dialogs = managerPage.getByRole('dialog');
+        const dialogNames = () =>
+            dialogs.evaluateAll((els) =>
+                els.map((e) => {
+                    const by = e.getAttribute('aria-labelledby');
+                    const labelled = by && document.getElementById(by);
+                    return (e.getAttribute('aria-label') || (labelled ? labelled.textContent : '') || '').trim();
+                })
+            );
+        const dialogsBefore = await dialogNames();
+        expect(dialogsBefore.length).toBeGreaterThan(0);
+        expect(dialogsBefore).not.toContain('Review Publishing Details');
+        const stageSelect = (p) => p.locator('select[name="versionStage"]');
+        const significanceSelect = (p) => p.locator('select[name="versionIsMinor"]');
+        const issueSelect = (p) => p.locator('select[name="issueId"]');
+        const firstPanel = await pub.openPublishPanel();
+        const firstBackRadio = firstPanel.getByRole('radio', {
+            name: 'Assign To Current/Back Issue',
+        });
+        await expect(firstBackRadio).toBeVisible({timeout: 30_000});
+        await pub.awaitAssignmentPreselected(firstPanel);
+        await expect(firstBackRadio).toBeChecked();
+        await expect(stageSelect(firstPanel)).toHaveValue('');
+        await expect(significanceSelect(firstPanel)).toHaveValue('');
+        await expect(issueSelect(firstPanel)).toHaveValue('');
+
+        // The panel's "Cancel": with a stage (which fills "Major Revision"
+        // by itself, fn-s1) and the back issue chosen, "Cancel" closes the
+        // panel and asks nothing: the page holds the dialogs it held before
+        // the panel opened (positive control: the same read named the panel
+        // while it was open).
+        await stageSelect(firstPanel).selectOption('VoR');
+        await expect(significanceSelect(firstPanel)).toHaveValue('false');
+        await pub.selectIssueOption(firstPanel, BACK_ISSUE_LABEL);
+        await expect(issueSelect(firstPanel)).not.toHaveValue('');
+        expect(await dialogNames()).toContain('Review Publishing Details');
+        await pub.cancelPanel(firstPanel);
+        await expect.poll(dialogNames, {timeout: 30_000}).toEqual(dialogsBefore);
+        await expect(pub.publishButton()).toBeVisible();
+
+        // Pressed again, the panel opens as it first arrived: the assignment
+        // preselected, the stage, the significance and the issue empty.
         const panel = await pub.openPublishPanel();
         const backRadio = panel.getByRole('radio', {
             name: 'Assign To Current/Back Issue',
@@ -257,10 +302,44 @@ test.describe('publish, schedule & versions', () => {
         await expect(backRadio).toBeVisible({timeout: 30_000});
         await pub.awaitAssignmentPreselected(panel);
         await expect(backRadio).toBeChecked();
+        await expect(stageSelect(panel)).toHaveValue('');
+        await expect(significanceSelect(panel)).toHaveValue('');
+        await expect(issueSelect(panel)).toHaveValue('');
+
+        // An empty Confirm: the panel stays open with "This field is
+        // required." under each empty field (the stage, the significance
+        // and the issue; nothing else marked) and "Confirm" disabled
+        // (Rule 3c).
+        const confirmButton = pub.panelConfirmButton(panel);
+        await expect(confirmButton).toBeEnabled();
+        await confirmButton.click();
+        for (const control of ['versionStage', 'versionIsMinor', 'issueId']) {
+            await expect(pub.panelFieldErrors(panel, control)).toContainText(
+                'This field is required.',
+                {timeout: 30_000}
+            );
+        }
+        await expect(pub.panelFieldErrors(panel)).toHaveCount(3);
+        await expect(stageSelect(panel)).toBeVisible();
+        await expect(confirmButton).toBeDisabled();
+
+        // Picking the back issue alone leaves "Confirm" disabled: read once
+        // the pick is in the select, the stage's mark still standing.
+        await pub.selectIssueOption(panel, BACK_ISSUE_LABEL);
+        await expect(issueSelect(panel)).not.toHaveValue('');
+        await expect(pub.panelFieldErrors(panel, 'versionStage')).toContainText(
+            'This field is required.'
+        );
+        await expect(confirmButton).toBeDisabled();
+
+        // The details confirmed: keep the assignment and the issue, choose
+        // "Version of Record (VoR)" and "Major Revision": "Confirm" can be
+        // pressed again (Rules 3, 3c).
         await pub.fillVersionDetails(panel);
-        await backRadio.check();
-        await pub.selectIssueOption(panel, /Vol\. 1 No\. 1 \(2020\)/);
-        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
+        await expect(backRadio).toBeChecked();
+        await expect(issueSelect(panel).locator('option:checked')).toHaveText(BACK_ISSUE_LABEL);
+        await expect(confirmButton).toBeEnabled({timeout: 30_000});
+        await confirmButton.click();
 
         // The confirmation window: requirements met, the back-issue
         // sentence, and the whole sentence naming the version (Rule 4).

@@ -18,7 +18,7 @@
  *
  * Deliberately NOT covered (the spec's Findings register; its Coverage
  * section is the record of everything else left out): A1–A7, A9, A10,
- * A12–A18, OMP1; OJS2, OJS4–OJS8, OPS1–OPS6 (other apps).
+ * A12–A18, OMP1; OJS2, OJS4–OJS7, OPS1–OPS6 (other apps).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7): the mailbox- and profile-scoped tests (S1, S3,

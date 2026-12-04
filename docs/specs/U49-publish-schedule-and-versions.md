@@ -60,7 +60,9 @@ confirmation windows.
 
 **"Review Publishing Details" panel {OJS}**: the side panel a journal opens
 on the way to publishing, when the version still needs its details
-(Rule 3). <sup>h</sup>
+(Rule 3). Its "Cancel" closes it, asking nothing and saving nothing:
+pressed again, the publish button opens the panel as it first
+arrived, the choices made before "Cancel" gone. <sup>h</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -158,18 +160,33 @@ In French most of its headings and descriptions are raw codes
    Current/Back Issue" with that issue chosen. A save of its Publication
    Settings page beforehand, even of only an Update Type, makes the
    button skip the panel (Rule 3a). <sup>h</sup>
-3c. **A refused Confirm {OJS}.** A Confirm missing a Publication Stage,
-   a Revision Significance or the issue its assignment names stays in
-   the panel, with "This field is required." under the empty field
-   (Fields). A Confirm refused with the passing notice "The form was
-   not saved because 1 error(s) were encountered. Please correct these
-   errors and try again." (the server refusing the version for a field
-   the panel does not hold, such as a title missing in the submission's
-   language) marks nothing in the panel. On a version with no
-   Publication Stage yet it opens a second panel over the first,
-   "Publication Stage" and "Revision Significance" empty, and one
-   "Cancel" closes both ⚠ [OJS5](#ojs5). Whether any screen still leads
-   an editor to such a refusal is not known ⚠ [OJS8](#ojs8). <sup>h</sup>
+3c. **A Confirm with a field left empty {OJS}.** A Confirm missing a
+   Publication Stage, a Revision Significance or the issue its
+   assignment names stays in the panel, with "This field is required."
+   under each empty field (Fields). "Confirm" then cannot be pressed
+   until every marked field is filled. <sup>h</sup>
+3d. **A Confirm the server refuses {OJS}.** The server refuses a
+   filled-in Confirm when the issue chosen in the panel was deleted
+   after the panel opened, in another tab or by a colleague (Issues ›
+   "Future Issues" or "Back Issues", the issue's "Delete"). This holds
+   under every assignment that takes an issue, future or back. The
+   server also refuses a version with no title in the submission's
+   language, though "Title & Abstract" will not save that title empty.
+   Either refusal shows the passing notice "The form was not saved
+   because 1 error(s) were encountered. Please correct these errors
+   and try again.". The deleted issue is marked in the panel, "The
+   issue for this publication could not be found." under "Issue"; the
+   missing title is marked nowhere. <sup>h</sup>
+3e. **The second panel after a refusal {OJS}.** A Confirm the server
+   refuses (Rule 3d) also opens a second panel over the first, covering
+   it and its mark. The second panel shows the version as
+   last saved. On a version with no Publication Stage yet, "Publication
+   Stage", "Revision Significance" and "Issue" are empty. On a version
+   since unpublished, which keeps its stage (Rule 9), they show its
+   saved stage, significance and issue. One "Cancel" leaves no panel
+   shown, but the next "Schedule For Publication" on the same page
+   opens two panels, one over the other; after a reload of the page it
+   opens one ⚠ [OJS5](#ojs5). <sup>h</sup>
 4. **The confirmation window.** The final window is titled "Schedule For
    Publication" on a journal and press, and "Post the preprint" on a
    preprint server. It shows, in order: an optional warning list ("The
@@ -550,16 +567,15 @@ In French most of its headings and descriptions are raw codes
 
 ## Canonical scenarios
 
-Scenarios 1–4, 6–9 and 16–18, and scenario 10 on a press and preprint
-server, run on the seeded journal with ready accounts and scratch
-submissions; scenarios 5, 11–15 and 19, and scenario 10 on a journal,
-run on a scratch journal with throwaway accounts: scenario 5 because a
-journal must have no issues for it, its Author changes an email setting
-and the journal is renamed, the others because each needs its own
-issues, a future-dated item or a setting of its own. A press and preprint server
-have no issues; their scheduling is the date route of scenarios 14 and
-15. The publish button and window are labelled per Rule 2; the mail
-catcher and each scenario's seeding are in its footnote.
+Scenarios 1, 3, 4, 6–9 and 16–18, and scenarios 2 and 10 on a press
+and preprint server, run on the seeded journal with ready accounts and
+scratch submissions; scenarios 5, 11–15 and 19, and scenarios 2 and 10
+on a journal, run on a scratch journal with throwaway accounts:
+scenarios 2 and 5 because a journal must have no issues for them
+(scenario 5's Author also changes an email setting and the journal is
+renamed), the others because each needs its own issues, a future-dated
+item or a setting of its own. The mail catcher and each scenario's
+seeding are in its footnote.
 
 1. **Publish a submission and see it live**
 
@@ -574,9 +590,22 @@ catcher and each scenario's seeding are in its footnote.
      the catalog until it has been published…" (Rule 17).
    - **"Review Publishing Details"** {OJS}: press "Schedule For
      Publication": the panel opens with "Assign To Current/Back Issue"
-     preselected (Fields); keep it, pick the published issue in
-     "Issue", choose "Version of Record (VoR)" as Publication Stage and
-     "Major Revision" as Revision Significance, and Confirm (Rule 3).
+     preselected (Fields).
+   - **The panel's "Cancel"** {OJS}: choose "Version of Record (VoR)" as
+     Publication Stage and pick the published issue in "Issue", then
+     press "Cancel": the panel closes with no question asked; press
+     "Schedule For Publication" again: the panel opens as it first
+     arrived, "Assign To Current/Back Issue" preselected, the stage and
+     the issue chosen before "Cancel" gone (Fields).
+   - **An empty Confirm** {OJS}: press "Confirm" before choosing
+     anything: the panel stays open, with "This field is required."
+     under each field left empty, the stage and the issue among them,
+     and "Confirm" can no longer be pressed; pick the published issue in
+     "Issue": "Confirm" still cannot be pressed (Rule 3c).
+   - **The details confirmed** {OJS}: keep "Assign To Current/Back
+     Issue" and the issue, choose "Version of Record (VoR)" as
+     Publication Stage and "Major Revision" as Revision Significance:
+     "Confirm" can be pressed again; Confirm (Rules 3, 3c).
    - **The confirmation window**: on a press or preprint server the
      publish button opens it directly (Rule 2). It states "All
      publication requirements have been met." ("All requirements have
@@ -588,7 +617,10 @@ catcher and each scenario's seeding are in its footnote.
      Record 1.0"" ("Author's Original 1.0") (Rule 4). Confirm.
    - **Published**: the window closes and, with no page reload, the head
      reads "Status: Published" ("Posted") with "Unpublish" ("Unpost") in
-     place of the publish button; the reader page is live (Rules 4, 8).
+     place of the publish button; signed out, the reader page,
+     {journal address}/article/view/{number} ("catalog/book/",
+     "preprint/view/"; {number} is the submission's number), opens
+     showing its title (Rules 4, 8).
    - **The notices** {OMP}: the Production stage view no longer shows
      "Awaiting approval."; in its place stand two stacked notices,
      "Status / Submission published." and, below it, the catalog notice,
@@ -610,28 +642,27 @@ catcher and each scenario's seeding are in its footnote.
      server's copy still says "published", [OPS5](#ops5)), and the task
      notice "A new version of your submission, "{title}", was published."
      under Tasks (Side effects).
-   - **Control**: before the Confirm, the reader page was not there,
-     the Author's Tasks held no such notice (Rule 8; Side effects), and
-     the Publication Settings page (Preprint entry) had no "Identity"
-     group {OJS OPS} (Fields). <sup>s1</sup>
+   - **Control**: before the Confirm, signed out, that address answered
+     "404 Not Found", the Author's Tasks held no such notice (Rule 8;
+     Side effects), and the Publication Settings page (Preprint entry)
+     had no "Identity" group {OJS OPS} (Fields). <sup>s1</sup>
 
 2. **A declined submission cannot be published**
 
-   Given: Journal Manager, on the seeded journal, with a declined scratch
-   submission.
+   Given: Journal Manager, with a declined scratch submission; on a
+   journal, a scratch journal with no issues.
 
    - **The journal's panel** {OJS}: press "Schedule For Publication":
-     "Review Publishing Details" opens first and insists on a Publication
-     Stage and a Revision Significance; choose "Version of Record (VoR)"
-     and "Major Revision", leave the issue fields exactly as they arrive, and
-     Confirm: it goes through, and the choices are saved onto the
+     "Review Publishing Details" opens first, with no issue fields
+     (Rule 15), and insists on a Publication Stage and a Revision
+     Significance; choose "Version of Record (VoR)" and "Major Revision"
+     and Confirm: it goes through, and the choices are saved onto the
      declined submission (Rule 7).
    - **The window**: a press or preprint server opens it directly
      (Rule 7). Either way it lists "A declined submission can not be
-     published." ("…posted." on a preprint server) under "The following
-     requirements must be met before this can be published." ("…posted."
-     on a preprint server), and no confirm button is offered (Rules 4,
-     7).
+     published." under "The following requirements must be met before
+     this can be published." (both "…posted." on a preprint server), and
+     no confirm button is offered (Rules 4, 7).
    - **Close**: the version is neither published nor scheduled; on a
      journal the head now reads "Status: Unpublished" (Rule 1).
    - **Control**: scenario 1's undeclined submission reaches "All
@@ -1146,6 +1177,14 @@ Left out of the scenarios above, by reason:
     preprint's first post emailing its contributors "Preprint Posted
     Acknowledgement", a later version "New Version Posted Acknowledgement",
     each ending in the server's signature rather than a raw "{$signature}" [report 2026-10-02]
+  - the refusal that answered OJS8 (retired): the issue chosen in
+    "Review Publishing Details" deleted in another tab before "Confirm",
+    then the passing notice "The form was not saved because 1 error(s)
+    were encountered. Please correct these errors and try again." and
+    "The issue for this publication could not be found." under "Issue"
+    (Rule 3d); the same Confirm opens OJS5's second panel, so this waits
+    for OJS5's fix, after which the one panel stays open with the
+    choices made [report 2026-12-04]
 - **Rarely met**:
   - two contributors holding the same verified iD, warned about with
     "Duplicate ORCiDs for contributors detected.", and two sharing one
@@ -1213,10 +1252,11 @@ Left out of the scenarios above, by reason:
     Issue"; Fields)
   - OJS4 (a publish without an issue failing for a contributor with a
     verified ORCID iD under the member API; Rule 15)
-  - OJS5 (a refused Confirm opening a second, blank panel; Rule 3c)
+  - OJS5 (a Confirm the server refuses opening a second panel over the
+    first, and two panels at the next "Schedule For Publication" after
+    one "Cancel"; Rule 3e)
   - OJS7 (a title typed with markup in Crossref's publish warning;
     Rule 4)
-  - OJS8 (no screen known to lead to the refusal behind OJS5; Rule 3c)
   - OPS1 (the scheduled preprint waiting forever; Rule 6; scenario 15
     marks it)
   - OPS3 (a screening plugin lifting the author block with no Post
@@ -1309,7 +1349,6 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A13](#a13) | A real picture whose file name has the wrong ending (a PNG named "cover.jpg") is now refused as a cover image | ❓ | user-visible | — |
 | [OJS6](#ojs6) | With a summary required, a journal publishes a version without one | ❓ | latent | — |
 | [OJS7](#ojs7) | A title typed with markup may run as script in the editor's browser when Crossref's publish warning names it | ❓ | user-visible | — |
-| [OJS8](#ojs8) | No screen is known to lead to the refused "Confirm" behind OJS5 | ❓ | latent | — |
 | [OMP1](#omp1) | The press's publish confirmation promises to make the entry public while a future date schedules it instead | ❓ | minor | — |
 | [OPS2](#ops2) | The posted acknowledgement is sent even when the post only scheduled the preprint | ❓ | minor | — |
 | [OPS3](#ops3) | An author granted posting by a plugin still finds no Post control on the workflow | ❓ | latent | — |
@@ -1675,6 +1714,7 @@ The one refusal an editor can meet through the app's pages is an issue
 chosen in the panel and deleted, by a colleague or in another tab,
 before "Confirm". None comes up in ordinary publishing.
 Basis: probe, 2026-12-02. <sup>[f-ojs5](#fn-ojs5)</sup>
+Report: refresh owed — the fold of 2026-12-04 walked on OJS `main` (two runs) what the report's Evidence leaves "Unverified" or reads in the code: on a version published and then unpublished (Where else's bullet; `workflowAssignToIssueAndScheduleForPublication()`) the copy arrives filled from the saved version ("Version of Record (VoR)", "Major Revision", the saved issue), and so do both panels after one "Cancel", so the title's "emptied copy" and the Summary's "both with the choices empty" hold only for a version with no stage yet; the window beneath the copy after its "Confirm" is the "Schedule For Publication" window ("This will be published immediately in Vol. 1 No. 2 (2025)"), the copy's "Cancel" closes the copy and leaves that window (`closeSideModal`), and the save leaves the article unpublished (`editPublication()`); a reload of the page brings back one panel; the deleted issue also refuses under "Assign To Future Issue and Publish Immediately" and "Assign To Current/Back Issue", and deleted by a colleague in their own browser for a Journal Editor's panel (`IssueGridHandler::deleteIssue()`) (2026-12-04)
 
 <a id="ojs6"></a>
 **OJS6 — With a plain language summary required, a journal publishes a version without one** · ❓ · latent.
@@ -1704,18 +1744,6 @@ yes; nothing between the saved title and the window escapes it. A press
 and a preprint server show no Crossref warning.
 Security: unreleased.
 Since: 2026-05-12 · Basis: code, 2026-10-13. <sup>[f-ojs7](#fn-ojs7)</sup>
-
-<a id="ojs8"></a>
-**OJS8 — No screen is known to lead to the refused "Confirm" behind OJS5** · ❓ · latent.
-Since a required plain language summary stopped refusing the save of
-"Review Publishing Details", the one refusal seen there is a version
-with no title in the submission's language, and "Title & Abstract"
-requires that title. So an editor may never meet [OJS5](#ojs5)'s blank
-copy of the panel. Question: does any screen leave a version that the
-panel's save refuses (an import, a change of the submission's
-language)? Lean: no screen tried did, so OJS5 counts as latent until
-one is found.
-Basis: test run, 2026-12-01. <sup>[f-ojs8](#fn-ojs8)</sup>
 
 ### OMP
 
@@ -1824,6 +1852,9 @@ Basis: probe, 2026-10-15. <sup>[f-ops6](#fn-ops6)</sup>
 
 <a id="a8"></a>
 **A8 — The workflow still shows "unpublished" after publishing** · ✅ · retired. Fixed upstream (pkp/ui-library#853).
+
+<a id="ojs8"></a>
+**OJS8 — No screen is known to lead to the refused "Confirm" behind OJS5** · ✅ · retired. Answered: deleting the issue chosen in the panel before "Confirm" leads there (Rule 3d).
 
 ---
 
@@ -1997,7 +2028,39 @@ footnote's Confirm without an issue; the second panel was walked
 2026-10-02 and again 2026-12-01 (f-ojs5). Test run 2026-12-01 (OJS, two
 runs): the panel's stage select offers "Author's Original (AO)",
 "Published Manuscript Under Review (PMUR)" and "Version of Record
-(VoR)".
+(VoR)"; the title refusal was reached only after the version's English
+title was deleted in the database, "Title & Abstract" refusing an empty
+title in the submission language (*Publication metadata*). Test run
+2026-12-04 (Rules 3c–3e and the panel's "Cancel"; OJS `main`
+d030dc544a, lib/pkp 14be02ceee, lib/ui-library c72c154f, scratch
+journal, two runs, a Journal Manager and a Journal Editor): the
+untouched Confirm marked "Publication Stage", "Revision Significance"
+and "Issue", sent no request and left "Confirm" disabled; with a stage
+chosen (which filled "Major Revision" by itself) and no issue, under
+each of the three issue-taking assignments, one mark under "Issue",
+no request, "Confirm" disabled until an issue was chosen. "Cancel"
+with choices made opened no dialog and sent no write, and the reopened
+panel arrived empty as before. The issue chosen in the panel, deleted
+on Issues ("Future Issues" or "Back Issues", "Delete", "OK"; 200, the
+row gone) in a second tab of the same browser or by a Journal Manager
+in their own browser, refused Confirm under "Assign To Future Issue
+and Schedule Only", "Assign To Future Issue and Publish Immediately"
+and "Assign To Current/Back Issue": `PUT …/publications/{id}` → 400
+`{"issueId":["The issue for this publication could not be found."]}`,
+the "1 error(s)" notice, the mark under "Issue" in the first panel
+covered by the second but for its first letters, and a second panel.
+A version with its English title row deleted (database, scratch data)
+answered 400 `{"title":{"en":["This field is required."]}}` with the
+notice and no mark. On stage-less versions the second panel read
+empty stage, significance and issue, "Assign To Current/Back Issue"
+and "New Version"; on a version published into "Vol. 1 No. 2 (2025)"
+and unpublished on screen (stored stage VoR, status 1, the issue kept)
+it read "Version of Record (VoR)", "Major Revision" and "Vol. 1 No. 2
+(2025)". One "Cancel" left no panel title; the next "Schedule For
+Publication" opened two panels (both empty, or both read from the
+saved version); after a reload, one. OMP's "Publish" and OPS's "Post"
+opened their confirmation windows directly, no panel. 0 server or page
+script errors.
 
 <a id="fn-i"></a>
 **i** — `useWorkflowVersionForm('createNewVersion')`: `versionSource`
@@ -3163,19 +3226,6 @@ warnings are ORCID texts with no user content, so no release carries
 it. Security-shaped and unreleased: an issue report, once walked,
 carries "- **Security** unreleased" (REPORT.md).
 
-<a id="fn-ojs8"></a>
-**f-ojs8** — Test run 2026-12-01 (OJS `main`, scratch journal, two
-runs): the panel's save (`PUT …/publications/{id}`, publish mode of
-`useWorkflowVersionForm()`) was refused only after the version's
-English title was deleted in the database (f-ojs5); the plain language
-summary requirement saved (200) since pkp/pkp-lib#13585 (f-ojs1), and
-"Title & Abstract" refuses an empty title in the submission language
-(*Publication metadata*). Not tried: a submission language changed
-after the title was entered, an imported submission, a plugin rule on
-the `Publication::validate` hook. Settled by one screen path that
-leaves the submission-language title empty, or any other field the
-panel's save refuses, and then a refused Confirm.
-
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `PublishForm` shows the single confirmation string for
 every date; `setStatusOnPublish()` decides scheduled-vs-published only
@@ -3261,7 +3311,10 @@ Issue" pick — use a scratch back issue. Watch Mailpit for the author's
 "Publication Published"; the task notice is under the bell/Tasks. OPS:
 the button is "Post", the window "Post the preprint", the resulting
 status "Posted". Read before any pick on the journal: the panel's
-preselected "Assign To Current/Back Issue" (fn-h). OMP: the Production
+preselected "Assign To Current/Back Issue" (fn-h). The panel's "Cancel"
+and its empty Confirm run on the same submission before the confirmed
+details; "cannot be pressed" is the "Confirm" button disabled, and the
+first stage chosen fills "Major Revision" by itself (fn-h). OMP: the Production
 stage view's "Awaiting approval." banner is read before the publish and
 the two notices after (fn-w). The log lines are under the workflow's
 "Activity Log & Notes → History"; the Done-stage line is fn-ab's, the
@@ -3272,7 +3325,10 @@ fn-x's; a scratch context's principal contact is the `contactEmail` it
 was created with. The "Identity" group (OJS, OPS) is read on the shown
 version's Publication Settings / Preprint entry page before the publish
 (absent) and after it (fn-j); its "Journal Title:" / "Server Title:"
-line carries the context's name in its primary language.
+line carries the context's name in its primary language. The reader
+page is `/index.php/{context}/article/view/{submissionId}` (OMP
+`…/catalog/book/…`, OPS `…/preprint/view/…`), fetched signed out by each
+app's suite: 404 before the Confirm, 200 with the title after.
 
 <a id="fn-s2"></a>
 **s2 — scenario 2 seeding.** Decline a scratch submission (journal/press:
@@ -3280,7 +3336,10 @@ Decline Submission while queued; preprint server: Decline on the
 Production stage), then open the Publication area as manager and press
 the publish button (on the journal, fill the panel's required stage and
 significance to reach the refusal — Rule 7's late refusal, live-probed
-2026-08-29).
+2026-08-29). The OJS suite runs it on a scratch journal with no issues,
+so the panel carries no issue fields (fn-h: issue fields only when
+`issueCount > 0`; Rule 15) and its filled Confirm goes through; OMP and
+OPS run it on the seeded press and server.
 
 <a id="fn-s3"></a>
 **s3 — scenario 3 seeding.** Scenario 1's published submission; check
