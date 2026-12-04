@@ -97,6 +97,9 @@ Read in this order:
   team has), per app: the context, every user with their roles and every
   submission with its stage and people; an issue report's steps start
   from it, walked on a dataset fleet (harness.md "Dataset fleets").
+- `dataset/README.md`: the dataset builder, which makes that dataset
+  through the app's own endpoints, without a browser (harness.md
+  "Building the dataset").
 - `docs/process/seed-facts.md`: what a fresh test install contains and how
   it is configured; check a probe premise against it before writing the
   question. Its generated part is kept true by `npm run seed-facts -- --check`.
