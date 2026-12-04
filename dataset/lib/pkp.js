@@ -625,19 +625,22 @@ function mimeType(file) {
  * co-authors. Not yet submitted. The section's id comes from the start
  * page's section list, the Author role's from the wizard's contributor
  * form. `contributors`: [{givenName, familyName, affiliation, email, country}].
+ * `addFiles(s, id, publicationId)`, when given, is what the app's wizard
+ * does with the files instead of uploading `files` (OPS adds galleys).
  * @returns {Promise<{id, publicationId}>}
  */
-async function createSubmissionWithApi(b, s, {section, title, abstract, keywords, files = [], contributors = []}) {
+async function createSubmissionWithApi(b, s, {section, title, abstract, keywords, files = [], addFiles = null, contributors = []}) {
     const start = vueForm(await pageStateOf(b, s, 'submission'), 'startSubmission');
-    const sectionField = start.fields.find((f) => f.name === 'sectionId' || f.name === 'seriesId');
-    const created = await s.api('POST', b.api('submissions'), {[sectionField.name]: optionValue(start, sectionField.name, section)}, {override: false});
+    const [sectionName, sectionValue] = startSection(start, section);
+    const created = await s.api('POST', b.api('submissions'), {[sectionName]: sectionValue}, {override: false});
     const id = created.id;
     const publicationId = created.currentPublicationId;
     const metadata = {title: {en: title}, abstract: {en: abstract}};
     if (keywords && keywords.length) metadata.keywords = {en: keywords};
     await s.api('PUT', b.api(`submissions/${id}/publications/${publicationId}`), metadata, {override: false});
     const wizard = await wizardState(b, s, id); // the wizard, whose uploader sends the files
-    for (const f of files) await uploadSubmissionFile(b, s, id, f);
+    if (addFiles) await addFiles(s, id, publicationId);
+    else for (const f of files) await uploadSubmissionFile(b, s, id, f);
     if (contributors.length) {
         const authorRole = optionValue(vueForm(wizard, 'contributor'), 'contributorRoles', 'Author');
         for (const c of contributors) {
@@ -668,12 +671,10 @@ async function createSubmissionWithApi(b, s, {section, title, abstract, keywords
 async function startSubmission(b, s, {section, locale = 'en', title}) {
     const page = await s.get(b.url('en/submission'));
     const form = vueForm(page.body, 'startSubmission');
-    const sectionField = form.fields.find((f) => f.name === 'sectionId' || f.name === 'seriesId');
-    const option = sectionField.options.find((o) => o.label === section);
-    if (!option) throw new Error(`the start form offers no section "${section}"`);
+    const [sectionName, sectionValue] = startSection(form, section);
     const values = vueFormValues(form, {
         locale,
-        [sectionField.name]: option.value,
+        [sectionName]: sectionValue,
         submissionRequirements: true,
         privacyConsent: true,
     });
@@ -685,6 +686,23 @@ async function startSubmission(b, s, {section, locale = 'en', title}) {
     const publicationId = created.currentPublicationId;
     await s.api('PUT', b.api(`submissions/${created.id}/publications/${publicationId}`), {title: {[locale]: title}}, {as: 'form', overrideAlways: true});
     return {id: created.id, publicationId};
+}
+
+/**
+ * The start form's section (or series) by its label: [field name, id]. A
+ * context with one section offers no choice; the form carries that
+ * section as a hidden field.
+ */
+function startSection(form, section) {
+    const field = form.fields.find((f) => f.name === 'sectionId' || f.name === 'seriesId');
+    if (field) {
+        const option = (field.options || []).find((o) => o.label === section);
+        if (!option) throw new Error(`the start form offers no section "${section}"`);
+        return [field.name, option.value];
+    }
+    const hidden = Object.entries(form.hiddenFields || {}).find(([k]) => k === 'sectionId' || k === 'seriesId');
+    if (!hidden) throw new Error('the start form has no section');
+    return hidden;
 }
 
 /** The submission wizard's page state (`en/submission?id=`). */

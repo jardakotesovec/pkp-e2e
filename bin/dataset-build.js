@@ -3,7 +3,7 @@
  * @file bin/dataset-build.js
  *
  * Build PKP's default test dataset (docs/process/dataset.md: the context
- * `publicknowledge`, its users, its 20 submissions) with the dataset
+ * `publicknowledge`, its users, its submissions) with the dataset
  * builder in dataset/ — through the app's own endpoints, no browser — on
  * this slot's checkout of the line PKP_E2E_LINE names (`main` unset), on
  * a scratch install of its own, and write it out in pkp/datasets layout:

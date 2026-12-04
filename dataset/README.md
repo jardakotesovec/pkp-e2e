@@ -1,10 +1,11 @@
 # The dataset builder
 
 The builder makes PKP's default test dataset (the context
-`publicknowledge`, its users, issues and 20 submissions, see
-`docs/process/dataset.md`) on a freshly unpacked app, without a browser.
-A full OJS build takes about three minutes, the installer's part of it
-nearly one.
+`publicknowledge`, its users and submissions: OJS's issues and 20
+articles, OPS's 19 preprints; see `docs/process/dataset.md`) on a
+freshly unpacked app, without a browser. A full OJS build takes about
+three and a half minutes, an OPS build about two, the installer's part
+of each nearly one.
 
 **Its rule:** reach the state a person meets in the dataset by the
 shortest honest path through the app's real endpoints: the requests a
@@ -15,8 +16,8 @@ same IDs. It is not a replay of the Cypress requests: what those tests
 do only to check a scenario (add something and delete it, publish and
 unpublish) is left out.
 
-Node 20, CommonJS, no dependencies. OJS only so far; OMP and OPS get
-their own `apps/<app>/`.
+Node 20, CommonJS, no dependencies. OJS and OPS so far; OMP gets its
+own `apps/omp/`.
 
 ## Running it
 
@@ -27,6 +28,7 @@ own port, the run, a `pg_dump` in pkp/datasets layout, the cleanup.
 ```
 npm run dataset-build -- ojs             # build, dump to .reports/dataset-build/…/out, clean up
 npm run dataset-build -- ojs --keep      # leave the server and the database up
+npm run dataset-build -- ops             # the same for OPS
 ```
 
 Elsewhere (pkp's CI, a laptop) run the builder against an app that is
@@ -79,14 +81,25 @@ and the answer.
   invite and accept, register, submit through the wizard or the API
   path, upload, contributors, decisions, participants, reviewers,
   reviews, versions, publish, the job queue check.
-- `apps/ojs/`: OJS. `ojs.js` holds the OJS-only verbs (issues, galleys,
-  issue assignment, scheduling); `setup.js` the journal before any
+- `lib/ojs-ops.js`: the verbs OJS and OPS share but OMP has not: the
+  section grid and galleys (OJS's article galley grid, OPS's preprint
+  galley grid), each looking up its app's handler by `b.app`.
+- `apps/ojs/`: OJS. `ojs.js` holds the OJS-only verbs (issues, issue
+  assignment, scheduling); `setup.js` the journal before any
   submission (the suite's `10-ApplicationSetup`); `content/` the 20
   submissions (the suite's `60-content`), one function per spec in
   `specs.js` and its own file for the long ones (`amwandenga.js`,
   `vkarbasizaed.js`, `zzedd.js`); `content/data.js` the authors and
   their submissions' metadata; `script.js` the stages in the suite's
   order.
+- `apps/ops/`: OPS, organised the same way. `ops.js` holds the OPS-only
+  verbs (the submission wizard's files, which in OPS are galleys;
+  posting); `setup.js` the server before any submission (context,
+  users, the Preprints section's moderators, categories); `content/`
+  the 19 preprints, `specs.js` for the ones that go the API path,
+  `ckwantes.js` (through the wizard's screens) and `cmontgomerie.js`
+  (two versions) on their own; `content/data.js` the authors and their
+  submissions' metadata.
 - `files/`: the upload fixtures (the suite's dummy files).
 
 ## The rules
@@ -117,7 +130,11 @@ and the answer.
 ## Differences from the Cypress-built dataset
 
 `npm run dataset-compare` against a Cypress-built database shows these,
-and only these. Everything a person meets is the same: users, journal
+and only these, per app.
+
+### OJS
+
+Everything a person meets is the same: users, journal
 settings, sections, categories, issues, submissions and their
 publications and versions, decisions, participants and their
 permissions, review rounds, review assignments, reviewer suggestions,
@@ -204,3 +221,56 @@ runs differ from each other too. Same rows, same users, other IDs for
 those rows and for the notifications and mails that follow from them
 (and the recipients' order within a mail). A builder cannot pin this
 down; an `ORDER BY` in the app's query would.
+
+### OPS
+
+Everything a person meets is the same: users, server settings, the
+Preprints section and its moderators, categories, submissions and their
+publications and versions, participants and their permissions, files
+and galleys, keywords, notifications and the search index, with the
+same values; the IDs are the same except for authors, decisions and log
+rows, as listed below. The moderators' automatic assignment at submit
+runs the same unordered query as OJS's editors (see "The automatic
+editor assignment" above); in the reference and in the builder's runs so
+far both moderators came by user ID.
+
+Not sent at all, as for OJS: the requests the suite sends to see an
+error, page loads and list reads not needed for an ID, Save for Later,
+and the repeated sign-ins.
+
+Left out, since their effects cancel out or are overwritten later, with
+what that changes:
+
+- **Every submission's galley file.** The suite's Continue in the file
+  upload wizard saves the file's metadata twice with the same values;
+  the builder saves it once: 19 "file edited" events fewer, each logged
+  on the submission and on the file (38 `event_log` rows and their 228
+  settings).
+- **Submission 2 (Ckwantes), the wizard.** The suite adds a
+  contributor "Fake Author Name" and deletes it: every author after it
+  has an ID one lower (`authors`, their settings, affiliations and
+  CRediT roles, each publication's primary contact). The suite reorders
+  the contributors twice with Save Order, ending in the order they were
+  added: without it, Urho Kekkonen keeps the empty biography,
+  organization name and preferred name settings that Save Order removes
+  (six `author_settings` rows of empty strings).
+- **Submission 3 (Cmontgomerie).** The suite posts version 1, unposts
+  it, adds the keyword "employees" and posts it again; the builder adds
+  the keyword and posts once: no Unpost and second Post, nor their two
+  decisions ("returned to the workflow", "moved to done") and four
+  events. Version 2 is made, edited and posted as in the suite.
+- **Submission 4 (Ddiouf).** The suite declines, reverts the decline
+  and declines again; the builder declines once: no Revert Decline and
+  second Decline, nor their two decisions, two mails to the author ("We
+  have reversed the decision…", the second "Your submission has been
+  declined") and two events. The submission is declined either way.
+- **Submission 5 (Dphillips).** Posted once instead of posted, unposted
+  and posted again: as submission 3, two decisions and four events
+  fewer.
+
+Knock-on effects of the above: `edit_decisions` has six rows fewer and
+the later ones other IDs; `event_log` has 48 rows fewer (and its
+settings 234); `email_log` and `email_log_users` two fewer;
+notifications and the search index (`submissions_fulltext`) hold the
+same rows under other IDs; the keywords' `controlled_vocab_entries`
+have other IDs.
