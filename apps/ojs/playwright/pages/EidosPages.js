@@ -298,12 +298,40 @@ class EidosSite extends BasePage {
     }
 
     /**
+     * Open a drop-down of the header (a reka navigation-menu trigger: the
+     * person icon, a primary-menu parent such as "About") and return once
+     * the trigger reads open. Two things stand between a press and an open
+     * menu (`.reports/flake-1204/u76-eidos/diagnosis.md`):
+     *
+     * - until the page's script mounts the header (`data-vue-root`, on
+     *   DOMContentLoaded, later than the server's HTML a link-driven load
+     *   is first read on), the trigger and its drop-down are the server's
+     *   raw markup: the drop-down's content stands drawn, and a press on
+     *   the trigger does nothing; the mount then replaces both with a
+     *   closed menu. reka's own trigger carries `data-state`, so the
+     *   press waits for it;
+     * - reka opens the menu 200 ms after the pointer reaches the trigger
+     *   and toggles it on a click, ignoring a click within 300 ms of that
+     *   hover open: a press that reaches the page later (a loaded runner)
+     *   closes the menu the hover opened. The app's own race, so the press
+     *   is repeated until the trigger reads open, each one judged after
+     *   reka's window.
+     */
+    async openMenuTrigger(trigger) {
+        await expect(trigger).toHaveAttribute('data-state', /^(open|closed)$/, {timeout: T});
+        await expect(async () => {
+            if ((await trigger.getAttribute('data-state')) !== 'open') await trigger.click();
+            await expect(trigger).toHaveAttribute('data-state', 'open', {timeout: 1_000});
+        }).toPass({timeout: T});
+    }
+
+    /**
      * Open the person icon's drop-down and return its content (reka keeps
      * it only while open, so a reader presses right before reading).
      */
     async openAccountMenu() {
+        await this.openMenuTrigger(this.accountButton);
         const content = this.utilityMenu.locator('.menu-dropdowns-content');
-        if ((await this.accountButton.getAttribute('aria-expanded')) !== 'true') await this.accountButton.click();
         await expect(content).toBeVisible({timeout: T});
         return content;
     }
@@ -317,7 +345,7 @@ class EidosSite extends BasePage {
     /** Open a primary-menu entry, through its sub-menu when it has a parent ("About" › "Contact"). */
     async openFromMenu(label, parent) {
         if (parent) {
-            await this.primaryMenu.getByRole('button', {name: parent, exact: true}).click();
+            await this.openMenuTrigger(this.primaryMenu.getByRole('button', {name: parent, exact: true}));
             await this.primaryMenu.getByRole('link', {name: label, exact: true}).click();
         } else {
             await this.primaryMenu.getByRole('link', {name: label, exact: true}).click();
@@ -446,6 +474,18 @@ class EidosSite extends BasePage {
         }).toPass({timeout: T});
         await expect(dialog.locator('.csl-entry')).toBeVisible({timeout: T});
         return dialog;
+    }
+
+    /**
+     * The shown "Comments" panel's comments. The panel fetches them
+     * (`api/v1/comments/public`) only once the page's script has mounted
+     * it; until the answer it shows its "no comments" prompt above the
+     * "add a comment" one, each with its own "Sign in to leave a comment"
+     * link. A reader of the panel waits for its comments before anything
+     * else in it.
+     */
+    get commentEntries() {
+        return this.activePanel.getByRole('region', {name: 'Comments'}).getByRole('article');
     }
 
     /** The "Version" block's "Version history" list, opened; returns its links. */

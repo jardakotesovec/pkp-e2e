@@ -204,6 +204,17 @@ Name" carries "* Required"; what each accepts and refuses is
    the primary menu, the same account and language part, and a "Close"
    button for keyboard users. The menu button's hidden label reads as a
    raw text key ⚠ [A9](#a9). <sup>e</sup>
+   - 9a. **Opening the drop-downs.** In a wide window the person icon's
+     drop-down, and the sub-items of a primary-menu item such as
+     "About", open a moment after the pointer comes to rest on them. A
+     click within about a third of a second of the pointer's arrival
+     leaves the drop-down open; a later click closes the drop-down the
+     pointer has just opened, and only a second click opens it again
+     ⚠ [A77](#a77). While a page is still loading, the person icon's
+     drop-down ("Login or Register" for a visitor) and every sub-menu
+     of the primary menu stand open over the top of the page; they
+     close once the page has loaded, so on a slow connection a visitor
+     sees them open first ⚠ [A78](#a78). <sup>e</sup>
 10. **Colours.** In "Simple Mode", "Primary Color" colours the header's
     logo and account row (on "Default" the primary menu's row stays on
     the page background), the footer and the home page's blocks; the text
@@ -388,6 +399,12 @@ Name" carries "* Required"; what each accepts and refuses is
     outdated version published on {date}. Read the most recent
     version.", "most recent version" a link to the current one.
     <sup>k</sup>
+    - 28a. **During a "Theme" save.** An article's page opened at the
+      moment whoever opens the Settings pages of any journal on the
+      install, this one or another, presses "Save" on Settings ›
+      Website › "Appearance" › "Theme" fails with a server error: the
+      browser shows an empty page. Loading it again shows the article
+      ⚠ [A76](#a76). <sup>k</sup>
 29. **"Download" and "Cite".** With a single galley and nothing else to
     download, "Download" opens that galley; with more (several galleys,
     a "JATS XML" file, supplementary galleys) it opens a list of them by
@@ -490,6 +507,12 @@ Name" carries "* Required"; what each accepts and refuses is
     "Author's Original" (its version reads "Author's Original 1.0"), the
     page's script fails as the page loads: the "Comments" tab, the
     comments and their form do not show ⚠ [A65](#a65). <sup>m</sup>
+    - 37a. **While the comments load.** The comments arrive a moment
+      after the page has opened. Until then the panel of a tab reading
+      "Comments 2" says "There are no comments on this publication
+      yet." and, for a visitor who is not signed in, offers "Sign in to
+      leave a comment" twice; then the two comments replace the message
+      and the link shows once ⚠ [A79](#a79). <sup>m</sup>
 38. **The galley viewers.** A PDF or HTML galley opens on its own page: a
     bar with a back arrow to the article, the article's title and, for a
     PDF, "Download", then the file. The galleys of the current version
@@ -1097,8 +1120,9 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      "DOIs" with 10.1234 stands at the right of the primary menu (Rule
      6).
    - **A journal with two languages**: the person icon's drop-down
-     starts with the journal's two languages by name, English marked as
-     the current one, then "Login or Register". Pressing the French one
+     [A77](#a77) starts with the journal's two languages by name,
+     English marked as the current one, then "Login or Register".
+     Pressing the French one
      reloads the page in French, French now marked; pressing English
      brings English back (Rule 9).
    - **The issue page**: "Current" opens the page of "Vol. 1 No. 2
@@ -1215,7 +1239,8 @@ account. The footnote holds the accounts, passwords and tooling recipe.
    - **"Comments" tab with public comments on**: the visitor's "Tidal
      Patterns" shows the tabs "Article", "Comments" with 2 beside it,
      "Metrics" and "Metadata" (Rule 33). Pressing "Comments" shows the
-     two comments and the form to add one (Rule 37;
+     two comments, once they have arrived [A79](#a79), and the form to
+     add one (Rule 37;
      [Reader comments & moderation](U14-reader-comments-and-moderation.md));
      how their dates read is not judged [A34](#a34).
    - **Signing in from "Comments"**: Nora Reed, signed out in her own
@@ -1539,6 +1564,13 @@ Left out of the scenarios above, by reason:
   - A72 ("Reset Password" on a journal closed to registration; Rule 49)
   - A74 (the site's "Recent Issues" and its other journal blocks
     ticked; Rule 56)
+  - A76 (an article's page opened while a journal's "Theme" tab is
+    saved; Rule 28a)
+  - A77 (a click on the person icon or "About" after the pointer has
+    rested on it; Rule 9a; scenario 4 opens the person icon's drop-down)
+  - A78 (the drop-downs standing open while a page loads; Rule 9a)
+  - A79 (the "Comments" panel before its comments arrive; Rule 37a;
+    scenario 6 passes it)
 - **No seed**:
   - "Publicly Show Reviewer Comments" on, with public reviews, open and
     anonymous, on the "Peer Review" tab: a review confirmed with "Mark
@@ -1615,6 +1647,9 @@ an entry notes otherwise; the team settles them on spec review.
 | [A72](#a72) | "Reset Password" offers no way back to Login | 🐞 | minor | — |
 | [A73](#a73) | The activation page has an empty title, and "Completed" offers no way on | 🐞 | minor | — |
 | [A75](#a75) | Screen readers announce the "Version history" list as "Share" | 🐞 | minor | — |
+| [A76](#a76) | An article's page opened during any journal's "Theme" save comes back empty | 🐞 | user-visible · crash: server | — |
+| [A78](#a78) | The header's drop-downs stand open while a page loads | 🐞 | minor | — |
+| [A79](#a79) | "Comments 2" opens on "There are no comments on this publication yet." until the comments arrive | 🐞 | minor | — |
 | [A2](#a2) | The homepage image shows in the header of every page | ❓ | minor | — |
 | [A6](#a6) | Crossref's "Cited by" and other plugin additions to the Default Theme's pages do not show | ❓ | user-visible | — |
 | [A7](#a7) | The "Sidebar" blocks stand in the footer of every page | ❓ | minor | — |
@@ -1636,6 +1671,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A62](#a62) | "Crossmark" adds no metadata block | ❓ | minor | — |
 | [A70](#a70) | "Contact" shows phone numbers with no "Phone" label | ❓ | minor | — |
 | [A74](#a74) | The site's "Recent Issues" names no journal | ❓ | minor | — |
+| [A77](#a77) | A click on the person icon or "About" after the pointer rests on it closes the drop-down | ❓ | minor | — |
 
 ### All apps
 
@@ -2287,6 +2323,50 @@ announces as "Share", the "Share" button's name, in place of "Version
 history". A screen-reader user is told the share options have opened
 and then hears a list of versions.
 Since: 2026-12-01 (new) · Basis: test run. <sup>f-a75</sup>
+
+<a id="a76"></a>
+**A76 — An article's page opened during any journal's "Theme" save comes back empty** · 🐞 · user-visible · crash: server.
+A reader opens an article's page of a journal on Eidos at the moment
+whoever opens the Settings pages of any journal on the install, this
+one or another, presses "Save" on the "Theme" tab. The page fails with
+a server error and the browser shows an empty page; loading it again
+shows the article. By the code, any "Save" there does it, a change or
+none, and so do a save of the site's own "Theme" tab and
+Administration's "Delete Template Cache".
+Since: 2026-12-01 (new) · Basis: test run + code. <sup>f-a76</sup>
+
+<a id="a77"></a>
+**A77 — A click on the person icon or "About" after the pointer rests on it closes the drop-down** · ❓ · minor.
+In a wide window the person icon's drop-down, and a primary-menu
+item's sub-items, open a moment after the pointer comes to rest on
+them. A visitor who points at the icon and clicks a third of a second
+or more later sees the drop-down open and close at once; a second
+click opens it. A click right after the pointer arrives, and Enter
+pressed on the person icon, leave it open.
+Question: should a click on a drop-down the pointer has just opened
+close it? Lean: no; a visitor clicks what they want opened, and most
+clicks come later than a third of a second after the pointer arrives.
+Since: 2026-12-01 (new) · Basis: test run. <sup>f-a77</sup>
+
+<a id="a78"></a>
+**A78 — The header's drop-downs stand open while a page loads** · 🐞 · minor.
+While a page is still loading, the person icon's drop-down ("Login or
+Register" for a visitor) and every sub-menu of the primary menu, such
+as "About"'s, stand open over the top of the page, where a visitor
+expects them closed until opened; they close once the page has loaded.
+On a slow connection a visitor sees the open menus cover the page's
+top, then vanish.
+Since: 2026-12-01 (new) · Basis: test run. <sup>f-a78</sup>
+
+<a id="a79"></a>
+**A79 — "Comments 2" opens on "There are no comments on this publication yet." until the comments arrive** · 🐞 · minor.
+On an article with comments, a visitor who presses "Comments" before
+the comments have arrived reads "There are no comments on this
+publication yet." under a tab that reads "Comments 2", with "Sign in to
+leave a comment" twice when signed out. A moment later the two comments
+replace the message and the link shows once. On a slow connection the
+visitor is told there is nothing to read where there is.
+Since: 2026-12-01 (new) · Basis: test run. <sup>f-a79</sup>
 
 ---
 
@@ -3566,6 +3646,72 @@ the window takes the first one's name. Test run 2026-12-03 (Rule 31),
 and live-probed 2026-12-03 in a second run: "Version history"
 [expanded], then a dialog named "Share" holding the versions list and
 "Close"; both buttons with that id in the article page's markup.
+
+<a id="fn-f-a76"></a>
+**f-a76** — Note k. lib/pkp `PKPContextController::editTheme()` (and
+`PKPSiteController::editTheme()`, `AdminHandler::clearTemplateCache()`)
+calls `PKPTemplateManager::clearTemplateCache()`, whose Smarty
+`clearCompiledTemplate()` empties `cache/t_compile`. `PKPContainer`
+gives Blade that same directory for its compiled views (`view.compiled`),
+and Laravel writes there the source of every string-rendered component
+(`Component::createBladeViewFromString()`). Eidos draws every metadata
+block through `<x-dynamic-component>` (`components/article/sidebar.blade`,
+`highlighted-metadata.blade`, `tab-metadata.blade`); the home page's
+blocks (`homepage-blocks/index.blade`) and the footer's
+`Blade::render()` are drawn the same way, not seen failing. A source
+deleted between its write and its compile makes
+`BladeCompiler::compile()` throw; `CompilerEngine::get()` retries only a
+compiled view that vanished. Test run 2026-12-04: in five first attempts
+of scenario 6 on CI the visitor's page had an empty body, the worker's
+server log reading
+`[500] GET /{journal}/article/view/{id} - FileNotFoundException: File does not exist at path …/cache/t_compile/{hash}.blade.php`
+in the same second as scenario 5's "Theme" save
+(`POST api/v1/contexts/{id}/theme`) on another worker; emptying
+`cache/t_compile` while an article page was drawn gave the same log
+line three times in three; a run of the suite at eight workers
+showed it on the current version's page, `?section=article`,
+`?section=comments`, the galley viewer's way back and a preview
+(`article/view/{id}/version/{publicationId}`). A fix keeps Blade's
+compiled views out of Smarty's compile directory, or clears them in a
+way a render in progress survives.
+
+<a id="fn-f-a77"></a>
+**f-a77** — Note e. The account trigger and the primary menu are a
+reka-ui 2.8.0 navigation menu: `NavigationMenuRoot` opens a trigger's
+content 200 ms after the pointer enters it; `NavigationMenuTrigger`
+ignores a click within 300 ms of an open the pointer caused
+(`hasPointerMoveOpenedRef`, `refAutoReset(false, 300)`) and otherwise
+toggles. Test run 2026-12-04 (in two CI first attempts scenario 4's
+drop-down stayed closed for 30 s) and probed the same day: the
+pointer resting 0, 100 or 250 ms on the person icon, then a click:
+open; 400 or 800 ms: closed; focus and Enter: open; "About" open after
+a 0 ms rest, closed after 400 ms.
+
+<a id="fn-f-a78"></a>
+**f-a78** — Note e. The header is a `data-vue-root` that
+`js/build_frontend.js`, loaded at the end of the body, mounts on
+DOMContentLoaded (`js/load_frontend.js`, lib/pkp `VueRegistry`); until
+then the raw `<navigation-menu-content>` of
+`components/header/utility-menu.blade` is drawn, and nothing in
+`src/css/components/menu-dropdowns.css` hides it. Test run 2026-12-04:
+with the script held 1.5 s and 0.4 s (three runs each) the drop-down's
+links stood drawn and were followed before the mount; probed the same
+day with the script held 4 s: a second after the page arrived,
+"Login or Register" under the person icon and "About"'s sub-items
+visible over the page, the trigger not yet mounted; after the script,
+the content hidden.
+
+<a id="fn-f-a79"></a>
+**f-a79** — Note m. ui-library `PkpCommentsSection.vue` draws its empty
+prompt, with `PkpCommentsCta`'s sign-in link, while the store's
+`comments` (`usePkpCommentsStore.js`) is still empty; the list fills
+when `GET api/v1/comments/public`, sent after the mount, answers. The
+tab's count is the page's own (`allCommentsCount`). Test run 2026-12-04:
+two CI first attempts of scenario 6 found two "Sign in to leave a
+comment" links in the panel; with the comments request held 1.5 s,
+three runs in three; probed the same day with it held 3 s:
+"Comments 2", "There are no comments on this publication yet." and two
+sign-in links, then the two comments and one link.
 
 ## Reference — entry points & surfaces
 

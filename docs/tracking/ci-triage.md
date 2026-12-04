@@ -1402,25 +1402,19 @@ trips.
   showed, and no successful `POST …/publications/{id}/version` came within 30 s. Not diagnosed. **Watch
   condition**: a second sighting.
 
-- **OJS U76 S6's current version's title not found after "most recent version"** (OJS, once, dispatch
-  [47099020526](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47099020526), 2026-12-03, branch
-  `rev-1203` (the U09 revision; nothing on it touches the Eidos theme), ojs 2/3; green on the retry). After
-  the outdated-version notice's "most recent version" link was clicked,
-  `expect(site.articleTitle).toHaveText(whole('Storm Surges'))`
-  (`apps/ojs/playwright/tests/U76-the-eidos-theme.spec.js:893`, S6 "an article's comments, an earlier
-  version and a preview") found no `h1.article-title` in 10 s. Not diagnosed (U76 shipped the same day).
-  **Watch condition**: a second sighting.
-
-- **OJS U76 S4's account menu not shown** (OJS, three times, all green on the retry: push runs
-  [47086395113](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47086395113) 2026-12-03 `main`
-  `bccddba`, 47110364173 (branch `i13939-ore`) and
-  [47259233987](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47259233987) 2026-12-04 `main`
-  `691d95dd`, ojs 1/3). `EidosSite.openAccountMenu()`
-  (`apps/ojs/playwright/pages/EidosPages.js:307`, from `U76-the-eidos-theme.spec.js:533`, S4 "a visitor
-  reads an issue and an article") clicked the header's account button and found no
-  `.menu-dropdowns-content` in 30 s. **Watch condition** (a second sighting) tripped 2026-12-04, with S6's
-  above (7 first-attempt reds in the tally of 2026-12-04, 4 off experiment branches); diagnosis dispatched
-  by the housekeeping session 2026-12-04 (`.reports/flake-1204/u76-eidos/`, slot s1).
+- **OJS U76 S6 and S4: an Eidos page answering 500 while another worker saves a theme** (OJS; S6 seven
+  first-attempt reds 2026-12-03, S4 three to 2026-12-04, all green on the retry; the CI tally of 2026-12-04).
+  Diagnosed 2026-12-04 (housekeeping, slot s1; `.reports/flake-1204/u76-eidos/diagnosis.md` there). Three
+  mechanisms: (1) an app fault, five of S6's reds and, under load, S4's: saving a journal's "Theme" tab (U76 S5,
+  every Eidos seed) clears `cache/t_compile` for the whole install, which also holds Eidos's compiled Blade
+  views, so an Eidos page drawn in that moment answers 500 with an empty body (worker log
+  `FileNotFoundException … cache/t_compile/<hash>.blade.php` in the same second as the theme `POST`); U76's
+  register carries it; (2) S6's comments link pressed before `api/v1/comments/public` answered; (3) S4's
+  account menu pressed before the header's Vue app mounted, and reka's open-on-hover closing it on a late
+  click. (2) and (3) fixed in the test and `EidosSite.openMenuTrigger()` (patterns.md "An Eidos page's
+  interactive parts are raw markup until its script mounts them"); (1) left to the app, no workaround (a
+  separate Blade compile folder for the test installs would hide it in every suite). **Watch condition**: a
+  U76 first-attempt red whose worker log lacks the `t_compile` `FileNotFoundException`, or any red at both tries.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 

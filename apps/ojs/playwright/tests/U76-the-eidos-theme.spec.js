@@ -855,7 +855,7 @@ test.describe('the Eidos theme', () => {
         await expect(site.tabs).toHaveText([/^\s*Article\s*$/, /^\s*Comments\s*2\s*$/, /^\s*Metrics\s*$/, /^\s*Metadata\s*$/]);
         await site.tab('Comments').click();
         const comments = site.activePanel;
-        const entries = comments.getByRole('region', {name: 'Comments'}).getByRole('article');
+        const entries = site.commentEntries;
         await expect(entries).toHaveCount(2);
         await expect(entries.filter({hasText: 'A first comment on tides.'})).toHaveCount(1);
         await expect(entries.filter({hasText: 'A second comment on tides.'})).toHaveCount(1);
@@ -868,6 +868,9 @@ test.describe('the Eidos theme', () => {
             const nora = new EidosSite(noraPage, tag);
             await nora.goto(`/article/view/${tidal.submissionId}`);
             await nora.tab('Comments').click();
+            // The panel's comments first: until they arrive it offers its
+            // sign-in link twice (`EidosSite.commentEntries`).
+            await expect(nora.commentEntries).toHaveCount(2);
             await nora.activePanel.getByRole('link', {name: 'Sign in to leave a comment', exact: true}).click();
             await expect(nora.panelTitle).toHaveText(whole('Login'));
             await nora.login(nreed, `${nreed}${nreed}`);

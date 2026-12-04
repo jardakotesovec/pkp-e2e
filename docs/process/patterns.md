@@ -584,6 +584,16 @@ no cleanup fixture.
   (`data-toggle="dropdown"`); a press before that follows the link's own
   address and the menu never opens. Locate the toggle by that attribute,
   or wait for it before the press.
+- **An Eidos page's interactive parts are raw markup until its script
+  mounts them.** Header drop-downs, tabs, "Comments" and "Cite" are
+  `data-vue-root` markup that `js/build_frontend.js` mounts on
+  DOMContentLoaded; `toHaveURL`, `html[lang]` and the server-drawn
+  headings pass before that, while a drop-down's raw content stands open
+  and inert. Press or read such a part only through the mounted
+  component's mark (reka's `data-state` on a trigger), judge a menu open
+  by that mark after the press, since reka opens on the pointer's arrival
+  and a click 300 ms later closes it (`EidosSite.openMenuTrigger()`), and
+  read a panel that fetches its content ("Comments") after the content.
 - **The wizard Steps rail collapses when it overflows.** Non-current pills are
   clipped to 1px, and `force: true` clicks are silent no-ops. Use
   `SubmissionWizardPage.gotoStep()`/`expectStep()`
