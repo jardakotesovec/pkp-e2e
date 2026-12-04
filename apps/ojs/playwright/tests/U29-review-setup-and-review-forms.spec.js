@@ -661,6 +661,47 @@ test.describe('review setup & review forms', () => {
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title);
 
+        // Escape in the "Title" box (Rule 13a): the cursor in the box, the
+        // title unchanged, then changed: Escape asks nothing and the window
+        // stays open with the box's value. Bounded by what follows in the
+        // same window: the "Close" below asks once (the positive control,
+        // read by the same recorder), so the two Escapes asked nothing, and
+        // the window that "Close" acts on is still this one.
+        asked = dialogs.messages.length;
+        await forms.titleInput.click();
+        await forms.titleInput.press('Escape');
+        await expect(forms.windowHeading()).toHaveText('Edit');
+        await expect(forms.formFields).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(title);
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.press('Escape');
+        await expect(forms.windowHeading()).toHaveText('Edit');
+        await expect(forms.formFields).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(`${title}, draft`);
+        expect(dialogs.messages.slice(asked)).toEqual([]);
+
+        // The question declined (Rule 13a): the window's "Close" asks, the
+        // question dismissed keeps the window open with the changed title.
+        // "Cancel" then closes it with no question, the list still reads the
+        // saved title, and "Edit" once reopens it with it.
+        dialogs.answerNext('dismiss');
+        await forms.formWindow().getByRole('button', {name: /^Close/}).first().click();
+        await expect.poll(() => dialogs.messages.length, {timeout: 30_000}).toBe(asked + 1);
+        expect(dialogs.messages.slice(asked)).toEqual([UNSAVED_QUESTION]);
+        expect(dialogs.types.slice(asked)).toEqual(['confirm']);
+        await expect(forms.windowHeading()).toHaveText('Edit');
+        await expect(forms.formFields).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(`${title}, draft`);
+        asked = dialogs.messages.length;
+        await forms.formWindow().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(forms.formFields).toBeHidden({timeout: 30_000});
+        expect(dialogs.messages.slice(asked)).toEqual([]);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await reopenForm(page, forms, title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+
         // "Save" on the form (Rule 13): "Title" unchanged, "Save": the
         // window closes, the page shows the notice (its fetch carries it;
         // no notice is on screen before it, read gone above, so the one on
@@ -689,6 +730,35 @@ test.describe('review setup & review forms', () => {
         await expect(forms.previewForm).toContainText('Other remarks');
         await expect(forms.previewForm.locator('textarea')).toHaveCount(1);
         await forms.closeWindow();
+
+        // Leaving the page (Rule 13a): "Edit" once, "Review Form", "Title"
+        // changed and not saved; with the window open, the address of
+        // Settings › Website typed: the browser's leave-page question
+        // (`beforeunload`, the recorder goes on) and the page is left for
+        // Website Settings. "Review Forms" again: the list still reads the
+        // saved title, "Edit" once reopens it with it, and "Cancel" closes
+        // the window.
+        await reopenForm(page, forms, title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.blur();
+        await expect(forms.formFields).toBeVisible();
+        asked = dialogs.messages.length;
+        await page.goto(settings.contextUrl(tag, '/management/settings/website'));
+        expect(dialogs.types.slice(asked)).toEqual(['beforeunload']);
+        await expect(page).toHaveURL(/\/management\/settings\/website/);
+        await expect(page.getByRole('heading', {name: 'Website Settings'})).toBeVisible({timeout: 30_000});
+        await settings.goto('Review Forms');
+        await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        await reopenForm(page, forms, title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title);
+        asked = dialogs.messages.length;
+        await forms.formWindow().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(forms.formFields).toBeHidden({timeout: 30_000});
+        expect(dialogs.messages.slice(asked)).toEqual([]);
 
         // Inactive: "Add Reviewer" has no "Review Form" list (control: the
         // same form's review type radios are there).

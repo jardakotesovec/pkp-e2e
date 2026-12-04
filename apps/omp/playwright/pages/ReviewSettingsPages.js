@@ -143,7 +143,7 @@ class PressReviewFormsList extends shared.ReviewFormsList {
 
     /**
      * Press Escape on the form window with the focus on its heading, out
-     * of every box (Rule 13a: in the second language's "Title" box the
+     * of every box (Rule 13a: in a "Title" box, of either language, the
      * key does nothing), then wait for the window to go and for its
      * clean-up (pitfall 4g). A question the key raises is the caller's to
      * answer (a `page.on('dialog')` handler).

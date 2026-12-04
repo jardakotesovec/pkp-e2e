@@ -72,7 +72,7 @@ const {
 } = require('../pages/ReviewSettingsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
-const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
+const {waitForJQueryIdle, pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 
 const PK = 'publicknowledge';
 const REFUSED_NOTICE =
@@ -742,19 +742,65 @@ test.describe('review setup & review forms', () => {
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
 
+        // Escape in the "Title" box (Rule 13a): with the cursor in the box,
+        // the title unchanged and then changed to "Method check, draft",
+        // Escape asks nothing and the window stays open. Settled: the
+        // window's Escape handler runs on the key's release, asking (a
+        // confirm() answered within the press) and hiding the window at
+        // once, its clean-up on a 300 ms page timer; the reads come after
+        // that timer (pastLegacyModalCleanup). The control is the heading
+        // Escape above, read the same way: it asked and closed.
+        const askedBeforeBoxEscape = asked.messages.length;
+        await forms.titleInput.click();
+        await forms.titleInput.press('Escape');
+        await pastLegacyModalCleanup(page);
+        expect(asked.messages.slice(askedBeforeBoxEscape)).toEqual([]);
+        await expect(forms.formWindow()).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(title);
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.press('Escape');
+        await pastLegacyModalCleanup(page);
+        expect(asked.messages.slice(askedBeforeBoxEscape)).toEqual([]);
+        await expect(forms.formWindow()).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(`${title}, draft`);
+
+        // The question declined (Rule 13a): the window's "Close" with
+        // "Title" reading "Method check, draft" asks the question; declined,
+        // the window stays open with the changed title (read after the
+        // clean-up timer a close would start, as above). "Cancel" then
+        // closes it with no question, nothing posted, the list still
+        // "Method check"; "Edit" once reopens it with the saved title.
+        const askedBeforeDecline = asked.messages.length;
+        asked.answerNext('dismiss');
+        await forms.formWindow().getByRole('button', {name: /^Close/}).first().click();
+        await expect.poll(() => asked.messages.slice(askedBeforeDecline), {timeout: 30_000}).toEqual([UNSAVED_QUESTION]);
+        expect(asked.types.slice(askedBeforeDecline)).toEqual(['confirm']);
+        await pastLegacyModalCleanup(page);
+        await expect(forms.formWindow()).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(`${title}, draft`);
+        await forms.cancelFormWindow();
+        await waitForJQueryIdle(page);
+        expect(asked.messages.slice(askedBeforeDecline)).toEqual([UNSAVED_QUESTION]);
+        await expect(forms.row(title)).toHaveCount(1);
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(formSaves.count).toBe(0);
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+
         // "Save" on the form (Rule 13): the title unchanged, "Save" closes
         // the window with "Your changes have been saved." (read from the
         // notices shown since the press, since an earlier notice can
-        // outlive it, pitfall 19), one save posted, the list still "Method
-        // check"; "Edit" once opens the window again.
+        // outlive it, pitfall 19), one save posted, no question, the list
+        // still "Method check"; "Edit" once opens the window again.
+        const askedBeforeSave = asked.messages.length;
         const saveAt = await pageNow(page);
         expect(await forms.saveAndCloseFormWindow()).toBe(200);
         await expect.poll(async () => (await noticesShownSince(page, saveAt)).texts, {timeout: 30_000}).toContain(SAVED);
         expect(formSaves.count).toBe(1);
         await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
         await expect(forms.row(`${title}, draft`)).toHaveCount(0);
-        expect(asked.messages.slice(askedBeforeEscape)).toEqual([UNSAVED_QUESTION]);
-        asked.stop();
+        expect(asked.messages.slice(askedBeforeSave)).toEqual([]);
         await forms.openFormEdit(title);
 
         // "Preview Form": the tab pressed, the title, the starred question
@@ -769,6 +815,35 @@ test.describe('review setup & review forms', () => {
         await expect(forms.previewForm.locator('textarea')).toHaveCount(1);
         await expect(forms.previewForm).not.toContainText(scratch);
         await forms.closeWindow();
+
+        // Leaving the page (Rule 13a): "Edit" once, "Review Form", "Title"
+        // changed to "Method check, draft" and left (the form notices a
+        // change on blur), then the address of Settings › Website typed
+        // with the window open: the browser's own leave-page question (a
+        // beforeunload: its type is asserted, its words are the browser's),
+        // accepted, and the page is Settings › Website. Reopened, the list
+        // still reads "Method check", nothing was posted, and "Edit" once
+        // shows the saved title; "Cancel" closes the window with no question.
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.titleInput.blur();
+        const askedBeforeLeave = asked.messages.length;
+        await page.goto(`/index.php/${tag}/management/settings/website`);
+        await expect.poll(() => asked.types.slice(askedBeforeLeave), {timeout: 30_000}).toEqual(['beforeunload']);
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${tag}/management/settings/website`));
+        await expect(page.getByRole('heading', {name: 'Website Settings', exact: true})).toBeVisible({timeout: 30_000});
+        await settings.goto('Review Forms');
+        await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(formSaves.count).toBe(1);
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+        await forms.cancelFormWindow();
+        expect(asked.types.slice(askedBeforeLeave)).toEqual(['beforeunload']);
+        asked.stop();
 
         // Inactive: "Add Reviewer" has no "Review Form" list (control: the
         // same form's review type radios are there).

@@ -333,29 +333,35 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     the window and shows the page notice "Your changes have been saved.",
     with the list behind updated. When another manager has created a form
     since "Review Forms" was opened, the save is stored but the page then
-    breaks without a message: the row's "Edit", "Copy", "Preview" and
-    "Delete" can no longer be opened until the page is reloaded ⚠
-    [A21](#a21). Once the window
-    has closed, by "Close", Escape or "Save", the row's "Edit" opens it
-    again. Row "Preview" opens
-    the same window headed "Preview" on "Preview Form"; on a form in use
-    the two other tabs are greyed out and pressing them does nothing
-    (Rule 12). <sup>f</sup>
+    breaks without a message: the arrow before every form listed no
+    longer opens its "Edit", "Copy", "Preview" and "Delete", and the
+    other manager's form is not listed, until the page is reloaded or a
+    new form is saved through "Create Review Form" on it (pressing
+    another side tab and coming back does not help) ⚠ [A21](#a21). Once
+    the window has closed, by "Close", Escape or "Save", the row's "Edit"
+    opens it again. Row "Preview" opens the same window headed "Preview"
+    on "Preview Form"; on a form in use the two other tabs are greyed out
+    and pressing them does nothing (Rule 12). <sup>f</sup>
     - 13a. **Unsaved changes.** A "Title" changed on "Review Form" and
       not saved, left by pressing "Form Items" or the window's "Close",
       raises the browser's question "The data on this form has changed.
       Do you wish to continue without saving?". Going on from "Close"
-      closes the window. Going on from "Form Items" opens the items, but
+      closes the window; declining the question keeps it open with the
+      changed "Title". Going on from "Form Items" opens the items, but
       the window still counts the change: its "Close" then asks the same
       question a second time ⚠ [A19](#a19), unless "Review Form" was
       pressed first: it shows the saved title, and "Close" then asks
       nothing. "Cancel" (a link beside "Save") closes the window without
       asking, changed or not. Escape closes it too, asking the same
-      question first when the "Title" was changed; pressed while the
-      cursor is in the second form language's "Title" box (Rule 16), it
-      does nothing: no question, and the window stays open. In every case
-      nothing is saved: the list and the reopened form keep the saved
-      title.
+      question first when the "Title" was changed, but only with the
+      focus elsewhere in the window (the window's heading clicked, for
+      one). Pressed while the cursor is in a "Title" box, of either form
+      language (Rule 16) and on a one-language form too, changed or not,
+      Escape does nothing: no question, and the window stays open.
+      Leaving the page for another address with the window open and the
+      "Title" changed raises the browser's own leave-page question; going
+      on leaves the page. In every case nothing is saved: the list and
+      the reopened form keep the saved title.
 
 <a id="items"></a>
 14. **Items.** "Form Items" lists the items in order under the column
@@ -714,12 +720,26 @@ recipe are in the footnote. <sup>s0</sup>
      draft" and press "Cancel" beside "Save": the window closes with no
      question and the list still reads "Method check". Press the row's
      "Edit" once: the window opens; press its "Review Form" tab: "Title"
-     reads "Method check". Change "Title" to "Method check, draft" again
-     and press Escape: the browser asks "The data on this form has
-     changed. Do you wish to continue without saving?"; go on: the window
-     closes and the list still reads "Method check". Press the row's
+     reads "Method check". Change "Title" to "Method check, draft" again,
+     click the window's heading "Edit" (Escape in the "Title" box does
+     nothing) and press Escape: the browser asks "The data on this form
+     has changed. Do you wish to continue without saving?"; go on: the
+     window closes and the list still reads "Method check". Press the
+     row's "Edit" once: the window opens; press its "Review Form" tab:
+     "Title" reads "Method check" (Rules 13, 13a).
+   - **Escape in the "Title" box**: click into "Title", which reads
+     "Method check", and press Escape: no question, and the window stays
+     open. Change "Title" to "Method check, draft" and press Escape with
+     the cursor still in the box: again no question, and the window stays
+     open (Rule 13a).
+   - **The question declined**: with "Title" reading "Method check,
+     draft", press the window's "Close": the browser asks "The data on
+     this form has changed. Do you wish to continue without saving?";
+     decline it: the window stays open and "Title" still reads "Method
+     check, draft". Press "Cancel" beside "Save": the window closes with
+     no question and the list still reads "Method check". Press the row's
      "Edit" once: the window opens; press its "Review Form" tab: "Title"
-     reads "Method check" (Rules 13, 13a).
+     reads "Method check" (Rule 13a).
    - **"Save" on the form**: with "Title" reading "Method check", press
      "Save": the window closes, the page shows "Your changes have been
      saved." and the list still reads "Method check". Press the row's
@@ -728,6 +748,15 @@ recipe are in the footnote. <sup>s0</sup>
      the title, "Is the method sound?" followed by "*" with two radio
      buttons and "Other remarks" with a text box; press the window's
      "Close" (Rule 13).
+   - **Leaving the page**: press the row's "Edit" once and its "Review
+     Form" tab, change "Title" to "Method check, draft" without saving
+     and, with the window still open, type the address of Settings ›
+     Website into the browser: the browser asks its own leave-page
+     question; go on: the page is left for Settings › Website. Open
+     Settings › Workflow › "Review" › "Review Forms" again: the list still
+     reads "Method check"; press the row's "Edit" once and its "Review
+     Form" tab: "Title" reads "Method check"; press "Cancel": the window
+     closes (Rule 13a).
    - **Activate**: after the Control, tick "Active" on the row, read "Are
      you sure you wish to activate this review form? Once it's assigned to
      a review you will no longer be able to deactivate it." and press "OK"
@@ -1038,8 +1067,10 @@ Left out of the scenarios above, by reason:
     already dropped at "Form Items"; Rule 13a; scenario 6 marks it)
   - A20 (an item window left by "Close" with only "Item" typed dropping
     the text without asking; Rule 14a)
-  - A21 (a form's "Save" on a list opened before another manager created
-    a form leaving the row's controls unreachable until a reload; Rule 13)
+  - A21 (a form's "Save", "Copy" or "Active" tick on a list opened
+    before another manager created a form leaving every listed form's
+    controls unreachable until a reload or a "Create Review Form"; Rule
+    13)
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -1369,10 +1400,18 @@ with "Your changes have been saved." and the row shows the new title.
 Then the page's own script fails, with no error shown: the arrow before
 each form already listed no longer shows its "Edit", "Copy", "Preview"
 and "Delete", and the other manager's form is not listed.
-A form's "Copy" and its "Active" tick on such a page fail the same way.
-"Create Review Form" and "Delete" do not, and neither does any save on a
-page opened after the last form was created.
-Basis: probe, 2026-12-02. <sup>f-a21</sup>
+A form's "Active" tick on such a page, ticked or unticked, fails the
+same way, the change stored and shown. A "Copy" there lists the copy at
+the top with its own controls, while the arrow before every form listed
+earlier opens nothing and the copied form's "Edit", "Copy", "Preview"
+and "Delete" stay shown above the rows; after a reload the copy is at
+the bottom. "Create Review Form" and "Delete" do not fail, and neither
+does any save on a page opened after the last form was created. A
+"Create Review Form" also lists the other manager's form and makes every
+arrow open its controls again, while a "Delete" leaves that form
+unlisted until a reload.
+Basis: probe, 2026-12-02 (issue report walk); probe, 2026-12-04. <sup>f-a21</sup>
+Report: refresh owed — the fold of 2026-12-04 saw two listed forms both lose their controls, the "Active" tick fail both ways, and "Copy" list the copy at the top with its controls while the copied form's controls stay open above the rows (the copy at the bottom after a reload), all walked where the report's "Not walked" reads them in the code; and a "Create Review Form" on the broken page bring every form and its controls back, a second way round for Impact; the paths are `copyReviewForm()`, `activateReviewForm()`, `deactivateReviewForm()` and the whole-list redraw of `getDataChangedEvent()` the report's Reach names (2026-12-04)
 
 ### OMP
 
@@ -1820,7 +1859,20 @@ a changed "Title", the title kept after a reload; Escape with the English
 "Title" changed and the focus moved by Tab into the `title-fr_CA` box
 left the window open for 10 seconds with no dialog, while Escape with the
 focus on the window's heading asked the question and closed after going
-on, and on an unchanged window closed it with no question.
+on, and on an unchanged window closed it with no question. Live-probed
+2026-12-04 (Rules 13, 13a, A21; OJS and OMP `main`, a scratch Journal
+(Press) manager, two runs each;
+`shared/playwright/checks/U29/INC1204/inc1204.js`, parts `window` and
+`esc1`): the window, the preview, "Save", "Cancel", the reopening and
+the greyed-out tabs of a form in use as stated; Escape pressed with the
+cursor in the English "Title" box, on the two-language form and on a
+one-language form, changed or unchanged, and in the French box, left
+the window open with no dialog 3-4 s later, while with the focus on the
+window's heading a changed "Title" asked and an unchanged one closed at
+once; the `confirm()` at "Close" dismissed left the window open with the
+changed "Title"; with the "Title" changed and the window open, going to
+Settings › Website raised one `beforeunload` question, accepted, and the
+list and the reopened form kept the saved title.
 
 <a id="fn-g"></a>
 **g** — OJS only. `ojs pages/management/SettingsHandler::
@@ -2091,7 +2143,11 @@ suites wait out the legacy window's 300 ms clean-up before the press
 meets (footnote f, 2026-12-01: every first press opened the window with
 the page's own animations, after "Close", Escape and "Save"). The
 "Cancel" and Escape steps: footnote f, 2026-12-01 (Escape asked the
-question with the focus on the window's heading).
+question with the focus on the window's heading). The "Escape in the
+"Title" box", "The question declined" and "Leaving the page" steps:
+footnote f, 2026-12-04; the declined question is the same `confirm()`
+dismissed, and the leave-page question is the browser's `beforeunload`
+dialog, accepted to go on.
 
 <a id="fn-s7"></a>
 **s7** — Scenario 7: `reviewForms: [{title: 'Method check', elements: […]}]`
@@ -2579,7 +2635,27 @@ its controls link showing nothing, the other form not listed, and the
 page's jQuery request counter still up 30 seconds later. After a reload
 both forms were listed and "Edit" opened on the saved title. The same
 error came three more times by chance when two runs worked one list at
-once. No response of 500 or more.
+once. No response of 500 or more. Live-probed 2026-12-04 on OJS and
+OMP `main` (two runs each, a scratch Journal (Press) manager saving
+with a scratch Journal (Press) editor creating in a second browser, and
+`admin` with two tabs of one browser;
+`shared/playwright/checks/U29/INC1204/inc1204.js`, parts `stale` and
+`copy`), with two forms listed: after the save, after "Copy" and after
+the "Active" tick unticked and ticked (each "Confirm" asked, the notice
+shown, the change stored after a reload), the page error "Row with id N
+not found!" (N the other form's id) followed `GET …/review-form-grid/fetch-row`
+answering 200, and neither listed form's arrow opened its controls,
+their `tr.row_controls` left above the first row; after "Copy" the copy
+came first with its controls and the copied form's controls line stayed
+shown above the rows, its "Edit" opening the copied form, and after a
+reload the copy was last. Another side tab and back changed nothing;
+"Create Review Form" on the broken page fetched the whole list
+(`fetch-grid`), listed the other form and gave every arrow its four
+controls, as it did on an out-of-date page not yet broken; "Delete" on
+such a page logged no error and left the arrows their controls but the
+other form unlisted until a reload. The page's
+jQuery request counter stayed at 1, also after the whole-list redraw.
+No response of 500 or more.
 Issue report: [pkp-e2e#1130](https://github.com/jardakotesovec/pkp-e2e/issues/1130) ([docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md](../issues/U29-A21-review-form-save-stale-list-loses-controls.md)).
 
 <a id="fn-f-omp1"></a>
