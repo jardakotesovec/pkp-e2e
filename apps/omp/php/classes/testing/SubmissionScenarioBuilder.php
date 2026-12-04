@@ -720,7 +720,8 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * publication, the core's third page), so `categories` is accepted, and
      * so is its "Date Published" box (U17, `datePublished`, the same PUT),
      * its "URL Path" (U70) and, on the shared lib/pkp pages, "Subtitle",
-     * "Plain Language Summary" and "Keywords" (U69, driven equal).
+     * "Plain Language Summary" and "Keywords" (U69, driven equal), and the
+     * "Metadata" page's "Subjects" and "Disciplines" (U18, driven equal).
      * The rest have no parity drive on a press and are refused, never
      * dropped (PRINCIPLES D4).
      */
@@ -737,9 +738,10 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * `categories` (U16), `datePublished` (U17), `urlPath` (U70), and
      * (U69) the "Title & Abstract" page's `subtitle` and
      * `plainLanguageSummary` and the "Metadata" page's `keywords`, the same
-     * lib/pkp pages and PUT as on a journal.
+     * lib/pkp pages and PUT as on a journal; (U18) the same page's
+     * `subjects` and `disciplines`.
      */
-    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords'];
+    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines'];
 
     /** The Catalog page's lists a flag lives in, by the place word of `featured[]` / `newRelease[]`. */
     private const CATALOG_PLACES = ['catalog', 'category', 'series'];

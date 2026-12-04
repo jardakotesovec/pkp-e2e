@@ -153,7 +153,7 @@ form.
    - a round that already holds a response, whether or not every review is
      in: "Unable to complete the intended action on resource.";
    - a round already asked whose request still stands (no response yet,
-     none deleted since; Rule 11): the same "Unable to complete the
+     no "Delete" since; Rule 11): the same "Unable to complete the
      intended action on resource.", and no email goes out.
 
    The first two are met only through a typed address (Rule 14), because
@@ -202,8 +202,8 @@ form.
    asked for revisions can respond without a separate request; that
    email's subject is "Your submission has been reviewed and we encourage
    you to submit revisions" <sup>f-omp1</sup>. Once shown, the card stays
-   on a requested round until an editor deletes the response: the delete
-   forgets the request (Rule 11), and the card returns with the next one.
+   on a requested round until an editor's "Delete" › "OK" on the round
+   forgets the request (Rule 11); the card returns with the next request.
    The card a Request Revisions decision brings is not
    remembered: once the author uploads a revision, the round's status reads
    "Revisions have been submitted and a decision is needed." and the card
@@ -256,9 +256,10 @@ form.
     "Cancel"; "Save" greys while no "Authors" box is ticked. "Save"
     replaces the text and the ticked contributors and closes the window
     with no message; the author's "View Submitted Response" then shows the
-    edited version, still headed with the original submitter's name. An
-    assigned Funding Coordinator is offered the same row actions
-    [A3](#a3). <sup>k</sup>
+    edited version, still headed with the original submitter's name. Each
+    "Save" also records the editor who saved; no screen shows that name
+    yet. An assigned Funding Coordinator is offered the same
+    row actions [A3](#a3). <sup>k</sup>
 
 <a id="delete"></a>
 11. **Deleting.** "Delete" opens the dialog "Delete" / "Are you sure you
@@ -269,11 +270,16 @@ form.
     Response" is enabled again. The delete also forgets the round's request:
     on a round whose card came from a request (Rule 6), the author's card is
     gone, and the author may answer again only once an editor sends a new
-    request, which is accepted (Rule 4a). On a round whose status brings
-    the card (revisions requested, or accepted) it returns to "Respond to
-    Reviews" with "Submit Response". "Cancel" changes nothing. A delete, an edit or a "Request Response"
-    request typed into the browser's console that names a review round
-    of another submission, in this journal or another, is refused and
+    request, which is accepted (Rule 4a). The request is forgotten even
+    when "OK" removes nothing: if one editor deletes the response and
+    sends a new request, a second editor whose table still shows the old
+    response (not reloaded) cancels the new request with "…" › "Delete" ›
+    "OK" on it, and the author's card goes ⚠ [A13](#a13). On a round
+    whose status brings the card (revisions requested, or accepted) it
+    returns to "Respond to Reviews" with "Submit Response". "Cancel"
+    changes nothing. A delete, an edit or a "Request Response" request
+    typed into the browser's console that names a review round of
+    another submission, in this journal or another, is refused and
     changes nothing. <sup>l</sup>
 
 <a id="rounds"></a>
@@ -342,9 +348,12 @@ form.
   to the submission workflow. Usually, this is the submitting author.",
   nobody else is mailed. <sup>p</sup>
 - **The round is marked as asked.** After "Submit Request" the round
-  remembers the request, and the day it was sent, until the response is
-  deleted: the author's card shows meanwhile (Rule 6), and a second
-  request is refused (Rule 4a). A delete clears both (Rule 11). <sup>h</sup>
+  remembers the request, with the date and time it was sent: the
+  author's card shows meanwhile (Rule 6), and a second request is
+  refused (Rule 4a). An editor's "Delete" › "OK" on the round clears
+  both, even one that removes no response (Rule 11) [A13](#a13). No
+  screen shows the date yet; it comes with the round in the
+  submission's data to everyone who may read that data. <sup>h</sup>
 - **No task, no notification.** The author gets no task and no in-app
   notification; the email is the only notice. Submitting, editing or
   deleting a response sends no email and raises no task or notification for
@@ -450,6 +459,9 @@ the footnote. <sup>s</sup>
      its link "View Submission Summary" returns to the round, where the
      row still reads "Ready to invite author" and "Request Response" is
      still enabled ⚠ [A1](#a1).
+   - **The request's date**: in the browser's console read the
+     submission's data <sup>s</sup>: its review round reads as asked, with
+     today's date as the day the request was sent.
    - **The email**: in the Author's mailbox the email "Request For Author
      Response To Reviewer Feedback" opens "Hello {author name},", says
      "All peer reviews for your submission titled "{submission title}"
@@ -515,10 +527,14 @@ the footnote. <sup>s</sup>
      the box: "Save" greys; tick it again, replace the text with "We added
      a control group and a power analysis." and press "Save": the window
      closes with no message.
+   - **Who last saved it**: in the browser's console read the response
+     by its id <sup>s</sup>: it names the Journal Manager as the editor
+     who last saved it.
    - **The author's re-read**: Author: on the round press "View Submitted
      Response": the window shows "We added a control group and a power
      analysis." and the card still reads "A response was submitted by
-     {name}", the Author's own name.
+     {name}", the Author's own name. The same read of the response in the
+     browser's console, as the Author, names no editor who saved it.
    - **"Delete"**: Journal Manager: press "…" › "Delete" (in red): the
      dialog "Delete" / "Are you sure you wish to delete this item? This
      action cannot be undone." opens with "OK" (in red) and "Cancel".
@@ -716,6 +732,7 @@ Left out of the scenarios above, by reason:
   - A4 (the request page by typed address on a round that is not ready or holds a response)
   - A7 (revisions uploaded before responding)
   - A8 (a cancelled request beside a completed review)
+  - A13 (a "Delete" on a response another editor already deleted and asked for again)
 - **No seed**:
   - "Notify All Authors" at its default, the copy to other contributors (needs a contributor with an email and no account)
   - "Notify All Authors" off (no scenario key)
@@ -735,6 +752,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A3](#a3) | A Funding coordinator is offered "Request Response" and "Delete" on "Author Response", then refused | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A4](#a4) | "Request Author Response" page opened by its address: "Cancel" and the sent dialog lead to "404 Not Found" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A7](#a7) | Author who uploads revisions first can no longer respond to the reviewers, as the decision email asks | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
+| [A13](#a13) | A "Delete" that removes no author response still cancels the round's open request | 🐞 | low | — |
 | [OMP1](#omp1) | Press author's "Submit Author Response" email button opens a review round with nothing to respond in | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A2](#a2) | Nobody is told when the author's response arrives | ❓ | user-visible | — |
 | [A6](#a6) | Under a minimum, the request email says every review is in while one is still due | ❓ | minor | — |
@@ -851,6 +869,26 @@ request of such a round leave the cell at "Ready to invite author" and the
 request page with one reviewer block? Lean: yes; the app drops a cancelled
 request wherever it drops a declined one. Basis: code. <sup>f-a8</sup>
 
+<a id="a13"></a>
+**A13 — A "Delete" that removes no author response still cancels the round's open request** · 🐞 · low.
+A Journal Manager and the submission's Section Editor have the same
+round open, its "Author Response" table showing the author's response.
+The Journal Manager presses "…" › "Delete" › "OK", then sends a new
+request ("Request Response" › "Submit Request"), and the author's
+"Author Response" card comes back with "Submit Response". The Section
+Editor, whose table still shows the old response, presses "…" ›
+"Delete" › "OK" on it. That response is already gone, so nothing is
+deleted and nothing should change; instead the new request is
+cancelled, with no message.
+
+The author's card is gone although their "Notifications" list holds
+both request emails, so they cannot answer the request just sent. Both
+editors' tables then read "Ready to invite author", as they do while a
+request stands [A1](#a1), so neither editor can tell the request was
+cancelled. Only a further request brings the card back, and it sends
+the author a third request email.
+Since: 2026-12-03 · Basis: probe, 2026-12-04. <sup>f-a13</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -885,6 +923,9 @@ Since: 2026-01-23 (pkp/ui-library#767) · Basis: probe, 2026-10-04. <sup>f-omp1<
 
 <a id="a11"></a>
 **A11 — A Section Editor could delete, and another journal's manager delete or rewrite, an author's response to reviews** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13510, for pkp/pkp-lib#13509).
+
+<a id="a12"></a>
+**A12 — Confirming a response again clears the date its confirmation was reverted** · ✅ · retired. Ruled intended.
 
 ---
 
@@ -973,6 +1014,10 @@ Issue report: [pkp-e2e#816](https://github.com/jardakotesovec/pkp-e2e/issues/816
 
 <a id="fn-f-a8"></a>
 **f-a8** — Note e: `getActiveReviewAssignments()` drops declined and cancelled assignments alike, and `ReviewerComments::setupReviewerCommentsVariable()` iterates the completed assignments only, so a cancelled request should count like a declined one on both the cell and the email. Not driven: the scenario API seeds no `cancelled` reviewer status. The settling read: on a round with one completed review and one accepted request, the editor takes the accepted reviewer's "…" › "Cancel Reviewer", then reads the cell (expected "Ready to invite author", "Request Response" enabled) and opens the request page (expected one reviewer block).
+
+<a id="fn-f-a13"></a>
+**f-a13** — Note l. pkp/pkp-lib#13905 (squash `04cdcf19ae` on pkp-lib `main`, 2026-12-03, taken by pkp/ojs#6130, pkp/omp#2598 and pkp/ops#1532) made `PKPReviewController::deleteAuthorResponse()` run, after `AuthorResponse::withReviewRoundIds([$reviewRoundId])->where('response_id', '=', $responseId)->delete()` and whatever it removed, `setData('isAuthorResponseRequested', null)`, `setData('dateAuthorResponseRequested', null)` and `ReviewRoundDAO::updateObject()`, then answer 200; at its parent `466066d7f8` a delete naming no response of the round changed nothing. That contradicts the stated intention of its issue, pkp/pkp-lib#13876, "When a response is deleted, clear the requested status": here nothing is deleted. The round then reads as never asked: the author's config (note c) drops the card, `AddResponse` refuses the author's answer (403 "You are not authorized to access the requested resource."), and `RequestAuthorResponse::passedValidation()` no longer answers 409, so a further request is accepted and mailed (by code: the round is in the state a real delete leaves, which scenario 3 drives). The stale table's "…" › "Delete" › "OK" sends `DELETE reviews/{submissionId}/{reviewRoundId}/authorResponse/{the old id}` (note l), and the 200 brings no dialog. `ore` carries the same lines: the port pkp/pkp-lib#13925 (`5d1ac666f8`, OJS `ore` by pkp/ojs#6143). Live-probed 2026-12-04 on OJS `main` (ojs `7e5d178d9d`, lib/pkp `14be02ceee`), a scratch journal with a Section Editor and an Author, each with an API key, and two submissions each with one completed review, the requests sent with the keys: (1) a request (200) set `isAuthorResponseRequested` true and `dateAuthorResponseRequested` "2026-12-04 12:27:27", a second request answered 409, and the author's card showed "Submit Response"; `DELETE …/authorResponse/999999` answered 200, both settings read null, the card was gone and the author's `POST …/authorResponse/` answered 403. (2) A request, the author's response (id 1), its delete (200, both null), a new request (200, true, the card back with "Submit Response"); then the stale `DELETE …/authorResponse/1` answered 200, both read null, the author's stage showed no card under a "Notifications" list of two "Request For Author Response To Reviewer Feedback" rows, and the author's answer to the new request answered 403. No server error in either. The two-editor path was not driven in two browsers; its "Delete" sends the request driven here. OMP reaches the same controller on both review stages (by code); OPS has no round.
+Team report: `docs/reports/2026-12-04-pkp-lib-13905.md`.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note a for the missing components; note h for the shared `DecisionRequestRevisionsNotifyAuthor` and template. Seen 2026-07-31 on a press during the review-stage probes (recorded in the review stage spec's note a: no Author Response panel in either view, console clean, while the author still received the letter inviting a response). Re-observed 2026-09-06 on the current build: no table on `workflow_3_{round}` or `workflow_2_{round}`; the typed page renders, `POST …/requestResponse` 200, the email's anchor `…mySubmissions?workflowSubmissionId={id}&workflowMenuKey=workflow_3_{round}&reviewResponseAction=respond`; the Request Revisions wizard's "Notify Authors" message and the "Your submission has been reviewed and we encourage you to submit revisions" email carry the same anchor; the author lands on External Review with the headings "Round 1 Status", "Notifications", "Revisions Uploaded", "Review Tasks & Discussions", no "Author Response" and no window, console clean (own console listeners; the kit's `screen()` does not capture it).

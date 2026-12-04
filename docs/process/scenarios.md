@@ -2663,9 +2663,15 @@ the publication), in the shape the page posts them:
   `metadata.plainLanguageSummary` on, which the key does not read, as on a
   journal. On the book's page the subtitle follows the title after a colon,
   the keywords read "Keywords: alpha, beta gamma" and the summary sits under
-  "Plain Language Summary". OMP answers 400 on every other key of this list
-  (the cover on the "Catalog Entry" page, `subjects`, `disciplines`,
-  `supportingAgencies`), which no parity drive has read there. On all three
+  "Plain Language Summary". OMP also takes `subjects` and `disciplines`, the
+  same "Metadata" page's "Subjects" and "Disciplines" (U18: the page posts
+  `keywords[en][0][name]=…&subjects[en][0][name]=…&disciplines[en][0][name]=…&type[en]=`
+  in one PUT; the stored entries, the one "metadata updated" line and the
+  reopened page equal a by-hand save; the page shows both fields only with
+  the press's `metadata.subjects` and `metadata.disciplines` on, which the
+  keys do not read). OMP answers 400 on every other key of this list (the
+  cover on the "Catalog Entry" page, `supportingAgencies`), which no parity
+  drive has read there. On all three
   apps the placement is typed after the submit, so it is a category added
   after arrival, after the submit's editor assignment has run. Right after a
   seed of two books `published` with `categories`, the press's category page

@@ -54,6 +54,7 @@ line's fleet.
 
 | Commit / PR | Surface | Apps | Reproduction | Reported | Note (one line) |
 |-------------|---------|------|--------------|----------|-----------------|
+| pkp/pkp-lib#13905 for pkp/pkp-lib#13876 (`04cdcf19ae`, taslangraham, merged 2026-12-03; OJS pkp/ojs#6130, OMP pkp/omp#2598, OPS pkp/ops#1532; `ore` pkp/pkp-lib#13925 `5d1ac666f8`, OJS `ore` pkp/ojs#6143) | Review round "Author Response": `PKPReviewController::deleteAuthorResponse()` clears `isAuthorResponseRequested` and `dateAuthorResponseRequested` whether or not the delete removed a row, so a "Delete" naming a response the round does not hold (a second editor's stale table, or a wrong id) answers 200 and cancels the standing request: the author's card goes and their answer is refused 403 | OJS (walked) · OMP (code, the same API) · ore too (code, the port's same lines) · 3.5, 3.4, 3.3 have no author response | `checks/sync/pkp-lib-13905/stray-delete.js` on a campaign fleet; fixed when "A3 after stray delete" still reads `isAuthorResponseRequested` true and "A4" answers 200 | 2026-12-04 (thread, @beaug, @taslan) | Report: `docs/reports/2026-12-04-pkp-lib-13905.md`; U30 A13. Low. Reader rr1204a |
 | pkp/ui-library#418 for pkp/pkp-lib#7495 (`619f90a9`, Jarda Kotěšovec, merged 2024-10-03: the Vue Participants panel reads `GET submissions/{id}/participants/{stageId}`; in every release from 3.5.0) | Workflow "Participants" panel: `PKPSubmissionController::getParticipants()` builds the list with the user collector's defaults (`STATUS_ACTIVE` account and role), so a participant whose account is disabled, or whose role ended, is left out on every stage while their stage assignment stays, with no row to "Remove"; 3.4's grid listed every assignment | OJS OMP OPS · stable-3_5_0 too (walked on both) · 3.4 not affected (walked) · 3.3 not affected (code) | `checks/sync/ui-library-418/walk.js` on a dataset fleet (all apps; `ended-role.js` for the ended role); fixed when its header's "Reads fixed when" holds; fix `fix.diff` in the same folder | 2026-12-03, [report](../reports/2026-12-03-ui-library-418.md), posted in the requesting thread | Medium. Asked for by the maintainer; U35 A19 |
 | pkp/ojs#6013 for pkp/pkp-lib#13530 (OJS `265efabb2a`, with pkp/pkp-lib#13672 `cfceb678bf` and pkp/ui-library#1038 `9d1430bf`, taslangraham, merged 2026-11-30; `ore` pkp/ojs#6091 `bcdf983c3f`) | Settings › Distribution › DOIs › "Setup": a journal whose stored `enabledDoiTypes` holds `authorResponse` (the settings API took it before the change) gets 400 "The selected enabledDoiTypes.2 is invalid." on every "Save" and stores nothing, since `DoiSetupSettingsForm` sends the stored list back and `schemas/context.json` now refuses the kind | OJS (walked at the merged tip) · ore too (walked on OJS `ore` `fa9821b6e2`) · 3.5, 3.4, 3.3 not affected (code; no such kind) | `checks/sync/pkp-lib-13672/stored-kind.js` (dataset fleet; fixed when its three saves answer 200) + `way-round.js` (the Registration tab clears the kind) | 2026-12-01 (thread, @beaug, @taslan) | Report: `docs/reports/2026-12-01-pkp-lib-13672.md` (item 2 of the PR review, unanswered at the merge); U45 OJS14. Medium, small. Fix tried in the review: `fix-ojs-stored-kind.diff` (`main` and `ore`). |
 | pkp/pkp-lib#13910 for pkp/pkp-lib#13593 (`25ad6cda86`, the `ore` port, taslangraham, merged 2026-11-30; in OJS `ore` by pkp/ojs#6131 `650c7453c9`; `main` twin `2f2c07fea7` not affected) | A 3.5 site upgraded to `ore` with `tools/upgrade.php` lacks `date_confirmed` and `date_reverted` (OJS `ore`'s `upgrade.xml` has no `I13593_…` line): every author response leaves the open review record (`authorResponse: null`) and the editor's `PUT …/authorResponse/{id}/confirmation` answers 500; the by-hand migration has no `hasColumn` guard, so on a fresh install or a second run it stops with `42701` | ore (OJS) only · `main` not (walked, its upgrade adds the columns) · 3.5, 3.4, 3.3 have no author responses | `checks/sync/ore/pkp-lib-13910/walk.js` (phase `upgraded` on an `ore` dataset fleet of PKP's 3.5 dataset; `migrated` after the by-hand run) and `s2-fresh.sh`; fixed when `upgraded` lists the response after the confirm PUT answers 200 and `s2-fresh.sh` exits 0 | 2026-12-01, [report](../reports/ore/2026-12-01-pkp-lib-13910.md), posted in the daily thread (@beaug, @taslan) | Medium. Reader rr1201ore (`.reports/sync/rr1201ore/`), reproduced on two fresh reloads; ORE production is fine when the by-hand migration runs before the new code serves traffic |
@@ -1115,18 +1116,19 @@ trips.
   2026-11-13, run 43340246182; again on 2026-11-19 and 2026-11-20, runs
   44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
   serial file and on MySQL: the same 1213 deadlock, all green on the
-  retry); the last three sightings: in the dispatch
-  [46812081894](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46812081894)
-  (2026-12-02, PHP 8.2 MySQL, branch `hk1202`): OMP U65 S4
-  (`U65-editorial-statistics.spec.js:681`), green on the retry, its
-  deadlock not read; again in the configurations run
+  retry); the last three sightings: in the configurations run
   [46784471775](https://github.com/jardakotesovec/pkp-e2e/actions/runs/46784471775)
   (2026-12-02, PHP 8.2 MariaDB, both serial, green on the retry): OJS
   U04 S11 (`DELETE FROM journal_settings`) and OMP U04 S12
   (`DELETE FROM press_settings`); again in the configurations run
   [47009035500](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47009035500)
   (2026-12-03, PHP 8.2 MariaDB, both serial, green on the retry): OJS
-  U04 S8 and U04 S12 (`DELETE FROM journal_settings`, journals 3 and 5). The run's "Database log" step holds both sides of each
+  U04 S8 and U04 S12 (`DELETE FROM journal_settings`, journals 3 and 5); again in the configurations run
+  [47242676851](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47242676851)
+  (2026-12-04, PHP 8.2 MariaDB, all green on the retry): OJS U04 S8
+  (`DELETE FROM journal_…`), OMP U04 S11 (`DELETE FROM press_…`), OPS
+  U04 S11 (`DELETE FROM server_…`), all serial, and OJS U17 S4
+  outside a serial file (`UPDATE journals`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1209,8 +1211,15 @@ trips.
   pass of the 120 s `toPass` (`U41-contributors-and-affiliations.spec.js:1532`,
   "S6: readers see the contributors", the helper at its line 232). Not
   diagnosed; the "Contributor reorder under load" class above is S2's
-  arrow press, not the button's absence. **Watch condition**: a second
-  sighting; then read its error context for what the panel shows.
+  arrow press, not the button's absence. Second sighting: configurations
+  run [47242676851](https://github.com/jardakotesovec/pkp-e2e/actions/runs/47242676851)
+  (2026-12-04, PHP 8.2 MariaDB, omp 3/3, green on the retry), a
+  different step of the same test: `savePanel()`'s
+  `waitForResponse` for the contributor `POST …/contributors` timed out
+  at 30 s (`apps/omp/playwright/pages/ContributorPages.js:487`). **Watch
+  condition tripped** (2026-12-04, upstream session): a diagnosis is
+  owed to the housekeeping session, reading both error contexts for
+  what the panel shows and whether the POST left the browser.
 
 - **OMP U53 S6's Site Administrator row reads "Production editor"** (OMP,
   once, pkp-e2e branch `rev-2026-11-19` run

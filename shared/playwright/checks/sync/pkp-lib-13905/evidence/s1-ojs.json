@@ -1,0 +1,209 @@
+{
+  "app": "ojs",
+  "tag": "s1rr1204atotk7h",
+  "A": {
+    "id": 4,
+    "round": 3,
+    "authorId": 4
+  },
+  "B": {
+    "id": 5,
+    "round": 4,
+    "authorId": 5
+  },
+  "steps": [
+    {
+      "label": "A0 before",
+      "as": "editor",
+      "request": "GET submissions/4",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": null,
+        "dateAuthorResponseRequested": null,
+        "authorResponseId": null
+      },
+      "db": ""
+    },
+    {
+      "label": "A1 request",
+      "as": "editor",
+      "request": "POST reviews/4/3/authorResponse/requestResponse",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "A1 after request",
+      "as": "editor",
+      "request": "GET submissions/4",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": true,
+        "dateAuthorResponseRequested": "2026-12-04 12:27:27",
+        "authorResponseId": null
+      },
+      "db": "dateAuthorResponseRequested|2026-12-04 12:27:27|string\nisAuthorResponseRequested|1|bool"
+    },
+    {
+      "label": "A2 second request (control, 409 intended)",
+      "as": "editor",
+      "request": "POST reviews/4/3/authorResponse/requestResponse",
+      "status": 409,
+      "body": {
+        "error": "Unable to complete the intended action on resource."
+      }
+    },
+    {
+      "label": "A2-author-card-before-stray-delete",
+      "authorCardHeading": 1,
+      "submitResponseButton": 1
+    },
+    {
+      "label": "A3 DELETE a response id the round does not hold",
+      "as": "editor",
+      "request": "DELETE reviews/4/3/authorResponse/999999",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "A3 after stray delete",
+      "as": "editor",
+      "request": "GET submissions/4",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": null,
+        "dateAuthorResponseRequested": null,
+        "authorResponseId": null
+      },
+      "db": "dateAuthorResponseRequested||string\nisAuthorResponseRequested||string"
+    },
+    {
+      "label": "A3-author-card-after-stray-delete",
+      "authorCardHeading": 0,
+      "submitResponseButton": 0
+    },
+    {
+      "label": "A4 author submits a response",
+      "as": "author",
+      "request": "POST reviews/4/3/authorResponse/",
+      "status": 403,
+      "body": {
+        "error": "You are not authorized to access the requested resource."
+      }
+    },
+    {
+      "label": "B1 request",
+      "as": "editor",
+      "request": "POST reviews/5/4/authorResponse/requestResponse",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "B2 author responds",
+      "as": "author",
+      "request": "POST reviews/5/4/authorResponse/",
+      "status": 200,
+      "body": {
+        "id": 1,
+        "reviewRoundId": 4,
+        "response": {
+          "en": "<p>rr1204a answer B1</p>"
+        },
+        "localizedResponse": "<p>rr1204a answer B1</p>",
+        "associatedAuthors": [
+          {
+            "id": 5,
+            "fullName": "Ada Author",
+            "givenName": "Ada",
+            "familyName": "Author",
+            "preferredPublicName": null,
+            "orcid": null,
+            "hasVerifiedOrcid": false
+          }
+        ],
+        "submittedByUser": {
+          "id": 27,
+          "fullName": "Ada Author"
+        },
+        "isPublic": false,
+        "createdAt": "2026-12-04 12:27:38",
+        "dateConfirmed": null
+      }
+    },
+    {
+      "label": "B3 editor deletes the response (legitimate)",
+      "as": "editor",
+      "request": "DELETE reviews/5/4/authorResponse/1",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "B3 after delete",
+      "as": "editor",
+      "request": "GET submissions/5",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": null,
+        "dateAuthorResponseRequested": null,
+        "authorResponseId": null
+      },
+      "db": "dateAuthorResponseRequested||string\nisAuthorResponseRequested||string"
+    },
+    {
+      "label": "B4 editor requests again",
+      "as": "editor",
+      "request": "POST reviews/5/4/authorResponse/requestResponse",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "B4 after new request",
+      "as": "editor",
+      "request": "GET submissions/5",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": true,
+        "dateAuthorResponseRequested": "2026-12-04 12:27:39",
+        "authorResponseId": null
+      },
+      "db": "dateAuthorResponseRequested|2026-12-04 12:27:39|string\nisAuthorResponseRequested|1|bool"
+    },
+    {
+      "label": "B4-author-card-after-new-request",
+      "authorCardHeading": 1,
+      "submitResponseButton": 1
+    },
+    {
+      "label": "B5 stale DELETE of the old id",
+      "as": "editor",
+      "request": "DELETE reviews/5/4/authorResponse/1",
+      "status": 200,
+      "body": []
+    },
+    {
+      "label": "B5 after stale delete",
+      "as": "editor",
+      "request": "GET submissions/5",
+      "status": 200,
+      "body": {
+        "isAuthorResponseRequested": null,
+        "dateAuthorResponseRequested": null,
+        "authorResponseId": null
+      },
+      "db": "dateAuthorResponseRequested||string\nisAuthorResponseRequested||string"
+    },
+    {
+      "label": "B5-author-card-after-stale-delete",
+      "authorCardHeading": 0,
+      "submitResponseButton": 0
+    },
+    {
+      "label": "B6 author answers the new request",
+      "as": "author",
+      "request": "POST reviews/5/4/authorResponse/",
+      "status": 403,
+      "body": {
+        "error": "You are not authorized to access the requested resource."
+      }
+    }
+  ]
+}

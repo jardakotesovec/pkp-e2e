@@ -51,6 +51,7 @@ const REQUEST_EMAIL_ROW = 'Request For Author Response To Reviewer Feedback';
 const DECISION_SUBJECT = 'Your submission has been reviewed and we encourage you to submit revisions';
 const ALEX = 'Alex Author';
 const BEA = 'Bea Author';
+const MAYA = 'Maya Manager';
 const ROUND_1_HEADING = 'Workflow: Review (Round 1)';
 const ADVANCED_SENTENCE = 'The submission has been advanced to the next round of review';
 const REVISIONS_UPLOADED = 'Revisions Uploaded';
@@ -59,6 +60,14 @@ const TASKS_AND_DISCUSSIONS = 'Review Tasks & Discussions';
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
     return `u30${scenario}ojsw${testInfo.parallelIndex}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/**
+ * Today as the install dates it (`Y-m-d`): the fleet's config sets
+ * `time_zone = UTC`, so the server's day is the UTC day.
+ */
+function installDay() {
+    return new Date().toISOString().slice(0, 10);
 }
 
 /**
@@ -423,7 +432,19 @@ test.describe('author response to reviews', () => {
         await expect(table.table()).toBeVisible({timeout: 30_000});
 
         // "Submit Request" for real.
+        const dayBeforeSend = installDay();
         await sendRequestViaUi(page, table, requestPage);
+
+        // The request's date (Side effects "The round is marked as asked"):
+        // the submission's data, read from the Editor's page, marks the round
+        // as asked, dated the day of the send (the day only, bracketed around
+        // the send so a midnight between the two cannot flake it).
+        const asked = await consoleRequest(page, 'GET', `submissions/${ready.submissionId}`);
+        expect(asked.status).toBe(200);
+        const askedRound = asked.json.reviewRounds.find((round) => round.id === ready.reviewRoundId);
+        expect(askedRound.isAuthorResponseRequested).toBe(true);
+        expect(askedRound.dateAuthorResponseRequested).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+        expect([dayBeforeSend, installDay()]).toContain(askedRound.dateAuthorResponseRequested.slice(0, 10));
 
         // The email to the Author, and exactly one of it (neither "Cancel"
         // nor the two refused presses sent one).
@@ -599,12 +620,41 @@ test.describe('author response to reviews', () => {
         await editorView.submitButton().click();
         await editorView.expectClosed();
 
+        // Who last saved it (Rules 10, 15a): the response read by its id from
+        // the Journal Manager's page names her as the editor who last saved
+        // it. The id is the round's `authorResponse.id` in the submission's
+        // data; the read is polled until the "Save" has landed.
+        const submissionData = await consoleRequest(managerPage, 'GET', `submissions/${submissionId}`);
+        expect(submissionData.status).toBe(200);
+        const responseId = submissionData.json.reviewRounds.find((round) => round.id === reviewRoundId).authorResponse.id;
+        const responsePath = `reviews/${submissionId}/${reviewRoundId}/authorResponse/${responseId}`;
+        const managerId = await managerPage.evaluate(() => window.pkp.currentUser.id);
+        await expect
+            .poll(async () => {
+                const read = await consoleRequest(managerPage, 'GET', responsePath);
+                return {status: read.status, lastModifiedByUser: read.json ? read.json.lastModifiedByUser : undefined};
+            }, {timeout: 15_000})
+            .toEqual({status: 200, lastModifiedByUser: {userId: managerId, fullName: MAYA}});
+
         // The author reads the edited version; the card still names them.
         await gotoReady(authorPage, () => authorWorkflow.gotoAuthor(submissionId));
         const authorView = await openCardWindow(authorPage, authorCard, 'view');
         await expect(authorView.body()).toContainText('We added a control group and a power analysis.');
         await authorView.cancel();
         await authorCard.expectStatus(STATUS.submittedBy(ALEX));
+
+        // The same read as the Author (Rule 15a): the response with its edited
+        // text and the confirmation date (null, never confirmed) is the
+        // positive control; no editor who saved it, no revert date and no
+        // editor who confirmed or reverted.
+        const authorRead = await consoleRequest(authorPage, 'GET', responsePath);
+        expect(authorRead.status).toBe(200);
+        expect(authorRead.json.id).toBe(responseId);
+        expect(JSON.stringify(authorRead.json.response)).toContain('We added a control group and a power analysis.');
+        expect(authorRead.json).toHaveProperty('dateConfirmed', null);
+        expect(authorRead.json).not.toHaveProperty('lastModifiedByUser');
+        expect(authorRead.json).not.toHaveProperty('dateReverted');
+        expect(authorRead.json).not.toHaveProperty('confirmationChangedByUser');
 
         // "Delete" › "Cancel" keeps the response (control), then "Delete" ›
         // "OK" removes it and the table catches up.

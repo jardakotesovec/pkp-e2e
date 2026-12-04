@@ -22,8 +22,7 @@
  * - A1 🐞: S7 never reads the RSS 2.0 feed of the server with nothing
  *   posted.
  * - A2 🐞: no unknown feed name is opened.
- * - A3 🐞, A7 🐞: S5's "Gamma" carries no keyword, subject or discipline,
- *   and no ISBN line is looked for.
+ * - A3 🐞: no ISBN line is looked for.
  * - A4 ❓: S4 reads the header's links, never the box, at each choice.
  * - A8 🐞: S2 asserts "Tidal Patterns" back in the three feeds after
  *   "Post" again, never its place in them.
@@ -533,26 +532,39 @@ test.describe('Web feeds', () => {
             datePublished: '2024-03-01',
             abstract: 'Currents turn at dusk.',
             categories: ['cat-one', 'cat-two'],
+            keywords: ['tides', 'moon'],
+            subjects: ['Oceanography'],
+            disciplines: ['Marine science'],
         });
         const page = await actorPage(asUser, `${tag}mg`);
         const plugins = new WebFeedPluginRow(page, tag);
         const gammaOf = (feed) => feed.items.find((i) => i.title === 'Gamma');
+        // "Gamma"'s keywords, subject and discipline, as seeded.
+        const gammaTerms = ['tides', 'moon', 'Oceanography', 'Marine science'];
 
         // The most recently changed first: "Gamma", "Beta", "Alpha";
-        // "Gamma" carries "Cat One" and "Cat Two" and the abstract alone
-        // (Rules 2, 4); control: no "Categories:" line yet (Rule 9).
+        // "Gamma" carries "Cat One", "Cat Two" and its keywords, subject
+        // and discipline, one term each, worded as entered (none reads
+        // "Array"), and the abstract alone (Rules 2, 4; Fields, "What each
+        // item carries"); control: no "Categories:" line yet (Rule 9).
         let feeds = await readAll(visitor, tag);
         for (const type of FEED_TYPES) {
             expect(feeds[type].items.map((i) => i.title), `the ${type} feed's items`).toEqual(['Gamma', 'Beta', 'Alpha']);
             const gamma = gammaOf(feeds[type]);
-            expect(gamma && gamma.terms, `"Gamma"'s ${type} terms`).toEqual(expect.arrayContaining(['Cat One', 'Cat Two']));
+            expect(gamma && gamma.terms, `"Gamma"'s ${type} terms`).toEqual(expect.arrayContaining(['Cat One', 'Cat Two', ...gammaTerms]));
+            for (const term of gammaTerms) {
+                expect(gamma.terms.filter((t) => t === term), `"Gamma"'s ${type} terms: one "${term}"`).toHaveLength(1);
+            }
+            expect(gamma.terms, `"Gamma"'s ${type} terms`).not.toContain('Array');
             expect(gamma && gamma.summary, `"Gamma"'s ${type} summary`).toBe('Currents turn at dusk.');
             expect(gamma && gamma.summaryLines.some((l) => l.startsWith('Categories:')), 'a "Categories:" line').toBe(false);
         }
 
         // "Include identifiers…" ticked: "Gamma"'s summary opens with
-        // "Section: Preprints" and "Categories: Cat One, Cat Two", then an
-        // empty line and the abstract (Rule 9; Settings bullet 5).
+        // "Section: Preprints", "Categories: Cat One, Cat Two", "Keywords:
+        // tides, moon", "Subjects: Oceanography" and "Disciplines: Marine
+        // science", then an empty line and the abstract (Rule 9; Settings
+        // bullet 5).
         await plugins.goto();
         let window = await plugins.openSettings();
         await window.labelled('checkbox', W.includeIdentifiers).check();
@@ -563,6 +575,9 @@ test.describe('Web feeds', () => {
             expect(gamma && gamma.summaryLines, `"Gamma"'s ${type} summary`).toEqual([
                 'Section: Preprints',
                 'Categories: Cat One, Cat Two',
+                'Keywords: tides, moon',
+                'Subjects: Oceanography',
+                'Disciplines: Marine science',
                 '',
                 'Currents turn at dusk.',
             ]);
