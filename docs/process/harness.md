@@ -108,6 +108,7 @@ listen there:
 | +0 … +19 | the runner's workers, one `php -S` each | Playwright `webServer` |
 | +50 | the probe server (`patterns.md` "Probe kit") | `npm run probe-servers -- --start` |
 | +61 … +69 | dataset fleet 1 … 9 ("Dataset fleets") | `npm run fleet-prep -- --dataset n` |
+| +70 … +79 | a dataset build 0 … 9 ("Building the dataset") | `npm run dataset-build -- <app> --n n` |
 | +80 … +89 | an app's own Cypress run 0 … 9 ("The stable lines") | `npm run cypress -- <app> --n n` |
 | +90 | the validation variant (below) | Playwright, or `probe-servers --start` when nothing answers |
 | +91 | the reauth variant (below) | Playwright, or `probe-servers --start` when nothing answers |
@@ -576,6 +577,41 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   signs in as `dbarnes`, records the dashboard and one submission's
   workflow, then `admin` on Administration (`scratch` as its argument
   adds the `_test` scratch context), on every app and line.
+
+### Building the dataset
+
+PKP's default test dataset (`dataset.md`) was built by the apps' Cypress
+data suites. `dataset/` holds its replacement for `main`: a builder that
+makes the same context, users and submissions through the app's own
+endpoints (the REST API and the screens' form endpoints), with no
+browser, no database access and none of the `_test` API. It is not a
+test and no suite depends on it. `dataset/README.md` is its guide: the
+rules, how it is organised, and what differs from the Cypress-built
+dataset.
+
+```bash
+npm run dataset-build -- ojs                  # build, dump to .reports/dataset-build/main-ojs-run/out, clean up
+npm run dataset-build -- omp --label x --keep # its own label; leave the server and the database up
+npm run dataset-compare -- ojs --a db:<reference> --b dump:.reports/dataset-build/main-ojs-run/out/ojs/main/pgsql
+```
+
+- **A build** (`bin/dataset-build.js`) is its own install on the slot's
+  checkout: database `<test db>_build_<label>`, a `php -S` at **base
+  port + 70 + n**, mail to the slot's Mailpit (the users accept their
+  invitations through the link in the mail), `public-build<n>/` in the
+  app root, run directory `.reports/dataset-build/<line>-<app>-<label>/`.
+  The dump lands in pkp/datasets layout under
+  `<run dir>/out/<app>/<branch>/pgsql/` (`database.sql`, `files/`,
+  `public/`, `config.inc.php`). The run ends with its server stopped and
+  its database and public directory removed; `--keep` keeps them. No
+  test lock: like a probe it has its own port and database.
+- **The comparison** (`bin/dataset-compare.js`) reads two datasets, each
+  a live database (`db:<name>`, never written) or a dump
+  (`dump:<directory>`, loaded into a scratch database), and prints the
+  tables whose rows differ after the noise is taken out (dates relative
+  to each side's build day, hash salts, tokens, the install's address),
+  then the difference between the two sides' `dataset.md` tables. IDs
+  are compared as they are. Exit 0 when nothing differs.
 
 ### The plugin sandbox
 
